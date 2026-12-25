@@ -1,0 +1,55 @@
+# Architecture Decision Records
+
+ADRs preserve why a significant decision was made, so that nobody has to guess later or
+argue it again without new evidence.
+
+## When an ADR is required
+
+Write one when a decision does at least one of the following:
+
+- Selects a technology, framework, or substantial dependency.
+- Sets or changes a boundary between domains, or the domain model's contract.
+- Affects a quality attribute such as timing, performance, or privacy across features.
+- Is costly to reverse.
+- Affects licensing.
+
+Local implementation choices that are easy to change do not need one.
+
+## Proposing
+
+1. Gather evidence as [findings](../research/findings/README.md) or
+   [spikes](../../prototypes/README.md).
+2. Copy the [template](adr-template.md) to `NNNN-short-slug.md`, using the next unused
+   number.
+3. Set the status to Proposed, add it to the index, and ask the owner for approval.
+
+## Approving
+
+Only the owner can accept or reject an ADR (gate G2). Record the date and approver in it.
+
+If a decision depends on something only an experiment can show, such as frame rate or
+synchronization, it normally stays **Proposed** until that evidence exists. It can still
+guide spikes in the meantime. The owner may accept earlier, in which case the ADR lists the
+unverified assumption and what would reopen the decision.
+
+## Statuses
+
+| Status | Meaning |
+| --- | --- |
+| Proposed | Under consideration; not binding |
+| Accepted | Approved by the owner; binding |
+| Rejected | Considered and declined; kept for its reasoning |
+| Superseded | Replaced by a newer ADR, linked both ways |
+| Deprecated | No longer applies, and nothing replaces it |
+
+## Superseding
+
+Do not rewrite the reasoning of an Accepted ADR. Write a new one that explains what changed.
+When it is accepted, mark the old one Superseded and link the two. Typo and link fixes are
+fine at any time.
+
+## Index
+
+| ADR | Title | Status | Date |
+| --- | --- | --- | --- |
+| None yet | | | |

@@ -1,0 +1,49 @@
+# Operating system and editors
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Local agent settings
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Generic output (stack-specific entries will follow the stack decision)
+node_modules/
+dist/
+coverage/
+*.log
+
+# User-provided music content must never be committed.
+# Put personal songs for local testing here:
+/local-content/
+
+# Safety net against committing real content by accident.
+# Approved synthetic fixtures under tests/fixtures/ are exempt.
+*.chart
+*.mid
+*.midi
+*.ogg
+*.opus
+*.mp3
+*.wav
+*.flac
+*.m4a
+*.mogg
+*.sng
+!tests/fixtures/**/*.chart
+!tests/fixtures/**/*.mid
+!tests/fixtures/**/*.midi
+!tests/fixtures/**/*.ogg
+!tests/fixtures/**/*.opus
+!tests/fixtures/**/*.mp3
+!tests/fixtures/**/*.wav
+!tests/fixtures/**/*.flac
+!tests/fixtures/**/*.m4a
+!tests/fixtures/**/*.sng

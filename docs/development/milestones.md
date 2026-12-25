@@ -1,0 +1,101 @@
+# Milestones
+
+This is the canonical record of project status. Only the owner can mark a milestone complete
+(gate G8). An exit criterion counts as met only when its evidence is linked.
+
+| Milestone | Phase | Status | Approved |
+| --- | --- | --- | --- |
+| M0 Foundation approved | 0 | **Complete** | 2026-12-25, by the owner, with changes |
+| M1 Research sufficient for decisions | 1 | Not started | |
+| M2 Candidate architecture agreed | 2 | Not started | |
+| M3 Key risks tested | 3 | Not started | |
+| M4 Feasibility proven | 4 | Not started | |
+| M5 Production foundation ready | 5 | Not started | |
+| M6 Feature complete | 6 | Not started | |
+| M7 Release quality | 7 | Not started | |
+
+## M0: Foundation approved
+
+**Objective:** people and agents can begin research with a shared understanding.
+
+- Documentation is coherent, and the documentation check passes.
+- Agent instructions, rules, and skills are usable.
+- The development workflow is defined.
+- The owner has approved the foundation.
+
+**Approval record (2026-12-25).** Approved with these changes, all applied: use Claude Code's
+bundled code review instead of a project skill;
+target the most common engines by PC market share; choose a file name casing with the stack;
+ask the owner for example files instead of guessing.
+
+This approval covers the foundation. Items marked Proposed, such as the inferred requirements
+and the quality attribute ranking, stay Proposed until the owner confirms them.
+
+## M1: Research sufficient for decisions
+
+**Objective:** the main risks are understood well enough to choose candidates.
+
+- Every P1 question is Answered, or marked Needs spike with a stated hypothesis.
+- Every P2 question that a Phase 2 decision depends on has a finding.
+- Each of the five high-risk questions has a written assessment with its confidence.
+- Target browsers and reference hardware are agreed with the owner.
+
+## M2: Candidate architecture agreed
+
+**Objective:** one coherent candidate design, with its unproven parts identified.
+
+- ADRs cover the stack, boundaries, rendering, audio, chart compatibility, persistence, and
+  testing.
+- Every unverified assumption in an ADR maps to a planned spike.
+- The file name casing convention is defined together with the stack and written into the
+  project rules.
+- Licensing implications are reviewed and the project license is proposed.
+- The owner has reviewed every ADR and approved the spike plan.
+
+## M3: Key risks tested
+
+**Objective:** the riskiest assumptions are replaced by evidence.
+
+- Every planned spike has a complete report, including negative results.
+- Each affected ADR is accepted, revised, or replaced in light of the results.
+- No known risk without a mitigation would prevent the Phase 4 application.
+
+## M4: Feasibility proven
+
+**Objective:** the whole chain works together in a browser.
+
+- The minimal application demonstrates every capability listed for Phase 4 in the roadmap.
+- Automated smoke tests pass.
+- Frame time and synchronization are measured on reference hardware against agreed
+  thresholds.
+- The owner has playtested it and judged the timing and feel acceptable.
+- A successful build alone satisfies none of these.
+
+## M5: Production foundation ready
+
+**Objective:** features can be added safely and routinely.
+
+- The production structure follows the Accepted ADRs.
+- One documented command runs all checks, and CI runs the same checks.
+- Unit, integration, and browser tests each run at least one meaningful test.
+- Error handling and logging are in place, with a test showing that logs exclude user content.
+- Initial persistence, rendering, and audio subsystems meet their specs.
+
+## M6: Feature complete
+
+**Objective:** a player can go from their own files to a full, scored song.
+
+- Every Confirmed functional requirement is implemented or explicitly deferred by the owner.
+- Each feature's spec is Implemented.
+- The critical path from import to results has automated smoke coverage.
+- Budgets are met on reference hardware, or exceptions are approved.
+
+## M7: Release quality
+
+**Objective:** the game is dependable on real libraries and over long sessions.
+
+- Each target game has evidence-backed entries in all three compatibility columns, with known
+  limitations documented.
+- Long-session and large-library tests meet their thresholds.
+- Structured playtests are complete, and no release-blocking defect is open.
+- License and third-party notices are complete and reviewed.

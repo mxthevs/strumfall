@@ -1,0 +1,37 @@
+# Strumfall
+
+A browser-based rhythm game that plays the charts you already have. Working title.
+
+> **Status: foundation approved, research not started.** There is nothing to play yet, and no
+> technology stack has been chosen. See the [milestones](docs/development/milestones.md) for progress.
+
+## What it aims to be
+
+- **Compatible** with charts made for Clone Hero, YARG, Frets on Fire, FoFiX, and similar
+  games.
+- **Private.** Your files stay in your browser: no backend, accounts, uploads, or telemetry.
+- **Precise and good-looking.** The target is a stable 60 FPS, tight audio sync, and a
+  visually rich presentation in desktop browsers.
+
+These are goals, not claims. None has been demonstrated yet.
+
+## What it will not do
+
+The project does not include or distribute songs, audio, or charts. You bring your own. It
+does not target mobile devices.
+
+## Where to start
+
+| If you want to | Read |
+| --- | --- |
+| Understand the project | [Vision](docs/vision/project-vision.md) and [scope](docs/vision/scope.md) |
+| See the plan | [Roadmap](docs/development/roadmap.md) |
+| See what we need to learn | [Research backlog](docs/research/research-backlog.md) |
+| Find a document | [Documentation map](docs/README.md) |
+| Contribute | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Work here as an AI agent | [AGENTS.md](AGENTS.md) |
+
+## License
+
+No license has been selected yet, so no permission to use, copy, or distribute this work is
+granted for now. See [LICENSE](LICENSE) and the [licensing policy](docs/licensing/policy.md).

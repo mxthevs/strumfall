@@ -1,0 +1,38 @@
+---
+paths:
+  - "src/**"
+  - "prototypes/**"
+  - "docs/architecture/**"
+  - "docs/decisions/**"
+---
+
+# Architecture rules
+
+The boundaries come from `docs/architecture/system-overview.md`. They are conceptual until
+ADRs settle them.
+
+## Boundaries
+
+- Format-specific parsing stays inside a chart format adapter. If gameplay or rendering
+  needs to know the source format, the domain model is missing something: fix that.
+- Gameplay simulation does not depend on rendering, UI, or browser APIs, so that it can be
+  tested without a browser. Rendering reads simulation state and never changes it.
+- Song time comes from the audio side. Do not derive it from accumulated frame deltas.
+- File access and persistence sit behind the library side. Other parts do not touch file
+  handles.
+- No circular dependencies between domains.
+- Production code never imports from `prototypes/`.
+
+## Decisions
+
+- A choice that crosses domain boundaries, is costly to reverse, or constrains other work
+  needs an ADR. The criteria are in `docs/decisions/README.md`.
+- Before changing a boundary, read the ADRs that cover it. If the code should differ from
+  an Accepted ADR, propose a superseding ADR first.
+- Do not present a technology as chosen unless an Accepted ADR says so.
+
+## Abstraction
+
+- Do not build interfaces with a single hypothetical future implementation.
+- In per-frame and audio-scheduling code, avoid allocation and prefer plain data. Justify
+  other optimizations with a profile.
