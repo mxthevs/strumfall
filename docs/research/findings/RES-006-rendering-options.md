@@ -1,0 +1,85 @@
+# RES-006: Rendering options for the note highway
+
+- **Status:** Complete, except for the minimum tested PC
+- **Questions:** RQ-019; partly RQ-018 and RQ-020
+- **Date:** 2026-12-25
+- **Confidence:** High that every option is quick enough on the owner's PC and MacBook Air M1. Low for the
+  minimum tested PC, which was not measured.
+
+## Summary
+
+Performance does not separate the candidates on the owner's PC. Raw WebGL 2, Three.js, and Babylon.js all
+drew a highway with notes, particles, and bloom in **about 1 ms or less**, with 5.6 ms available per frame at
+180 Hz. The choice therefore rests on effort and control: the raw version needed about three to four times
+as much code. **Three.js is the leading candidate**, but the laptop with integrated graphics must be measured
+before anyone commits.
+
+## Research question
+
+Which rendering technology can reach the desired visuals at 60 FPS, and at what cost in complexity? This
+informs NFR-201, NFR-202, and the rendering architecture.
+
+## Scope
+
+One synthetic scene in WebGL 2. WebGPU was not measured. PixiJS was judged from its documentation.
+
+## Findings
+
+From [SPK-006](../../../prototypes/SPK-006-note-highway/README.md):
+
+| | Raw WebGL 2 | Three.js 0.188 | Babylon.js 9.40 |
+| --- | --- | --- | --- |
+| Time per frame, normal load (Edge / Firefox) | 0.4 / 0.5 ms | 0.7 / 0.8 ms | 0.6 / 0.7 ms |
+| Time per frame, ten times the load | 0.6 / 0.8 ms | 0.8 / 1.1 ms | 0.7 / 1.0 ms |
+| Lines of code for the scene | 190 | 50 | 69 |
+| Bloom and tone mapping | Hand-written | Included | Included |
+| Custom shaders | Yes | Yes, the same source | Yes, the same source |
+| License | Not applicable | MIT | Apache-2.0 |
+| Dependencies | None | None | None |
+| Latest release | Not applicable | 2026-12-21 [S1] | 2026-12-14 [S2] |
+| WebGPU renderer | Would be separate work | Included | Included |
+
+- **PixiJS** describes itself as a 2D library and offers 3D through a separate extension [S3]. The highway
+  is a 3D scene, so it has no clear advantage here. It was not tested.
+- **WebGPU** is missing from Firefox on Linux ([RES-001](RES-001-target-browsers.md)), which is one of the
+  browsers on the minimum tested PC. WebGL 2 must work regardless.
+- With the window in front, no option missed a frame on the owner's PC. Windows behind others are slowed down,
+  which caused the stutter in earlier runs.
+- **MacBook Air M1:** all options held 60 FPS in Safari and Chrome, at 2.7 to 7.7 ms per frame of the 16.7 ms
+  available. Both browsers had a few single long gaps, one of them 1.15 seconds.
+
+## Alternatives
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. Raw WebGL 2 | Least overhead, no dependency, full control | Every effect, material, and tool is ours to build and maintain |
+| B. Three.js | Least code; effects included; custom shaders where needed | A dependency whose interface is still versioned below 1.0 |
+| C. Babylon.js | Effects included; slightly quicker here than Three.js | Larger package; more code than Three.js for this scene |
+| D. PixiJS | Strong for 2D interface elements | 3D is an extension |
+
+The differences between A, B, and C are at most 0.35 ms per frame on the owner's PC, and at most 1.5 ms on the MacBook.
+
+## Unanswered questions
+
+- **Can the minimum tested PC hold 60 FPS?** (RQ-018)
+- What causes the single long gaps on the MacBook? Preparing shaders in advance may remove them. (RQ-031)
+- Do long sessions cause garbage collection pauses? (RQ-021)
+- How much of each library reaches the player after bundling? This depends on the build tool. (RQ-026)
+- What should "visually sophisticated" look like? (RQ-022)
+
+## Recommendation
+
+- Take **Three.js on WebGL 2** into Phase 2 as the leading candidate, and Babylon.js as the alternative.
+- Write the highway and effects as our own shaders. The same shader source ran in all three versions, which
+  keeps a later change of renderer affordable.
+- Do not finalize the choice until the scene has run on the minimum tested PC.
+
+This is not a decision. Adopting a library needs an ADR and the owner's approval (gates G1 and G3).
+
+## Sources
+
+| ID | Source | Type | Version or commit | Accessed | Used for |
+| --- | --- | --- | --- | --- | --- |
+| S1 | [three on npm](https://www.npmjs.com/package/three/v/0.188.0) | Primary | 0.188.0 | 2026-12-25 | Release, license, dependencies |
+| S2 | [@babylonjs/core on npm](https://www.npmjs.com/package/@babylonjs/core/v/9.40.0) | Primary | 9.40.0 | 2026-12-25 | Release, license, dependencies |
+| S3 | [PixiJS README](https://github.com/pixijs/pixijs/blob/v8.24.0/README.md) | Primary | 8.24.0 | 2026-12-25 | Scope of PixiJS |
