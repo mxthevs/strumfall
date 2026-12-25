@@ -34,7 +34,7 @@ here only. Node.js 26.15.1 on WSL2.
 ## Test procedure
 
 ```bash
-npm install --ignore-scripts --prefix prototypes/SPK-006-note-highway
+pnpm install
 ```
 
 ```bash

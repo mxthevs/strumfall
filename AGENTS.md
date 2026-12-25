@@ -113,7 +113,12 @@ deviations disclosed, and required approvals recorded.
 
 | Purpose | Command |
 | --- | --- |
+| Install packages, including those of spikes | `pnpm install` |
 | Validate documentation links and structure | `node scripts/check-docs.mjs` |
+
+**Use pnpm for npm packages, never npm, npx, or Yarn** (owner's decision, 2026-12-25). Run package tools with
+`pnpm exec` or `pnpm <script>`. The repository is one pnpm workspace with one lockfile, `pnpm-lock.yaml`. Install scripts
+stay off unless they are approved in `pnpm-workspace.yaml`. This does not select the rest of the stack.
 
 There is no build, lint, or test command yet, because no stack has been selected. Add
 commands here when they exist.

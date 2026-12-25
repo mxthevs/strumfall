@@ -29,10 +29,10 @@ SPK-006 behind. Reusing that scene is deliberate, so that the load is known.
 ## Test procedure
 
 ```bash
-cd prototypes/SPK-010-ui-and-build && npm install --ignore-scripts && npm run build && node run.mjs edge
+pnpm install && cd prototypes/SPK-010-ui-and-build && pnpm build && node run.mjs edge
 ```
 
-Use `firefox` for the other browser. The window takes the focus. `npm run check` checks types, and `UI=preact npm run build`
+Use `firefox` for the other browser. The window takes the focus. `pnpm check` checks types, and `UI=preact pnpm build`
 builds one option alone to weigh it. Filtering keeps 1,355 songs or more of the 5,000. List figures are medians of 5
 runs, and playing lasts 3 seconds after a 1 second warm-up.
 

@@ -26,7 +26,7 @@ unless its status says so.
 node scripts/check-docs.mjs
 ```
 
-It uses only Node.js built-in modules. Using Node.js here is a convenience and does not
+`pnpm check:docs` does the same. The script uses only Node.js built-in modules. Using Node.js here is a convenience and does not
 select a project stack. The script checks local links and heading anchors, that every
 document in `docs/` is reachable from the documentation map, that referenced FR, NFR, and RQ
 IDs exist and are defined once, and that skills and rules have valid frontmatter. It does not

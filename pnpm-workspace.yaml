@@ -1,0 +1,8 @@
+# Spikes are listed so that they share one lockfile. Their packages are not adopted by the project.
+packages:
+  - prototypes/*
+# Refuse to install with a Node version outside "engines"
+engineStrict: true
+# Install scripts run only if approved here
+allowBuilds:
+  babylonjs: false

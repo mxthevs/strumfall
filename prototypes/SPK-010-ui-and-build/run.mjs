@@ -1,4 +1,4 @@
-// Measures the built pages in a Windows browser window, which is brought to the front. Run "npm run build" first.
+// Measures the built pages in a Windows browser window, which is brought to the front. Run "pnpm build" first.
 // Usage: node run.mjs edge|firefox [--seconds N] [--only plain|preact|svelte|react]
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
