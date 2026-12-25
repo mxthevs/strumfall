@@ -153,7 +153,14 @@ export async function openBrowser(name, { headless = false, timeoutMs = 45000, o
     }
     const mine = all.filter((p) => family.has(p.ProcessId));
     const sum = (key) => Math.round(mine.reduce((total, p) => total + p[key], 0) / 1e6);
-    return { processes: mine.length, readMB: sum("Read"), memoryMB: sum("Memory") };
+    // Kind of each process: Firefox names it last in its command line, Chromium in --type and --utility-sub-type
+    const kinds = {};
+    for (const p of mine) {
+      const line = p.CommandLine ?? "";
+      const kind = line.match(/--utility-sub-type=([\w.]+)/)?.[1] ?? line.match(/--type=([\w-]+)/)?.[1] ?? (line.includes("-contentproc") ? line.trim().split(/\s+/).at(-1) : "main");
+      kinds[kind] = Math.round((kinds[kind] ?? 0) + p.Memory / 1e6);
+    }
+    return { kinds, processes: mine.length, readMB: sum("Read"), memoryMB: sum("Memory") };
   }
   // A browser window behind another one draws at only about 87 frames per second on a 180 Hz display (SPK-006),
   // so timing runs must be in front. This takes focus away from whatever the person is using.
@@ -165,5 +172,7 @@ export async function openBrowser(name, { headless = false, timeoutMs = 45000, o
     await sleep(500);
     if (!isInFront()) throw new Error("The window did not come to the front");
   }
-  return { name, profileName, send, context, evaluate, navigate, focus, isInFront, processTotals, close };
+  // Address for other tools that speak the Chrome DevTools Protocol, such as Playwright
+  const cdpAddress = async () => (await (await fetch(`http://127.0.0.1:${relay.address().port}/json/version`)).json()).webSocketDebuggerUrl.replace(/:\d+\//, `:${relay.address().port}/`);
+  return { name, cdpAddress, profileName, send, context, evaluate, navigate, focus, isInFront, processTotals, close };
 }

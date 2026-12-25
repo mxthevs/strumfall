@@ -104,6 +104,29 @@ The same 190 seconds with the worklet, reused pieces, the new clock, and output 
 - **Playback is exact:** over 8 seconds of an audible track, the output of both versions matched the fully decoded
   samples in both browsers, including reused pieces.
 
+### Firefox's memory growth, solved
+
+**The cause was in the spike's own code.** While waiting for the decoder, it opened a new `MessageChannel` each time and never
+closed it. Decoding whole songs without playing them showed this quickly (`run.mjs firefox decode`):
+
+| Way of decoding, Firefox | Memory added after each of 3 songs | 12 seconds later |
+| --- | --- | --- |
+| As before, on the page | 419, 572, 783 MB | 725 MB |
+| As before, in a worker that is then stopped | 385, 675, 1,030 MB | 1,057 MB |
+| Only reading the packets | 267, 304, 270 MB | Back to the start |
+| Decoding with the decoder's own `dequeue` event for waiting | 235, 233, 164 MB | Back to the start |
+
+A first explanation, that decoded data was held too long, was tested and was wrong. The fix also halved the decoding time, from
+6.6 to 3.2 seconds for the song. The samples still match in both browsers.
+
+Playing for 190 seconds with the fix added 125 to 250 MB in Firefox, without a lasting rise, and 99% of clock readings were
+within 0.74 ms. In Edge it added 69 to 105 MB after the first 20 seconds, rising slowly from 40 seconds
+on; the readings that the test itself collects are a possible reason. Edge's clock was never more than 0.51 ms off, and it
+missed 0.15% of frames at 179.5 per second. No audio was late in either browser.
+
+An Edge run was lost because another test used the same debugging port and closed the browser. Only one runner per browser
+can be used at a time.
+
 Other results:
 
 - Both browsers report that WebCodecs can decode Opus, Vorbis, and MP3. Only Opus was decoded this way.
@@ -121,18 +144,15 @@ Problems along the way:
 - The scene is still simple, and no controller was connected.
 - Nothing measured what a player hears or sees.
 - One full-length run per browser and version, with both browsers running at once.
-- Whether Firefox's memory levels off after 190 seconds is unknown.
 
 ## Conclusion
 
 1. **Confirmed:** at most 0.05% of frames were missed.
 2. **Refuted by single readings, met in general:** 99% of readings were within 1 ms after the changes, but one in
    Firefox was 4.43 ms off. The longest run was 190 seconds, not the planned four minutes.
-3. **Confirmed for this song.** Edge added about an eighth of the memory of decoding everything. Firefox peaked at 408 MB,
-   just under half of its 891 MB, and was still rising. No piece was late and the samples matched.
+3. **Confirmed for this song.** Edge added about an eighth of the memory of decoding everything. Firefox added at most
+   250 MB after the fix, against 891 MB. No piece was late and the samples matched.
 
 ## Follow-up work
 
 - Repeat on the minimum tested PC.
-- Find what grows in Firefox. Decoding in a worker is one thing to try.
-- Try pieces with Ogg Vorbis and MP3, which most of the samples use.

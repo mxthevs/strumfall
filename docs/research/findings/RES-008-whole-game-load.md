@@ -1,7 +1,7 @@
 # RES-008: Files, audio, graphics, and input together
 
 - **Status:** Complete for the typical PC
-- **Questions:** RQ-036; partly RQ-013, RQ-015, and RQ-021
+- **Questions:** RQ-036; RQ-013; partly RQ-015 and RQ-021
 - **Date:** 2026-12-25
 - **Confidence:** High for the owner's PC. Low for weaker hardware.
 
@@ -10,8 +10,8 @@
 **The parts work together.** A page read a real eight-track song from disk, played it in sync with a Three.js
 highway drawing its real chart, and checked controllers, at 180 frames per second in both Edge and Firefox.
 Decoding audio **in pieces while playing** is the better approach: it used less memory, was ready four to
-eight times sooner, and produced the same samples. One thing
-needs care: Firefox's memory grows during a song.
+eight times sooner, and produced the same samples. It also works for
+Ogg Vorbis and MP3.
 
 ## Research question
 
@@ -34,7 +34,11 @@ All from [SPK-008](../../../prototypes/SPK-008-whole-game/README.md), and verifi
   device off [S1], and the audio clock jumped by about 7 ms in Edge. A very quiet signal prevented it.
 - **Audio:** no piece was ever late.
 - **Memory:** eight stereo tracks take 648 MB when decoded. Decoding in pieces added about
-  90 MB in Edge. In Firefox it rose from 153 to 408 MB over 190 seconds, even though played pieces were reused.
+  90 MB in Edge. In Firefox it stayed between 125 and 250 MB over 190 seconds. An earlier rise past 400 MB came from
+  a mistake in our own waiting code.
+- **Formats:** most of the owner's samples are Vorbis at 44.1 kHz. Vorbis and MP3 decoded in pieces match the browser's own
+  decoding exactly in both browsers ([SPK-012](../../../prototypes/SPK-012-vorbis-and-mp3/README.md)). MP3 starts 23 ms
+  late in the sample tested, unless a known number of samples is cut off.
 
 ### Browser windows in the background
 
@@ -50,19 +54,20 @@ A player looking at the game normally has it in front. Performance tests must ch
 | Playback approach | Memory for eight tracks | Ready after | Code |
 | --- | --- | --- | --- |
 | A. Decode everything first | 700 to 890 MB | 1.1 to 1.8 s | Very little |
-| B. Decode in pieces while playing | About 90 MB in Edge; up to 408 MB in Firefox | About 0.25 s | About 150 lines, plus a reader for each audio container |
+| B. Decode in pieces while playing | About 90 MB in Edge; up to 250 MB in Firefox | About 0.25 s | About 150 lines, plus a reader for each audio container |
 
 ## Unanswered questions
 
 - Does the minimum tested PC keep up? (RQ-018)
-- What makes Firefox's memory grow while decoding in pieces, and does it level off? (RQ-013)
-- Do pieces work as well with Ogg Vorbis and MP3? (RQ-013)
+- Do MP3 files without a LAME tag need the same correction? More samples are needed.
 - Do long sessions cause garbage collection pauses? None were seen here, but no session was longer than one
   song. (RQ-021)
 
 ## Recommendation
 
 - Take option B into Phase 2, and keep option A as a fallback for formats that cannot be read in pieces.
+- Accept nearly empty audio files as silence. Edge refuses to decode one that is in the samples.
+- Run the audio at the song's own sample rate, so that nothing has to be converted. No sample song mixes rates.
 - Play the pieces in an audio worklet with reused memory. It is exact and never fell behind.
 - Make the song clock follow sudden jumps of the audio clock at once, and correct small errors slowly.
 - Never send complete silence for long while a song is running, for example in a quiet passage.

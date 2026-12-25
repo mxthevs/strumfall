@@ -8,6 +8,7 @@
 import { create } from "/three.mjs";
 import { readChart, readMidi } from "/read.mjs";
 import { createSongClock } from "/clock.mjs";
+import { decodeOnly } from "/decode.mjs";
 import { openSng, openStream } from "/song.mjs";
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const round = (value, digits = 2) => +value.toFixed(digits);
@@ -252,6 +253,14 @@ window.verifyPlayback = async (seconds, mode) => {
   }
   await audio.close();
   return { expected: seconds * 48000, compared, worstDifference: worst, loudest: round(loudest, 3), reused };
+};
+window.decode = async (way) => {
+  const file = document.getElementById("file").files[0];
+  if (!way.includes("worker")) return decodeOnly(file, way);
+  const worker = new Worker("/decode.worker.mjs", { type: "module" });
+  const answer = await new Promise((done, fail) => { worker.onmessage = ({ data }) => done(data); worker.onerror = fail; worker.postMessage({ file, way }); });
+  if (way.includes("stop")) worker.terminate();
+  return answer;
 };
 window.ready = true;
 </script>

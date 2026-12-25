@@ -1,5 +1,5 @@
 // Plays a multitrack .sng song silently with everything running, and prints measurements without song details.
-// Usage: node run.mjs edge|firefox worklet|pieces|whole|verify|playback [--mode worklet|pieces] [--tracks N] [--seconds N] [--background]
+// Usage: node run.mjs edge|firefox worklet|pieces|whole|verify|playback|decode [--mode worklet|pieces] [--tracks N] [--seconds N] [--background]
 //   --fresh allocates every audio piece instead of reusing played ones. --trace <file> saves the raw clock readings.
 //   --background leaves focus with whatever the person is using. Frame rates are then not valid, but clocks are.
 import { closeSync, openSync, readFileSync, readSync, readdirSync, writeFileSync } from "node:fs";
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { openBrowser, toWindows } from "../shared/windows-browser.mjs";
 
-const { values, positionals: [name, mode] } = parseArgs({ allowPositionals: true, options: { tracks: { type: "string", default: "8" }, seconds: { type: "string", default: "20" }, background: { type: "boolean" }, fresh: { type: "boolean" }, mode: { type: "string", default: "worklet" }, silent: { type: "boolean" }, trace: { type: "string" } } });
+const { values, positionals: [name, mode] } = parseArgs({ allowPositionals: true, options: { tracks: { type: "string", default: "8" }, seconds: { type: "string", default: "20" }, background: { type: "boolean" }, fresh: { type: "boolean" }, mode: { type: "string", default: "worklet" }, silent: { type: "boolean" }, songs: { type: "string", default: "3" }, trace: { type: "string" } } });
 const seconds = Number(values.seconds);
 const root = fileURLToPath(new URL("../../local-content", import.meta.url));
 function countTracks(path) {
@@ -24,7 +24,7 @@ const path = readdirSync(root, { recursive: true }).filter((file) => file.endsWi
 if (!path) throw new Error(`No .sng sample has ${values.tracks} Opus tracks`);
 
 const spikes = fileURLToPath(new URL("..", import.meta.url));
-const served = { "/three.mjs": "SPK-006-note-highway/three.mjs", "/scene.mjs": "SPK-006-note-highway/scene.mjs", "/read.mjs": "SPK-007-chart-model/read.mjs", "/song.mjs": "SPK-008-whole-game/song.mjs", "/clock.mjs": "SPK-008-whole-game/clock.mjs", "/player.worklet.mjs": "SPK-008-whole-game/player.worklet.mjs" };
+const served = { "/three.mjs": "SPK-006-note-highway/three.mjs", "/scene.mjs": "SPK-006-note-highway/scene.mjs", "/read.mjs": "SPK-007-chart-model/read.mjs", "/song.mjs": "SPK-008-whole-game/song.mjs", "/decode.mjs": "SPK-008-whole-game/decode.mjs", "/decode.worker.mjs": "SPK-008-whole-game/decode.worker.mjs", "/clock.mjs": "SPK-008-whole-game/clock.mjs", "/player.worklet.mjs": "SPK-008-whole-game/player.worklet.mjs" };
 const web = createServer((request, response) => {
   if (request.url === "/") { response.setHeader("content-type", "text/html"); response.end(readFileSync(new URL("index.html", import.meta.url))); return; }
   const file = served[request.url] ?? (/^\/node_modules\/three\/[\w./-]+\.js$/.test(request.url) && !request.url.includes("..") ? `SPK-006-note-highway${request.url}` : null);
@@ -46,7 +46,16 @@ try {
     await browser.send("input.setFiles", { context: browser.context, element: { sharedId: result.sharedId }, files });
   }
   if (mode === "verify") console.log(name, JSON.stringify(await browser.evaluate(`verify(${seconds})`)));
-  else if (mode === "playback") console.log(name, JSON.stringify(await browser.evaluate(`verifyPlayback(${seconds}, "${values.mode}")`, { gesture: true })));
+  else if (mode === "decode") { // --mode page or worker, plus -reuse, -stop, -drop, -copy, or -read
+    const before = browser.processTotals().memoryMB;
+    const kindsBefore = browser.processTotals().kinds;
+    const songs = Number(values.songs);
+    const added = [];
+    for (let i = 0; i < songs; i += 1) { const answer = await browser.evaluate(`decode("${values.mode}")`); added.push(browser.processTotals().memoryMB - before); if (!i) console.log(name, values.mode, JSON.stringify(answer)); }
+    await new Promise((done) => setTimeout(done, 12000));
+    console.log(name, values.mode, "memory MB added after each full song:", added.join(" "), "| 12 seconds later:", browser.processTotals().memoryMB - before);
+    console.log(name, values.mode, "MB by process kind, before:", JSON.stringify(kindsBefore), "after:", JSON.stringify(browser.processTotals().kinds));
+  } else if (mode === "playback") console.log(name, JSON.stringify(await browser.evaluate(`verifyPlayback(${seconds}, "${values.mode}")`, { gesture: true })));
   else {
     const before = browser.processTotals();
     console.log(name, JSON.stringify(await browser.evaluate(`load("${mode}", ${Boolean(values.silent)})`, { gesture: true })));

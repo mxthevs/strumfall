@@ -30,7 +30,7 @@ export async function openSng(file) {
 }
 
 // Yields Opus packets from an Ogg file, reading 64 KB at a time. The first one yielded is the OpusHead header.
-async function* opusPackets(entry) {
+export async function* opusPackets(entry) {
   let buffer = new Uint8Array(0);
   let from = 0;
   let partial = [];
@@ -81,10 +81,13 @@ export async function openStream(entry) {
   let held = 0;
   let failure = null;
   let ended = false;
-  const decoder = new AudioDecoder({ output: (data) => { ready.push(data); held += data.numberOfFrames; }, error: (error) => { failure = error; } });
+  const decoder = new AudioDecoder({ output: (data) => { ready.push(data); held += data.numberOfFrames; wake?.(); }, error: (error) => { failure = error; wake?.(); } });
+  decoder.addEventListener("dequeue", () => wake?.());
   decoder.configure({ codec: "opus", sampleRate: rate, numberOfChannels: channels });
   let packetTime = 0;
-  const pause = () => new Promise((done) => { const { port1, port2 } = new MessageChannel(); port1.onmessage = done; port2.postMessage(0); });
+  // Waits for the decoder. Never use a new MessageChannel per wait: unclosed ones made Firefox's memory grow all song long
+  let wake = null;
+  const pause = () => new Promise((done) => { wake = done; });
   return {
     channels,
     // Returns one array of samples per channel. spare: arrays from a finished piece, filled again instead of allocating
