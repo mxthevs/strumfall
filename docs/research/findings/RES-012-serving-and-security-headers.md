@@ -1,7 +1,7 @@
 # RES-012: Serving the game and enforcing privacy
 
 - **Status:** Complete
-- **Questions:** RQ-034
+- **Questions:** RQ-034, RQ-042
 - **Date:** 2026-12-25
 - **Confidence:** High for the headers in Edge and Firefox. Medium for hosting limits, which come from documentation and can
   change. Safari was not tested.
@@ -46,6 +46,19 @@ Hosts, from their documentation:
 A service worker can add the isolation headers on GitHub Pages from the second load on. Whether it can also add the content
 policy was not tested. A `<meta>` tag can carry most of that policy.
 
+### Installing the game as an app
+
+From documentation; not tested here.
+
+| Browser | Installing | What it adds |
+| --- | --- | --- |
+| Chrome, Edge | Yes, with a manifest that has a name, icons, and a display mode [S6], [S7] | **Folder permission lasts** once granted [S8]; can open `.sng` files from the file manager [S7] |
+| Safari 17 and later | Yes, any site, with Add to Dock [S6] | Its own window. Storage is separate from Safari [S9], so the library must be added again there |
+| Firefox | Not with a manifest [S6], [S7] | Nothing; the game works in a tab |
+
+**It makes sense as an extra, not as a requirement.** It costs a manifest and icons. Playing offline needs a service worker, but that is
+required anyway (NFR-307). The main gain is for Chrome and Edge players, who no longer have to confirm their music folder.
+
 ## Alternatives
 
 | Option | For | Against |
@@ -62,9 +75,11 @@ policy was not tested. A `<meta>` tag can carry most of that policy.
 ## Recommendation
 
 - Take option A into Phase 2.
-- Start with this policy, and loosen it only for a documented need: `default-src 'none'; script-src 'self'; worker-src 'self';
+- Start with this policy, and loosen it only for a documented need: `default-src 'none'; manifest-src 'self'; script-src 'self'; worker-src 'self';
   style-src 'self'; img-src 'self' blob:; media-src blob:; connect-src 'self'; form-action 'none'; base-uri 'none';
   frame-ancestors 'none'`.
+- Offer installation where the browser supports it (FR-026), and never require it. `manifest-src` is in the policy for this; that part
+  was not in the tested policy.
 - Test in every build that nothing reaches another server.
 
 Choosing a host needs the owner's approval, because it publishes the project.
@@ -78,3 +93,7 @@ Choosing a host needs the owner's approval, because it publishes the project.
 | S3 | [Netlify: custom headers](https://docs.netlify.com/manage/routing/headers/) | Primary | As served on the access date | 2026-12-25 | Header support |
 | S4 | [GitHub community discussion 13309](https://github.com/orgs/community/discussions/13309) | Secondary | Opened 2022-03-23, unanswered | 2026-12-25 | No header support |
 | S5 | [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) | Primary | As served on the access date | 2026-12-25 | Limits |
+| S6 | [MDN: Making PWAs installable](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable) | Secondary | As served on the access date | 2026-12-25 | Browser support |
+| S7 | [MDN browser compatibility data](https://github.com/mdn/browser-compat-data) | Secondary | 8.1.14 | 2026-12-25 | Manifest and file handler support |
+| S8 | [Chrome: persistent permissions](https://developer.chrome.com/blog/persistent-permissions-for-the-file-system-access-api) | Primary | As served on the access date | 2026-12-25 | Folder permission for installed apps |
+| S9 | [Apple: Safari web apps on Mac](https://support.apple.com/en-us/104996) | Primary | As served on the access date | 2026-12-25 | Separate storage |

@@ -47,6 +47,14 @@ It takes about 2 seconds.
 - The share of each `.sng` file needed for metadata, index, and chart is 0.07%, 0.5%, 1.4%, 4.8%, and
   12.9%.
 
+`duplicates.mjs` compares the 136 song folders that have a `song.ini`:
+
+| Compared by | Groups | Songs |
+| --- | --- | --- |
+| Identical chart file | 0 | 0 |
+| Artist and title, exact or ignoring case, accents, and punctuation | 5 | 14 |
+| Also ignoring brackets and a leading "The" | 6 | 17 |
+
 ## Limitations
 
 - The samples show what exists, not how common it is. They come from few sources.

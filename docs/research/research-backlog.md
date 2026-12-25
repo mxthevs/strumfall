@@ -34,8 +34,10 @@ RQ-012, which sets the target browsers. Many other answers depend on them.
 | RQ-005 | What does FoFiX add to or change from Frets on Fire? | P2 | Answered: [RES-002](findings/RES-002-frets-on-fire-songs.md) |
 | RQ-006 | Where do formats and games disagree on meaning: HOPO thresholds, sustain cutoffs, star power, chords, open and tap notes, timing windows? | P1 | Answered for five-fret: [RES-007](findings/RES-007-chart-model.md) |
 | RQ-007 | Can one domain model represent all target formats without losing meaning? | P1 | Answered for five-fret: [RES-007](findings/RES-007-chart-model.md) |
-| RQ-008 | In which file types do Guitar Hero and Rock Band charts reach users, and which can we support legally and practically? Include packaged song containers. | P2 | Answered; the scope is for the owner to confirm: [RES-003](findings/RES-003-chart-formats.md) |
+| RQ-008 | In which file types do Guitar Hero and Rock Band charts reach users, and which can we support legally and practically? Include packaged song containers. | P2 | Answered; scope set by the owner: [RES-003](findings/RES-003-chart-formats.md#how-guitar-hero-and-rock-band-songs-reach-players) |
 | RQ-038 | Which instruments should the game support, and what happens to charts for the others? | P2 | Answered by the owner: [scope](../vision/scope.md#later) |
+| RQ-040 | What must the adapters handle to cover each accepted format completely, and what do our samples lack? | P2 | Answered: [RES-013](findings/RES-013-format-coverage-and-matching.md) |
+| RQ-041 | How can the library reliably recognize duplicates and several charts of one song? | P2 | Answered, on a small sample: [RES-013](findings/RES-013-format-coverage-and-matching.md) |
 
 **Note on RQ-004.** The project brief lists a "Frets on Fire .txt format". The game's code has no
 such note format: its charts are MIDI files, and `script.txt` holds only timed text and pictures.
@@ -75,7 +77,8 @@ PC market share, and approved the browsers and versions the finding recommends.
 | RQ-019 | How do Three.js, Babylon.js, PixiJS, raw WebGL, and WebGPU-based options compare on shaders, post-processing, particles, performance, maturity, extensibility, and complexity? | P1 | Answered: [RES-006](findings/RES-006-rendering-options.md) |
 | RQ-020 | How available is WebGPU on our target browsers and platforms, and what are its practical limits? | P2 | Answered: [RES-006](findings/RES-006-rendering-options.md) |
 | RQ-021 | What causes noticeable garbage collection pauses in this kind of application, and how can we avoid them? | P2 | Answered: [RES-008](findings/RES-008-whole-game-load.md) |
-| RQ-022 | What visual reference should define "sophisticated", so that rendering options can be judged against it? | P2 | In progress; waiting for the owner's references |
+| RQ-022 | What visual reference should define "sophisticated", so that rendering options can be judged against it? | P2 | Answered by the owner: [visual direction](../vision/visual-direction.md) |
+| RQ-043 | Which HUD and menu layouts work best, judged with prototypes? | P2 | Open; planned in the [visual direction](../vision/visual-direction.md#choosing-with-prototypes) |
 
 ## Application architecture
 
@@ -87,6 +90,7 @@ PC market share, and approved the browsers and versions the finding recommends.
 | RQ-026 | Which language, UI framework (if any), and build tooling fit the requirements? Include TypeScript. | P2 | Answered; the choice belongs to Phase 2: [RES-010](findings/RES-010-application-stack.md) |
 | RQ-027 | Which test tools support our strategy, including real-browser tests? | P2 | Answered, except for Firefox smoke tests: [RES-010](findings/RES-010-application-stack.md) |
 | RQ-034 | How should the application be served, and do any needed APIs require specific security headers? | P3 | Answered: [RES-012](findings/RES-012-serving-and-security-headers.md) |
+| RQ-042 | Does it make sense to let players install the game as an app? | P3 | Answered: [RES-012](findings/RES-012-serving-and-security-headers.md#installing-the-game-as-an-app) |
 
 ## Existing projects and licensing
 
