@@ -60,7 +60,7 @@ PC market share, and approved the browsers and versions the finding recommends.
 
 | ID | Question | Priority | Status |
 | --- | --- | --- | --- |
-| RQ-013 | Which audio formats appear in target libraries, which can browsers decode, and what does decoding cost in time and memory? | P2 | In progress; Ogg Vorbis and MP3 in pieces, and Firefox's memory growth, remain: [RES-008](findings/RES-008-whole-game-load.md) |
+| RQ-013 | Which audio formats appear in target libraries, which can browsers decode, and what does decoding cost in time and memory? | P2 | Answered: [RES-008](findings/RES-008-whole-game-load.md) |
 | RQ-014 | How should playback be scheduled, and how does the audio clock relate to the animation clock? | P1 | Answered: [RES-005](findings/RES-005-audio-and-input-timing.md) |
 | RQ-015 | How accurately can we synchronize and measure audio against visuals, including drift over long sessions? | P1 | In progress; what the player perceives remains: [RES-008](findings/RES-008-whole-game-load.md) |
 | RQ-016 | What input latency and timestamp precision do keyboard and gamepad APIs provide? | P1 | Answered: [RES-005](findings/RES-005-audio-and-input-timing.md) |
@@ -85,7 +85,7 @@ PC market share, and approved the browsers and versions the finding recommends.
 | RQ-024 | Which work can run in workers, and at what cost for data transfer? | P2 | Answered: [RES-009](findings/RES-009-storage-and-workers.md) |
 | RQ-025 | How can application UI and real-time rendering share a page without hurting frame times? | P2 | Answered for the typical PC: [RES-010](findings/RES-010-application-stack.md) |
 | RQ-026 | Which language, UI framework (if any), and build tooling fit the requirements? Include TypeScript. | P2 | Answered; the choice belongs to Phase 2: [RES-010](findings/RES-010-application-stack.md) |
-| RQ-027 | Which test tools support our strategy, including real-browser tests? | P2 | In progress; candidates not tried yet: [RES-010](findings/RES-010-application-stack.md) |
+| RQ-027 | Which test tools support our strategy, including real-browser tests? | P2 | Answered, except for Firefox smoke tests: [RES-010](findings/RES-010-application-stack.md) |
 | RQ-034 | How should the application be served, and do any needed APIs require specific security headers? | P3 | In progress; isolation headers sharpen timers: [RES-005](findings/RES-005-audio-and-input-timing.md) |
 
 ## Existing projects and licensing
@@ -94,15 +94,15 @@ PC market share, and approved the browsers and versions the finding recommends.
 | --- | --- | --- | --- |
 | RQ-028 | What licenses cover YARG, FoFiX, Frets on Fire, and relevant Clone Hero ecosystem projects, including bundled assets, and what obligations would reuse in a browser application create? Initial notes: [policy](../licensing/policy.md#reference-projects). | P2 | Answered: [RES-011](findings/RES-011-reference-projects-and-licensing.md) |
 | RQ-029 | How are those projects organized, and which parts are useful as compatibility references or reusable components? | P2 | Answered: [RES-011](findings/RES-011-reference-projects-and-licensing.md) |
-| RQ-030 | Which project license should we choose, and are there trademark, naming, or other legal obstacles? | P2 | In progress; the name needs a check: [RES-011](findings/RES-011-reference-projects-and-licensing.md) |
+| RQ-030 | Which project license should we choose, and are there trademark, naming, or other legal obstacles? | P2 | In progress; the name needs a check: [RES-011](findings/RES-011-reference-projects-and-licensing.md#the-name) |
 
 ## Performance and testing
 
 | ID | Question | Priority | Status |
 | --- | --- | --- | --- |
-| RQ-031 | How can we measure frame time and profile reliably, including in automation? | P2 | Open |
-| RQ-032 | How can we catch graphics regressions without fragile tests? | P3 | Open |
-| RQ-033 | How can we catch performance regressions when CI hardware varies? | P3 | Open |
+| RQ-031 | How can we measure frame time and profile reliably, including in automation? | P2 | Answered: [RES-010](findings/RES-010-application-stack.md) |
+| RQ-032 | How can we catch graphics regressions without fragile tests? | P3 | Answered: [RES-010](findings/RES-010-application-stack.md) |
+| RQ-033 | How can we catch performance regressions when CI hardware varies? | P3 | Answered; count work, not time: [RES-010](findings/RES-010-application-stack.md) |
 | RQ-035 | What reference hardware, displays, and library sizes should targets be based on? Needs owner input. | P1 | Answered: [reference environment](../testing/performance-budgets.md#reference-environment) |
 | RQ-036 | Do file access, audio, rendering, and input work together under realistic load? Needs a spike or Phase 4 evidence. | P1 | Answered for the typical PC: [RES-008](findings/RES-008-whole-game-load.md) |
 | RQ-037 | How can agents and automated tests drive real browsers on the owner's PC from WSL2, and is a Chromium-based browser needed there? See [available browsers](../testing/strategy.md#available-browsers). | P1 | Answered: [SPK-001](../../prototypes/SPK-001-windows-browser-access/README.md) |

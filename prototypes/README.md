@@ -9,9 +9,10 @@ or earlier if a research question needs a small experiment.
 - Write the hypothesis and success criteria before the code.
 - Keep spikes isolated. They do not import from each other or from `src/`, and `src/` never
   imports from here. The exceptions are `shared/`, which controls the Windows browsers for all
-  spikes, SPK-008, whose purpose is to combine earlier ones, and SPK-010, which measures beside the
-  highway from SPK-006.
-- Spike-only dependencies stay in the spike's directory. The licensing rules still apply.
+  spikes, SPK-008, whose purpose is to combine earlier ones, and SPK-010 and SPK-011, which
+  need the highway from SPK-006.
+- Spike-only dependencies are listed in the spike's own `package.json` and installed with `pnpm install`. The licensing
+  rules still apply.
 - Use synthetic content only. A survey of owner samples may read `local-content/` under the
   [sample rules](../docs/research/sources.md#owner-provided-samples).
 - Code is disposable. Reusing it in production needs an explicit owner decision and the normal
@@ -66,3 +67,5 @@ New questions, ADR updates, and whether to keep the code.
 | [SPK-008](SPK-008-whole-game/README.md) | Files, audio, graphics, and input together | RQ-036, RQ-013, RQ-015 | Confirmed on the typical PC |
 | [SPK-009](SPK-009-storage-and-workers/README.md) | Library index storage and workers | RQ-023, RQ-024 | Confirmed |
 | [SPK-010](SPK-010-ui-and-build/README.md) | Interface frameworks beside the highway | RQ-025, RQ-026 | Confirmed on the typical PC |
+| [SPK-011](SPK-011-test-tools/README.md) | Test tools | RQ-027, RQ-031 to RQ-033 | Vitest and Playwright work; frame time is unreliable on busy or weak computers |
+| [SPK-012](SPK-012-vorbis-and-mp3/README.md) | Ogg Vorbis and MP3 in pieces | RQ-013 | Confirmed |
