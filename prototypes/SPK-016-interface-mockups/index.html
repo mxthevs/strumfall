@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Strumfall interface mockups</title>
+<meta name="claude:search" content="Side-by-side still mockups for a guitar rhythm game: three gameplay displays, three main menus, and three song lists, drawn over a dark stage. Switch the note style, the moment in the song, and color vision filters, and open any mockup full screen.">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#0a1312;color:#f4ead2}
+body{font:16px/1.5 Bahnschrift,'Avenir Next','Segoe UI',system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1440px;margin:auto;padding-inline:max(16px,2.5vw)}
+header{padding-top:22px}
+h1{font:400 clamp(32px,4vw,46px)/1.05 Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;margin:0 0 6px}
+p{margin:0;max-width:75ch}
+nav,.set{display:flex;flex-wrap:wrap;gap:8px}
+nav{margin:18px 0 12px}
+button{font:inherit;color:inherit;background:#17302c;border:2px solid transparent;border-radius:6px;min-height:44px;padding:6px 16px;cursor:pointer}
+button:hover{background:#21443e}
+button:focus-visible{outline:3px solid #63ecff;outline-offset:2px}
+button[aria-pressed=true]{background:#ffe7b8;color:#1d1206}
+.controls{display:flex;flex-wrap:wrap;gap:10px 28px;margin-bottom:14px}
+.controls div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.controls button{min-height:44px;padding:4px 12px}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.picks button{padding:0 0 8px;overflow:hidden;text-align:left;background:#12211f}
+.picks button[aria-pressed=true]{background:#ffe7b8}
+.picks span{display:block;padding:8px 12px 0}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:#000}
+#stage{position:relative}
+#stage:fullscreen{display:grid;place-items:center;background:#000}
+#stage:fullscreen canvas{width:min(100vw,177.78vh)}
+.about{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px 36px;padding:18px 0 48px}
+h2{font:400 26px/1.1 Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;margin:0}
+.about div{border-top:2px solid #35534d;padding-top:8px}
+@media(max-width:600px){.picks{gap:6px}.picks span{font-size:14px;padding-inline:6px}}
+</style>
+</head>
+<body>
+<header><h1>Strumfall interface mockups</h1><p>Still drawings of the same moment in each option. Songs and scores are made up. Pick an option to see it large.</p>
+<nav id="groups" aria-label="Screen"></nav></header>
+<main>
+<div class="controls"><div id="styles" role="group" aria-label="Note style"></div><div id="states" role="group" aria-label="Moment"></div><div id="visions" role="group" aria-label="Color vision"></div></div>
+<div class="picks" id="picks"></div>
+<div id="stage"><canvas id="big" role="img"></canvas></div>
+<div class="about"><h2 id="name"></h2><div id="idea"></div><div id="good"></div><div id="bad"></div><button id="full">Full screen</button></div>
+</main>
+<!-- Color vision simulation matrices from Machado, Oliveira, and Fernandes (2009), full severity -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<filter id="protan" color-interpolation-filters="linearRGB"><feColorMatrix values=".152286 1.052583 -.204868 0 0 .114503 .786281 .099216 0 0 -.003882 -.048116 1.051998 0 0 0 0 0 1 0"/></filter>
+<filter id="deutan" color-interpolation-filters="linearRGB"><feColorMatrix values=".367322 .860646 -.227968 0 0 .280085 .672501 .047413 0 0 -.01182 .04294 .968881 0 0 0 0 0 1 0"/></filter>
+<filter id="tritan" color-interpolation-filters="linearRGB"><feColorMatrix values="1.255528 -.076749 -.178779 0 0 -.078411 .930809 .147602 0 0 .004733 .691367 .3039 0 0 0 0 0 1 0"/></filter>
+</svg>
+<script src="draw.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const NOTES_ON = {
+    hud: { A: ["Amplifier gear stands on both sides of the neck. It is the closest to what you liked in Guitar Hero 3.", "Strong character. The needle and the valves are easy to recognize.", "The eyes travel farthest from the notes, and it covers part of the stage."],
+      B: ["Everything sits on the neck or at its base: crowd on the left edge, star power on the right, multiplier below.", "Shortest eye movement, and it leaves the stage free.", "Less personality. It is close to how newer games do it."],
+      C: ["The concert is the display: spotlights are star power, the crowd's hands and light are the rock meter, and the screens show score and multiplier.", "The most original, and the player sees the show react.", "Least precise to read, and probably the most work to draw and run."] },
+    main: { A: ["Huge slanted words over moving stage lights, in the spirit of Clone Hero's older menus.", "Fast to read, and simple to build and theme.", "The most conventional of the three."],
+      B: ["You are behind the stage: the choices are stenciled on flight cases, beside the gear.", "A real place, with a strong mood.", "Needs the most artwork, and new entries need new cases."],
+      C: ["The choices arrive on the highway, and the one at the front is selected.", "Menu and game feel like one thing.", "Far entries are small, so long lists are harder to scan."] },
+    songs: { A: ["The same big type, with the chosen song enlarged and its details beside it.", "Works for thousands of songs.", "Long titles need shortening."],
+      B: ["The song list is the band's setlist, taped to the stage floor. The chosen song is highlighted.", "The most memorable. It shows what a setlist is.", "Handwriting is slower to read, and a paper page must scroll or turn for large libraries."],
+      C: ["Songs come down the neck and stop at the front.", "Natural with a guitar in hand.", "Shows few songs at once, because songs already passed disappear."] },
+  };
+  const view = { group: "hud", id: "A", style: "round", state: "normal", vision: "none" };
+  try { Object.assign(view, JSON.parse(localStorage.getItem("mockup-view") ?? "{}")); } catch { /* The page works without saved choices */ }
+  const paint = (canvas, option) => {
+    const width = Math.max(1, Math.round(canvas.clientWidth * devicePixelRatio)); canvas.width = width; canvas.height = Math.round(width * 9 / 16);
+    const c = canvas.getContext("2d"); c.setTransform(width / 1280, 0, 0, width / 1280, 0, 0); option.draw(c, STATES[view.state], view.style);
+    canvas.style.filter = view.vision === "none" ? "" : `url(#${view.vision})`;
+  };
+  const choices = (id, key, list) => { $(id).replaceChildren(...list.map(([value, label]) => { const b = document.createElement("button"); b.id = `${key}-${value}`; b.textContent = label; b.setAttribute("aria-pressed", view[key] === value); b.onclick = () => { view[key] = value; show(); }; return b; })); };
+  function show() {
+    try { localStorage.setItem("mockup-view", JSON.stringify(view)); } catch { /* Same */ }
+    const focused = document.activeElement?.id;
+    choices("groups", "group", [["hud", "Playing"], ["main", "Main menu"], ["songs", "Song list"]]);
+    choices("styles", "style", [["round", "Round notes"], ["block", "Rectangular notes"]]);
+    choices("states", "state", [["normal", "Going well"], ["star", "Star power on"], ["danger", "About to fail"]]);
+    choices("visions", "vision", [["none", "Full color"], ["protan", "Protanopia"], ["deutan", "Deuteranopia"], ["tritan", "Tritanopia"]]);
+    $("styles").hidden = $("states").hidden = view.group !== "hud"; $("styles").style.display = $("states").style.display = view.group === "hud" ? "" : "none";
+    $("picks").replaceChildren(...OPTIONS[view.group].map((option) => {
+      const b = document.createElement("button"), canvas = document.createElement("canvas"), label = document.createElement("span");
+      b.id = `pick-${option.id}`; b.setAttribute("aria-pressed", option.id === view.id); label.textContent = `${option.id}: ${option.name}`; b.append(canvas, label); b.onclick = () => { view.id = option.id; show(); }; return b;
+    }));
+    const option = OPTIONS[view.group].find(({ id }) => id === view.id);
+    [...$("picks").querySelectorAll("canvas")].forEach((canvas, i) => paint(canvas, OPTIONS[view.group][i])); paint($("big"), option);
+    const [idea, good, bad] = NOTES_ON[view.group][view.id];
+    $("name").textContent = `${option.id}: ${option.name}`; $("idea").textContent = idea; $("good").textContent = `For: ${good}`; $("bad").textContent = `Against: ${bad}`; $("big").setAttribute("aria-label", `${option.name}. ${idea}`);
+    if (focused) $(focused)?.focus({ preventScroll: true });
+  }
+  $("full").onclick = () => $("stage").requestFullscreen?.().catch(() => { $("full").textContent = "Full screen is not available here"; });
+  document.addEventListener("fullscreenchange", show);
+  let waiting; const resized = new ResizeObserver(() => { clearTimeout(waiting); waiting = setTimeout(show, 120); }); resized.observe(document.body);
+  show();
+}
+</script>
+</body>
+</html>

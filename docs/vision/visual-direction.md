@@ -26,7 +26,8 @@ The owner supplied five screenshots. They show other games, so they are describe
 
 The owner requires mockups and prototypes before any interface is settled:
 
-1. **Mockups:** at least three still options for the gameplay display and three for the menus, shown side by side with the same content.
+1. **Mockups:** at least three still options for the gameplay display and three for the menus, shown side by side with the same content. **Ready since
+   2026-12-25:** [SPK-016](../../prototypes/SPK-016-interface-mockups/README.md).
 2. **Moving prototypes:** the best two of each, with moving notes, because a layout that looks good still may be hard to read in motion.
 3. **Decision:** the owner picks one of each, or a mix. The choice and its reasons are recorded here.
 
