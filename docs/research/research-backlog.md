@@ -64,8 +64,8 @@ PC market share, and approved the browsers and versions the finding recommends.
 | RQ-014 | How should playback be scheduled, and how does the audio clock relate to the animation clock? | P1 | Answered: [RES-005](findings/RES-005-audio-and-input-timing.md) |
 | RQ-015 | How accurately can we synchronize and measure audio against visuals, including drift over long sessions? | P1 | In progress; what the player perceives remains: [RES-008](findings/RES-008-whole-game-load.md) |
 | RQ-016 | What input latency and timestamp precision do keyboard and gamepad APIs provide? | P1 | Answered: [RES-005](findings/RES-005-audio-and-input-timing.md) |
-| RQ-017 | How reliable is reported output latency, how should calibration work, and how do we recover from interruptions such as tab switches and device changes? | P1 | In progress: [RES-005](findings/RES-005-audio-and-input-timing.md) |
-| RQ-039 | How can XInput guitars, which Chromium on Windows does not expose, be used there, and do Linux and macOS have the same gap? | P1 | In progress; WebHID works in Edge, Linux and macOS unknown: [RES-005](findings/RES-005-audio-and-input-timing.md#guitars-in-chromium) |
+| RQ-017 | How reliable is reported output latency, how should calibration work, and how do we recover from interruptions such as tab switches and device changes? | P1 | In progress; hiding and calibration are covered, unplugging a device and real latency remain: [RES-005](findings/RES-005-audio-and-input-timing.md) |
+| RQ-039 | How can XInput guitars, which Chromium on Windows does not expose, be used there, and do Linux and macOS have the same gap? | P1 | In progress; WebHID works in Edge, Linux should work, the MacBook needs a test: [RES-005](findings/RES-005-audio-and-input-timing.md#guitars-in-chromium) |
 
 ## Rendering
 
@@ -86,7 +86,7 @@ PC market share, and approved the browsers and versions the finding recommends.
 | RQ-025 | How can application UI and real-time rendering share a page without hurting frame times? | P2 | Answered for the typical PC: [RES-010](findings/RES-010-application-stack.md) |
 | RQ-026 | Which language, UI framework (if any), and build tooling fit the requirements? Include TypeScript. | P2 | Answered; the choice belongs to Phase 2: [RES-010](findings/RES-010-application-stack.md) |
 | RQ-027 | Which test tools support our strategy, including real-browser tests? | P2 | Answered, except for Firefox smoke tests: [RES-010](findings/RES-010-application-stack.md) |
-| RQ-034 | How should the application be served, and do any needed APIs require specific security headers? | P3 | In progress; isolation headers sharpen timers: [RES-005](findings/RES-005-audio-and-input-timing.md) |
+| RQ-034 | How should the application be served, and do any needed APIs require specific security headers? | P3 | Answered: [RES-012](findings/RES-012-serving-and-security-headers.md) |
 
 ## Existing projects and licensing
 

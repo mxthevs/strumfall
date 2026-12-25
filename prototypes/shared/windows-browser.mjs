@@ -172,7 +172,9 @@ export async function openBrowser(name, { headless = false, timeoutMs = 45000, o
     await sleep(500);
     if (!isInFront()) throw new Error("The window did not come to the front");
   }
+  const minimize = () => powershell(`${findWindow} [void][Win]::ShowWindow($w, 6)`);
+  const restore = () => powershell(`${findWindow} [void][Win]::ShowWindow($w, 9)`);
   // Address for other tools that speak the Chrome DevTools Protocol, such as Playwright
   const cdpAddress = async () => (await (await fetch(`http://127.0.0.1:${relay.address().port}/json/version`)).json()).webSocketDebuggerUrl.replace(/:\d+\//, `:${relay.address().port}/`);
-  return { name, cdpAddress, profileName, send, context, evaluate, navigate, focus, isInFront, processTotals, close };
+  return { name, cdpAddress, profileName, send, context, evaluate, navigate, focus, isInFront, minimize, restore, processTotals, close };
 }

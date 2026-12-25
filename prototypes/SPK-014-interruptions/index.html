@@ -1,0 +1,65 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Strumfall interruption spike</title>
+<script type="module">
+const round = (value) => +value.toFixed(1);
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+let context, log, events, frames, lastFrame, ticker, pauseWhenHidden;
+const ticks = new Worker(URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 50)"], { type: "text/javascript" })));
+let workerTimes = [];
+ticks.onmessage = () => workerTimes.push(performance.now());
+document.addEventListener("visibilitychange", () => {
+  events?.push([document.hidden ? "hidden" : "visible", round(performance.now()), round(context.currentTime * 1000)]);
+  if (!pauseWhenHidden) return;
+  if (document.hidden) context.suspend().then(() => events.push(["suspended", round(performance.now()), round(context.currentTime * 1000)]));
+  else context.resume().then(() => events.push(["resumed", round(performance.now()), round(context.currentTime * 1000)]));
+});
+for (const name of ["blur", "focus"]) addEventListener(name, () => events?.push([name, round(performance.now())]));
+(function frame() { lastFrame = performance.now(); frames?.push(lastFrame); requestAnimationFrame(frame); })();
+
+window.begin = async (pause) => {
+  pauseWhenHidden = pause;
+  context = new AudioContext();
+  const source = context.createOscillator();
+  const quiet = context.createGain();
+  quiet.gain.value = 0.00002; // Inaudible, but not silent, so the browser keeps the device running
+  source.connect(quiet).connect(context.destination);
+  source.start();
+  await context.resume();
+  context.onstatechange = () => events.push([`state ${context.state}`, round(performance.now())]);
+  await wait(700);
+  log = []; events = []; frames = []; workerTimes = [];
+  ticker = setInterval(() => log.push([performance.now(), context.currentTime * 1000]), 50);
+};
+const longest = (times) => { let most = 0; for (let i = 1; i < times.length; i += 1) most = Math.max(most, times[i] - times[i - 1]); return round(most); };
+window.end = async () => {
+  clearInterval(ticker);
+  const [first, last] = [log[0], log.at(-1)];
+  const report = { realMs: round(last[0] - first[0]), audioMs: round(last[1] - first[1]), longestGapMs: { frames: longest(frames), pageTimer: longest(log.map(([time]) => time)), workerTimer: longest(workerTimes) }, events: events.map(([name, time, audio]) => [name, round(time - first[0]), audio === undefined ? undefined : round(audio - first[1])]) };
+  await context.close();
+  return report;
+};
+window.changeOutput = async () => {
+  context = new AudioContext();
+  if (!context.setSinkId) return { supported: false };
+  events = [];
+  const source = context.createOscillator();
+  const quiet = context.createGain();
+  quiet.gain.value = 0.00002;
+  source.connect(quiet).connect(context.destination);
+  source.start();
+  await context.resume();
+  await wait(1000);
+  const steps = [];
+  for (const sink of [{ type: "none" }, ""]) {
+    const before = [performance.now(), context.currentTime * 1000];
+    await context.setSinkId(sink);
+    const took = performance.now() - before[0];
+    await wait(1000);
+    const after = [performance.now(), context.currentTime * 1000];
+    steps.push({ to: sink === "" ? "default output" : "no output", tookMs: round(took), clockLostMs: round(after[0] - before[0] - (after[1] - before[1])), state: context.state, latencyMs: round(context.outputLatency * 1000) });
+  }
+  await context.close();
+  return { supported: true, steps };
+};
+</script>

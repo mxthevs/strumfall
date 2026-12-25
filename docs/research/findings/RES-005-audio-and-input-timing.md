@@ -1,7 +1,7 @@
 # RES-005: Audio synchronization and input timing
 
 - **Status:** Complete
-- **Questions:** RQ-014; partly RQ-013, RQ-015, RQ-016, RQ-017, and RQ-034
+- **Questions:** RQ-014; partly RQ-013, RQ-015, RQ-016, RQ-017, RQ-034, and RQ-039
 - **Date:** 2026-12-25
 - **Confidence:** High for the browser's internal clocks and scheduling, on one PC. Low for the delay a
   player actually hears, which has not been measured.
@@ -53,6 +53,19 @@ From [SPK-005](../../../prototypes/SPK-005-audio-timing/README.md):
 - Pausing the audio context stops its clock, and resuming took about 20 ms (Verified).
 - The specification adds an "interrupted" state for when the system takes over audio [S1]. Chrome, Edge,
   and Safari have it; Firefox does not [S2].
+- **Hiding the window does not stop the song** (Verified, [SPK-014](../../../prototypes/SPK-014-interruptions/README.md)). The
+  audio clock keeps running while drawing stops, so the game must pause itself. Pausing on `visibilitychange` kept the
+  position exactly, and audio ran again about 40 ms after returning.
+- Moving a running song to another output cost Edge at most 9 ms of clock time. Firefox cannot do this from a page. A device
+  that is really unplugged was not tested.
+
+### Calibration
+
+- `outputLatency` is only an estimate, and the display and the controller add delays that no browser reports.
+- Clone Hero has two values. The audio offset shifts notes against the sound, and the video offset shifts the hit window. Its
+  tool averages the player's strums to sounds and pictures, and its guide warns against trusting the reported hardware
+  latency as it is [S11].
+- Its guide suggests 0 to 5 ms for monitors and 30 to 100 ms or more for televisions [S11]. We have not measured either.
 
 ### Input
 
@@ -91,6 +104,12 @@ Ways around it:
 | Change the firmware mode to a keyboard or plain controller | Reconfigure the guitar, which affects other games; not tested |
 | Present it as a virtual gamepad, for example through Steam | Run another program; not tested |
 
+**Linux should not have this gap** (from source, not tested). The kernel's Xbox controller driver names the guitar's
+exact USB ID, 1209:2882, as "Ardwiino Controller" [S12], and Chromium accepts any input device that Linux marks as a joystick [S13].
+
+**macOS is uncertain.** Chromium reads Xbox-type devices through Apple's controller framework and only accepts full gamepads
+[S14]. Whether macOS recognizes the guitar at all needs a test with the guitar on the MacBook.
+
 WebHID exists only in Chromium, and Firefox does not need it here. Each guitar model may send its data in its own
 layout, so the player must be able to assign controls. Because this affects guitars, the genre's main controller, in the most common browsers,
 it matters for FR-020.
@@ -113,7 +132,8 @@ it matters for FR-020.
 ## Unanswered questions
 
 - How far is reported latency from what the player hears and sees? (RQ-015, RQ-017)
-- Do Linux and macOS also hide XInput guitars, and how quick is WebHID? (RQ-039)
+- Does the guitar work on the MacBook and on the minimum tested PC, and how quick is WebHID? (RQ-039)
+- What happens when headphones are unplugged during a song? (RQ-017)
 
 ## Recommendation
 
@@ -121,14 +141,18 @@ As input for Phase 2:
 
 1. Make the audio clock the authority, and draw notes from a smoothed version of it.
 2. Judge input by its own time, not by the frame in which it is processed.
-3. Start from `outputLatency`, and let the player calibrate on top (supports FR-019).
+3. Start from `outputLatency`, and let the player calibrate on top (supports FR-019). Keep two values: one for audio, found by
+   playing along with sound only, and one for display and input, found by playing along with pictures only. Use the median
+   and show the spread, so that one bad strum does not spoil the result and an unreliable attempt is visible.
 4. Check controllers more often than once per frame, and never assume a standard layout means a gamepad:
    Firefox reports the guitar with the same name and layout as the PS3 controller. Let the player assign
    controls (supports FR-023).
 5. Prefer option B. Real multitrack songs were measured in [RES-008](RES-008-whole-game-load.md).
 6. Read guitars through WebHID in Chromium when the Gamepad API does not show them, and tell the player to
    wait a few seconds for the guitar to appear in the list.
-7. Serve the game with isolation headers if nothing else prevents it, because they sharpen timing.
+7. Serve the game with isolation headers, because they sharpen timing. Nothing we need prevents it
+   ([RES-012](RES-012-serving-and-security-headers.md)).
+8. Pause when the page is hidden, and return through a pause menu with a short countdown.
 
 ## Sources
 
@@ -144,3 +168,7 @@ As input for Phase 2:
 | S8 | [Chromium, `raw_input_data_fetcher_win.cc`](https://chromium.googlesource.com/chromium/src/+/b7e58405c91b6dd58c98eea6dedf4d654906b719/device/gamepad/raw_input_data_fetcher_win.cc) | Primary | `b7e5840` | 2026-12-25 | Fallback backend |
 | S9 | [Microsoft: XInput controller subtypes](https://learn.microsoft.com/en-us/windows/win32/xinput/xinput-and-controller-subtypes) | Primary | As served on the access date | 2026-12-25 | Guitar types |
 | S10 | [Chromium, `gameinput_data_fetcher.cc`](https://chromium.googlesource.com/chromium/src/+/b7e58405c91b6dd58c98eea6dedf4d654906b719/device/gamepad/gameinput_data_fetcher.cc) | Primary | `b7e5840` | 2026-12-25 | Newer backend |
+| S11 | [Clone Hero Wiki: calibrating audio and video](https://wiki.clonehero.net/books/guides-and-tutorials/page/calibrating-audio-and-video) | Secondary | Revision 3 | 2026-12-25 | Calibration in practice |
+| S12 | [Linux, `xpad.c`](https://github.com/torvalds/linux/blob/v6.18/drivers/input/joystick/xpad.c) | Primary | v6.18 | 2026-12-25 | Guitar on Linux |
+| S13 | [Chromium, `udev_gamepad_linux.cc`](https://chromium.googlesource.com/chromium/src/+/b7e58405c91b6dd58c98eea6dedf4d654906b719/device/gamepad/udev_gamepad_linux.cc) | Primary | `b7e5840` | 2026-12-25 | Linux backend |
+| S14 | [Chromium, `game_controller_data_fetcher_mac.mm`](https://chromium.googlesource.com/chromium/src/+/b7e58405c91b6dd58c98eea6dedf4d654906b719/device/gamepad/game_controller_data_fetcher_mac.mm) | Primary | `b7e5840` | 2026-12-25 | macOS backend |
