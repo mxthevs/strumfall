@@ -94,7 +94,7 @@ PC market share, and approved the browsers and versions the finding recommends.
 | --- | --- | --- | --- |
 | RQ-028 | What licenses cover YARG, FoFiX, Frets on Fire, and relevant Clone Hero ecosystem projects, including bundled assets, and what obligations would reuse in a browser application create? Initial notes: [policy](../licensing/policy.md#reference-projects). | P2 | Answered: [RES-011](findings/RES-011-reference-projects-and-licensing.md) |
 | RQ-029 | How are those projects organized, and which parts are useful as compatibility references or reusable components? | P2 | Answered: [RES-011](findings/RES-011-reference-projects-and-licensing.md) |
-| RQ-030 | Which project license should we choose, and are there trademark, naming, or other legal obstacles? | P2 | In progress; the name needs a check: [RES-011](findings/RES-011-reference-projects-and-licensing.md#the-name) |
+| RQ-030 | Which project license should we choose, and are there trademark, naming, or other legal obstacles? | P2 | In progress; the name is Strumfall, and the license is chosen in Phase 2: [RES-011](findings/RES-011-reference-projects-and-licensing.md#the-name) |
 
 ## Performance and testing
 

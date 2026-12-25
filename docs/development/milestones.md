@@ -28,6 +28,9 @@ bundled code review instead of a project skill;
 target the most common engines by PC market share; choose a file name casing with the stack;
 ask the owner for example files instead of guessing.
 
+**Working title (2026-12-25).** The owner chose Strumfall
+([RES-011](../research/findings/RES-011-reference-projects-and-licensing.md#the-name)).
+
 This approval covers the foundation. Items marked Proposed, such as the inferred requirements
 and the quality attribute ranking, stay Proposed until the owner confirms them.
 

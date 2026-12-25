@@ -8,8 +8,8 @@ document contradicts this one, this one wins; fix the other document.
 A browser-based rhythm game in the Guitar Hero / Rock Band genre that plays charts the
 user already has, including charts made for Clone Hero, YARG, Frets on Fire, and FoFiX.
 
-The working title is **Strumfall**. Write it that way in prose and in the UI,
-`strumfall` in package names and code, and `Strumfall` in PascalCase identifiers.
+The working title is **Strumfall**. Write it that way in prose and in the UI, `strumfall` in
+package names and code, and `Strumfall` in PascalCase identifiers.
 
 Current phase and progress: [milestones](docs/development/milestones.md).
 Documentation map: [docs/README.md](docs/README.md).
