@@ -1,7 +1,7 @@
 # RES-002: Frets on Fire song format
 
 - **Status:** Complete
-- **Questions:** RQ-004
+- **Questions:** RQ-004, RQ-005
 - **Date:** 2026-12-25
 - **Confidence:** High for what the game's own code reads, at the commit examined. Medium for
   songs in circulation, based on 22 sample songs.
@@ -22,7 +22,7 @@ FR-103 and the number of format adapters.
 
 The loader, note map, and writer in `src/Song.py`, a search of every Python file for `.txt`
 names, and the file names in the bundled song folders. FoFiX was checked only for the same
-question; its extensions belong to RQ-005.
+question; its extensions are summarized below.
 
 ## Findings
 
@@ -65,7 +65,23 @@ notes explicitly, which matters for RQ-006.
 ### FoFiX
 
 Its `ScriptReader` accepts the same two event types, and its loader also reads notes from MIDI.
-It recognizes many more named parts, including bass, drums, keys, and vocals [S2].
+It recognizes many more named parts, including bass, drums, keys, and vocals [S2]. For string instruments it adds little to the
+files themselves:
+
+| Addition | Meaning |
+| --- | --- |
+| Note 116, and note 103 | Star power; 103 can also be a solo ([RES-007](RES-007-chart-model.md)) |
+| Note 124 | Free section, such as a big ending |
+| `song.ini` keys such as `hopofreq`, `eighthnote_hopo`, `frets`, `early_hit_window_size` | Adjust hammer-ons and the timing window for one song |
+| `unlock_*` and similar keys | Career progress; we can ignore them |
+
+It can work out hammer-ons in several ways, chosen by the player. That is a setting of the game, not part of the file.
+
+### `delay` in `song.ini`
+
+**Milliseconds, and a positive value makes the notes come later** than the audio. FoFiX subtracts it from the audio position [S2],
+YARG does the same [S3], and the Clone Hero wiki describes the same direction [S4]. In the owner's samples, 86 of the 89 songs that have
+the key set it to 0 and 3 use a positive value.
 
 ### Samples
 
@@ -79,11 +95,12 @@ Not applicable.
 
 ## Unanswered questions
 
-- What unit and sign does `delay` use? (RQ-006)
+- None.
 
 ## Recommendation
 
-Replace "Frets on Fire text charts" with "Frets on Fire MIDI charts" in the Phase 3 parsing spike.
+Replace "Frets on Fire text charts" with "Frets on Fire MIDI charts" in the Phase 3 parsing spike, and apply `delay` to every
+song that has it.
 
 ## Sources
 
@@ -91,3 +108,5 @@ Replace "Frets on Fire text charts" with "Frets on Fire MIDI charts" in the Phas
 | --- | --- | --- | --- | --- | --- |
 | S1 | [Frets on Fire, `src/Song.py`](https://github.com/skyostil/fretsonfire/blob/83bc0709bde4af29ca5313312a7d64fad4e29c62/src/Song.py) | Primary | `83bc070` | 2026-12-25 | All behavior described |
 | S2 | [FoFiX, `song.py`](https://github.com/fofix/fofix/blob/f7e4e403b3324dab45983371d47656c01b6495ce/fofix/game/song/song.py) | Primary | `f7e4e40` | 2026-12-25 | Script events, parts |
+| S3 | [YARG.Core, `SongEntry.IniBase.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Song/Entries/Ini/SongEntry.IniBase.cs) | Primary | `6450892` | 2026-12-25 | Direction of `delay` |
+| S4 | [Clone Hero Wiki: song.ini guide](https://wiki.clonehero.net/books/guides-and-tutorials/page/songini-guide) | Secondary | As served on the access date | 2026-12-25 | Direction of `delay` |

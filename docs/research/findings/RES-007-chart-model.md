@@ -1,7 +1,7 @@
 # RES-007: One chart model, and where games disagree
 
 - **Status:** Complete for five-fret guitar and bass
-- **Questions:** RQ-006, RQ-007; partly RQ-005
+- **Questions:** RQ-006, RQ-007
 - **Date:** 2026-12-25
 - **Confidence:** High for agreement with YARG. Medium for Clone Hero, known only from community
   documentation. Medium for Frets on Fire and FoFiX, whose code was read but not run.

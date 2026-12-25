@@ -1,7 +1,7 @@
 # RES-003: Chart formats: `.chart`, MIDI, and `.sng`
 
 - **Status:** Complete
-- **Questions:** RQ-001, RQ-002; partly RQ-003, RQ-006, RQ-008, and RQ-013
+- **Questions:** RQ-001, RQ-002, RQ-003, RQ-008; partly RQ-006 and RQ-013
 - **Date:** 2026-12-25
 - **Confidence:** High for structure, where documentation, YARG's code, and the owner's samples
   agree. Medium for Clone Hero's behavior, which is known here only from community documentation.
@@ -107,7 +107,25 @@ What this means for the importer:
   **UltraStar**, a karaoke format [S8]. It may explain the `.txt` chart in the project brief.
 - YARG's own song packages were not examined. The owner left them out because the
   [official setlist](https://github.com/YARC-Official/Official-Setlist-Public) says they are for use
-  in YARG only. Whether we may support that format is part of RQ-008 and RQ-030.
+  in YARG only.
+
+### How Guitar Hero and Rock Band songs reach players
+
+YARG shows the range of packages in use, because it reads all of these:
+
+| Package | Holds | Notes |
+| --- | --- | --- |
+| Folder with `song.ini` | MIDI or `.chart`, separate audio files | Every Guitar Hero 1 song in the samples is in this form |
+| `.sng` | The same, in one file | Published specification |
+| `.yargsong` | YARG's own package | YARG only, by its makers' wish |
+| Xbox 360 packages, marked `CON`, `LIVE`, or `PIRS` [S9] | Rock Band songs: a `songs.dta` list, MIDI, and `.mogg` audio | Often encrypted audio |
+| PlayStation 3 song folders [S10] | The same content for that console | Often an encrypted MIDI file |
+
+YARG refuses encrypted audio and encrypted MIDI files [S10], [S11] instead of unlocking them. Its other additions concern
+lyrics, venues, drums, and extra `song.ini` keys, which string parts do not need.
+
+**Recommendation for scope:** support folders and `.sng` first. They cover every sample, and need no console-specific code. Leave
+console packages for later, and never unlock encrypted files: that raises legal questions beyond this research.
 
 ## Alternatives
 
@@ -124,7 +142,7 @@ Not applicable. How to model the result is RQ-007.
 - Build two note adapters, `.chart` and MIDI, plus a `.sng` reader that feeds either one.
 - Resolve strum, HOPO, tap, and sustain rules inside the adapter, so gameplay never needs to know the
   source format.
-- Leave YARG packages out until their licensing is reviewed.
+- Leave YARG packages and console packages out. Adding either is a later scope decision for the owner.
 
 ## Sources
 
@@ -141,3 +159,6 @@ YARG's code is primary for YARG only. It was read to learn behavior, and no code
 | S6 | [Chart formats: `song.ini` tags](https://github.com/TheNathannator/GuitarGame_ChartFormats/blob/3d3640574821e1f7f0ec4be70627893aa88fdff6/docs/Chart-File-Formats/song-ini/Standard-Tags.md) | Secondary | `3d36405` | 2026-12-25 | Overrides |
 | S7 | [SngFileFormat](https://github.com/mdsitton/SngFileFormat/blob/668379942a3790c1b47ddf56b71eb3a7ada449c2/README.md) | Primary | `6683799` | 2026-12-25 | Container |
 | S8 | [YARG.Core, `SongEntry.IniBase.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Song/Entries/Ini/SongEntry.IniBase.cs) | Primary for YARG | `6450892` | 2026-12-25 | File priority, defaults |
+| S9 | [YARG.Core, `CONFile.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/IO/ConHandler/CONFile.cs) | Primary | `6450892` | 2026-12-25 | Xbox 360 packages |
+| S10 | [YARG.Core, `SongEntry.UnpackedRBPKG.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Song/Entries/RBCON/SongEntry.UnpackedRBPKG.cs) | Primary | `6450892` | 2026-12-25 | PlayStation 3 folders, encrypted MIDI |
+| S11 | [YARG.Core, `SongEntry.RBCON.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Song/Entries/RBCON/SongEntry.RBCON.cs) | Primary | `6450892` | 2026-12-25 | Encrypted audio |
