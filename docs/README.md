@@ -26,6 +26,7 @@ Agent and contributor instructions live in [AGENTS.md](../AGENTS.md).
 | Document | Canonical for |
 | --- | --- |
 | [research-backlog.md](research/research-backlog.md) | Open research questions and priorities |
+| [risk-assessment.md](research/risk-assessment.md) | What Phase 1 says about the five main risks, and what is left |
 | [sources.md](research/sources.md) | Source policy and the shared source register |
 | [findings/](research/findings/README.md) | How findings are written, and their index |
 | [decisions/](decisions/README.md) | ADR process and index |

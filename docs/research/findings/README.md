@@ -16,13 +16,13 @@ One file per investigation, named `RES-NNN-short-slug.md`, created from the
 | ID | Title | Questions | Confidence | Status |
 | --- | --- | --- | --- | --- |
 | [RES-001](RES-001-target-browsers.md) | Target browsers and their capabilities | RQ-012 | High; medium for market share | Complete |
-| [RES-002](RES-002-frets-on-fire-songs.md) | Frets on Fire song format | RQ-004 | High for the game's code | Complete |
-| [RES-003](RES-003-chart-formats.md) | Chart formats: `.chart`, MIDI, and `.sng` | RQ-001, RQ-002 | High for structure; medium for Clone Hero | Complete |
+| [RES-002](RES-002-frets-on-fire-songs.md) | Frets on Fire song format | RQ-004, RQ-005 | High for the game's code | Complete |
+| [RES-003](RES-003-chart-formats.md) | Chart formats: `.chart`, MIDI, and `.sng` | RQ-001 to RQ-003, RQ-008 | High for structure; medium for Clone Hero | Complete |
 | [RES-004](RES-004-library-access.md) | Importing and remembering a music library | RQ-009 to RQ-011 | High for lazy reading; medium for lasting permission | Complete |
 | [RES-005](RES-005-audio-and-input-timing.md) | Audio synchronization and input timing | RQ-014, RQ-016 | High for browser clocks; low for perceived delay | Complete |
-| [RES-006](RES-006-rendering-options.md) | Rendering options for the note highway | RQ-019 | High on the owner's PC; low for weaker ones | Complete, except for the minimum tested PC |
+| [RES-006](RES-006-rendering-options.md) | Rendering options for the note highway | RQ-019, RQ-020 | High on the owner's PC; low for weaker ones | Complete, except for the minimum tested PC |
 | [RES-007](RES-007-chart-model.md) | One chart model, and where games disagree | RQ-006, RQ-007 | High for YARG; medium for other games | Complete for five-fret |
-| [RES-008](RES-008-whole-game-load.md) | Files, audio, graphics, and input together | RQ-036 | High on the owner's PC; low for weaker ones | Complete for the typical PC |
+| [RES-008](RES-008-whole-game-load.md) | Files, audio, graphics, and input together | RQ-013, RQ-021, RQ-036 | High on the owner's PC; low for weaker ones | Complete for the typical PC |
 | [RES-009](RES-009-storage-and-workers.md) | Storing the library index and using workers | RQ-023, RQ-024 | High for Edge and Firefox; medium for Safari | Complete |
 | [RES-010](RES-010-application-stack.md) | Language, interface, build, and test tools | RQ-025 to RQ-027 | High for frame rate; medium for test tools | Complete |
 | [RES-011](RES-011-reference-projects-and-licensing.md) | Reference projects, licensing, and the name | RQ-028 to RQ-030 | High for licenses; medium for the name | Complete |

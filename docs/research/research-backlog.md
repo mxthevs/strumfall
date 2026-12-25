@@ -29,12 +29,12 @@ RQ-012, which sets the target browsers. Many other answers depend on them.
 | --- | --- | --- | --- |
 | RQ-001 | How is the Clone Hero `.chart` format structured: sections, timing, BPM and time signature changes, notes, sustains, special events, and metadata? | P1 | Answered: [RES-003](findings/RES-003-chart-formats.md) |
 | RQ-002 | How do MIDI-based charts encode instruments, difficulties, notes, star power, sections, and forced or special notes? | P1 | Answered: [RES-003](findings/RES-003-chart-formats.md) |
-| RQ-003 | What does YARG accept, and which behaviors or extensions are specific to it? | P2 | In progress: [RES-003](findings/RES-003-chart-formats.md) |
+| RQ-003 | What does YARG accept, and which behaviors or extensions are specific to it? | P2 | Answered: [RES-003](findings/RES-003-chart-formats.md) |
 | RQ-004 | What does a Frets on Fire song consist of, and does a `.txt` *note chart* format exist? See the note below. | P1 | Answered: [RES-002](findings/RES-002-frets-on-fire-songs.md) |
-| RQ-005 | What does FoFiX add to or change from Frets on Fire? | P2 | In progress: [RES-007](findings/RES-007-chart-model.md) |
+| RQ-005 | What does FoFiX add to or change from Frets on Fire? | P2 | Answered: [RES-002](findings/RES-002-frets-on-fire-songs.md) |
 | RQ-006 | Where do formats and games disagree on meaning: HOPO thresholds, sustain cutoffs, star power, chords, open and tap notes, timing windows? | P1 | Answered for five-fret: [RES-007](findings/RES-007-chart-model.md) |
 | RQ-007 | Can one domain model represent all target formats without losing meaning? | P1 | Answered for five-fret: [RES-007](findings/RES-007-chart-model.md) |
-| RQ-008 | In which file types do Guitar Hero and Rock Band charts reach users, and which can we support legally and practically? Include packaged song containers. | P2 | In progress: [RES-003](findings/RES-003-chart-formats.md) |
+| RQ-008 | In which file types do Guitar Hero and Rock Band charts reach users, and which can we support legally and practically? Include packaged song containers. | P2 | Answered; the scope is for the owner to confirm: [RES-003](findings/RES-003-chart-formats.md) |
 | RQ-038 | Which instruments should the game support, and what happens to charts for the others? | P2 | Answered by the owner: [scope](../vision/scope.md#later) |
 
 **Note on RQ-004.** The project brief lists a "Frets on Fire .txt format". The game's code has no
@@ -62,9 +62,9 @@ PC market share, and approved the browsers and versions the finding recommends.
 | --- | --- | --- | --- |
 | RQ-013 | Which audio formats appear in target libraries, which can browsers decode, and what does decoding cost in time and memory? | P2 | Answered: [RES-008](findings/RES-008-whole-game-load.md) |
 | RQ-014 | How should playback be scheduled, and how does the audio clock relate to the animation clock? | P1 | Answered: [RES-005](findings/RES-005-audio-and-input-timing.md) |
-| RQ-015 | How accurately can we synchronize and measure audio against visuals, including drift over long sessions? | P1 | In progress; what the player perceives remains: [RES-008](findings/RES-008-whole-game-load.md) |
+| RQ-015 | How accurately can we synchronize and measure audio against visuals, including drift over long sessions? | P1 | Needs spike, for what the player perceives: [hypothesis](risk-assessment.md#hypotheses-for-later-spikes). Clocks: [RES-008](findings/RES-008-whole-game-load.md) |
 | RQ-016 | What input latency and timestamp precision do keyboard and gamepad APIs provide? | P1 | Answered: [RES-005](findings/RES-005-audio-and-input-timing.md) |
-| RQ-017 | How reliable is reported output latency, how should calibration work, and how do we recover from interruptions such as tab switches and device changes? | P1 | In progress; hiding and calibration are covered, unplugging a device and real latency remain: [RES-005](findings/RES-005-audio-and-input-timing.md) |
+| RQ-017 | How reliable is reported output latency, how should calibration work, and how do we recover from interruptions such as tab switches and device changes? | P1 | Needs spike, for unplugged devices and real latency: [hypothesis](risk-assessment.md#hypotheses-for-later-spikes). The rest: [RES-005](findings/RES-005-audio-and-input-timing.md) |
 | RQ-039 | How can XInput guitars, which Chromium on Windows does not expose, be used there, and do Linux and macOS have the same gap? | P1 | In progress; WebHID works in Edge, Linux should work, the MacBook needs a test: [RES-005](findings/RES-005-audio-and-input-timing.md#guitars-in-chromium) |
 
 ## Rendering
@@ -75,7 +75,7 @@ PC market share, and approved the browsers and versions the finding recommends.
 | RQ-019 | How do Three.js, Babylon.js, PixiJS, raw WebGL, and WebGPU-based options compare on shaders, post-processing, particles, performance, maturity, extensibility, and complexity? | P1 | Answered: [RES-006](findings/RES-006-rendering-options.md) |
 | RQ-020 | How available is WebGPU on our target browsers and platforms, and what are its practical limits? | P2 | Answered: [RES-006](findings/RES-006-rendering-options.md) |
 | RQ-021 | What causes noticeable garbage collection pauses in this kind of application, and how can we avoid them? | P2 | Answered: [RES-008](findings/RES-008-whole-game-load.md) |
-| RQ-022 | What visual reference should define "sophisticated", so that rendering options can be judged against it? | P2 | Open |
+| RQ-022 | What visual reference should define "sophisticated", so that rendering options can be judged against it? | P2 | In progress; waiting for the owner's references |
 
 ## Application architecture
 
