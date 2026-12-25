@@ -53,4 +53,22 @@ what is known to be wrong or unverified.
 - `main` holds approved work. Use a short-lived branch for each change.
 - Write commit subjects in the imperative mood, in English. Mention the relevant ID when
   there is one, for example `Add tempo map conversion (SPEC-003)`.
-- Agents commit or push only when the owner asks.
+
+### Commits
+
+Agreed with the owner on 2026-12-25.
+
+- **One topic per commit.** Keep together what must be read together: a finding with its spikes and the documents it
+  changes, a decision with its ADR, or behavior with its tests. Unrelated fixes get their own commit.
+- **Commit when a topic is finished** and the relevant checks pass. Do not let finished topics pile up. If a check
+  was skipped or fails, say so in the message.
+- **Subject:** what changed, as described above. **Body:** why, and anything a reader would not expect. Leave it
+  out if the subject says enough.
+- **Shared files** such as the backlog and indexes go with the topic that changed them. If several topics are
+  mixed in one file, commit it last, on its own.
+- **Before committing,** read the staged changes. They must hold no user content, personal data, secrets, or
+  unapproved third-party code.
+- **Agents commit finished topics on work branches without asking.** Pushing, merging into `main`, and rewriting
+  commits that were pushed or merged need the owner's request.
+- **Merging:** a branch is merged after the owner approves the work, and keeps its separate commits. A phase
+  branch is merged when the owner approves the phase (G8).

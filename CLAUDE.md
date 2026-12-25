@@ -41,4 +41,6 @@ that name, because it would replace the bundled one.
   approval request. Do not continue past the gate.
 - Update affected documentation in the same change, then run
   `node scripts/check-docs.mjs`.
-- Do not commit, push, or publish unless the owner asks.
+- Commit finished topics on work branches, following the
+  [commit rules](docs/development/workflow.md#commits). Do not push, merge into `main`, or publish unless the owner
+  asks.
