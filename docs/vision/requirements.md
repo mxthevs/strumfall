@@ -35,10 +35,10 @@ Delivery order is in the [roadmap](../development/roadmap.md).
 | FR-022 | Search, sort, and filter the setlist | Confirmed 2026-12-25 |
 | FR-023 | Remap input controls | Confirmed 2026-12-25 |
 | FR-024 | Play string instrument parts first: lead, rhythm, co-op, and bass guitar, on five frets. Other instruments come later | Confirmed 2026-12-25 |
-| FR-025 | Offer an "Optional Strumming" setting for keyboard and controller, so notes can be hit with the fret alone | Confirmed 2026-12-25 |
-| FR-026 | Let the player install the game as an app where the browser allows it. [Assessment](../research/findings/RES-012-serving-and-security-headers.md#installing-the-game-as-an-app) | Proposed |
-| FR-027 | Navigate the menus with the connected guitar or controller | Proposed |
-| FR-028 | End the song when the rock meter runs out, with a setting to turn failing off | Proposed |
+| FR-025 | Offer an "Optional Strumming" setting for keyboard and controller, so notes can be hit with the fret alone. It is on by default for those devices; strumming still works | Confirmed 2026-12-25 |
+| FR-026 | Let the player install the game as an app where the browser allows it. [Assessment](../research/findings/RES-012-serving-and-security-headers.md#installing-the-game-as-an-app) | Confirmed 2026-12-25 |
+| FR-027 | Navigate the menus with the connected guitar or controller | Confirmed 2026-12-25 |
+| FR-028 | End the song when the rock meter runs out, as if the crowd booed the player off the stage. A no-fail setting turns this off | Confirmed 2026-12-25 |
 
 ## Compatibility requirements
 
@@ -83,6 +83,7 @@ Metrics and thresholds are in [performance-budgets.md](../testing/performance-bu
 | NFR-305 | Keep user content out of logs and error reports | Confirmed |
 | NFR-306 | Let the user remove all locally stored data from within the application | Confirmed 2026-12-25 |
 | NFR-307 | Work offline once loaded | Confirmed 2026-12-25 |
+| NFR-308 | Never delete, move, or change the player's own files. Hiding or removing a song only affects the game's own data | Confirmed 2026-12-25 |
 
 ## Usability requirements
 

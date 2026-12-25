@@ -5,7 +5,7 @@ each other. The owner needs to confirm the order.
 
 | Rank | Attribute | What it means here | Requirements |
 | --- | --- | --- | --- |
-| 1 | Privacy | User content never leaves the browser; not negotiable | NFR-301 to NFR-305 |
+| 1 | Privacy | User content never leaves the browser; not negotiable | NFR-301 to NFR-308 |
 | 2 | Timing accuracy | Audio, visuals, and judgment agree throughout a song | NFR-203, NFR-204 |
 | 3 | Performance consistency | Steady frame times matter more than a high average | NFR-201, NFR-202 |
 | 4 | Compatibility | Charts play as their authors intended | FR-101 to FR-108 |

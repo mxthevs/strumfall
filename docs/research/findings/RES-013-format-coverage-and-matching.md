@@ -94,6 +94,8 @@ quick scan that uses its saved list [S4]. The owner's recollection was right: pl
 | **A. Hide extra copies from the setlist** | Nothing is lost; works with read-only access | The files still use disk space |
 | B. Delete the extra files | Frees space | Needs write access to the player's music; a mistake cannot be undone |
 
+The owner chose option A on 2026-12-25 (NFR-308).
+
 ## Unanswered questions
 
 - Do the grouping rules hold in larger libraries, with live versions and covers? Test them when a larger library is available.
