@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Strumfall WebGPU spike</title>
+<style>html, body { margin: 0; background: #000 } canvas { width: 100vw; height: 56.25vw; display: block }</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/webgpu": "/three/build/three.webgpu.js", "three/tsl": "/three/build/three.tsl.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+const round = (value) => +value.toFixed(2);
+const at = (values, part) => round([...values].sort((a, b) => a - b)[Math.floor(part * (values.length - 1))]);
+const problems = [];
+for (const kind of ["warn", "error"]) { const old = console[kind]; console[kind] = (...words) => { problems.push(words.join(" ").slice(0, 160)); old(...words); }; }
+
+window.probe = async () => {
+  if (!navigator.gpu) return { available: false };
+  const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
+  if (!adapter) return { available: true, adapter: null };
+  const { vendor, architecture } = adapter.info;
+  return { available: true, vendor, architecture, timestamps: adapter.features.has("timestamp-query"), features: adapter.features.size, maxTexture: adapter.limits.maxTextureDimension2D };
+};
+
+// kind: "webgl" is the SPK-006 version; "webgpu" and "webgpu-fallback" share the new code
+window.measure = async (kind, load, paced) => {
+  const canvas = document.body.appendChild(document.createElement("canvas"));
+  const begin = performance.now();
+  let view;
+  if (kind === "webgl") {
+    view = (await import("/three.mjs")).create(canvas, 300 * load, 2000 * load);
+    const pixel = new Uint8Array(4);
+    view.backend = "WebGL 2, normal renderer";
+    view.finish = () => { view.gl.bindFramebuffer(view.gl.FRAMEBUFFER, null); view.gl.readPixels(0, 0, 1, 1, view.gl.RGBA, view.gl.UNSIGNED_BYTE, pixel); };
+  } else view = await (await import("/highway.mjs")).create(canvas, 300 * load, 2000 * load, kind === "webgpu-fallback");
+  view.render(0);
+  await view.finish();
+  const firstFrameMs = round(performance.now() - begin);
+  const gaps = [];
+  const script = [];
+  const start = performance.now();
+  let last;
+  for (let now = start; now - start < 4000;) {
+    now = await new Promise(requestAnimationFrame);
+    if (now - start > 1000) { if (last) gaps.push(now - last); last = now; }
+    const before = performance.now();
+    view.render((now - start) / 1000);
+    if (now - start > 1000) script.push(performance.now() - before);
+  }
+  const bursts = [];
+  const burstStart = performance.now();
+  for (let time = 5; !paced && performance.now() - burstStart < 2000;) {
+    const before = performance.now();
+    // Waiting once per 20 frames is the same for both, because WebGPU can only wait asynchronously
+    for (let i = 0; i < 20; i += 1) view.render(time += 1 / 180);
+    await view.finish();
+    if (before - burstStart > 700) bursts.push((performance.now() - before) / 20);
+    await new Promise((done) => setTimeout(done));
+  }
+  return { kind, backend: view.backend, load, firstFrameMs, gapMs: at(gaps, 0.5), missedPercent: round(100 * gaps.filter((gap) => gap > at(gaps, 0.5) * 1.5).length / gaps.length), scriptMs: { median: at(script, 0.5), p99: at(script, 0.99) }, fullSpeedMs: paced ? null : at(bursts, 0.5), hidden: document.hidden, problems };
+};
+
+// Does our existing GLSL work with the WebGPU renderer?
+window.reuse = async () => {
+  const THREE = await import("three/webgpu");
+  const spec = await import("/scene.mjs");
+  const renderer = new THREE.WebGPURenderer();
+  await renderer.init();
+  const scene = new THREE.Scene();
+  const material = new THREE.RawShaderMaterial({ vertexShader: spec.highwayVertex, fragmentShader: spec.highwayFragment, uniforms: { time: { value: 0 }, viewProjection: { value: new THREE.Matrix4() } } });
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material));
+  try { renderer.render(scene, new THREE.PerspectiveCamera()); } catch (error) { return { threw: error.message.slice(0, 160), problems }; }
+  return { threw: null, problems };
+};
+</script>

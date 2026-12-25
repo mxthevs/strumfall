@@ -1,7 +1,7 @@
 # RES-008: Files, audio, graphics, and input together
 
 - **Status:** Complete for the typical PC
-- **Questions:** RQ-036; RQ-013; partly RQ-015 and RQ-021
+- **Questions:** RQ-013, RQ-021, RQ-036; partly RQ-015
 - **Date:** 2026-12-25
 - **Confidence:** High for the owner's PC. Low for weaker hardware.
 
@@ -33,6 +33,8 @@ All from [SPK-008](../../../prototypes/SPK-008-whole-game/README.md), and verifi
 - **Silence stops the clock's steady pace in Chromium.** After 30 seconds of complete silence it switches the output
   device off [S1], and the audio clock jumped by about 7 ms in Edge. A very quiet signal prevented it.
 - **Audio:** no piece was ever late.
+- **Garbage collection is not noticeable** in Edge: 1.5 collections per second, the longest 4 ms, and no missed frame. At
+  60 FPS a frame has 16.7 ms. Firefox was judged by its frames only. Reusing audio pieces and note arrays keeps it this way.
 - **Memory:** eight stereo tracks take 648 MB when decoded. Decoding in pieces added about
   90 MB in Edge. In Firefox it stayed between 125 and 250 MB over 190 seconds. An earlier rise past 400 MB came from
   a mistake in our own waiting code.
@@ -60,8 +62,7 @@ A player looking at the game normally has it in front. Performance tests must ch
 
 - Does the minimum tested PC keep up? (RQ-018)
 - Do MP3 files without a LAME tag need the same correction? More samples are needed.
-- Do long sessions cause garbage collection pauses? None were seen here, but no session was longer than one
-  song. (RQ-021)
+- Do sessions of many songs behave the same? No test was longer than one song. Check in Phase 4.
 
 ## Recommendation
 

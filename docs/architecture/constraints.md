@@ -30,6 +30,6 @@ The project depends on these assumptions. None has been verified here unless the
 | Input latency is low enough for rhythm gameplay | Threatens the core premise | RQ-016 |
 | The desired visuals fit within 60 FPS on reference hardware. A first scene does on the typical PC and the MacBook Air M1; the minimum tested PC is unmeasured: [RES-006](../research/findings/RES-006-rendering-options.md) | Reduce effects or change the renderer | RQ-018, RQ-019 |
 | Files, audio, graphics, and input can share one page. **Verified** on the typical PC: [RES-008](../research/findings/RES-008-whole-game-load.md) | Threatens the core premise | RQ-036 |
-| Garbage collection pauses can be kept unnoticeable | Changes data layout and possibly language choices | RQ-021 |
+| Garbage collection pauses can be kept unnoticeable. **Verified** in Edge on the typical PC: [RES-008](../research/findings/RES-008-whole-game-load.md) | Changes data layout and possibly language choices | RQ-021 |
 | Browsers can decode the audio formats found in users' libraries | A bundled decoder may be needed, with licensing effects | RQ-013 |
 | Local storage is large and durable enough for the index. Large enough: yes. Durable: not guaranteed, so the index must be rebuildable: [RES-009](../research/findings/RES-009-storage-and-workers.md) | Smaller index, or repeated scanning | RQ-023 |

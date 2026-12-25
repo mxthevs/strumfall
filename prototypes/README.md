@@ -9,8 +9,8 @@ or earlier if a research question needs a small experiment.
 - Write the hypothesis and success criteria before the code.
 - Keep spikes isolated. They do not import from each other or from `src/`, and `src/` never
   imports from here. The exceptions are `shared/`, which controls the Windows browsers for all
-  spikes, SPK-008, whose purpose is to combine earlier ones, and SPK-010 and SPK-011, which
-  need the highway from SPK-006.
+  spikes, SPK-008, whose purpose is to combine earlier ones, and SPK-010, SPK-011, and
+  SPK-013, which need the highway from SPK-006.
 - Spike-only dependencies are listed in the spike's own `package.json` and installed with `pnpm install`. The licensing
   rules still apply.
 - Use synthetic content only. A survey of owner samples may read `local-content/` under the
@@ -69,5 +69,6 @@ New questions, ADR updates, and whether to keep the code.
 | [SPK-010](SPK-010-ui-and-build/README.md) | Interface frameworks beside the highway | RQ-025, RQ-026 | Confirmed on the typical PC |
 | [SPK-011](SPK-011-test-tools/README.md) | Test tools | RQ-027, RQ-031 to RQ-033 | Vitest and Playwright work; frame time is unreliable on busy or weak computers |
 | [SPK-012](SPK-012-vorbis-and-mp3/README.md) | Ogg Vorbis and MP3 in pieces | RQ-013 | Confirmed |
+| [SPK-013](SPK-013-webgpu/README.md) | The highway on WebGPU | RQ-020 | Works, but brings no benefit yet; our shaders need rewriting |
 | [SPK-014](SPK-014-interruptions/README.md) | Hiding the game and changing the audio output | RQ-017 | Confirmed; a real unplugged device is untested |
 | [SPK-015](SPK-015-security-headers/README.md) | Security headers that enforce local-only content | RQ-034 | Confirmed |

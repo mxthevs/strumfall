@@ -1,6 +1,7 @@
 // Plays a multitrack .sng song silently with everything running, and prints measurements without song details.
 // Usage: node run.mjs edge|firefox worklet|pieces|whole|verify|playback|decode [--mode worklet|pieces] [--tracks N] [--seconds N] [--background]
 //   --fresh allocates every audio piece instead of reusing played ones. --trace <file> saves the raw clock readings.
+//   --gc lists garbage collection pauses while playing, in Edge only.
 //   --background leaves focus with whatever the person is using. Frame rates are then not valid, but clocks are.
 import { closeSync, openSync, readFileSync, readSync, readdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -9,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { openBrowser, toWindows } from "../shared/windows-browser.mjs";
 
-const { values, positionals: [name, mode] } = parseArgs({ allowPositionals: true, options: { tracks: { type: "string", default: "8" }, seconds: { type: "string", default: "20" }, background: { type: "boolean" }, fresh: { type: "boolean" }, mode: { type: "string", default: "worklet" }, silent: { type: "boolean" }, songs: { type: "string", default: "3" }, trace: { type: "string" } } });
+const { values, positionals: [name, mode] } = parseArgs({ allowPositionals: true, options: { tracks: { type: "string", default: "8" }, seconds: { type: "string", default: "20" }, background: { type: "boolean" }, fresh: { type: "boolean" }, mode: { type: "string", default: "worklet" }, silent: { type: "boolean" }, gc: { type: "boolean" }, songs: { type: "string", default: "3" }, trace: { type: "string" } } });
 const seconds = Number(values.seconds);
 const root = fileURLToPath(new URL("../../local-content", import.meta.url));
 function countTracks(path) {
@@ -33,7 +34,13 @@ const web = createServer((request, response) => {
   response.end(readFileSync(join(spikes, file)));
 });
 await new Promise((ready) => web.listen(0, "127.0.0.1", ready));
-const browser = await openBrowser(name, { timeoutMs: (seconds + 35) * 1000 });
+const collections = [];
+let traced;
+const onEvent = ({ method, params }) => {
+  if (method === "Tracing.dataCollected") collections.push(...params.value.filter((event) => /^(MinorGC|MajorGC)$/.test(event.name) && event.ph === "X"));
+  if (method === "Tracing.tracingComplete") traced?.();
+};
+const browser = await openBrowser(name, { timeoutMs: (seconds + 35) * 1000, onEvent });
 try {
   await browser.navigate(`http://localhost:${web.address().port}/`);
   const files = [toWindows(path)];
@@ -63,8 +70,18 @@ try {
     if (!values.background) await browser.focus();
     const samples = [];
     const sampler = seconds > 30 ? setInterval(() => samples.push(browser.processTotals().memoryMB - before.memoryMB), 10000) : null;
+    if (values.gc) await browser.send("Tracing.start", { traceConfig: { includedCategories: ["devtools.timeline", "v8"] }, transferMode: "ReportEvents" });
     console.log(name, JSON.stringify(await browser.evaluate(`play(${seconds}, ${!values.fresh})`, { gesture: true })));
     clearInterval(sampler);
+    if (values.gc) {
+      const done = new Promise((ready) => { traced = ready; });
+      await browser.send("Tracing.end");
+      await done;
+      const kinds = {};
+      for (const event of collections) (kinds[event.name] ??= []).push(event.dur / 1000);
+      for (const [kind, times] of Object.entries(kinds)) { times.sort((a, b) => a - b); console.log(name, "collections", kind, JSON.stringify({ count: times.length, medianMs: +times[times.length >> 1].toFixed(2), longestMs: +times.at(-1).toFixed(2) })); }
+      if (!collections.length) console.log(name, "collections: none recorded");
+    }
     if (sampler) console.log(name, "memory MB added, every 10 seconds:", samples.join(" "));
     if (!values.background && !browser.isInFront()) { console.error("The window was no longer in front, so the frame rate is not valid"); process.exitCode = 1; }
     const playing = browser.processTotals();

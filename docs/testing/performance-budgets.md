@@ -15,7 +15,7 @@ the project brief. Thresholds marked TBD will be set with evidence, not guessed.
 | Audio-visual synchronization error | Core premise | TBD | RQ-015 |
 | Drift over a long session | Core premise | TBD, as is the session length | RQ-015 |
 | Input-to-judgment latency | Responsiveness and fairness | TBD | RQ-016 |
-| Garbage collection pauses during gameplay | Visible stutter | None noticeable; numeric limit TBD | RQ-021 |
+| Garbage collection pauses during gameplay | Visible stutter | None noticeable; numeric limit TBD. Longest measured in Edge on the typical PC: 4 ms ([RES-008](../research/findings/RES-008-whole-game-load.md)) | RQ-021 |
 | Memory during gameplay | Stability | TBD | RQ-013, RQ-018 |
 | Memory growth over a long session | Leaks | TBD | RQ-031 |
 | Library scan time and index size | Usability at scale | TBD; first measurements in [RES-004](../research/findings/RES-004-library-access.md) | A slower disk |

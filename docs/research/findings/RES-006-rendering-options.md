@@ -1,7 +1,7 @@
 # RES-006: Rendering options for the note highway
 
 - **Status:** Complete, except for the minimum tested PC
-- **Questions:** RQ-019; partly RQ-018 and RQ-020
+- **Questions:** RQ-019, RQ-020; partly RQ-018
 - **Date:** 2026-12-25
 - **Confidence:** High that every option is quick enough on the owner's PC and MacBook Air M1. Low for the
   minimum tested PC, which was not measured.
@@ -21,7 +21,7 @@ informs NFR-201, NFR-202, and the rendering architecture.
 
 ## Scope
 
-One synthetic scene in WebGL 2. WebGPU was not measured. PixiJS was judged from its documentation.
+One synthetic scene in WebGL 2, and the same scene on WebGPU with Three.js only. PixiJS was judged from its documentation.
 
 ## Findings
 
@@ -41,8 +41,12 @@ From [SPK-006](../../../prototypes/SPK-006-note-highway/README.md):
 
 - **PixiJS** describes itself as a 2D library and offers 3D through a separate extension [S3]. The highway
   is a 3D scene, so it has no clear advantage here. It was not tested.
-- **WebGPU** is missing from Firefox on Linux ([RES-001](RES-001-target-browsers.md)), which is one of the
-  browsers on the minimum tested PC. WebGL 2 must work regardless.
+- **WebGPU brings nothing this scene needs** ([SPK-013](../../../prototypes/SPK-013-webgpu/README.md)). It ran at 180 FPS in both
+  browsers, but the first picture took 0.7 to 1 second instead of 0.2 to 0.3, and our shaders had to be rewritten.
+- **WebGPU is not available everywhere we target.** Chrome on Linux has it for Intel graphics since the 12th generation and for NVIDIA on
+  Wayland; Firefox on Linux has it only in test versions [S4]. Safari needs macOS 26 [S4]. WebGL 2 must work regardless.
+- **Three.js has two renderers.** Its documentation calls the WebGPU one experimental and says that it does not accept custom
+  GLSL materials [S5]. The normal WebGL one does.
 - With the window in front, no option missed a frame on the owner's PC. Windows behind others are slowed down,
   which caused the stutter in earlier runs.
 - **MacBook Air M1:** all options held 60 FPS in Safari and Chrome, at 2.7 to 7.7 ms per frame of the 16.7 ms
@@ -69,7 +73,7 @@ The differences between A, B, and C are at most 0.35 ms per frame on the owner's
 
 ## Recommendation
 
-- Take **Three.js on WebGL 2** into Phase 2 as the leading candidate, and Babylon.js as the alternative.
+- Take **Three.js with its normal WebGL 2 renderer** into Phase 2 as the leading candidate, and Babylon.js as the alternative.
 - Write the highway and effects as our own shaders. The same shader source ran in all three versions, which
   keeps a later change of renderer affordable.
 - Do not finalize the choice until the scene has run on the minimum tested PC.
@@ -83,3 +87,5 @@ This is not a decision. Adopting a library needs an ADR and the owner's approval
 | S1 | [three on npm](https://www.npmjs.com/package/three/v/0.188.0) | Primary | 0.188.0 | 2026-12-25 | Release, license, dependencies |
 | S2 | [@babylonjs/core on npm](https://www.npmjs.com/package/@babylonjs/core/v/9.40.0) | Primary | 9.40.0 | 2026-12-25 | Release, license, dependencies |
 | S3 | [PixiJS README](https://github.com/pixijs/pixijs/blob/v8.24.0/README.md) | Primary | 8.24.0 | 2026-12-25 | Scope of PixiJS |
+| S4 | [WebGPU implementation status](https://github.com/gpuweb/gpuweb/wiki/Implementation-Status) | Primary | As served on the access date | 2026-12-25 | WebGPU availability |
+| S5 | [Three.js manual: WebGPURenderer](https://github.com/mrdoob/three.js/blob/dev/manual/pages/webgpurenderer.html) | Primary | `dev` branch | 2026-12-25 | Limits of the newer renderer |

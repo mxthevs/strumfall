@@ -127,6 +127,19 @@ missed 0.15% of frames at 179.5 per second. No audio was late in either browser.
 An Edge run was lost because another test used the same debugging port and closed the browser. Only one runner per browser
 can be used at a time.
 
+### Garbage collection
+
+`run.mjs edge worklet --seconds 45 --gc` lists every collection while the song plays with everything running:
+
+| Kind | In 45 seconds | Median | Longest |
+| --- | --- | --- | --- |
+| Minor | 64 | 0.26 ms | 1.23 ms |
+| Major | 5 | 0.93 ms | 3.95 ms |
+
+No frame was missed at 180 per second. The window was no longer in front when the run ended, but a window behind another
+draws only about 87 frames per second, so it was in front for practically all of it. Firefox offers no such list here; its
+runs are judged by missed frames only.
+
 Other results:
 
 - Both browsers report that WebCodecs can decode Opus, Vorbis, and MP3. Only Opus was decoded this way.

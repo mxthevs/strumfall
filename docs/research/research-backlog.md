@@ -73,8 +73,8 @@ PC market share, and approved the browsers and versions the finding recommends.
 | --- | --- | --- | --- |
 | RQ-018 | Can a note highway with post-processing and particles hold 60 FPS on reference hardware? | P1 | In progress; needs the minimum tested PC: [RES-006](findings/RES-006-rendering-options.md) |
 | RQ-019 | How do Three.js, Babylon.js, PixiJS, raw WebGL, and WebGPU-based options compare on shaders, post-processing, particles, performance, maturity, extensibility, and complexity? | P1 | Answered: [RES-006](findings/RES-006-rendering-options.md) |
-| RQ-020 | How available is WebGPU on our target browsers and platforms, and what are its practical limits? | P2 | Open |
-| RQ-021 | What causes noticeable garbage collection pauses in this kind of application, and how can we avoid them? | P2 | In progress: [RES-008](findings/RES-008-whole-game-load.md) |
+| RQ-020 | How available is WebGPU on our target browsers and platforms, and what are its practical limits? | P2 | Answered: [RES-006](findings/RES-006-rendering-options.md) |
+| RQ-021 | What causes noticeable garbage collection pauses in this kind of application, and how can we avoid them? | P2 | Answered: [RES-008](findings/RES-008-whole-game-load.md) |
 | RQ-022 | What visual reference should define "sophisticated", so that rendering options can be judged against it? | P2 | Open |
 
 ## Application architecture
