@@ -1,0 +1,126 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Strumfall import probe</title>
+<input type="file" id="folder" webkitdirectory>
+<div id="drop" style="width:400px;height:200px;background:#ccc">Drop a folder</div>
+<script type="module">
+const input = document.querySelector("#folder");
+const drop = document.querySelector("#drop");
+const round = (ms) => Math.round(ms);
+
+// Watches for main-thread blocks while an action runs.
+async function watch(action) {
+  let longest = 0;
+  let last = performance.now();
+  const channel = new MessageChannel();
+  let running = true;
+  channel.port1.onmessage = () => { const now = performance.now(); longest = Math.max(longest, now - last); last = now; if (running) setTimeout(() => channel.port2.postMessage(0), 4); };
+  channel.port2.postMessage(0);
+  const started = performance.now();
+  const value = await action();
+  const elapsed = performance.now() - started;
+  await new Promise((done) => setTimeout(done, 20));
+  running = false;
+  return { value, ms: round(elapsed), longestBlockMs: round(longest) };
+}
+
+// songs: Map of folder path to Map of lower-case file name to () => Promise<File>
+let songs = new Map();
+function add(path, open) {
+  const cut = path.lastIndexOf("/");
+  const folder = path.slice(0, cut);
+  if (!songs.has(folder)) songs.set(folder, new Map());
+  songs.get(folder).set(path.slice(cut + 1).toLowerCase(), open);
+}
+const countFiles = () => [...songs.values()].reduce((total, files) => total + files.size, 0);
+
+window.selectionStarted = () => {
+  songs = new Map();
+  const started = performance.now();
+  window.selected = new Promise((done) => input.addEventListener("change", () => {
+    const deliveredMs = round(performance.now() - started);
+    const files = input.files;
+    const before = performance.now();
+    // Files selected one by one carry no path. They arrive sorted, four per song.
+    [...files].forEach((file, i) => add(file.webkitRelativePath || `Song ${Math.floor(i / 4)}/${file.name}`, async () => file));
+    done({ deliveredMs, listMs: round(performance.now() - before), files: countFiles(), folders: songs.size });
+  }, { once: true }));
+};
+
+async function walk(handle, path) {
+  const subfolders = [];
+  for await (const [name, child] of handle.entries()) {
+    if (child.kind === "directory") subfolders.push(walk(child, `${path}/${name}`));
+    else add(`${path}/${name}`, () => child.getFile());
+  }
+  await Promise.all(subfolders);
+}
+drop.addEventListener("dragover", (event) => event.preventDefault());
+window.dropExpected = () => {
+  songs = new Map();
+  window.selected = new Promise((done, failed) => drop.addEventListener("drop", async (event) => {
+    event.preventDefault();
+    try {
+      // One drop gives both kinds of access. Chromium hides .ini files from handles on Windows,
+      // so song.ini is read through the older entry while everything else uses the handle.
+      const item = event.dataTransfer.items[0];
+      const entry = item.webkitGetAsEntry();
+      const handle = await item.getAsFileSystemHandle();
+      window.rootHandle = handle;
+      const permission = await handle.queryPermission({ mode: "read" });
+      const result = await watch(() => walk(handle, handle.name));
+      for (const [folder, files] of songs) {
+        const inside = `${folder.slice(handle.name.length + 1)}/song.ini`;
+        if (!files.has("song.ini")) files.set("song.ini", () => new Promise((ok, no) => entry.getFile(inside, {}, (found) => found.file(ok, no), no)));
+      }
+      done({ kind: handle.kind, permission, traverseMs: result.ms, longestBlockMs: result.longestBlockMs, files: countFiles(), folders: songs.size });
+    } catch (error) { failed(error); }
+  }, { once: true }));
+};
+
+async function pool(items, size, work) {
+  const queue = items[Symbol.iterator]();
+  await Promise.all(Array.from({ length: size }, async () => { for (const item of queue) await work(item); }));
+}
+window.index = (withCharts) => watch(async () => {
+  let titled = 0;
+  let notes = 0;
+  let bytes = 0;
+  await pool(songs.values(), 32, async (files) => {
+    const read = async (name) => { const file = await files.get(name)(); bytes += file.size; return file.text(); };
+    if (/^name\s*=\s*\S/m.test(await read("song.ini"))) titled += 1;
+    if (withCharts) { const chart = await read("notes.chart"); notes += chart.match(/ = N /g).length; }
+  });
+  return { titled, notes, readMB: +(bytes / 1e6).toFixed(1) };
+});
+// Reads 64 KB from the middle of 50 audio files, to show whether a slice reads the rest too.
+window.readSlices = () => watch(async () => {
+  let bytes = 0;
+  for (const files of [...songs.values()].slice(100, 150)) {
+    const file = await files.get("song.ogg")();
+    const middle = Math.floor(file.size / 2);
+    bytes += (await file.slice(middle, middle + 65536).arrayBuffer()).byteLength;
+  }
+  return bytes;
+});
+window.openSong = (number) => watch(async () => (await (await [...songs.values()][number].get("song.ogg")()).arrayBuffer()).byteLength);
+window.remember = async () => {
+  const open = () => new Promise((done, failed) => {
+    const request = indexedDB.open("probe", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("handles");
+    request.onsuccess = () => done(request.result);
+    request.onerror = () => failed(request.error);
+  });
+  const database = await open();
+  const settle = (request) => new Promise((done, failed) => { request.onsuccess = () => done(request.result); request.onerror = () => failed(request.error); });
+  if (window.rootHandle) await settle(database.transaction("handles", "readwrite").objectStore("handles").put(window.rootHandle, "root"));
+  const stored = await settle(database.transaction("handles").objectStore("handles").get("root"));
+  return stored ? { name: stored.name, permission: await stored.queryPermission({ mode: "read" }) } : null;
+};
+window.namesSeen = () => {
+  const names = {};
+  for (const files of songs.values()) for (const name of files.keys()) names[name] = (names[name] ?? 0) + 1;
+  return names;
+};
+window.heapMB = () => (performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null);
+</script>

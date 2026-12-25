@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Guitar through WebHID</title>
+<style>
+  body { font: 16px/1.5 system-ui; max-width: 44rem; margin: 2rem auto; padding: 0 1rem }
+  #now { border: 2px solid #2563eb; border-radius: 8px; padding: 1rem; margin: 1rem 0; font-size: 1.2rem }
+  button { font: inherit; padding: .5rem 1rem; margin: .25rem .5rem .25rem 0 }
+  pre { background: #f1f5f9; padding: 1rem; overflow: auto; font-size: 13px }
+</style>
+<h1>Guitar through WebHID</h1>
+<p>This checks another way for Edge to read the guitar. The report holds the device's name and its raw control data.</p>
+<div id="now" role="status">Press Connect. In Edge's list, choose the guitar. If there are several entries, choose the first one; you can repeat the check with the others.</div>
+<div id="buttons"></div>
+<p>Raw data: <code id="live">nothing yet</code></p>
+<p id="saved"></p>
+<details><summary>Report</summary><pre id="report"></pre></details>
+<button id="copy">Copy report</button>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const controls = ["Green fret", "Red fret", "Yellow fret", "Blue fret", "Orange fret", "Strum up", "Strum down", "Whammy bar, pressed fully", "Tilt, neck fully up"];
+const report = { at: new Date().toISOString(), browser: navigator.userAgent, attempts: [] };
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+let current = {}; // Latest bytes per report id
+let reports = 0;
+let skip = false;
+
+async function save() {
+  $("report").textContent = JSON.stringify(report, null, 2);
+  try {
+    const response = await fetch("/report/guitar-edge", { method: "PUT", body: JSON.stringify(report) });
+    if (!response.ok) throw new Error();
+    $("saved").textContent = "Report saved automatically.";
+  } catch { $("saved").textContent = "The report could not be saved. Is the check server still running? You can still use Copy report."; }
+}
+function buttons(entries) {
+  $("buttons").replaceChildren(...entries.map(([label, action]) => {
+    const element = document.createElement("button");
+    element.textContent = label;
+    element.onclick = action;
+    return element;
+  }));
+}
+// Analog values tremble at rest. Bytes that moved while nothing was pressed need a larger change to count.
+async function watchRest() {
+  const seen = {};
+  for (const until = performance.now() + 400; performance.now() < until; await wait(5)) {
+    for (const [id, bytes] of Object.entries(current)) bytes.forEach((value, i) => { ((seen[id] ??= [])[i] ??= new Set()).add(value); });
+  }
+  return seen;
+}
+const changed = (rest, now) => Object.entries(now).flatMap(([id, bytes]) => bytes.flatMap((value, i) => {
+  const usual = [...(rest[id]?.[i] ?? [])];
+  const moved = usual.length > 1 ? usual.every((known) => Math.abs(value - known) > 12) : usual[0] !== value;
+  return moved ? [{ report: +id, byte: i, from: usual[0] ?? null, to: value }] : [];
+}));
+
+async function inspect(device) {
+  const attempt = { name: device.productName, vendor: device.vendorId, product: device.productId, collections: device.collections.map((c) => ({ page: c.usagePage, usage: c.usage, inputReports: c.inputReports?.length })), controls: {} };
+  report.attempts.push(attempt);
+  try { await device.open(); attempt.opened = device.opened; } catch (error) { attempt.opened = error.name; }
+  if (attempt.opened !== true) { $("now").textContent = "Edge could not open that device. It was recorded. Try another entry, or stop here."; await save(); return; }
+  current = {};
+  reports = 0;
+  device.oninputreport = ({ reportId, data }) => {
+    reports += 1;
+    current[reportId] = [...new Uint8Array(data.buffer, data.byteOffset, data.byteLength)];
+    $("live").textContent = Object.values(current).map((bytes) => bytes.map((b) => b.toString(16).padStart(2, "0")).join(" ")).join(" | ");
+  };
+  for (const name of controls) {
+    skip = false;
+    buttons([["Nothing happens", () => { skip = true; }]]);
+    // The first press may be the first data at all, so an empty start still counts as a change
+    const rest = await watchRest();
+    $("now").textContent = `Press and hold: ${name}`;
+    while (!skip && !changed(rest, current).length) await wait(5);
+    await wait(500);
+    attempt.controls[name] = skip ? "nothing" : changed(rest, current);
+    $("now").textContent = `Release: ${name}`;
+    await wait(skip ? 0 : 1500);
+  }
+  attempt.reports = reports;
+  await device.close();
+  await save();
+  $("now").textContent = "Done and saved. You can try another entry, or tell Claude that the guitar check is done.";
+}
+async function connect() {
+  let devices;
+  try { devices = await navigator.hid.requestDevice({ filters: [] }); } catch (error) { report.attempts.push({ request: error.name }); await save(); $("now").textContent = `Edge refused (${error.name}). It was recorded.`; return; }
+  if (!devices.length) { $("now").textContent = "Nothing was chosen. If the guitar was not in the list, press Not in the list."; return start(true); }
+  buttons([]);
+  await inspect(devices[0]);
+  start();
+}
+function start(missing) {
+  buttons([["Connect", connect], ...(missing ? [["Not in the list", async () => { report.attempts.push({ request: "not listed" }); await save(); $("now").textContent = "Recorded. Tell Claude that the guitar check is done."; }]] : [])]);
+}
+$("copy").onclick = async () => { await navigator.clipboard.writeText($("report").textContent); $("copy").textContent = "Copied"; };
+if ("hid" in navigator) start(); else $("now").textContent = "This check needs Edge or Chrome.";
+</script>
+</html>

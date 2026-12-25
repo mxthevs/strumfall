@@ -47,3 +47,6 @@ coverage/
 !tests/fixtures/**/*.flac
 !tests/fixtures/**/*.m4a
 !tests/fixtures/**/*.sng
+
+# Results of manual checks, written by the check pages
+/prototypes/*/results/

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Folder memory check</title>
+<style>
+  body { font: 16px/1.5 system-ui; max-width: 44rem; margin: 2rem auto; padding: 0 1rem }
+  #now { border: 2px solid #2563eb; border-radius: 8px; padding: 1rem; margin: 1rem 0 }
+  #drop { border: 3px dashed #64748b; border-radius: 8px; padding: 3rem; text-align: center; margin: 1rem 0 }
+  button { font: inherit; padding: .5rem 1rem; margin: .25rem .5rem .25rem 0 }
+  pre { background: #f1f5f9; padding: 1rem; overflow: auto; font-size: 13px }
+  [hidden] { display: none }
+</style>
+<h1>Folder memory check</h1>
+<p>The report holds counts and yes or no answers. It never holds folder, song, or file names.</p>
+<div id="now" role="status"></div>
+<div id="drop" hidden>Drop the test folder here</div>
+<div id="buttons"></div>
+<p id="saved"></p>
+<details><summary>Report</summary><pre id="report"></pre></details>
+<button id="copy">Copy report</button> <button id="reset">Start over</button>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+
+const key = "folder-check";
+const fresh = () => ({ step: "drop", started: new Date().toISOString(), browser: navigator.userAgent, events: [] });
+let state = JSON.parse(localStorage.getItem(key)) ?? fresh();
+
+const database = await new Promise((done, failed) => {
+  const request = indexedDB.open("folder-check", 1);
+  request.onupgradeneeded = () => request.result.createObjectStore("handles");
+  request.onsuccess = () => done(request.result);
+  request.onerror = () => failed(request.error);
+});
+const settle = (request) => new Promise((done, failed) => { request.onsuccess = () => done(request.result); request.onerror = () => failed(request.error); });
+const store = (mode) => database.transaction("handles", mode).objectStore("handles");
+const remember = (handle) => settle(store("readwrite").put(handle, "library"));
+const recall = () => settle(store("readonly").get("library"));
+
+async function save() {
+  localStorage.setItem(key, JSON.stringify(state));
+  $("report").textContent = JSON.stringify(state, null, 2);
+  try {
+    const response = await fetch("/report/folder-edge", { method: "PUT", body: JSON.stringify(state) });
+    if (!response.ok) throw new Error();
+    $("saved").textContent = "Report saved automatically.";
+  } catch { $("saved").textContent = "The report could not be saved. Is the check server still running? You can still use Copy report."; }
+}
+async function record(event, details = {}) {
+  state.events.push({ event, at: new Date().toISOString(), ...details });
+  await save();
+}
+async function go(step) { state.step = step; await save(); await show(); }
+
+async function count(handle) {
+  const totals = { files: 0, folders: 0, songIni: 0, charts: 0, chartReadable: null };
+  let chart;
+  async function walk(folder) {
+    for await (const child of folder.values()) {
+      if (child.kind === "directory") { totals.folders += 1; await walk(child); continue; }
+      totals.files += 1;
+      const name = child.name.toLowerCase();
+      if (name === "song.ini") totals.songIni += 1;
+      if (/^notes\.(mid|midi|chart)$/.test(name) || name.endsWith(".sng")) { totals.charts += 1; chart ??= child; }
+    }
+  }
+  await walk(handle);
+  if (chart) totals.chartReadable = (await (await chart.getFile()).slice(0, 1024).arrayBuffer()).byteLength > 0;
+  return totals;
+}
+async function countIniInEntry(entry) {
+  let found = 0;
+  async function walk(folder) {
+    const reader = folder.createReader();
+    for (;;) {
+      const batch = await new Promise((done, failed) => reader.readEntries(done, failed));
+      if (!batch.length) return;
+      for (const child of batch) {
+        if (child.isDirectory) await walk(child);
+        else if (child.name.toLowerCase() === "song.ini") found += 1;
+      }
+    }
+  }
+  await walk(entry);
+  return found;
+}
+// Error messages can contain names, so only the type is kept
+const attempt = async (action) => { try { return await action(); } catch (error) { return { error: error.name }; } };
+
+function button(label, action) {
+  const element = document.createElement("button");
+  element.textContent = label;
+  element.onclick = async () => {
+    for (const other of $("buttons").children) other.disabled = true;
+    const outcome = await attempt(action);
+    if (outcome?.error) { await record("unexpected-error", { step: state.step, ...outcome }); await show(`Something failed (${outcome.error}). It was recorded. Try once more, or stop here.`); }
+  };
+  $("buttons").append(element);
+}
+const closed = "Close every Edge window, wait 10 seconds, open Edge again, and return to this address: http://localhost:4180/folder.html";
+async function rescan(next, event) {
+  const handle = await recall();
+  await record(event, { permission: await attempt(() => handle.queryPermission({ mode: "read" })), ...(await attempt(() => count(handle))) });
+  await go(next);
+}
+async function returned() {
+  const first = state.step === "restart1";
+  await record(first ? "first-return" : "second-return", { permissionOnLoad: await attempt(async () => (await recall()).queryPermission({ mode: "read" })), sameTabSession: sessionStorage.getItem("used") !== null, navigation: performance.getEntriesByType("navigation")[0]?.type });
+  await go(first ? "reconnect" : "confirm");
+}
+const screens = {
+  drop: () => { $("now").textContent = "Step 1 of 8. Drag the test folder from File Explorer onto the box below. If Edge asks a question, allow it."; $("drop").hidden = false; },
+  restart1: () => { $("now").textContent = `Step 2 of 8. The folder is stored. ${closed}`; button("I already closed and reopened Edge", returned); },
+  reconnect: () => {
+    $("now").textContent = "Step 3 of 8. Press Reconnect. If Edge asks, look at the choices, then pick the one that allows it on every visit, if there is one.";
+    button("Reconnect", async () => {
+      const handle = await recall();
+      const answer = await attempt(() => handle.requestPermission({ mode: "read" }));
+      await record("reconnect", { permission: answer, ...(await attempt(() => count(handle))) });
+      await go("answer");
+    });
+  },
+  answer: () => {
+    $("now").textContent = "Step 4 of 8. What did Edge show when you pressed Reconnect?";
+    const choices = ["A choice to allow on every visit, and I picked it", "Only a choice to allow this time", "A different question", "No question at all"];
+    for (const choice of choices) button(choice, async () => { await record("prompt-seen", { answer: choice }); await go("restart2"); });
+  },
+  restart2: () => { $("now").textContent = `Step 5 of 8. ${closed}`; button("I already closed and reopened Edge", returned); },
+  confirm: () => {
+    $("now").textContent = "Step 6 of 8. Press Open library. Note whether Edge asks anything.";
+    button("Open library", async () => {
+      const handle = await recall();
+      const before = await handle.queryPermission({ mode: "read" });
+      const after = await attempt(() => handle.requestPermission({ mode: "read" }));
+      await record("library-opened", { before, after, ...(await attempt(() => count(handle))) });
+      await go("add");
+    });
+  },
+  add: () => {
+    $("now").textContent = "Step 7 of 8. In File Explorer, copy one more song folder into the test folder. Then press Rescan.";
+    button("Rescan", () => rescan("rename", "rescan-after-adding"));
+  },
+  rename: () => {
+    $("now").textContent = "Step 7 of 8, second part. In File Explorer, rename the test folder itself. Then press Rescan.";
+    button("Rescan", () => rescan("pick", "rescan-after-renaming"));
+  },
+  pick: () => {
+    $("now").textContent = "Step 8 of 8. Press Choose folder and select the renamed test folder in the dialog.";
+    button("Choose folder", async () => {
+      const handle = await window.showDirectoryPicker({ mode: "read" });
+      await record("picked", { permission: await handle.queryPermission({ mode: "read" }), ...(await attempt(() => count(handle))) });
+      await go("done");
+    });
+  },
+  done: () => { $("now").textContent = "Finished, and the report is saved. Tell Claude that the folder check is done."; },
+};
+async function show(notice) {
+  $("buttons").replaceChildren();
+  $("drop").hidden = true;
+  screens[state.step]();
+  if (notice) $("now").textContent += ` ${notice}`;
+}
+
+for (const type of ["dragover", "drop"]) window.addEventListener(type, (event) => event.preventDefault());
+$("drop").addEventListener("drop", async (event) => {
+  // Both must be requested before the first await, while the drop is still active
+  const item = event.dataTransfer.items[0];
+  const entry = item?.webkitGetAsEntry();
+  const pending = item?.getAsFileSystemHandle();
+  if (!entry?.isDirectory) { await show("That was not a folder."); return; }
+  const outcome = await attempt(async () => {
+    const handle = await pending;
+    await remember(handle);
+    await record("dropped", { permission: await handle.queryPermission({ mode: "read" }), ...(await count(handle)), songIniThroughOlderInterface: await countIniInEntry(entry) });
+  });
+  if (outcome?.error) { await record("drop-failed", outcome); await show(`Edge refused (${outcome.error}). It was recorded. Try another folder.`); return; }
+  sessionStorage.setItem("used", "yes");
+  await go("restart1");
+});
+$("copy").onclick = async () => { await navigator.clipboard.writeText(JSON.stringify(state, null, 2)); $("copy").textContent = "Copied"; };
+$("reset").onclick = async () => {
+  if (!confirm("Erase the progress of this check?")) return;
+  await settle(store("readwrite").clear());
+  state = fresh();
+  await go("drop");
+};
+
+if (!("showDirectoryPicker" in window)) {
+  $("now").textContent = "This check needs Edge.";
+} else {
+  // A restored tab can look like a reload, so that case waits for the button instead
+  const reloaded = performance.getEntriesByType("navigation")[0]?.type === "reload";
+  if (["restart1", "restart2"].includes(state.step) && !reloaded) await returned();
+  await save();
+  await show();
+}
+</script>
+</html>

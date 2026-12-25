@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Input check</title>
+<style>
+  body { font: 16px/1.5 system-ui; max-width: 44rem; margin: 2rem auto; padding: 0 1rem }
+  #now { border: 2px solid #2563eb; border-radius: 8px; padding: 1rem; margin: 1rem 0; font-size: 1.2rem }
+  button { font: inherit; padding: .5rem 1rem; margin: .25rem .5rem .25rem 0 }
+  pre { background: #f1f5f9; padding: 1rem; overflow: auto; font-size: 13px }
+</style>
+<h1>Input check</h1>
+<p>Run it once per device, in Edge and in Firefox. The report holds the device's name and which buttons and keys you press here.</p>
+<div id="now" role="status">Choose a device. For a controller, connect it and press any of its buttons first.</div>
+<div id="buttons"></div>
+<p>Live state: <code id="live">nothing yet</code></p>
+<p id="saved"></p>
+<details><summary>Report</summary><pre id="report"></pre></details>
+<button id="copy">Copy report</button>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const browser = /Firefox/.test(navigator.userAgent) ? "firefox" : /Edg/.test(navigator.userAgent) ? "edge" : "other";
+const plans = {
+  keyboard: { label: "Keyboard", controls: [] },
+  ps3: { label: "PS3 controller", controls: ["Cross", "Circle", "Square", "Triangle", "L1", "R1", "L2", "R2", "D-pad up", "D-pad down", "Start", "Select", "Left stick, pushed fully up"] },
+  guitar: { label: "Arduino guitar", controls: ["Green fret", "Red fret", "Yellow fret", "Blue fret", "Orange fret", "Strum up", "Strum down", "Whammy bar, pressed fully", "Start", "Select", "Tilt, neck fully up"] },
+};
+let report;
+const keysHeld = new Set();
+const keyEvents = [];
+let sample = null;       // Latest controller state
+let updates = [];        // Times at which the controller's data changed
+
+for (const type of ["keydown", "keyup"]) window.addEventListener(type, (event) => {
+  if (event.repeat) return;
+  if (type === "keydown") keysHeld.add(event.code); else keysHeld.delete(event.code);
+  keyEvents.push({ type, code: event.code, time: event.timeStamp, delay: performance.now() - event.timeStamp });
+  if (report) event.preventDefault();
+});
+window.addEventListener("blur", () => keysHeld.clear());
+
+// Polls about once per millisecond, faster than a game would, to see how often the browser updates
+const ticker = new MessageChannel();
+let lastSignature = "";
+ticker.port1.onmessage = () => {
+  const pad = [...navigator.getGamepads()].find((candidate) => candidate?.connected);
+  if (pad) {
+    sample = { buttons: pad.buttons.map((b) => b.value), axes: [...pad.axes], timestamp: pad.timestamp, id: pad.id, mapping: pad.mapping };
+    const signature = sample.buttons.join() + sample.axes.join();
+    if (signature !== lastSignature) { lastSignature = signature; updates.push({ seen: performance.now(), stamped: pad.timestamp }); }
+  }
+  setTimeout(() => ticker.port2.postMessage(0), 1);
+};
+ticker.port2.postMessage(0);
+setInterval(() => {
+  $("live").textContent = [sample ? `buttons ${sample.buttons.flatMap((v, i) => (v > 0.3 ? i : [])).join(" ") || "none"}; axes ${sample.axes.map((v) => v.toFixed(2)).join(" ")}` : "no controller", `keys ${[...keysHeld].join(" ") || "none"}`].join("; ");
+}, 50);
+
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const round = (value) => +value.toFixed(3);
+function summary(values) {
+  if (!values.length) return { count: 0 };
+  const sorted = [...values].sort((a, b) => a - b);
+  const at = (part) => round(sorted[Math.min(sorted.length - 1, Math.floor(part * sorted.length))]);
+  return { count: sorted.length, min: at(0), median: at(0.5), p95: at(0.95), max: at(1) };
+}
+const gaps = (times) => times.slice(1).map((time, i) => time - times[i]).filter((gap) => gap > 0);
+const differences = (rest, now) => [
+  ...now.buttons.flatMap((value, i) => (Math.abs(value - (rest.buttons[i] ?? 0)) > 0.3 ? { button: i, value: round(value) } : [])),
+  ...now.axes.flatMap((value, i) => (Math.abs(value - (rest.axes[i] ?? 0)) > 0.3 ? { axis: i, rest: round(rest.axes[i] ?? 0), value: round(value) } : [])),
+];
+
+async function save() {
+  $("report").textContent = JSON.stringify(report, null, 2);
+  try {
+    const response = await fetch(`/report/input-${browser}-${report.device}`, { method: "PUT", body: JSON.stringify(report) });
+    if (!response.ok) throw new Error();
+    $("saved").textContent = "Report saved automatically.";
+  } catch { $("saved").textContent = "The report could not be saved. Is the check server still running? You can still use Copy report."; }
+}
+function choice(labels) {
+  return new Promise((done) => {
+    $("buttons").replaceChildren(...labels.map((label) => {
+      const element = document.createElement("button");
+      element.textContent = label;
+      element.onclick = () => { element.blur(); done(label); };
+      return element;
+    }));
+  });
+}
+
+async function mapControl(name) {
+  const rest = structuredClone(sample);
+  $("now").textContent = `Press and hold: ${name}`;
+  let skipped = false;
+  choice(["This control does not exist or does nothing"]).then(() => { skipped = true; });
+  const firstKey = keyEvents.length;
+  while (!skipped) {
+    const changed = rest && sample ? differences(rest, sample) : [];
+    const keys = keyEvents.slice(firstKey).filter((event) => event.type === "keydown").map((event) => event.code);
+    if (changed.length || keys.length) {
+      await wait(300); // Lets analog controls reach their full range
+      report.controls[name] = { changed: rest && sample ? differences(rest, sample) : changed, keys };
+      $("now").textContent = `Got it. Release: ${name}`;
+      const limit = performance.now() + 5000;
+      while (performance.now() < limit && ((rest && differences(rest, sample).length) || keysHeld.size)) await wait(20);
+      await wait(200);
+      return;
+    }
+    await wait(5);
+  }
+  report.controls[name] = "skipped";
+}
+
+async function run(device) {
+  if (device !== "keyboard" && !sample && !keyEvents.length) { $("now").textContent = "The browser does not see the controller. Press one of its buttons, then choose it again. If nothing appears under Live state, choose Not detected."; menu(device); return; }
+  report = { device, browser: navigator.userAgent, at: new Date().toISOString(), ...(device === "keyboard" ? {} : { id: sample?.id ?? null, mapping: sample?.mapping ?? null, buttons: sample?.buttons.length, axes: sample?.axes.length }), controls: {} };
+  for (const name of plans[device].controls) await mapControl(name);
+
+  $("now").textContent = "Hold all five frets, tap the strum control a few times, then release. You have 8 seconds.";
+  if (device === "ps3") $("now").textContent = "Hold L1, R1, L2, R2 and Cross, tap D-pad down a few times, then release. You have 8 seconds.";
+  if (device === "keyboard") $("now").textContent = "Hold the five keys you would use as frets, tap your strum key a few times, then release. You have 8 seconds.";
+  $("buttons").replaceChildren();
+  const rest = structuredClone(sample);
+  let most = [];
+  const until = performance.now() + 8000;
+  while (performance.now() < until) {
+    const held = [...(rest && sample ? differences(rest, sample).map((c) => (c.button !== undefined ? `button ${c.button}` : `axis ${c.axis}`)) : []), ...keysHeld];
+    if (held.length > most.length) most = held;
+    await wait(2);
+  }
+  report.mostHeldTogether = most;
+
+  $("now").textContent = "Now strum or tap as fast as you can. You have 10 seconds.";
+  updates = [];
+  const firstKey = keyEvents.length;
+  await wait(10000);
+  const keys = keyEvents.slice(firstKey);
+  report.fast = {
+    controllerUpdateGapsMs: summary(gaps(updates.map((u) => u.seen))),
+    controllerDelayFromTimestampMs: summary(updates.map((u) => u.seen - u.stamped)),
+    keyPresses: keys.filter((event) => event.type === "keydown").length,
+    keyEventGapsMs: summary(gaps(keys.map((event) => event.time))),
+    keyHandlerDelayMs: summary(keys.map((event) => event.delay)),
+  };
+  await save();
+  report = null;
+  $("now").textContent = "This device is done. Choose another, or tell Claude that the input check is done.";
+  menu();
+}
+function notDetected(device) {
+  const element = document.createElement("button");
+  element.textContent = "Not detected";
+  element.onclick = async () => {
+    report = { device, browser: navigator.userAgent, at: new Date().toISOString(), detected: false };
+    await save();
+    report = null;
+    $("now").textContent = "Recorded as not detected. Choose another device.";
+    menu();
+  };
+  return element;
+}
+async function menu(missing) {
+  const pending = choice(Object.values(plans).map((plan) => plan.label));
+  if (missing) $("buttons").append(notDetected(missing));
+  const label = await pending;
+  await run(Object.keys(plans).find((key) => plans[key].label === label));
+}
+$("copy").onclick = async () => { await navigator.clipboard.writeText($("report").textContent); $("copy").textContent = "Copied"; };
+menu();
+</script>
+</html>
