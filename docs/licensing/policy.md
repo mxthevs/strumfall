@@ -45,9 +45,8 @@ content must be synthetic ([rules](../testing/test-fixtures.md)).
 
 ## Reference projects
 
-Initial observations from license files and source headers read on 2026-12-25. They are not a
-complete review: bundled assets, dependencies, and most per-file notices were not examined.
-RQ-028 will do that before any reuse.
+Observations from license files and source headers read on 2026-12-25. The fuller review, with bundled works, is
+[RES-011](../research/findings/RES-011-reference-projects-and-licensing.md). It recommends reusing nothing from them.
 
 | Project | Commit | Observed license | Note |
 | --- | --- | --- | --- |
@@ -58,10 +57,11 @@ RQ-028 will do that before any reuse.
 | [GuitarGame_ChartFormats](https://github.com/TheNathannator/GuitarGame_ChartFormats/tree/3d3640574821e1f7f0ec4be70627893aa88fdff6) | `3d36405` | CC0-1.0 | Community documentation |
 | [Moonscraper](https://github.com/FireFox2000000/Moonscraper-Chart-Editor/tree/afe889581fdaa3780881896ba51fb407624b96f8) | `afe8895` | BSD-3-Clause | The license covers source code only, not other assets |
 
-Clone Hero itself was not checked. Do not assume its source is available.
+Clone Hero's terms forbid modifying, redistributing, and reverse engineering it. Learn its behavior only by playing it
+and from community documentation.
 
 ## Names and trademarks
 
 Names such as Guitar Hero, Rock Band, and Clone Hero are used only to describe compatibility.
-Do not use their logos, artwork, or branding, or imply endorsement. The project's own name has
-not been checked for conflicts (RQ-030).
+Do not use their logos, artwork, or branding, or imply endorsement. The project's own name
+is provisional (RQ-030).
