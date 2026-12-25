@@ -64,4 +64,5 @@ and from community documentation.
 
 Names such as Guitar Hero, Rock Band, and Clone Hero are used only to describe compatibility.
 Do not use their logos, artwork, or branding, or imply endorsement. The project's own name
-is provisional (RQ-030).
+needs a check before publishing
+([RES-011](../research/findings/RES-011-reference-projects-and-licensing.md#the-name), RQ-030).
