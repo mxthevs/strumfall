@@ -35,7 +35,7 @@ These are hypotheses to test, except where a Confirmed requirement is cited.
 
 - Adding a format means adding an adapter (FR-106, NFR-601).
 - Simulation runs from song time and timestamped input alone, so it can be tested without a
-  browser (NFR-605, Proposed).
+  browser (NFR-605).
 - Audio provides the time reference that rendering and judgment follow (RQ-014).
 - Expensive import work can run away from the main thread (RQ-024).
 

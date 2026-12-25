@@ -11,6 +11,7 @@ Agent and contributor instructions live in [AGENTS.md](../AGENTS.md).
 | [requirements.md](vision/requirements.md) | Identified requirements and their status |
 | [principles.md](vision/principles.md) | Product and engineering principles |
 | [scope.md](vision/scope.md) | What is included and excluded |
+| [visual-direction.md](vision/visual-direction.md) | What the game should look like, and how that is decided |
 | [glossary.md](vision/glossary.md) | Domain terminology |
 
 ## Architecture

@@ -2,7 +2,7 @@
 
 **Confirmed** requirements come directly from the owner's project brief. Changing one needs
 approval (gate G6). **Proposed** requirements were inferred or suggested and are not
-commitments until the owner confirms them.
+commitments until the owner confirms them. **Optional** requirements are welcome but may be dropped.
 
 Confirmed means the need is agreed, not that it is feasible, scheduled, or implemented.
 Delivery order is in the [roadmap](../development/roadmap.md).
@@ -24,17 +24,21 @@ Delivery order is in the [roadmap](../development/roadmap.md).
 | FR-011 | Detect hits and misses against timing windows | Confirmed |
 | FR-012 | Score a performance | Confirmed |
 | FR-013 | Persist preferences and settings locally | Confirmed |
-| FR-014 | Persist the library index between sessions, as far as browsers permit | Proposed |
-| FR-015 | Detect duplicate songs and charts | Proposed |
-| FR-016 | Rescan a library for added, changed, and removed content | Proposed |
-| FR-017 | Report missing or moved files without breaking the rest of the library | Proposed |
-| FR-018 | Group several charts of the same song | Proposed |
-| FR-019 | Calibrate audio and input latency | Proposed |
+| FR-014 | Persist the library index between sessions, as far as browsers permit | Confirmed 2026-12-25 |
+| FR-015 | Detect exact duplicates and keep only one in the setlist, asking the player when the copies differ. Never delete the player's files. [Rules](../research/findings/RES-013-format-coverage-and-matching.md#recommendation) | Confirmed 2026-12-25 |
+| FR-016 | Rescan a library for added, changed, and removed content | Confirmed 2026-12-25 |
+| FR-017 | Report missing or moved files without breaking the rest of the library | Confirmed 2026-12-25 |
+| FR-018 | Group several charts of the same song, as long as detection stays easy and reliable. [Evidence so far](../research/findings/RES-013-format-coverage-and-matching.md#duplicates-and-groups) | Confirmed 2026-12-25 |
+| FR-019 | Calibrate audio and input latency | Confirmed 2026-12-25 |
 | FR-020 | Accept gamepad and guitar controller input. The owner tests with a standard PS3 controller and a modified Arduino USB guitar | Confirmed 2026-12-25 |
-| FR-021 | Report which files could not be imported, and why | Proposed |
-| FR-022 | Search, sort, and filter the setlist | Proposed |
-| FR-023 | Remap input controls | Proposed |
+| FR-021 | Report which files could not be imported, and why | Confirmed 2026-12-25 |
+| FR-022 | Search, sort, and filter the setlist | Confirmed 2026-12-25 |
+| FR-023 | Remap input controls | Confirmed 2026-12-25 |
 | FR-024 | Play string instrument parts first: lead, rhythm, co-op, and bass guitar, on five frets. Other instruments come later | Confirmed 2026-12-25 |
+| FR-025 | Offer an "Optional Strumming" setting for keyboard and controller, so notes can be hit with the fret alone | Confirmed 2026-12-25 |
+| FR-026 | Let the player install the game as an app where the browser allows it. [Assessment](../research/findings/RES-012-serving-and-security-headers.md#installing-the-game-as-an-app) | Proposed |
+| FR-027 | Navigate the menus with the connected guitar or controller | Proposed |
+| FR-028 | End the song when the rock meter runs out, with a setting to turn failing off | Proposed |
 
 ## Compatibility requirements
 
@@ -48,9 +52,10 @@ them separately.
 | FR-102 | Play charts made for YARG | Confirmed |
 | FR-103 | Play charts made for Frets on Fire | Confirmed |
 | FR-104 | Play charts made for FoFiX | Confirmed |
-| FR-105 | Play charts originating from Guitar Hero and Rock Band; accepted file types TBD by RQ-008 | Confirmed |
+| FR-105 | Play charts originating from Guitar Hero and Rock Band, in the accepted file types: folders with MIDI or `.chart`, and `.sng` | Confirmed; file types set 2026-12-25 |
 | FR-106 | Allow new formats without changes to gameplay or rendering | Confirmed |
-| FR-107 | Tell the user when a chart uses a recognized but unsupported feature | Proposed |
+| FR-107 | Tell the user when a chart uses a recognized but unsupported feature | Confirmed 2026-12-25 |
+| FR-108 | Cover 100% of each accepted format, not only what the samples contain. Parts for instruments that are not playable yet are recognized and reported. [Coverage](../research/findings/RES-013-format-coverage-and-matching.md) | Confirmed 2026-12-25 |
 | NFR-101 | Run on desktop browsers that use the most common engines by PC market share. Targets approved 2026-12-25: [RES-001](../research/findings/RES-001-target-browsers.md#recommendation) | Confirmed |
 
 ## Performance requirements
@@ -65,7 +70,7 @@ Metrics and thresholds are in [performance-budgets.md](../testing/performance-bu
 | NFR-204 | Keep input latency low | Confirmed |
 | NFR-205 | Use memory efficiently | Confirmed |
 | NFR-206 | Handle reasonably large libraries: at least 5 GB, set by the owner on 2026-12-25 | Confirmed |
-| NFR-207 | Keep the interface responsive while importing and indexing | Proposed |
+| NFR-207 | Show progress while importing and indexing. Blocking the rest of the interface is acceptable, as YARG does | Confirmed 2026-12-25 |
 
 ## Privacy requirements
 
@@ -76,16 +81,16 @@ Metrics and thresholds are in [performance-budgets.md](../testing/performance-bu
 | NFR-303 | Include no telemetry or analytics | Confirmed |
 | NFR-304 | Depend on no external service for gameplay | Confirmed |
 | NFR-305 | Keep user content out of logs and error reports | Confirmed |
-| NFR-306 | Let the user remove all locally stored data from within the application | Proposed |
-| NFR-307 | Work offline once loaded | Proposed |
+| NFR-306 | Let the user remove all locally stored data from within the application | Confirmed 2026-12-25 |
+| NFR-307 | Work offline once loaded | Confirmed 2026-12-25 |
 
 ## Usability requirements
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| NFR-401 | Explain import, permission, and playback failures in terms the player can act on | Proposed |
-| NFR-402 | Make every menu operable by keyboard | Proposed |
-| NFR-403 | Offer options for color vision differences and reduced motion or flashing | Proposed |
+| NFR-401 | Explain import, permission, and playback failures in terms the player can act on | Confirmed 2026-12-25 |
+| NFR-402 | Make every menu operable by keyboard | Optional, 2026-12-25 |
+| NFR-403 | Offer options for color vision differences and reduced motion or flashing | Confirmed 2026-12-25 |
 
 ## Visual requirements
 
@@ -96,8 +101,10 @@ Metrics and thresholds are in [performance-budgets.md](../testing/performance-bu
 | NFR-503 | Support bloom, glow, particles, flames, and other animated effects | Confirmed |
 | NFR-504 | Support post-processing, camera effects, animated backgrounds, and smooth transitions | Confirmed |
 | NFR-505 | Support customizable visual themes | Confirmed |
-| NFR-506 | Keep notes readable whatever effects are active | Proposed |
-| NFR-507 | Let the user lower visual quality to protect the frame rate | Proposed |
+| NFR-506 | Keep notes readable whatever effects are active | Confirmed 2026-12-25 |
+| NFR-507 | Let the user lower visual quality to protect the frame rate | Confirmed 2026-12-25 |
+| NFR-508 | Offer two highway presets: a main one in the style of Guitar Hero 5, and one with rectangular notes in the style of Rock Band. [Visual direction](visual-direction.md) | Confirmed 2026-12-25 |
+| NFR-509 | Make every screen feel like a game rather than a website | Confirmed 2026-12-25 |
 
 ## Maintainability requirements
 
@@ -107,4 +114,4 @@ Metrics and thresholds are in [performance-budgets.md](../testing/performance-bu
 | NFR-602 | Support significant technical decisions with documented evidence | Confirmed |
 | NFR-603 | Cover features with automated tests where practical | Confirmed |
 | NFR-604 | Record the provenance and license of all third-party material | Confirmed |
-| NFR-605 | Test gameplay rules without a browser or renderer | Proposed |
+| NFR-605 | Keep game logic independent of the interface, so every component can be tested on its own, without a browser or renderer | Confirmed 2026-12-25 |

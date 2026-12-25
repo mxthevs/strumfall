@@ -42,7 +42,7 @@ in Phase 1 if documentation alone cannot answer a question.
 - **Objectives:** turn research into a small set of well-argued candidate decisions.
 - **Activities:** compare stacks; define boundaries and the domain model; propose rendering,
   audio, chart compatibility, persistence, and testing approaches; define the file naming
-  convention; review licensing.
+  convention; review licensing; draw still mockups of the HUD and menus ([visual direction](../vision/visual-direction.md)).
 - **Deliverables:** ADRs with evidence; a file name casing rule in
   `.claude/rules/general.md`, set with the stack; an updated system overview; a spike plan with
   hypotheses; a project license proposal; tooling choices for the
@@ -63,6 +63,7 @@ in Phase 1 if documentation alone cannot answer a question.
   - *Rendering:* a perspective highway, a custom shader, glow and post-processing, particles;
     measure performance.
   - *Input:* capture keyboard input; evaluate its timing; try hit detection.
+  - *Interface:* moving prototypes of the best HUD and menu mockups, compared by the owner.
 - **Deliverables:** a report per spike; ADRs updated with evidence.
 - **Acceptance criteria:** [M3](milestones.md#m3-key-risks-tested).
 - **Approval gates:** ADRs ready for acceptance (G2); any reuse of spike code (G5); end of

@@ -12,6 +12,7 @@ term. Exact behavior in each source game is a research topic, not settled here.
 | **Track** | The notes for one instrument at one difficulty within a chart |
 | **Song folder** | A directory holding one song's files; its layout varies by format |
 | **Stem** | An audio file with only part of the mix, such as guitar or drums |
+| **Duplicate** | A song whose chart file is identical to another one in the library |
 | **Library** | All content the user has imported, and the index built from it |
 | **Setlist** | The browsable list of playable songs presented from the library |
 | **Chart format** | A file format and its conventions for representing a chart |
@@ -48,6 +49,8 @@ term. Exact behavior in each source game is a research topic, not settled here.
 | **Star power** | A bonus earned by completing marked phrases and activated by the player; "overdrive" in Rock Band |
 | **Combo** | The number of consecutive notes hit |
 | **Multiplier** | The factor that a combo or star power applies to the score |
+| **Rock meter** | The gauge of how well the player is doing; it falls with misses and rises with hits |
+| **HUD** | Everything shown over the highway during play, such as score, multiplier, and rock meter |
 | **Timing window** | The range around a note's exact time within which input counts as a hit |
 | **Highway** | The perspective surface along which notes approach the player |
 | **Strikeline** | The place on the highway where notes should be hit |

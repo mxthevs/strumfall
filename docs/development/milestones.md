@@ -43,6 +43,10 @@ and the quality attribute ranking, stay Proposed until the owner confirms them.
 - Each of the five high-risk questions has a written assessment with its confidence.
 - Target browsers and reference hardware are agreed with the owner.
 
+**Owner decisions (2026-12-25).** The owner answered every proposed requirement, set the accepted file types, gave the visual direction, and
+added the mockup step. The results are in [requirements](../vision/requirements.md) and the
+[visual direction](../vision/visual-direction.md).
+
 ## M2: Candidate architecture agreed
 
 **Objective:** one coherent candidate design, with its unproven parts identified.
@@ -53,6 +57,7 @@ and the quality attribute ranking, stay Proposed until the owner confirms them.
 - The file name casing convention is defined together with the stack and written into the
   project rules.
 - Licensing implications are reviewed and the project license is proposed.
+- The owner has compared the HUD and menu mockups and picked those to prototype.
 - The owner has reviewed every ADR and approved the spike plan.
 
 ## M3: Key risks tested
@@ -61,6 +66,7 @@ and the quality attribute ranking, stay Proposed until the owner confirms them.
 
 - Every planned spike has a complete report, including negative results.
 - Each affected ADR is accepted, revised, or replaced in light of the results.
+- The owner has chosen a HUD and menu direction from moving prototypes, and the choice is recorded.
 - No known risk without a mitigation would prevent the Phase 4 application.
 
 ## M4: Feasibility proven

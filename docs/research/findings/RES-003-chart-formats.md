@@ -124,7 +124,10 @@ YARG shows the range of packages in use, because it reads all of these:
 YARG refuses encrypted audio and encrypted MIDI files [S10], [S11] instead of unlocking them. Its other additions concern
 lyrics, venues, drums, and extra `song.ini` keys, which string parts do not need.
 
-**Recommendation for scope:** support folders and `.sng` first. They cover every sample, and need no console-specific code. Leave
+**Owner's decision (2026-12-25):** every file type in the samples is supported, which means folders and `.sng`, and each format is
+covered completely ([RES-013](RES-013-format-coverage-and-matching.md)). YARG's own package stays out.
+
+**Recommendation that led to it:** support folders and `.sng` first. They cover every sample, and need no console-specific code. Leave
 console packages for later, and never unlock encrypted files: that raises legal questions beyond this research.
 
 ## Alternatives

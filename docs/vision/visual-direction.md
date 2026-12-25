@@ -1,0 +1,44 @@
+# Visual direction
+
+What the game should look like, according to the owner on 2026-12-25. It answers RQ-022. **It is a direction, not a design:** no layout is
+settled until the owner has compared prototypes.
+
+## References
+
+The owner supplied five screenshots. They show other games, so they are described here and not stored in the repository.
+
+| Reference | What to take from it |
+| --- | --- |
+| Guitar Hero 5 style highway | **Main direction for notes and neck:** round, metallic notes with white caps, colored rings at the strikeline, thick glossy sustains, a dark patterned neck that fades out in the distance |
+| Guitar Hero 3 | How the multiplier is shown, on an amplifier; the rock meter as a gauge; star power as a row of lamps that light up |
+| Rock Band style highway in YARG | **Second preset:** rectangular notes, thin glowing sustains, the multiplier at the bottom center of the neck |
+| Clone Hero's older menus | Menus that feel like a game: large type over a moving background, few choices at a time, colored fret buttons as hints |
+
+## Direction
+
+- **Two presets:** the main style and a Rock Band style. Both use the same gameplay (NFR-508).
+- **A look of our own.** The references set the mood and the level of quality. All artwork is original: no textures, models, fonts, or
+  logos from these games, and no close copies of them ([policy](../licensing/policy.md)).
+- **Every screen feels like a game, not a website** (NFR-509): main menu, library, settings, and pause.
+- Notes stay readable whatever effects are active (NFR-506), and colors are never the only cue (NFR-403).
+
+## Choosing with prototypes
+
+The owner requires mockups and prototypes before any interface is settled:
+
+1. **Mockups:** at least three still options for the gameplay display and three for the menus, shown side by side with the same content.
+2. **Moving prototypes:** the best two of each, with moving notes, because a layout that looks good still may be hard to read in motion.
+3. **Decision:** the owner picks one of each, or a mix. The choice and its reasons are recorded here.
+
+Every option is judged on the same points:
+
+| Point | How to judge it |
+| --- | --- |
+| Readability | The player can read the notes at high speed, and see multiplier, star power, and rock meter without looking away from the neck |
+| Feel | It looks like a game and has its own identity |
+| Accessibility | It still works with color vision filters and with reduced motion |
+| Cost | Frame time on the minimum tested PC |
+| Fit | It works at 1280×720 up to 2560×1440, and with both presets |
+
+**No specification for the gameplay display or menus can be approved before that decision.** The work is planned in the
+[roadmap](../development/roadmap.md).

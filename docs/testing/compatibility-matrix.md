@@ -31,11 +31,10 @@ Any status other than Unverified needs linked evidence.
 | Frets on Fire | Unverified | Unverified | Unverified | None |
 | FoFiX | Unverified | Unverified | Unverified | None |
 
-Guitar Hero and Rock Band are not rows yet. Their charts reach users in converted or packaged
-forms, and RQ-008 will decide which ones we test.
+Guitar Hero and Rock Band are not rows, because their charts reach players converted for these games. The accepted file types are in
+[requirements](../vision/requirements.md#compatibility-requirements).
 
 ## By feature
 
-Research will add format-specific rows (RQ-001 to RQ-006). Features to track at a minimum:
-tempo changes, time signatures, sections, sustains, chords, open notes, HOPO, tap notes, star
-power, instruments, difficulties, audio stems, and offsets.
+FR-108 requires a row for every documented feature of each format. The rows are added with the format adapters. The features that need
+extra attention are listed in [RES-013](../research/findings/RES-013-format-coverage-and-matching.md#findings).
