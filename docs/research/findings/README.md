@@ -23,3 +23,6 @@ One file per investigation, named `RES-NNN-short-slug.md`, created from the
 | [RES-006](RES-006-rendering-options.md) | Rendering options for the note highway | RQ-019 | High on the owner's PC; low for weaker ones | Complete, except for the minimum tested PC |
 | [RES-007](RES-007-chart-model.md) | One chart model, and where games disagree | RQ-006, RQ-007 | High for YARG; medium for other games | Complete for five-fret |
 | [RES-008](RES-008-whole-game-load.md) | Files, audio, graphics, and input together | RQ-036 | High on the owner's PC; low for weaker ones | Complete for the typical PC |
+| [RES-009](RES-009-storage-and-workers.md) | Storing the library index and using workers | RQ-023, RQ-024 | High for Edge and Firefox; medium for Safari | Complete |
+| [RES-010](RES-010-application-stack.md) | Language, interface, build, and test tools | RQ-025 to RQ-027 | High for frame rate; low for test tools | Complete, except for trying the test tools |
+| [RES-011](RES-011-reference-projects-and-licensing.md) | Reference projects, licensing, and the name | RQ-028 to RQ-030 | High for licenses; low for the name | Complete |

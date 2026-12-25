@@ -9,7 +9,8 @@ or earlier if a research question needs a small experiment.
 - Write the hypothesis and success criteria before the code.
 - Keep spikes isolated. They do not import from each other or from `src/`, and `src/` never
   imports from here. The exceptions are `shared/`, which controls the Windows browsers for all
-  spikes, and SPK-008, whose purpose is to combine earlier ones.
+  spikes, SPK-008, whose purpose is to combine earlier ones, and SPK-010, which measures beside the
+  highway from SPK-006.
 - Spike-only dependencies stay in the spike's directory. The licensing rules still apply.
 - Use synthetic content only. A survey of owner samples may read `local-content/` under the
   [sample rules](../docs/research/sources.md#owner-provided-samples).
@@ -63,3 +64,5 @@ New questions, ADR updates, and whether to keep the code.
 | [SPK-006](SPK-006-note-highway/README.md) | Note highway in three renderers | RQ-018, RQ-019 | Confirmed on the typical PC; minimum tested PC pending |
 | [SPK-007](SPK-007-chart-model/README.md) | One model for all chart formats | RQ-006, RQ-007 | Confirmed for five-fret tracks |
 | [SPK-008](SPK-008-whole-game/README.md) | Files, audio, graphics, and input together | RQ-036, RQ-013, RQ-015 | Confirmed on the typical PC |
+| [SPK-009](SPK-009-storage-and-workers/README.md) | Library index storage and workers | RQ-023, RQ-024 | Confirmed |
+| [SPK-010](SPK-010-ui-and-build/README.md) | Interface frameworks beside the highway | RQ-025, RQ-026 | Confirmed on the typical PC |

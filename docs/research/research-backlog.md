@@ -81,20 +81,20 @@ PC market share, and approved the browsers and versions the finding recommends.
 
 | ID | Question | Priority | Status |
 | --- | --- | --- | --- |
-| RQ-023 | Which local storage options suit the index and settings, given quotas, eviction, and durability? | P2 | Open |
-| RQ-024 | Which work can run in workers, and at what cost for data transfer? | P2 | Open |
-| RQ-025 | How can application UI and real-time rendering share a page without hurting frame times? | P2 | Open |
-| RQ-026 | Which language, UI framework (if any), and build tooling fit the requirements? Include TypeScript. | P2 | Open |
-| RQ-027 | Which test tools support our strategy, including real-browser tests? | P2 | Open |
+| RQ-023 | Which local storage options suit the index and settings, given quotas, eviction, and durability? | P2 | Answered: [RES-009](findings/RES-009-storage-and-workers.md) |
+| RQ-024 | Which work can run in workers, and at what cost for data transfer? | P2 | Answered: [RES-009](findings/RES-009-storage-and-workers.md) |
+| RQ-025 | How can application UI and real-time rendering share a page without hurting frame times? | P2 | Answered for the typical PC: [RES-010](findings/RES-010-application-stack.md) |
+| RQ-026 | Which language, UI framework (if any), and build tooling fit the requirements? Include TypeScript. | P2 | Answered; the choice belongs to Phase 2: [RES-010](findings/RES-010-application-stack.md) |
+| RQ-027 | Which test tools support our strategy, including real-browser tests? | P2 | In progress; candidates not tried yet: [RES-010](findings/RES-010-application-stack.md) |
 | RQ-034 | How should the application be served, and do any needed APIs require specific security headers? | P3 | In progress; isolation headers sharpen timers: [RES-005](findings/RES-005-audio-and-input-timing.md) |
 
 ## Existing projects and licensing
 
 | ID | Question | Priority | Status |
 | --- | --- | --- | --- |
-| RQ-028 | What licenses cover YARG, FoFiX, Frets on Fire, and relevant Clone Hero ecosystem projects, including bundled assets, and what obligations would reuse in a browser application create? Initial notes: [policy](../licensing/policy.md#reference-projects). | P2 | Open |
-| RQ-029 | How are those projects organized, and which parts are useful as compatibility references or reusable components? | P2 | Open |
-| RQ-030 | Which project license should we choose, and are there trademark, naming, or other legal obstacles? | P2 | Open |
+| RQ-028 | What licenses cover YARG, FoFiX, Frets on Fire, and relevant Clone Hero ecosystem projects, including bundled assets, and what obligations would reuse in a browser application create? Initial notes: [policy](../licensing/policy.md#reference-projects). | P2 | Answered: [RES-011](findings/RES-011-reference-projects-and-licensing.md) |
+| RQ-029 | How are those projects organized, and which parts are useful as compatibility references or reusable components? | P2 | Answered: [RES-011](findings/RES-011-reference-projects-and-licensing.md) |
+| RQ-030 | Which project license should we choose, and are there trademark, naming, or other legal obstacles? | P2 | In progress; the name needs a check: [RES-011](findings/RES-011-reference-projects-and-licensing.md) |
 
 ## Performance and testing
 
