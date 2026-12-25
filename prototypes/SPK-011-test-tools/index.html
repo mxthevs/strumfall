@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>SPK-011</title><link rel="icon" href="data:,">
+<canvas id="highway"></canvas><p id="state">Loading</p>
+<script type="module">
+import { create } from "../SPK-006-note-highway/three.mjs";
+const view = create(document.getElementById("highway"), 300, 2000);
+const gl = view.gl;
+let calls = 0;
+for (const name of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) { const original = gl[name].bind(gl); gl[name] = (...input) => { calls += 1; original(...input); }; }
+const pixel = new Uint8Array(4);
+const draw = (time) => { view.render(time); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); }; // Reading waits for the drawing to end
+draw(1);
+window.drawAt = (time) => { draw(time); return document.getElementById("highway").toDataURL("image/png"); };
+window.measure = (frames) => { calls = 0; const start = performance.now(); for (let i = 0; i < frames; i += 1) draw(i / 60); return { ms: (performance.now() - start) / frames, calls: calls / frames }; };
+const info = gl.getExtension("WEBGL_debug_renderer_info");
+window.card = gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+document.getElementById("state").textContent = "Ready";
+</script></html>

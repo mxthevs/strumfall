@@ -1,10 +1,10 @@
 # RES-010: Language, interface, build, and test tools
 
-- **Status:** Complete, except for trying the test tools
-- **Questions:** RQ-025, RQ-026, RQ-027
+- **Status:** Complete
+- **Questions:** RQ-025, RQ-026, RQ-027; partly RQ-031, RQ-032, and RQ-033
 - **Date:** 2026-12-25
 - **Confidence:** High that the interface does not limit frame rate on the owner's PC. Medium for the choice of framework.
-  Low for test tools, which were only read about.
+  Medium for test tools, which were tried on small examples.
 
 ## Summary
 
@@ -50,16 +50,22 @@ Measurements are from [SPK-010](../../../prototypes/SPK-010-ui-and-build/README.
 
 ### Tests
 
-None of these tools has been run here yet.
+Vitest and Playwright were tried in [SPK-011](../../../prototypes/SPK-011-test-tools/README.md) and work from WSL2.
 
 | Need | Candidate | Notes |
 | --- | --- | --- |
-| Rules, parsers, timing | Vitest 5.1 (MIT) | Shares Vite's setup |
+| Rules, parsers, timing | Vitest 5.1 (MIT) | Shares Vite's setup. Three tests took under 2 seconds |
 | Component tests in a browser | Vitest browser mode | Needs Playwright or WebdriverIO to run automatically [S2] |
-| Smoke tests | Playwright 1.66 (Apache-2.0) | Runs installed Edge and Chrome [S3]. Its documented Firefox and WebKit are its own builds |
+| Smoke tests | Playwright 1.66 (Apache-2.0) | Runs installed Edge and Chrome [S3], and drove the owner's Edge on Windows. Its documented Firefox and WebKit are its own builds |
 | Frame rate and audio timing | Our own runner | Playwright's code can also start an installed Firefox [S4], but the browser guide does not mention it |
 
 Playwright's WebKit is not Safari, so it does not replace the owner's checks on the MacBook.
+
+- **Pictures:** the highway at a fixed moment looked exactly the same on every try on one computer, but not on two computers
+  with different graphics. Reference pictures must therefore come from the computer that checks them (RQ-032).
+- **Speed:** without a graphics card, a frame took about 180 ms, and up to 259 ms while the PC was busy. Automated checks on
+  such computers should count work, such as draw calls, which never changed. Real frame rates need the owner's PC with the
+  window in front (RQ-031, RQ-033).
 
 ## Alternatives
 
@@ -73,13 +79,13 @@ Playwright's WebKit is not Safari, so it does not replace the owner's checks on 
 ## Unanswered questions
 
 - Do the results hold on the minimum tested PC? (RQ-018)
-- Do Vitest and Playwright work with the owner's browsers from WSL2? (RQ-027)
+- Can Firefox run the smoke tests? Playwright's own Firefox was not installed. Our runner is the fallback. (RQ-027)
 
 ## Recommendation
 
 - Take **TypeScript, Vite, and Preact** into Phase 2 as leading candidates. Svelte is the alternative.
 - Keep gameplay and rendering free of the framework, so that it can be replaced and rules can be tested without a browser.
-- Use Vitest for rules and Playwright for smoke tests, after trying both. Keep our own runner for performance.
+- Use Vitest for rules and Playwright for smoke tests. Keep our own runner for performance.
 - Decide file name casing together with the stack, as the owner asked.
 
 This is not a decision. The stack needs ADRs and the owner's approval (gates G1 and G3).
