@@ -1,0 +1,58 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>SPK-009</title>
+<script type="module">
+import { makeChart, makeIndex, readChart } from "/work.mjs";
+const round = (value) => Math.round(value * 100) / 100;
+const middle = (values) => { const sorted = [...values].sort((a, b) => a - b); return { median: round(sorted[Math.floor(sorted.length / 2)]), max: round(sorted.at(-1)) }; };
+const finish = (request) => new Promise((done, fail) => { request.onsuccess = () => done(request.result); request.onerror = () => fail(request.error); });
+const complete = (transaction) => new Promise((done, fail) => { transaction.oncomplete = done; transaction.onerror = transaction.onabort = () => fail(transaction.error); });
+const worker = new Worker("/worker.mjs", { type: "module" });
+const ask = (message, transfer = []) => new Promise((done, fail) => { worker.onmessage = ({ data }) => done(data); worker.onerror = fail; worker.postMessage(message, transfer); });
+async function repeat(times, work) { const values = []; for (let i = 0; i < times; i += 1) values.push(await work(i)); return values; }
+async function timed(work) { const start = performance.now(); await work(); return performance.now() - start; }
+
+// Longest time the page could not respond while the work ran
+async function longestBlock(work) {
+  let last = performance.now(); let worst = 0; let running = true;
+  const { port1, port2 } = new MessageChannel();
+  port1.onmessage = () => { const now = performance.now(); worst = Math.max(worst, now - last); last = now; if (running) port2.postMessage(0); };
+  port2.postMessage(0);
+  await new Promise((done) => setTimeout(done, 50));
+  worst = 0;
+  const ms = await timed(work);
+  await new Promise((done) => setTimeout(done, 20));
+  running = false;
+  return { ms: round(ms), longestBlockMs: round(worst) };
+}
+window.measureAll = async (count) => {
+  const index = makeIndex(count);
+  const result = { songs: count, jsonMB: round(JSON.stringify(index).length / 1e6) };
+  await ask({ index: [] }); // Worker start-up is not part of the figures
+  await finish(indexedDB.deleteDatabase("spk-009"));
+  const open = indexedDB.open("spk-009", 1);
+  open.onupgradeneeded = () => { open.result.createObjectStore("songs", { keyPath: "id" }); open.result.createObjectStore("whole"); };
+  const db = await finish(open);
+  const write = async (store, fill) => { const transaction = db.transaction(store, "readwrite", { durability: "relaxed" }); fill(transaction.objectStore(store)); await complete(transaction); };
+  result.writeRecords = middle(await repeat(5, () => timed(() => write("songs", (store) => { store.clear(); for (const song of index) store.put(song); }))));
+  result.readRecords = middle(await repeat(5, () => timed(() => finish(db.transaction("songs").objectStore("songs").getAll()))));
+  result.writeWhole = middle(await repeat(5, () => timed(() => write("whole", (store) => store.put(index, "index")))));
+  result.readWhole = middle(await repeat(5, () => timed(() => finish(db.transaction("whole").objectStore("whole").get("index")))));
+  result.changeOneRecord = middle(await repeat(5, (i) => timed(() => write("songs", (store) => store.put({ ...index[i], rating: 1 })))));
+  result.readBlocks = await longestBlock(() => finish(db.transaction("songs").objectStore("songs").getAll()));
+  db.close();
+  const files = await repeat(5, () => ask({ opfs: index }));
+  result.opfsJson = { write: middle(files.map((file) => file.writeMs)), read: middle(files.map((file) => file.readMs)), MB: round(files[0].MB), same: files.every((file) => file.count === count) };
+  result.sendIndexToWorker = middle(await repeat(5, () => timed(() => ask({ index }))));
+  const buffer = () => new Uint8Array(16e6).fill(1).buffer;
+  // Time until the call returns, during which the page is blocked, and until the worker answers
+  const send = async (transfer) => { const data = buffer(); const start = performance.now(); const answer = ask({ buffer: data }, transfer ? [data] : []); const returned = performance.now() - start; await answer; return [returned, performance.now() - start]; };
+  for (const [name, transfer] of [["copy16MB", false], ["transfer16MB", true]]) { const runs = await repeat(10, () => send(transfer)); result[name] = { call: middle(runs.map(([call]) => call)), roundTrip: middle(runs.map(([, all]) => all)) }; }
+  const charts = Array.from({ length: 500 }, () => makeChart(1500));
+  result.chartsOnPage = await longestBlock(async () => { let notes = 0; for (const text of charts) notes += readChart(text).length; if (notes !== 750000) throw new Error("wrong count"); });
+  result.chartsInWorker = await longestBlock(async () => { for (let i = 0; i < charts.length; i += 10) await ask({ charts: charts.slice(i, i + 10) }); });
+  const { quota, usage } = await navigator.storage.estimate();
+  result.storage = { quotaGB: round(quota / 1e9), usageMB: round(usage / 1e6), persisted: await navigator.storage.persisted() };
+  return result;
+};
+</script>

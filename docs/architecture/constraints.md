@@ -32,4 +32,4 @@ The project depends on these assumptions. None has been verified here unless the
 | Files, audio, graphics, and input can share one page. **Verified** on the typical PC: [RES-008](../research/findings/RES-008-whole-game-load.md) | Threatens the core premise | RQ-036 |
 | Garbage collection pauses can be kept unnoticeable | Changes data layout and possibly language choices | RQ-021 |
 | Browsers can decode the audio formats found in users' libraries | A bundled decoder may be needed, with licensing effects | RQ-013 |
-| Local storage is large and durable enough for the index | Smaller index, or repeated scanning | RQ-023 |
+| Local storage is large and durable enough for the index. Large enough: yes. Durable: not guaranteed, so the index must be rebuildable: [RES-009](../research/findings/RES-009-storage-and-workers.md) | Smaller index, or repeated scanning | RQ-023 |
