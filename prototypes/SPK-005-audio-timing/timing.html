@@ -1,0 +1,138 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Strumfall audio timing probe</title>
+<p>Measuring audio timing. No sound should be audible.</p>
+<script type="module">
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const round = (value, digits = 3) => +value.toFixed(digits);
+const quantile = (sorted, part) => sorted[Math.min(sorted.length - 1, Math.floor(part * sorted.length))];
+function spread(values) {
+  const sorted = values.map(Math.abs).sort((a, b) => a - b);
+  return { median: round(quantile(sorted, 0.5)), p99: round(quantile(sorted, 0.99)), max: round(sorted.at(-1)) };
+}
+// Least squares line through (x, y); returns drift in parts per million and errors in ms
+function fit(points) {
+  const n = points.length;
+  const mx = points.reduce((t, p) => t + p[0], 0) / n;
+  const my = points.reduce((t, p) => t + p[1], 0) / n;
+  const slope = points.reduce((t, p) => t + (p[0] - mx) * (p[1] - my), 0) / points.reduce((t, p) => t + (p[0] - mx) ** 2, 0);
+  return { driftPpm: round((slope - 1) * 1e6, 1), errorMs: spread(points.map((p) => p[1] - my - slope * (p[0] - mx))) };
+}
+function timerStep() {
+  let smallest = Infinity;
+  const until = performance.now() + 200;
+  for (let last = performance.now(); last < until;) { const now = performance.now(); if (now > last) smallest = Math.min(smallest, now - last); last = now; }
+  return round(smallest, 4);
+}
+const recorder = `registerProcessor("recorder", class extends AudioWorkletProcessor {
+  constructor() { super(); this.quiet = 0; }
+  process([input]) {
+    const data = input[0];
+    if (data) for (let i = 0; i < data.length; i += 1) {
+      if (data[i] !== 0 && this.quiet > 200) this.port.postMessage(currentFrame + i);
+      this.quiet = data[i] === 0 ? this.quiet + 1 : 0;
+    }
+    else this.quiet += 128; // Firefox passes no data while nothing is playing
+    return true;
+  }
+});`;
+
+// A clock a game could use live: follows performance.now() and slowly corrects towards the audio clock
+function smooth(points) {
+  let offset = points[0][1] - points[0][0];
+  return points.map(([now, audio], i) => { offset += (audio - now - offset) * Math.max(0.01, 1 / (i + 1)); return [now, now + offset]; });
+}
+// Error against the straight line through the raw readings, after the first 2 seconds
+function errorAgainst(points, raw) {
+  const n = raw.length;
+  const mx = raw.reduce((t, p) => t + p[0], 0) / n;
+  const my = raw.reduce((t, p) => t + p[1], 0) / n;
+  const slope = raw.reduce((t, p) => t + (p[0] - mx) * (p[1] - my), 0) / raw.reduce((t, p) => t + (p[0] - mx) ** 2, 0);
+  return spread(points.filter((p) => p[0] - points[0][0] > 2000).map((p) => p[1] - my - slope * (p[0] - mx)));
+}
+const steps = (points) => points.slice(1).map((p, i) => (p[1] - points[i][1]) - (p[0] - points[i][0]));
+
+window.measure = async (seconds) => {
+  const context = new AudioContext({ latencyHint: "interactive" });
+  await context.resume();
+  await context.audioWorklet.addModule(URL.createObjectURL(new Blob([recorder], { type: "text/javascript" })));
+  const node = new AudioWorkletNode(context, "recorder");
+  const heard = [];
+  node.port.onmessage = ({ data }) => heard.push(data);
+  const mute = new GainNode(context, { gain: 0 });
+  node.connect(mute).connect(context.destination);
+  const click = new AudioBuffer({ length: 32, sampleRate: context.sampleRate });
+  click.getChannelData(0).fill(0.5);
+  await wait(1500); // Warm-up is discarded
+
+  // One click every half second, all scheduled up front. The main thread is blocked during the middle third.
+  const first = Math.ceil((context.currentTime + 0.5) * context.sampleRate);
+  const expected = [];
+  for (let i = 0; i < (seconds - 1) * 2; i += 1) {
+    const frame = first + Math.round(i * 0.5 * context.sampleRate);
+    expected.push(frame);
+    const source = new AudioBufferSourceNode(context, { buffer: click });
+    source.connect(node);
+    source.start(frame / context.sampleRate);
+  }
+
+  const direct = [];
+  const output = [];
+  const latency = [];
+  let backwards = 0;
+  const begin = performance.now();
+  await new Promise((done) => {
+    const frame = () => {
+      const now = performance.now();
+      const elapsed = (now - begin) / 1000;
+      direct.push([now, context.currentTime * 1000]);
+      const stamp = context.getOutputTimestamp();
+      const position = stamp.contextTime * 1000 + now - stamp.performanceTime;
+      if (output.length && position < output.at(-1)[1]) backwards += 1;
+      output.push([now, position]);
+      latency.push(context.outputLatency * 1000);
+      if (elapsed > seconds / 3 && elapsed < (2 * seconds) / 3) { const until = performance.now() + 120; while (performance.now() < until); }
+      if (elapsed < seconds) requestAnimationFrame(frame); else done();
+    };
+    requestAnimationFrame(frame);
+  });
+  await wait(600);
+  const errors = expected.map((frame) => Math.min(...heard.map((h) => Math.abs(h - frame))));
+
+  const beforePause = context.currentTime;
+  await context.suspend();
+  const paused = context.currentTime;
+  await wait(500);
+  const stayed = context.currentTime === paused;
+  const resumeStarted = performance.now();
+  await context.resume();
+  const resumeMs = performance.now() - resumeStarted;
+  const report = {
+    isolated: crossOriginIsolated, timerStepMs: timerStep(), sampleRate: context.sampleRate, visibility: document.visibilityState, frames: direct.length,
+    baseLatencyMs: round(context.baseLatency * 1000), outputLatencyMs: { min: round(Math.min(...latency)), max: round(Math.max(...latency)) },
+    currentTime: { ...fit(direct), distinct: new Set(direct.map((p) => p[1])).size },
+    outputTimestamp: { ...fit(output), backwards },
+    smoothed: { errorMs: errorAgainst(smooth(direct), direct), stepErrorMs: spread(steps(smooth(direct))), rawStepErrorMs: spread(steps(direct)) },
+    clicks: { expected: expected.length, heard: heard.length, worstFrames: Math.max(...errors) },
+    pause: { stayed, suspendAdvancedMs: round((paused - beforePause) * 1000), resumeMs: round(resumeMs, 1) },
+  };
+  await context.close();
+  return report;
+};
+
+window.decode = async (count) => {
+  const context = new OfflineAudioContext(2, 1, 48000);
+  const results = [];
+  for (let i = 0; i < count; i += 1) {
+    const response = await fetch(`/audio/${i}`);
+    const data = await response.arrayBuffer();
+    const size = data.byteLength;
+    const started = performance.now();
+    try {
+      const buffer = await context.decodeAudioData(data);
+      results.push({ kind: response.headers.get("x-kind"), fileMB: round(size / 1e6, 1), seconds: Math.round(buffer.duration), channels: buffer.numberOfChannels, decodeMs: Math.round(performance.now() - started), decodedMB: Math.round((buffer.length * buffer.numberOfChannels * 4) / 1e6) });
+    } catch (error) { results.push({ kind: response.headers.get("x-kind"), failed: error.name }); }
+  }
+  return results;
+};
+</script>
