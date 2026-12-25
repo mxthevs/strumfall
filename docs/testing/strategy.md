@@ -38,13 +38,17 @@ Tool selection belongs to Phase 2 (RQ-027). Fixture rules are in
 
 ## Available browsers
 
-Target engines are decided in RQ-012, and how agents reach these browsers in RQ-037.
+Approved targets are in [RES-001](../research/findings/RES-001-target-browsers.md). Agents can control the Windows browsers from WSL2 as shown in
+[SPK-001](../../prototypes/SPK-001-windows-browser-access/README.md).
 
 | Engine | Where | Status |
 | --- | --- | --- |
-| Gecko | Firefox 162.0.2 on the owner's Windows PC, `C:\Program Files\Mozilla Firefox\firefox.exe` | Installed; agent access from WSL2 not set up |
-| Blink | A Chromium-based browser on the same PC | To be installed if needed |
-| WebKit | Safari, tested by the owner | Once a published version exists |
+| Gecko | Firefox 162.0.2 on the owner's Windows PC, `C:\Program Files\Mozilla Firefox\firefox.exe` | Agent access works |
+| Blink | Edge 159 on the same PC | Agent access works; no other Chromium browser is needed |
+| WebKit | Safari on the owner's MacBook Air M1, tested by the owner | Available now |
+| Blink | Chrome on the MacBook Air M1, tested by the owner | Available now |
+| Blink | Chrome on the minimum tested PC, tested by the owner | Pending, through hosted pages |
+| Gecko | Firefox on the minimum tested PC, tested by the owner | Pending, through hosted pages |
 
 ## Playtests
 

@@ -41,6 +41,7 @@ These are hypotheses to test, except where a Confirmed requirement is cited.
 
 ## Open architectural questions
 
-- Can one domain model represent every target format without losing meaning? (RQ-007)
+- Can the chart model that works for five-fret tracks also hold other instruments?
+  ([RES-007](../research/findings/RES-007-chart-model.md))
 - Does the library store complete charts, or metadata plus file references? (RQ-011, RQ-023)
 - How do the UI and the renderer share the page and the frame budget? (RQ-025)

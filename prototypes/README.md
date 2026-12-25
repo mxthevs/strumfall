@@ -8,9 +8,11 @@ or earlier if a research question needs a small experiment.
 - One directory per spike: `prototypes/SPK-NNN-short-slug/`, with a `README.md` report.
 - Write the hypothesis and success criteria before the code.
 - Keep spikes isolated. They do not import from each other or from `src/`, and `src/` never
-  imports from here.
+  imports from here. The exceptions are `shared/`, which controls the Windows browsers for all
+  spikes, and SPK-008, whose purpose is to combine earlier ones.
 - Spike-only dependencies stay in the spike's directory. The licensing rules still apply.
-- Use synthetic content only.
+- Use synthetic content only. A survey of owner samples may read `local-content/` under the
+  [sample rules](../docs/research/sources.md#owner-provided-samples).
 - Code is disposable. Reusing it in production needs an explicit owner decision and the normal
   quality bar.
 - Keep the report after the code is no longer useful. Negative results count.
@@ -53,4 +55,11 @@ New questions, ADR updates, and whether to keep the code.
 
 | ID | Title | Questions | Conclusion |
 | --- | --- | --- | --- |
-| None yet | | | |
+| [SPK-001](SPK-001-windows-browser-access/README.md) | Control Windows browsers from WSL2 | RQ-037 | Confirmed |
+| [SPK-002](SPK-002-corpus-survey/README.md) | Survey the owner's sample songs | RQ-001, RQ-002, RQ-008 | Samples match the documented formats |
+| [SPK-003](SPK-003-library-import/README.md) | Import a large library lazily | RQ-009 to RQ-011 | Confirmed |
+| [SPK-004](SPK-004-owner-checks/README.md) | Checks that need the owner | RQ-009, RQ-011, RQ-016 | Folder memory works; Edge sees the guitar only through WebHID |
+| [SPK-005](SPK-005-audio-timing/README.md) | Audio clock and scheduling accuracy | RQ-014, RQ-015 | Confirmed |
+| [SPK-006](SPK-006-note-highway/README.md) | Note highway in three renderers | RQ-018, RQ-019 | Confirmed on the typical PC; minimum tested PC pending |
+| [SPK-007](SPK-007-chart-model/README.md) | One model for all chart formats | RQ-006, RQ-007 | Confirmed for five-fret tracks |
+| [SPK-008](SPK-008-whole-game/README.md) | Files, audio, graphics, and input together | RQ-036, RQ-013, RQ-015 | Confirmed on the typical PC |

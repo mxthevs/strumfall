@@ -13,22 +13,23 @@ Set by the owner. Changing one needs approval (gate G6).
 | No external service needed for gameplay | Runtime assets ship with the application |
 | User-provided content only | The game must be useful, and testable, without bundled songs |
 | Desktop only | No touch or small-screen design |
-| Browser targets follow the most common engines by PC market share | Engine-specific features need a fallback, or a documented limitation (RQ-012) |
+| Browser targets follow the most common engines by PC market share | Engine-specific features need a fallback, or a documented limitation ([RES-001](../research/findings/RES-001-target-browsers.md)) |
 | 60 FPS target | About 16.7 ms per frame for all work, including the browser's own |
 | English-only artifacts | Applies to everything in the repository |
 
 ## Needing technical validation
 
-The project depends on these assumptions, and none has been verified here.
+The project depends on these assumptions. None has been verified here unless the table says so.
 
 | Assumption | If it is false | Question |
 | --- | --- | --- |
-| Browsers can read large user-selected directory trees acceptably | Import must be redesigned | RQ-009, RQ-010 |
-| Access to a library can survive a browser restart | Users must re-import or re-grant access each session | RQ-011 |
+| Browsers can read large user-selected directory trees acceptably. **Verified** for 5 GB in Edge and Firefox on one fast PC: [RES-004](../research/findings/RES-004-library-access.md) | Import must be redesigned | RQ-009, RQ-010 |
+| Access to a library can survive a browser restart. Chromium only, and on Windows without `song.ini`. **Verified** once in the owner's Edge: [RES-004](../research/findings/RES-004-library-access.md) | Users must re-import or re-grant access each session | RQ-011 |
 | Every browser we want offers sufficient file access | Narrower support, or a reduced fallback | RQ-012 |
-| Audio and visuals can stay in sync within a playable tolerance | Threatens the core premise | RQ-014, RQ-015 |
+| Audio and visuals can stay in sync within a playable tolerance. Browser clocks **verified** on one PC; what the player perceives is not: [RES-005](../research/findings/RES-005-audio-and-input-timing.md) | Threatens the core premise | RQ-014, RQ-015 |
 | Input latency is low enough for rhythm gameplay | Threatens the core premise | RQ-016 |
-| The desired visuals fit within 60 FPS on reference hardware | Reduce effects or change the renderer | RQ-018, RQ-019 |
+| The desired visuals fit within 60 FPS on reference hardware. A first scene does on the typical PC and the MacBook Air M1; the minimum tested PC is unmeasured: [RES-006](../research/findings/RES-006-rendering-options.md) | Reduce effects or change the renderer | RQ-018, RQ-019 |
+| Files, audio, graphics, and input can share one page. **Verified** on the typical PC: [RES-008](../research/findings/RES-008-whole-game-load.md) | Threatens the core premise | RQ-036 |
 | Garbage collection pauses can be kept unnoticeable | Changes data layout and possibly language choices | RQ-021 |
 | Browsers can decode the audio formats found in users' libraries | A bundled decoder may be needed, with licensing effects | RQ-013 |
 | Local storage is large and durable enough for the index | Smaller index, or repeated scanning | RQ-023 |

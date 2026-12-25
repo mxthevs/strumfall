@@ -1,6 +1,8 @@
 # Performance budgets
 
-**Status: preliminary.** Nothing has been measured. The only target set so far is 60 FPS, from
+**Status: preliminary.** Library import, audio clocks, a first highway, and a combined run have been measured, in
+[RES-004](../research/findings/RES-004-library-access.md), [RES-005](../research/findings/RES-005-audio-and-input-timing.md),
+[RES-006](../research/findings/RES-006-rendering-options.md), and [RES-008](../research/findings/RES-008-whole-game-load.md). The only target set so far is 60 FPS, from
 the project brief. Thresholds marked TBD will be set with evidence, not guessed.
 
 ## Metrics
@@ -16,14 +18,25 @@ the project brief. Thresholds marked TBD will be set with evidence, not guessed.
 | Garbage collection pauses during gameplay | Visible stutter | None noticeable; numeric limit TBD | RQ-021 |
 | Memory during gameplay | Stability | TBD | RQ-013, RQ-018 |
 | Memory growth over a long session | Leaks | TBD | RQ-031 |
-| Library scan time and index size | Usability at scale | TBD | RQ-010, RQ-035 |
+| Library scan time and index size | Usability at scale | TBD; first measurements in [RES-004](../research/findings/RES-004-library-access.md) | A slower disk |
 | Time from song selection to play | Usability | TBD | RQ-013 |
 | Longest main-thread block while importing | Responsive interface | TBD | RQ-024 |
 
 ## Reference environment
 
-TBD with the owner under RQ-035: a minimum and a typical PC, operating systems, browsers, and
-display refresh rates. Behavior on displays above 60 Hz also needs a decision.
+The owner supplied the hardware and the library size, and set the minimum tested PC, on 2026-12-25
+(RQ-035).
+
+| Item | Value | Basis |
+| --- | --- | --- |
+| Typical PC | The owner's: Ryzen 5 5600X, 32 GB RAM, GeForce RTX 5060, 1920x1080 at about 180 Hz, Windows 11 | The only hardware available to measure on |
+| Minimum tested PC | A less powerful laptop with integrated graphics, running Linux | The weakest graphics available. Tests there use hosted pages |
+| Also available | MacBook Air M1 | The only way to test Safari |
+| Frame rate | At least 60 FPS on the minimum tested PC. On faster displays, follow the refresh rate and never drop below 60 FPS | NFR-201 |
+| Library size | 5 GB. 5,000 songs is used as a stress case | NFR-206; [RES-004](../research/findings/RES-004-library-access.md) |
+
+At 180 Hz a frame lasts about 5.6 ms instead of 16.7 ms, so following the display is a much
+stricter goal than 60 FPS.
 
 ## Measurement procedure
 
@@ -37,8 +50,11 @@ display refresh rates. Behavior on displays above 60 Hz also needs a decision.
 6. Store the results with the spike, spec, or finding they support.
 
 Results from headless browsers, virtual machines, or CI do not establish gameplay performance
-on reference hardware. The current development environment is WSL2, so it has the same
-limitation.
+on reference hardware. Measure in a visible Windows browser, which agents can control from WSL2
+([SPK-001](../../prototypes/SPK-001-windows-browser-access/README.md)). Record page visibility and
+reject runs where the page was hidden, because browsers then suspend animation frames. The window must also be in
+front: behind another window, it draws at about half the rate of a 180 Hz display
+([SPK-006](../../prototypes/SPK-006-note-highway/README.md#window-state)).
 
 ## Changing a budget
 

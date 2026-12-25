@@ -26,6 +26,13 @@ Changing this document needs owner approval (gate G6).
 Static hosting of the application's own files is not a backend. How the files are served is
 an open question (RQ-034).
 
+## Later
+
+Decided by the owner on 2026-12-25: the game starts with string instruments (FR-024). Drums, keys,
+vocals, and other instruments may follow. Until then, charts containing them must still load, and the
+other parts must stay playable. Six-fret and pro guitar are assumed to belong here too, because the
+owner named string instruments without mentioning those variants.
+
 ## Not planned, pending the owner's view
 
 The brief does not mention these. They are treated as out of scope until the owner decides:
@@ -34,5 +41,3 @@ The brief does not mention these. They are treated as out of scope until the own
 - Online multiplayer and leaderboards. Both would conflict with the no-backend constraint.
 - Local multiplayer.
 - Circumventing encryption or copy protection on commercial game files.
-- Vocals, and drums or keys gameplay. Charts may contain these parts; which instruments are
-  playable, and when, needs a decision.

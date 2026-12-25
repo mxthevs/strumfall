@@ -30,10 +30,11 @@ Delivery order is in the [roadmap](../development/roadmap.md).
 | FR-017 | Report missing or moved files without breaking the rest of the library | Proposed |
 | FR-018 | Group several charts of the same song | Proposed |
 | FR-019 | Calibrate audio and input latency | Proposed |
-| FR-020 | Accept gamepad and guitar controller input | Proposed |
+| FR-020 | Accept gamepad and guitar controller input. The owner tests with a standard PS3 controller and a modified Arduino USB guitar | Confirmed 2026-12-25 |
 | FR-021 | Report which files could not be imported, and why | Proposed |
 | FR-022 | Search, sort, and filter the setlist | Proposed |
 | FR-023 | Remap input controls | Proposed |
+| FR-024 | Play string instrument parts first: lead, rhythm, co-op, and bass guitar, on five frets. Other instruments come later | Confirmed 2026-12-25 |
 
 ## Compatibility requirements
 
@@ -50,7 +51,7 @@ them separately.
 | FR-105 | Play charts originating from Guitar Hero and Rock Band; accepted file types TBD by RQ-008 | Confirmed |
 | FR-106 | Allow new formats without changes to gameplay or rendering | Confirmed |
 | FR-107 | Tell the user when a chart uses a recognized but unsupported feature | Proposed |
-| NFR-101 | Run on desktop browsers that use the most common engines by PC market share; the exact engines, browsers, and minimum versions are TBD by RQ-012 | Confirmed |
+| NFR-101 | Run on desktop browsers that use the most common engines by PC market share. Targets approved 2026-12-25: [RES-001](../research/findings/RES-001-target-browsers.md#recommendation) | Confirmed |
 
 ## Performance requirements
 
@@ -58,12 +59,12 @@ Metrics and thresholds are in [performance-budgets.md](../testing/performance-bu
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| NFR-201 | Hold a stable 60 FPS during gameplay on a reasonably modern desktop PC; reference hardware TBD | Confirmed |
+| NFR-201 | Hold a stable 60 FPS during gameplay on a reasonably modern desktop PC, as defined by the [reference environment](../testing/performance-budgets.md#reference-environment) | Confirmed |
 | NFR-202 | Keep frame times consistent, with no noticeable garbage collection pauses | Confirmed |
 | NFR-203 | Keep audio and visuals accurately synchronized, including over long sessions | Confirmed |
 | NFR-204 | Keep input latency low | Confirmed |
 | NFR-205 | Use memory efficiently | Confirmed |
-| NFR-206 | Handle reasonably large libraries; target size TBD | Confirmed |
+| NFR-206 | Handle reasonably large libraries: at least 5 GB, set by the owner on 2026-12-25 | Confirmed |
 | NFR-207 | Keep the interface responsive while importing and indexing | Proposed |
 
 ## Privacy requirements

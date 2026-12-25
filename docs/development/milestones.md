@@ -6,7 +6,7 @@ This is the canonical record of project status. Only the owner can mark a milest
 | Milestone | Phase | Status | Approved |
 | --- | --- | --- | --- |
 | M0 Foundation approved | 0 | **Complete** | 2026-12-25, by the owner, with changes |
-| M1 Research sufficient for decisions | 1 | Not started | |
+| M1 Research sufficient for decisions | 1 | **In progress** since 2026-12-25 | |
 | M2 Candidate architecture agreed | 2 | Not started | |
 | M3 Key risks tested | 3 | Not started | |
 | M4 Feasibility proven | 4 | Not started | |

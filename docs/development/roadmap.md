@@ -56,7 +56,7 @@ in Phase 1 if documentation alone cannot answer a question.
 - **Objectives:** confirm or refute the riskiest assumptions with small, isolated prototypes.
 - **Activities:** run spikes under the [spike rules](../../prototypes/README.md). Candidates:
   - *Chart parsing:* parse representative `.chart`, MIDI-based, and Frets on Fire input
-    (its exact form depends on RQ-004); normalize it into a candidate domain model.
+    (also MIDI, see [RES-002](../research/findings/RES-002-frets-on-fire-songs.md)); normalize it into a candidate domain model.
   - *File access:* select files and directories; traverse nested directories; build an index.
   - *Audio synchronization:* schedule audio and note events; measure synchronization; evaluate
     calibration.
