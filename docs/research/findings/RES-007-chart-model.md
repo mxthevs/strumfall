@@ -1,0 +1,89 @@
+# RES-007: One chart model, and where games disagree
+
+- **Status:** Complete for five-fret guitar and bass
+- **Questions:** RQ-006, RQ-007; partly RQ-005
+- **Date:** 2026-12-25
+- **Confidence:** High for agreement with YARG. Medium for Clone Hero, known only from community
+  documentation. Medium for Frets on Fire and FoFiX, whose code was read but not run.
+
+## Summary
+
+**One model is enough for five-fret charts.** A small reader for `.chart` and MIDI, written from the
+documented rules, matched YARG's own parser on the position, frets, type, and length of all 286,716 notes in
+133 sample songs. The formats need different rules while reading, but not different models. The games do
+disagree on three things a player would notice: what note 103 means, when notes become HOPOs in Frets on
+Fire, and how wide the timing window is.
+
+## Research question
+
+Can one model represent the target formats without losing meaning, and where do games interpret the same
+data differently? This informs FR-011, FR-101 to FR-106, and the chart architecture.
+
+## Scope
+
+Five-fret tracks, tempo, time signatures, sections, star power, and solos. Other instruments come later
+(FR-024). Scoring was not studied.
+
+## Findings
+
+### The model (Verified)
+
+This was enough in [SPK-007](../../../prototypes/SPK-007-chart-model/README.md):
+
+| Part | Holds |
+| --- | --- |
+| Song | Ticks per beat, tempo changes, time signatures, sections |
+| Track | Instrument, difficulty, notes, star power phrases, solos |
+| Note | Position in ticks, type (strum, HOPO, or tap), and a length **for each fret** |
+| Phrase | Start and end, with the end excluded |
+
+- Length must be per fret: 92 chords in the samples hold their frets for different times.
+- `.chart` includes a note at the end of a solo, and MIDI does not. The reader can settle this by
+  extending the `.chart` phrase by one tick.
+- Exact ticks should be kept beside any time in seconds, because the rules are defined in ticks.
+
+### Where games disagree
+
+| Topic | Clone Hero (documented) | YARG | Frets on Fire | FoFiX |
+| --- | --- | --- | --- | --- |
+| Note 103 without 116 | Star power [S1] | Solo, unless `song.ini` says 103 [S2] | Not used | Star power or solo, depending on the style it assigns to the file [S5] |
+| HOPO distance measured from | Start of the previous note [S1] | Start of the previous note [S3] | **End** of the previous note ([RES-002](RES-002-frets-on-fire-songs.md)) | Several modes, not studied |
+| Timing window at 120 BPM | Not documented in the sources used | 70 ms each side by default [S4] | 143 ms each side; narrower in faster songs [S6] | 142 ms each side by default; narrower in faster songs [S7] |
+
+- In the samples, the note 103 question affects three Frets on Fire songs.
+- Guitar Hero 1 marks star power separately for each difficulty ([RES-003](RES-003-chart-formats.md)). Both
+  our reader and YARG use one marker for all of them.
+
+## Alternatives
+
+| Option | For | Against |
+| --- | --- | --- |
+| A. One model, with rules applied while reading | Gameplay and rendering never see the format (FR-106); verified here | The original markers are lost unless kept separately |
+| B. One model that also keeps raw markers | Could switch rules without reading the file again | More data and code for a need nobody has shown |
+| C. One model per format | Nothing is converted | Every later part must handle each format |
+
+## Unanswered questions
+
+- Does Clone Hero agree with these results, and how wide is its timing window? Only a comparison with
+  the game can show this.
+- Should Frets on Fire songs keep that game's HOPO rule, or use the modern one? This is a product choice.
+- Which timing window should Strumfall use, and should it be adjustable? This is a product choice for
+  the gameplay specification.
+
+## Recommendation
+
+- Take option A into Phase 2.
+- Treat note 103 as star power when 116 is absent, and let `song.ini` override it.
+- Store the timing window as a gameplay setting, not in the chart.
+
+## Sources
+
+| ID | Source | Type | Version or commit | Accessed | Used for |
+| --- | --- | --- | --- | --- | --- |
+| S1 | [Chart formats: MIDI five-fret](https://github.com/TheNathannator/GuitarGame_ChartFormats/blob/3d3640574821e1f7f0ec4be70627893aa88fdff6/docs/Chart-File-Formats/mid-format/Tracks/5-Fret-Guitar.md) | Secondary | `3d36405` | 2026-12-25 | Documented rules |
+| S2 | [YARG.Core, `SongEntry.IniBase.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Song/Entries/Ini/SongEntry.IniBase.cs) | Primary for YARG | `6450892` | 2026-12-25 | Note 103 |
+| S3 | [YARG.Core, `MoonNote.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/MoonscraperChartParser/Events/MoonNote.cs) | Primary for YARG | `6450892` | 2026-12-25 | HOPO rule |
+| S4 | [YARG.Core, `EnginePreset.Instruments.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Game/Presets/EnginePreset.Instruments.cs) | Primary for YARG | `6450892` | 2026-12-25 | Timing window |
+| S5 | [FoFiX, `GuitarScene.py`](https://github.com/fofix/fofix/blob/f7e4e403b3324dab45983371d47656c01b6495ce/fofix/game/guitarscene/GuitarScene.py) | Primary for FoFiX | `f7e4e40` | 2026-12-25 | Note 103 |
+| S6 | [Frets on Fire, `Guitar.py`](https://github.com/skyostil/fretsonfire/blob/83bc0709bde4af29ca5313312a7d64fad4e29c62/src/Guitar.py) | Primary | `83bc070` | 2026-12-25 | Timing window |
+| S7 | [FoFiX, `Instrument.py`](https://github.com/fofix/fofix/blob/f7e4e403b3324dab45983371d47656c01b6495ce/fofix/game/guitarscene/instruments/Instrument.py) | Primary for FoFiX | `f7e4e40` | 2026-12-25 | Timing window |
