@@ -69,7 +69,8 @@ learns which reader was used.
 - **Positive:** new devices need a reader or an assignment, not changes to the game.
 - **Negative:** WebHID and WebUSB exist only in Chromium, and depend on how each guitar sends its data. Tilt did not work in any test, so star power needs
   a button.
-- **Negative:** Edge does not remember the guitar after a restart, so the player chooses it again. The Gamepad API exists only on the page, so its
+- **Negative:** Edge does not remember the guitar after a restart, so the player chooses it again. By
+  [Chromium's source](https://chromium.googlesource.com/chromium/src/+/9c61ad8c7e409719294a1ee754c40c9c8db186b1/chrome/browser/hid/hid_chooser_context.cc), the same applies after unplugging it, unless it has a serial number. The Gamepad API exists only on the page, so its
   precision depends on short frames.
 - **Revisit if:** Chromium shows guitars through the Gamepad API, or gets controller events.
 
@@ -81,9 +82,6 @@ presses were read within 10 to 11 ms, and in a worker within 2 ms. It led to the
 
 **Unverified:**
 
-- Why a fret within a chord was sometimes counted twice. The guitar itself reported it. A follow-up in [SPK-020](../../prototypes/SPK-020-playable-timing/README.md) tells a finger from
-  a weak contact.
-- Whether the guitar must be chosen again after it is unplugged, without a restart.
 - Other guitar models. Only the owner's was available.
 - The guitar on Linux (RQ-039). It was not tested. It stays a **hypothesis** that it works there, and the
   game must not claim it until somebody has tried it on a Linux computer. The owner accepted this

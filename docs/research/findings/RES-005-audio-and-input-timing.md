@@ -56,8 +56,10 @@ From [SPK-005](../../../prototypes/SPK-005-audio-timing/README.md):
 - **Hiding the window does not stop the song** (Verified, [SPK-014](../../../prototypes/SPK-014-interruptions/README.md)). The
   audio clock keeps running while drawing stops, so the game must pause itself. Pausing on `visibilitychange` kept the
   position exactly, and audio ran again about 40 ms after returning.
-- Moving a running song to another output cost Edge at most 9 ms of clock time. Firefox cannot do this from a page. A device
-  that is really unplugged was not tested.
+- Moving a running song to another output cost Edge at most 9 ms of clock time. Firefox cannot do this from a page.
+- **Unplugging the only headphones is not reported** (Verified in Edge and Firefox on Windows,
+  [SPK-020](../../../prototypes/SPK-020-playable-timing/README.md)). The audio clock lost 57 and 49 ms, then ran on in silence. Plugging them in again cost another 32 and 63 ms, and the
+  sound came back by itself.
 
 ### Calibration
 
@@ -151,7 +153,7 @@ it matters for FR-020.
 ## Unanswered questions
 
 - How far is reported latency from what the player hears and sees? (RQ-015, RQ-017)
-- What happens when headphones are unplugged during a song? (RQ-017)
+- What happens on a computer with speakers when headphones are unplugged during a song? (RQ-017)
 
 ## Recommendation
 

@@ -92,8 +92,8 @@ uses it (`NetworkError: Unable to claim interface`).
 down. In the other three, one fret of a chord was pressed twice. The whammy bar went from 0 to 1 and back.
 
 **A fret counted twice in a chord in every browser,** once or twice per run, and never in ten quick taps. The readers compare states, so the guitar really reported a release and
-a new press. Whether that is a finger or a weak contact cannot be told, because the times were not recorded. The follow-up page of
-[SPK-020](../SPK-020-playable-timing/README.md) records them.
+a new press. The follow-up in [SPK-020](../SPK-020-playable-timing/README.md) found no
+sign of a weak contact in 242 presses, so a finger is more likely.
 
 **Part 2 is refuted for reading on the page:**
 
@@ -138,7 +138,7 @@ On 2026-12-26, in headless Edge 159 and Firefox 162.0.2:
 
 ## Conclusion
 
-1. **Confirmed.** All three readers give the prompted actions. The double press of a fret within chords needs a look, see above.
+1. **Confirmed.** All three readers give the prompted actions. The double presses within chords probably came from a finger, see above.
 2. **Refuted,** so WebHID and WebUSB are read in a worker. That works in Edge and Chrome under our security headers.
 3. **Inconclusive.**
 4. **Partly refuted.** Everything works under our security headers, but Edge does not remember the guitar after a restart.

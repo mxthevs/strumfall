@@ -102,6 +102,37 @@ node prototypes/SPK-020-playable-timing/run.mjs edge "sound=70&display=25&input=
 - **Headphones, Edge only:** the audio clock stayed within 0.6 ms of real time, no event was reported, and the song paused and continued from the same position. But the watch ended less
   than four seconds after the song began, because the button was pressed early. **Firefox was skipped,** because without speakers there was nothing to hear.
 
+### The follow-up on Windows
+
+2026-12-26, one run by the owner per browser.
+
+**1. Strums follow the notes, but the player's own lead changes more than expected.**
+
+| Notes drawn | Edge, median of each song | Firefox, median of each song |
+| --- | --- | --- |
+| 40 ms later | -77, -89 | -42, -65 |
+| Unchanged | -106, -82 | -86, -85 |
+| 40 ms earlier | -120, -143 | -109, -164 |
+| Strums moved per ms of drawing | 0.61 ± 0.18 | 1.04 ± 0.27 |
+
+The ± is one standard error. With pictures only, songs drawn the same way still differ by about 15 ms in Edge and 22 ms in Firefox. In Edge, the strums came 65 ms early in the
+first sitting and 94 ms early in this one. So the failure with pictures only in Edge is probably a change in the player's lead, which hid the correction of 25 ms.
+This is a **hypothesis**: the follow-up shows that such changes are large enough, not that one happened.
+
+**2. No sign of a weak contact.** Edge recorded 242 fret presses. No fret came back within 100 ms of its release, while a bouncing contact would show gaps of a few milliseconds. Five gaps
+of 108 to 150 ms fit quickly repeated chords. The owner says that the test may not have gone as asked, and skipped it in Firefox, which does not matter for the guitar's contacts. If double
+presses exist, they are rarer than about 1.2% of presses (95% limit).
+
+**3. Unplugging the only headphones stops the audio clock briefly, and no event reports it.**
+
+| | Edge | Firefox |
+| --- | --- | --- |
+| Clock lost when unplugged | 57 ms | 49 ms |
+| Clock lost when plugged in again | 32 ms | 63 ms, in three steps of 18 to 25 ms |
+| `devicechange` or state change | None | None |
+| Other signs | The reported delay went from 40 to 10 and back within 30 ms | None |
+| Afterwards | The clock ran on, and the song came back by itself | The same |
+
 ### The check itself
 
 On 2026-12-26, before any person played, in headless Edge 159 and Firefox 162.0.2. The simulated player has known delays that the
@@ -136,11 +167,17 @@ scatter, so that such a failure can be recognized.
 
 ## Interim conclusion
 
-The MacBook and the follow-up are missing. So far, on the Windows PC:
+The MacBook is missing. On the Windows PC:
 
 1. **Confirmed** in both browsers, for sound and pictures together, which is how the game is played.
 2. **Refuted in Edge** for pictures only, in two attempts in a row. Confirmed in Firefox, and with sound only in both.
 3. **Refuted** in both browsers.
-4. **Confirmed in Edge as written,** because the clock kept running, but the watch was too short to rely on. Not tested in Firefox.
+4. **Refuted** in both browsers. The clock lost more than 20 ms and no event told the page. In Edge, only the reported delay flickered. Pausing and continuing from the same position works.
 
-So [ADR-0011](../../docs/decisions/0011-song-clock.md) is not ready for a decision: its separate value for pictures and the length of its calibration are in question.
+What this means for [ADR-0011](../../docs/decisions/0011-song-clock.md), which is not ready for a decision:
+
+- **The game can notice a changed device by the clock itself.** Every change cost at least 18 ms at once, while the largest jump seen without one was about 9 ms
+  ([SPK-014](../SPK-014-interruptions/README.md)). **Hypothesis:** a limit between the two separates them. It needs a test.
+- **One calibration of 24 strums is too uncertain.** The player's lead varies by 15 to 20 ms between songs, so several short tests are needed, with a visible spread.
+- **The value for pictures is doubtful.** Its result, P minus S, was -25 and -23 ms, so notes would be drawn later. A display cannot have a negative delay. So either the browsers
+  report too much sound delay, or people lead more with pictures than with sound, which contradicts the assumption in the ADR.

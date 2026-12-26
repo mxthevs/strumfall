@@ -75,6 +75,8 @@ RES-005, RES-008, [SPK-005](../../prototypes/SPK-005-audio-timing/README.md), an
 
 [SPK-020](../../prototypes/SPK-020-playable-timing/README.md) is under way. On the Windows PC, the owner was judged within 7 ms of zero on average with sound and pictures.
 **Against this decision:** with pictures only it failed in Edge (-23 and -26 ms), and three calibrations differed by up to 37 ms, where 10 was the limit.
+Unplugging the only headphones cost the audio clock 49 to 57 ms, and no event reported it, so the game must notice it by the clock. P minus S was negative in both browsers, which
+contradicts the assumption that people play equally early in both tests.
 
 **Unverified,** all tested by [SPK-020](../../prototypes/README.md#planned-for-phase-3) with a person:
 
