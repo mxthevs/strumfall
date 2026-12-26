@@ -148,7 +148,7 @@ frame. In Firefox that wait dominated, with 9 to 16 ms at every size, so the rea
 
 - **Performance test on the owner's PC (2026-12-26),** one full run in Edge, not in full screen: 180 frames per second and no late frame in all ten cases, including one minute of
   play. Full-speed time was 0.7 ms at 1280×720, 1.3 to 1.5 ms at 1920×1080, and 2.2 ms at 2560×1440. In Firefox, a short run of the same cases gave 1.5, 2.0 to 2.1, and 2.9 ms.
-- **The MacBook Air M1 misses the goal at 1920×1080.** The owner ran the performance test there on 2026-12-26, in full screen, plugged in, at 60 Hz:
+- **The first version missed the goal on the MacBook Air M1 at 1920×1080.** The owner ran the performance test there on 2026-12-26, in full screen, plugged in, at 60 Hz:
 
 | Canvas | Chrome 158: frames per second, full-speed time | Safari 26.2: frames per second, full-speed time |
 | --- | --- | --- |
@@ -172,7 +172,7 @@ frame. In Firefox that wait dominated, with 9 to 16 ms at every size, so the rea
 | No multisampling, FXAA only | 2.0 ms |
 
   The first version multisampled the buffers of every pass, although only the scene needs it. With the scene-only version, at most 0.001% of color values differed by more than 8 of 255, against
-  0.000% between two runs of the first version. FXAA alone changed up to 1.2% of them. **Hypothesis:** the same change brings the MacBook to about 9 to 10 ms at 1920×1080. Its
+  0.000% between two runs of the first version. FXAA alone changed up to 1.2% of them. **Hypothesis, confirmed below:** the same change brings the MacBook to about 9 to 10 ms at 1920×1080. Its
   graphics chip is built differently, so only a run there can show it.
 - **The change was applied on 2026-12-26.** Short runs on the owner's PC still held 180 frames per second in all ten cases. Reports of this version say "2, only the scene is
   multisampled". Full-speed time, before and after:
@@ -182,6 +182,20 @@ frame. In Firefox that wait dominated, with 9 to 16 ms at every size, so the rea
 | 1280×720 | 0.7, now 0.5 ms | 1.5, now 1.4 ms |
 | 1920×1080 | 1.3 to 1.5, now 0.8 to 1.0 ms | 2.0 to 2.1, now 1.5 to 1.6 ms |
 | 2560×1440 | 2.2, now 1.3 ms | 2.9, now 2.0 ms |
+
+- **With the change, the MacBook reaches 60 at 1920×1080.** The owner repeated the test there on 2026-12-26, in full screen:
+
+| Canvas | Chrome 159: frames per second, full-speed time | Safari 26.2: frames per second, full-speed time |
+| --- | --- | --- |
+| 1280×720 | 60.0, 4.8 ms | 60.0, 4.7 ms |
+| 1920×1080, seven cases | 60.0, 10.0 to 10.1 ms | 58.7 to 60.0, 9.9 to 10.5 ms |
+| 2560×1440 | 47.3, 17.2 ms | 40.8, 17.1 ms |
+| Song list | 60.0 | 59.2 |
+
+  In one minute of play, Chrome had 1 late frame of 3,599, and Safari 5 of 3,592. Safari had single gaps of 76 to 138 ms in three of the seven 1920×1080 cases and 104 ms in the song
+  list, which has no highway. The older test of [SPK-006](../SPK-006-note-highway/README.md) shows such gaps in Safari too, so they are not specific to this look. Their cause is unknown.
+  Chrome went from version 158 to 159 between the runs. Safari did not change and gained as much, so the browser update does not explain the result.
+  2560×1440 still misses the goal, so the drawing size has to adapt to the computer.
 
 - **Page effects over the highway made Edge pause.** When star power or the alarm began, Edge stopped once for up to 256 ms. The pause was there with the 3D drawing switched
   off and never with the page overlay hidden. Most of it came from the multiplier: text with CSS glows and moving colors. The pauses were gone after the pick was
@@ -219,4 +233,4 @@ decision is recorded in the [visual direction](../../docs/vision/visual-directio
 
 ## Follow-up work
 
-Repeat the test on the MacBook, let the drawing size adapt to the computer, measure on the minimum tested PC, add guitar and controller navigation and a real whammy bar, and choose typefaces (G4).
+Let the drawing size adapt to the computer, measure on the minimum tested PC, add guitar and controller navigation and a real whammy bar, and choose typefaces (G4).
