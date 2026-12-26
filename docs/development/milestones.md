@@ -69,7 +69,7 @@ branch `phase-1-research` and merged again. Until then, [these decisions wait](.
 
 | Criterion | State |
 | --- | --- |
-| ADRs cover every listed topic | Met: [decision index](../decisions/README.md). 13 are Accepted. ADR-0010, 0011, 0012, and 0017 stay Proposed |
+| ADRs cover every listed topic | Met: [decision index](../decisions/README.md). 14 are Accepted. ADR-0010, 0011, and 0017 stay Proposed |
 | Unverified assumptions map to spikes | Met, with one exception that the owner accepted on 2026-12-26: the guitar on Linux stays untested ([ADR-0012](../decisions/0012-input.md#supporting-evidence)) |
 | File name casing | Met: [ADR-0004](../decisions/0004-kebab-case-file-names.md) |
 | License | Met: [ADR-0016](../decisions/0016-project-license.md) |
