@@ -66,7 +66,7 @@ that.
 
 - A real build under this policy, offline play, and WebRTC as another way to send data. Tested by [SPK-025](../../prototypes/README.md#planned-for-phase-3).
 - WebHID and WebUSB under these headers. Tested by [SPK-021](../../prototypes/README.md#planned-for-phase-3).
-- Safari. Checked once a page is hosted.
+- Safari. Also SPK-025, from a local server on the MacBook.
 
 ## References
 

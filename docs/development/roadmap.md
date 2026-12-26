@@ -55,7 +55,8 @@ in Phase 1 if documentation alone cannot answer a question.
 ## Phase 3: Technical spikes
 
 - **Objectives:** confirm or refute the riskiest assumptions with small, isolated prototypes.
-- **Activities:** run spikes under the [spike rules](../../prototypes/README.md). Candidates:
+- **Activities:** run the [planned spikes](../../prototypes/README.md#planned-for-phase-3) under the
+  [spike rules](../../prototypes/README.md). They cover:
   - *Chart parsing:* parse representative `.chart`, MIDI-based, and Frets on Fire input
     (also MIDI, see [RES-002](../research/findings/RES-002-frets-on-fire-songs.md)); normalize it into a candidate domain model.
   - *File access:* select files and directories; traverse nested directories; build an index.

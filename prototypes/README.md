@@ -77,16 +77,102 @@ New questions, ADR updates, and whether to keep the code.
 
 ## Planned for Phase 3
 
-**Draft.** ADRs refer to these spikes for what is still unproven. Hypotheses and full plans follow before Phase 2 ends, and the owner approves
-them then. None has started.
+**Status: proposed** on 2026-12-26, waiting for the owner's approval. None has started, and none starts before Phase 3. Each one tests what the
+[ADRs](../docs/decisions/README.md) list as unverified. The numbers below judge the spikes; they are not
+[performance budgets](../docs/testing/performance-budgets.md).
 
-| ID | Title | Tests | Questions |
-| --- | --- | --- | --- |
-| SPK-018 | Whole game on the minimum tested PC | Audio decoding, the chosen look, a chart, and input together | RQ-018, RQ-036 |
-| SPK-019 | Audio variants | Codecs in Safari, MP3 without a LAME tag, WAV, mixed sample rates, and the fallback | RQ-013 |
-| SPK-020 | Playable timing | Calibration and judgment with a real player, and unplugged headphones | RQ-015, RQ-017 |
-| SPK-021 | Guitar readers | The same actions through the Gamepad API, WebHID, and WebUSB, and their delay | RQ-016, RQ-039 |
-| SPK-022 | Adaptive drawing resolution | Changing the resolution during play, with shaders prepared early | RQ-018 |
-| SPK-023 | Format coverage | One synthetic chart per documented feature, including `.sng` | RQ-040 |
-| SPK-024 | Library life cycle | Import, restart, rescan, moved folders, and duplicates, also in Safari | RQ-010, RQ-011, RQ-041 |
-| SPK-025 | Tool skeleton | A real build under the strict security policy and offline, import rules, a smoke test in Firefox, and a larger menu | RQ-026, RQ-027, RQ-034 |
+| Order | ID | Title | Questions | Decides |
+| --- | --- | --- | --- | --- |
+| 1 | SPK-018 | Whole game on the minimum tested PC | RQ-018, RQ-036 | ADR-0010, ADR-0017; checks ADR-0001 |
+| 2 | SPK-022 | Adaptive drawing resolution | RQ-018 | ADR-0017 |
+| 3 | SPK-019 | Audio variants | RQ-013 | ADR-0010 |
+| 4 | SPK-021 | Guitar readers | RQ-016, RQ-039 | ADR-0012 |
+| 5 | SPK-020 | Playable timing | RQ-015, RQ-017 | ADR-0011 |
+| Any time | SPK-023 | Format coverage | RQ-040 | Checks ADR-0006 and ADR-0007 |
+| Any time | SPK-024 | Library life cycle | RQ-010, RQ-011, RQ-041 | Checks ADR-0013 and ADR-0014 |
+| Any time | SPK-025 | Tool skeleton | RQ-026, RQ-027, RQ-034 | Checks ADR-0002, 0003, 0005, 0008, 0009, and 0015 |
+
+The first five go from the largest risk to the smallest, and SPK-020 needs working playback and input. A failed spike reopens the decision it checks.
+
+**Exceptions to the isolation rule:** SPK-018, SPK-020, and SPK-022 reuse code from SPK-008 and SPK-017, because they test those parts together.
+**Packages** are limited to those of accepted or proposed ADRs, in each spike's own `package.json`. SPK-025 also downloads Playwright's own Firefox.
+
+### SPK-018: Whole game on the minimum tested PC
+
+- **Hypothesis:** in Chrome and Firefox on the minimum tested PC, a five minute song with eight stereo stems, the chosen look, a dense chart, and controller checks
+  runs together at one fixed resolution of at least 1280×720, with:
+  1. at least 60 FPS and fewer than 1% late frames,
+  2. no late audio piece, with decoding in a worker,
+  3. 99% of song clock readings within 2 ms of the audio clock,
+  4. no lasting rise in memory after the first minute.
+- **Content:** synthetic stems, made as Vorbis and as Opus. Repeated on the MacBook in Safari and Chrome.
+- **Owner:** runs it on both computers. Agents cannot reach them.
+
+### SPK-019: Audio variants
+
+- **Hypothesis:**
+  1. Safari decodes Vorbis, Opus, and MP3 in pieces, equal to decoding the whole file to within 0.001 of full scale, with the same start and length.
+  2. MP3 without a LAME tag, WAV, mono, and stems with different sample rates start within 1 ms of their true position in all target browsers.
+  3. With decoding in pieces switched off, the fallback plays the same song.
+- **Content:** synthetic clicks and tones, whose exact positions are known.
+- **Owner:** runs it in Safari. More real MP3 files would help, because encoders differ.
+
+### SPK-020: Playable timing
+
+- **Hypothesis:**
+  1. After calibration, a player who strums on the beat is judged within 10 ms of zero on average, on each of the owner's computers (RQ-015).
+  2. The same holds with sound only and with pictures only, which confirms how [ADR-0011](../docs/decisions/0011-song-clock.md) combines the two results.
+  3. Three calibrations in a row differ by less than 10 ms.
+  4. Unplugging headphones during a song either keeps the audio clock running or reports a change, so the game can pause and continue from the same
+     position (RQ-017).
+- **Owner:** plays, and unplugs headphones. Wireless headphones would be a useful extra.
+
+### SPK-021: Guitar readers
+
+- **Hypothesis:**
+  1. The Gamepad API, WebHID, and WebUSB give the same actions for every fret, chord, strum, and whammy movement, and never count a press twice.
+  2. With the page kept busy for 10 ms in every frame, 99% of press times differ by less than 4 ms from those read in a worker. If not, WebHID and WebUSB
+     move to a worker.
+  3. Calibration results differ by less than 10 ms between the readers.
+  4. All of it works under our security headers, and the browser remembers the guitar after a restart.
+- **Owner:** plays the guitar on Windows, the MacBook, and the minimum tested PC. Another guitar model would show whether assigning controls is enough.
+
+### SPK-022: Adaptive drawing resolution
+
+- **Hypothesis:**
+  1. Changing the resolution during play causes no gap longer than two frames of a 60 Hz display (33 ms).
+  2. The resolution chosen by a measurement of at most two seconds holds 60 FPS for a three minute song in five of five runs, on the MacBook at 2560×1440 and on
+     the minimum tested PC.
+  3. Preparing all shaders early removes gaps above 50 ms in Safari.
+- **Also:** the frame time that each part of the look costs, as input for the graphics quality levels.
+- **Owner:** runs it on both computers, and says whether a change of resolution is visible.
+
+### SPK-023: Format coverage
+
+- **Hypothesis:** for one synthetic chart per documented feature of `.chart`, MIDI, `song.ini`, and `.sng`:
+  1. the reader gives the result the documentation describes, or reports the feature,
+  2. the result matches YARG wherever YARG supports the feature,
+  3. everything needed for play fits the model of [ADR-0006](../docs/decisions/0006-chart-model.md) without naming the source format.
+- **Also:** count how many notes in the Frets on Fire samples change under the modern hammer-on rule.
+- **Owner:** optional. Playing a few of the synthetic charts in Clone Hero would show its real behavior.
+
+### SPK-024: Library life cycle
+
+- **Hypothesis:** with a generated library, in every target browser as far as it allows:
+  1. After a browser restart, 5,000 songs are listed in under one second.
+  2. Added, changed, removed, duplicated, and moved songs are all recognized, none is lost, and each problem is explained.
+  3. Selecting the same folder again reads only changed songs.
+  4. On Windows, new songs whose `song.ini` is hidden are marked incomplete, never imported with guessed rules.
+- **Owner:** the real folder dialog in Firefox, and Safari. A slow or external disk would be a useful extra.
+
+### SPK-025: Tool skeleton
+
+- **Hypothesis:** a small build with every accepted tool:
+  1. runs under the headers of [ADR-0015](../docs/decisions/0015-serving-and-privacy.md) without a policy violation, with a worker, a worklet, and the chosen song list
+     in Preact,
+  2. starts without a network after the first visit, and a new version waits for the next visit,
+  3. lets none of the six earlier ways nor WebRTC send data out,
+  4. fails for each deliberate violation of a border, a file name, or a type,
+  5. passes the same smoke test 20 times in a row in Playwright's Chromium and Firefox,
+  6. lets the song list be used with a guitar or controller alone.
+- **Owner:** opens the build in Safari on the MacBook, from a small local server, and judges the guitar navigation.
