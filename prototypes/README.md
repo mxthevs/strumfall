@@ -79,6 +79,7 @@ New questions, ADR updates, and whether to keep the code.
 | [SPK-020](SPK-020-playable-timing/README.md) | Playable timing | RQ-015, RQ-017 | Refuted as written; with sound and pictures together, three of four setups pass |
 | [SPK-021](SPK-021-guitar-readers/README.md) | Guitar readers | RQ-016, RQ-039 | All three readers work; WebHID and WebUSB need a worker; Edge forgets the guitar after a restart |
 | [SPK-022](SPK-022-adaptive-resolution/README.md) | Adaptive drawing resolution | RQ-018 | Running. Refuted on the MacBook: a short measurement does not hold for whole songs |
+| [SPK-023](SPK-023-format-coverage/README.md) | Format coverage | RQ-040 | Every documented feature is read and fits the model; nine rare cases differ from YARG |
 
 ## Planned for Phase 3
 

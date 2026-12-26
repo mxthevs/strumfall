@@ -68,8 +68,8 @@ A is the only option that keeps formats out of gameplay without storing more tha
 RES-007, [RES-013](../research/findings/RES-013-format-coverage-and-matching.md), and
 [SPK-007](../../prototypes/SPK-007-chart-model/README.md).
 
-**Unverified:** that documented features missing from the samples fit, including the three lane and ending phrases. Tested by
-[SPK-023](../../prototypes/README.md#planned-for-phase-3).
+[SPK-023](../../prototypes/SPK-023-format-coverage/README.md) confirmed it for 88 synthetic charts, one per documented feature, including those missing from the samples and the three lane and ending phrases. The end marker
+is reported, not kept, so a song ends with its audio.
 
 ## References
 

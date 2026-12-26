@@ -70,6 +70,9 @@ The lower difficulties do not always repeat the general star power: in 18 of 66 
 Reading a feature is separate from playing it. Face-off phrases, for example, need a second player, so they are read and reported, not
 played.
 
+**Result, 2026-12-26** ([SPK-023](../../../prototypes/SPK-023-format-coverage/README.md)): the experimental reader gives the documented result for all 88 synthetic charts. Nine rare cases differ from YARG and need a decision in the
+specification of the adapters. No feature needs a change of the chart model.
+
 ### Duplicates and groups
 
 | How songs were compared (136 songs) | Matches |

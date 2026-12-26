@@ -62,7 +62,7 @@ what the documentation asks of modern games.
 ## Consequences
 
 - **Positive:** one rule set to test, and no question to the player.
-- **Negative:** some notes in Frets on Fire songs need a strum where that game did not, or the other way round. How many was not counted.
+- **Negative:** some notes in Frets on Fire songs need a strum where that game did not, or the other way round. In the samples, a quarter of the notes become strums, so these songs get harder.
   Songs with both kinds of star power marker lose the differences between difficulties, which existed in 18 of 66 comparisons.
 - **Revisit if:** playing Frets on Fire songs feels wrong to the owner, or Clone Hero is seen to behave differently from its documentation.
 
@@ -71,9 +71,14 @@ what the documentation asks of modern games.
 RES-002, RES-003, RES-007, [RES-013](../research/findings/RES-013-format-coverage-and-matching.md), and
 [SPK-007](../../prototypes/SPK-007-chart-model/README.md).
 
-**Unverified**, tested by [SPK-023](../../prototypes/README.md#planned-for-phase-3):
+[SPK-023](../../prototypes/SPK-023-format-coverage/README.md) read 88 synthetic charts, one per documented feature:
 
-- Documented features that the samples lack, the star power order above, and `.sng` songs, which were never compared.
+- All gave the documented result, including the star power order above and `.sng` songs.
+- Nine rare cases differ from YARG in a way that nobody had decided. They do not change this decision. The report proposes an answer for each, for the specification of the adapters.
+- In the Frets on Fire samples, 5,363 of 20,925 guitar notes, over all difficulties, become strums under the modern rule, and 9 become hammer-ons.
+
+**Unverified:**
+
 - Clone Hero's real behavior. It is known from community documentation only, and can be checked only by playing it.
 
 ## References
