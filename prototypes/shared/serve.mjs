@@ -1,6 +1,6 @@
 // Serves spike pages with the headers of ADR-0015, and saves their reports in results/ of each spike. Local only.
 // Needs nothing but Node.js, so that it also runs on the owner's MacBook. Usage: node shared/serve.mjs [port]
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,11 +33,19 @@ export function serve(port = 0, { withHeaders = true } = {}) {
       });
       return;
     }
+    const send = (status, html) => response.writeHead(status, { "content-type": types[".html"], "cache-control": "no-store", ...(withHeaders ? headers : {}) }).end(`<!doctype html><html lang="en"><title>Strumfall tests</title><link rel="stylesheet" href="/shared/check.css">${html}</html>`);
+    if (request.method === "GET" && path === "/") {
+      const pages = readdirSync(root).filter((name) => /^SPK-\d{3}[\w-]*$/.test(name) && existsSync(join(root, name, "index.html")));
+      send(200, `<h1>Strumfall tests</h1><ul>${pages.map((name) => `<li><a href="/${name}/">${name}</a></li>`).join("")}</ul>`);
+      return;
+    }
+    if (request.method === "GET" && /^\/SPK-\d{3}[\w-]*$/.test(path) && existsSync(join(root, path, "index.html"))) { response.writeHead(302, { location: `${path}/${new URL(request.url, "http://localhost").search}` }).end(); return; }
+    const missing = () => send(404, '<h1>Page not found</h1><p><a href="/">Show the tests</a></p>');
     const file = normalize(join(root, path.endsWith("/") ? `${path}index.html` : path));
     const type = types[extname(file)];
-    if (request.method !== "GET" || !file.startsWith(root) || !type) { response.writeHead(404).end(); return; }
+    if (request.method !== "GET" || !file.startsWith(root) || !type) { missing(); return; }
     let content;
-    try { content = readFileSync(file); } catch { response.writeHead(404).end(); return; }
+    try { content = readFileSync(file); } catch { missing(); return; }
     response.writeHead(200, { "content-type": type, "cache-control": "no-store", ...(withHeaders ? headers : {}) });
     response.end(content);
   });
