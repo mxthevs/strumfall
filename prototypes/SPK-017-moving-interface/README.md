@@ -171,9 +171,18 @@ frame. In Firefox that wait dominated, with 9 to 16 ms at every size, so the rea
 | Multisampling for the scene only, not for the later passes | 2.8 ms |
 | No multisampling, FXAA only | 2.0 ms |
 
-  The prototype multisamples the buffers of every pass, although only the scene needs it. With the scene-only version, at most 0.001% of color values differed by more than 8 of 255, against
-  0.000% between two runs of the current version. FXAA alone changed up to 1.2% of them. **Hypothesis:** the same change brings the MacBook to about 9 to 10 ms at 1920×1080. Its
-  graphics chip is built differently, so only a run there can show it. The change is not in the prototype yet.
+  The first version multisampled the buffers of every pass, although only the scene needs it. With the scene-only version, at most 0.001% of color values differed by more than 8 of 255, against
+  0.000% between two runs of the first version. FXAA alone changed up to 1.2% of them. **Hypothesis:** the same change brings the MacBook to about 9 to 10 ms at 1920×1080. Its
+  graphics chip is built differently, so only a run there can show it.
+- **The change was applied on 2026-12-26.** Short runs on the owner's PC still held 180 frames per second in all ten cases. Reports of this version say "2, only the scene is
+  multisampled". Full-speed time, before and after:
+
+| Canvas | Edge | Firefox |
+| --- | --- | --- |
+| 1280×720 | 0.7, now 0.5 ms | 1.5, now 1.4 ms |
+| 1920×1080 | 1.3 to 1.5, now 0.8 to 1.0 ms | 2.0 to 2.1, now 1.5 to 1.6 ms |
+| 2560×1440 | 2.2, now 1.3 ms | 2.9, now 2.0 ms |
+
 - **Page effects over the highway made Edge pause.** When star power or the alarm began, Edge stopped once for up to 256 ms. The pause was there with the 3D drawing switched
   off and never with the page overlay hidden. Most of it came from the multiplier: text with CSS glows and moving colors. The pauses were gone after the pick was
   drawn on its own canvas, with all glows prepared at the start, and the other effects were shown once while the page loads. Firefox never paused.
@@ -210,4 +219,4 @@ decision is recorded in the [visual direction](../../docs/vision/visual-directio
 
 ## Follow-up work
 
-Multisample only the scene, let the drawing size adapt to the computer, repeat the test on the MacBook, measure on the minimum tested PC, add guitar and controller navigation and a real whammy bar, and choose typefaces (G4).
+Repeat the test on the MacBook, let the drawing size adapt to the computer, measure on the minimum tested PC, add guitar and controller navigation and a real whammy bar, and choose typefaces (G4).

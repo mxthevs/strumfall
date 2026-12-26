@@ -4,8 +4,9 @@ import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { FXAAPass } from "three/addons/postprocessing/FXAAPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { FullScreenQuad, Pass } from "three/addons/postprocessing/Pass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { CopyShader } from "three/addons/shaders/CopyShader.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { frets, open, theme } from "./theme.mjs";
 
@@ -228,8 +229,18 @@ export function createHighway(canvas) {
   function burst(lane, color, count) { for (let i = 0; i < count; i += 1) { const k = spark++ % SPARKS, a = Math.random() * 6.3, r = 0.8 + Math.random() * 2.2; where.set([lane === OPEN ? (Math.random() - 0.5) * 4.8 : laneX(lane), 0.25, 0], k * 3); speed.set([Math.cos(a) * r, 2.2 + Math.random() * 4, Math.sin(a) * r], k * 3); life[k] = 0.35 + Math.random() * 0.45; shades.set([color.r * 2.2 + 0.4, color.g * 2.2 + 0.4, color.b * 2.2 + 0.4], k * 3); } }
   const edges = [-1, 1].map((side) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, LENGTH + NEAR).rotateX(-Math.PI / 2).translate(0, 0.13, (NEAR - LENGTH) / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: u, vertexShader: "varying vec2 p;void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "varying vec2 p;uniform float starOn,beat;uniform vec3 star;void main(){float x=abs(p.x-.5)*2.;gl_FragColor=vec4(star*starOn*(.75*smoothstep(.16,.06,x)+.22*pow(1.-x,3.))*(.85+.15*beat)*smoothstep(1.,.6,p.y),1.);}" })); m.position.x = side * 2.56; m.renderOrder = 3; scene.add(m); return m; });
 
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType }));
-  composer.addPass(new RenderPass(back, flat)); const over = new RenderPass(scene, camera); over.clear = false; over.clearDepth = true; composer.addPass(over);
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }));
+  // Only the stage and the highway are multisampled, in a buffer of their own. Multisampling the later passes as well changed nothing in the picture and took
+  // over 40% of the time.
+  const smooth = new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType, resolveDepthBuffer: false });
+  const copy = new FullScreenQuad(new THREE.ShaderMaterial({ ...CopyShader, uniforms: { tDiffuse: { value: smooth.texture }, opacity: { value: 1 } }, depthTest: false, depthWrite: false }));
+  const first = new Pass(); first.needsSwap = false; first.setSize = (width, height) => smooth.setSize(width, height);
+  first.render = (_, write, read) => {
+    const auto = renderer.autoClear; renderer.autoClear = false;
+    renderer.setRenderTarget(smooth); renderer.clear(); renderer.render(back, flat); renderer.clearDepth(); renderer.render(scene, camera);
+    renderer.setRenderTarget(read); copy.render(renderer); renderer.autoClear = auto;
+  };
+  composer.addPass(first);
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.2, 0.3, 1.5); composer.addPass(bloom); composer.addPass(new OutputPass()); composer.addPass(new FXAAPass());
 
   // Draw everything once, so the browser does not prepare shaders in the middle of a song

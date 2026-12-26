@@ -32,7 +32,7 @@ async function fullSpeed(game) {
 export async function createTest({ box, frame, game, list, view, controls }) {
   const $ = (name) => box.querySelector(`[data-test=${name}]`), short = new URLSearchParams(location.search).has("short"); // For checking the page itself
   const gl = game.highway.renderer.getContext(), info = gl.getExtension("WEBGL_debug_renderer_info");
-  const report = { test: "moving interface", browser: navigator.userAgent, graphics: gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER), screen: [screen.width, screen.height, devicePixelRatio], cores: navigator.hardwareConcurrency };
+  const report = { test: "moving interface", version: "2, only the scene is multisampled", browser: navigator.userAgent, graphics: gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER), screen: [screen.width, screen.height, devicePixelRatio], cores: navigator.hardwareConcurrency };
   let db = null; const ready = Promise.race([Promise.resolve(globalThis.claude?.use?.("db") ?? null), wait(10000).then(() => null)]).catch(() => null).then((found) => { db = found; });
   const save = async () => { $("report").textContent = JSON.stringify(report, null, 2); if (!db) return false; try { await db.doc(`runs/${report.id}`).set(JSON.parse(JSON.stringify(report))); return true; } catch (error) { report.saveError = String(error.code ?? error.name); return false; } };
   const show = (name, r) => { const row = $("results").tBodies[0].insertRow(); for (const text of r.error ? [name, r.error, "", "", ""] : [name, r.fps.toFixed(1), `${r.latePercent}%`, `${r.intervalMs.max.toFixed(1)} ms`, r.fullSpeedMs ? `${r.fullSpeedMs.median} ms` : "–"]) row.insertCell().textContent = text; };
