@@ -1,8 +1,8 @@
 # ADR-0012: Turn every device into the same timestamped actions
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date proposed:** 2026-12-26
-- **Decided:** pending. Reviewed by the owner on 2026-12-26, who agrees with the direction and keeps it Proposed until Phase 3 proves it
+- **Decided:** 2026-12-26, accepted by the owner after SPK-021, with the guitar on Linux and other guitar models untested
 - **Supersedes / superseded by:** None
 
 ## Context
