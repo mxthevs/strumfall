@@ -67,9 +67,9 @@ The differences between A, B, and C are at most 0.35 ms per frame on the owner's
 
 - **Can the minimum tested PC hold 60 FPS?** (RQ-018)
 - What causes the single long gaps on the MacBook? Preparing shaders in advance may remove them. (RQ-031)
-- Do long sessions cause garbage collection pauses? (RQ-021)
+- Do long sessions cause garbage collection pauses? Answered for one song in [RES-008](RES-008-whole-game-load.md). (RQ-021)
 - How much of each library reaches the player after bundling? This depends on the build tool. (RQ-026)
-- What should "visually sophisticated" look like? (RQ-022)
+- What should "visually sophisticated" look like? Answered by the owner: [visual direction](../../vision/visual-direction.md). (RQ-022)
 
 ## Recommendation
 

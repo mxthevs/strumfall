@@ -11,7 +11,7 @@ them with changes, after using them.
 
 ## Environment
 
-The owner's Windows PC (Ryzen 7 9800X3D, 180 Hz display) with Edge and Firefox, 2026-12-25. This is not the minimum tested PC.
+The owner's Windows PC (Ryzen 5 5600X, GeForce RTX 5060, 1920x1080 at about 180 Hz) with Edge and Firefox, 2026-12-25. This is not the minimum tested PC.
 
 ## Implementation
 
