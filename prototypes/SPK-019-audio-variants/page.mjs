@@ -1,4 +1,5 @@
 import { openStem, trimmed } from "./stems.mjs";
+import { measureDelays } from "./delays.mjs";
 import { findPulses, seconds } from "./signal.mjs";
 import { songs, variants } from "./variants.mjs";
 
@@ -32,8 +33,17 @@ async function soundLongAfterClick() {
   try { await within(3, "resume() stayed pending", audio.resume()); return audio.state; } catch (error) { return `${error.message} (${audio.state})`; } finally { audio.close().catch(() => {}); }
 }
 
+// Two seconds of one MP3 file and one short Vorbis file are the known sounds. assume: skips measuring, to prove that it is needed
+let delays = null;
+async function measured({ assume = false } = {}) {
+  if (assume) return { decoderDelay: 529, wholeMp3: 1105, wholeVorbis: 0 };
+  delays ??= await measureDelays({ mp3: (await load("mp3-48-mono-tagless.mp3")).slice(0, 84 * 288), vorbis: await load("vorbis-48-mono.ogg") });
+  return delays;
+}
+
 // Part 1: each file decoded in pieces, against the browser's own decoding of the whole file
-export async function compareFiles({ cut = true } = {}) {
+export async function compareFiles({ cut = true, assume } = {}) {
+  const { decoderDelay } = await measured({ assume });
   const results = [];
   for (const { file: name, slot, rate, channels, tagless } of variants) {
     const file = await load(name);
@@ -41,7 +51,7 @@ export async function compareFiles({ cut = true } = {}) {
     const result = { name };
     results.push(result);
     try {
-      const stem = await openStem(file);
+      const stem = await openStem(file, { decoderDelay });
       const parts = [];
       for await (const chunk of trimmed(stem, { cut })) parts.push(chunk);
       const mine = Array.from({ length: channels }, (_, channel) => joined(parts.map((part) => part[channel])));
@@ -62,7 +72,8 @@ export async function compareFiles({ cut = true } = {}) {
 }
 
 // Parts 2 and 3: plays a song through the worker and the worklet, or through the fallback, and looks for the pulses in the output
-export async function playSong(title, { fallback = false, cutFallback = true, cut = true, volume = 0.0005, listen = 6 } = {}) {
+export async function playSong(title, { fallback = false, cutFallback = true, cut = true, volume = 0.0005, listen = 6, assume } = {}) {
+  const { decoderDelay, wholeMp3, wholeVorbis } = await measured({ assume });
   const stems = [];
   for (const name of songs[title]) stems.push({ ...variants.find(({ file }) => file === name), blob: await load(name) });
   const present = stems.filter(({ blob }) => blob);
@@ -85,18 +96,20 @@ export async function playSong(title, { fallback = false, cutFallback = true, cu
       const whole = await new OfflineAudioContext(2, 1, rate).decodeAudioData(await blob.arrayBuffer());
       // Browsers cut the delay of an MP3 file only if its tag states it
       const source = await openStem(blob).catch(() => null);
-      const late = cutFallback && source?.kind === "mp3" && !source.tagged ? Math.round((source.skip * rate) / source.config.sampleRate) : 0;
-      player.port.postMessage({ stem, from: 0, piece: Array.from({ length: whole.numberOfChannels }, (_, channel) => whole.getChannelData(channel).slice(late)) });
-      player.port.postMessage({ stem, ends: whole.length });
+      const inFile = !cutFallback ? 0 : source?.kind === "mp3" && !source.tagged ? wholeMp3 : source?.kind === "vorbis" ? wholeVorbis : 0;
+      const late = Math.round((inFile * rate) / (source?.config.sampleRate ?? rate));
+      const place = (samples) => { if (late >= 0) return samples.slice(late); const moved = new Float32Array(samples.length - late); moved.set(samples, -late); return moved; };
+      player.port.postMessage({ stem, from: 0, piece: Array.from({ length: whole.numberOfChannels }, (_, channel) => place(whole.getChannelData(channel))) });
+      player.port.postMessage({ stem, ends: whole.length - late });
     }));
   } else {
-    worker = new Worker("decoder.worker.mjs", { type: "module" });
+    worker = new Worker(`decoder.worker.mjs${location.search}`, { type: "module" });
     const { port1, port2 } = new MessageChannel();
     player.port.postMessage({ port: port1 }, [port1]);
     await within(20, "the worker did not decode the first seconds", new Promise((done, fail) => {
       worker.onerror = (event) => fail(new Error(`The worker failed: ${event.message} ${event.filename ?? ""}:${event.lineno ?? ""}`));
       worker.onmessage = ({ data }) => { if (data.ready) done(); else failures.push(data); };
-      worker.postMessage({ files: present.map(({ blob }) => blob), rate, port: port2, cut }, [port2]);
+      worker.postMessage({ files: present.map(({ blob }) => blob), rate, port: port2, cut, decoderDelay }, [port2]);
     }));
   }
   const readyMs = performance.now() - startLoading;
@@ -125,6 +138,7 @@ export async function runAll(options = {}, tell = () => {}, save = () => {}) {
   openOutputs();
   const report = { userAgent: navigator.userAgent, isolated: crossOriginIsolated, date: new Date().toISOString() };
   tell("Decoding the files...");
+  report.delays = await measured(options);
   report.files = await compareFiles(options);
   await save(report);
   report.songs = [];

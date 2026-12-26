@@ -29,7 +29,7 @@ that the usual value fits these encoders.
 ## Environment
 
 2026-12-26: Windows 11, Ryzen 5 5600X. Edge 159 and Firefox 162.0.2, headless. Node.js 26.15.1 on WSL2. Files encoded with ffmpeg 8.0.1
-from Ubuntu's packages, with its encoders libvorbis, libopus, LAME, and Shine. Safari on the owner's MacBook: one run that did not finish, see Results.
+from Ubuntu's packages, with its encoders libvorbis, libopus, LAME, and Shine. Safari 26.2 on the owner's MacBook, two runs.
 
 ## Implementation
 
@@ -40,7 +40,9 @@ from Ubuntu's packages, with its encoders libvorbis, libopus, LAME, and Shine. S
 | `make-audio.mjs` | Encodes the files into `audio/`, which Git ignores |
 | `stems.mjs` | Reads Ogg Vorbis, Ogg Opus, MP3, and WAV in pieces, cuts known delays, and converts the sample rate |
 | `decoder.worker.mjs`, `player.worklet.mjs` | Decode in a worker, three seconds ahead, and mix in the audio worklet |
+| `delays.mjs` | Measures what the browser's decoders do at the start of a file, with two known sounds |
 | `safari-rule.mjs`, `run-click.mjs` | Run the page in Edge with Safari's rule for starting sound imitated |
+| `safari-decoding.mjs`, `run-imitated.mjs` | Run all checks in Edge with Safari's decoding imitated |
 
 Pages are served with the headers of [ADR-0015](../../docs/decisions/0015-serving-and-privacy.md). The audio runs at the rate of the first stem. The fallback
 decodes each file as a whole with `decodeAudioData`.
@@ -59,12 +61,18 @@ node prototypes/SPK-019-audio-variants/run.mjs edge
 node prototypes/SPK-019-audio-variants/run-click.mjs edge
 ```
 
-The last one clicks **Start** once and imitates Safari's rule for starting sound. For `run.mjs`, use `firefox` for the other browser. `--keep-delay` leaves the decoder delay in, to prove that the checks notice it. For the MacBook, `shared/pack.mjs` packs the page with
+```bash
+node prototypes/SPK-019-audio-variants/run-imitated.mjs
+```
+
+`run-imitated.mjs` imitates Safari's decoding, and must fail with `--assume`. `run-click.mjs` clicks **Start** once and imitates Safari's rule for starting sound. For `run.mjs`, use `firefox` for the other browser. `--keep-delay` leaves the decoder delay in, to prove that the checks notice it. For the MacBook, `shared/pack.mjs` packs the page with
 its server.
 
 ## Results
 
-**Edge and Firefox gave the same answers.** Safari is missing, so part 1 is open.
+### Edge and Firefox
+
+Both gave the same answers.
 
 | File | Pieces against the whole file | Worst pulse, decoded in pieces | Worst pulse, `decodeAudioData` alone |
 | --- | --- | --- | --- |
@@ -83,17 +91,6 @@ its server.
 
 No sample was missing and no piece was late. With the delay left in, every song in pieces failed, as it should.
 
-**Safari, first run (2026-12-26): no result.** The owner reports that the files were decoded and the first song played with sound. The page then stopped at the second song,
-silent, and saved no report. So nothing is known yet about the decoded sound in Safari.
-
-- **Likely cause:** the page made a new audio output for each song. WebKit starts one only shortly after a click, and otherwise leaves `resume()` pending without an error
-  ([WebKit 30370f3](https://github.com/WebKit/WebKit/blob/30370f3abfe9faf2952414650fc10b2dea1c7795/Source/WebCore/Modules/webaudio/AudioContext.cpp), lines 98 to 106 and 337 to 340).
-- **Verified in Edge with that rule imitated:** the old page stopped at the same song, and the corrected page finishes. Whether this was the cause in Safari itself is open.
-  The page now ends with a check that shows it.
-- **The correction:** the outputs start during the click and are used for all songs. Every wait has a time limit, and the report is saved after each song. The results in Edge
-  and Firefox stayed the same.
-- **For the game:** create and start the audio output directly in the click or key press, before loading anything, and never wait for `resume()` without a time limit.
-
 What went wrong first:
 
 - **The fallback played MP3 files without a tag 23 to 50 ms late.** Browsers cut the delay only if the tag states it. The fallback now cuts the usual 1,105 samples
@@ -105,15 +102,51 @@ What went wrong first:
 
 **The Shine file** shows the limit of guessing: this encoder adds 48 samples less than LAME. The file does not say so. Its sound also ends 2,041 samples (46 ms) early.
 
+### Safari
+
+**The first run gave no result.** The page stopped at the second song, silent, because it made a new audio output for each song. WebKit starts one only shortly after a click,
+and otherwise leaves `resume()` pending without an error
+([WebKit 30370f3](https://github.com/WebKit/WebKit/blob/30370f3abfe9faf2952414650fc10b2dea1c7795/Source/WebCore/Modules/webaudio/AudioContext.cpp), lines 98 to 106 and 337 to 340).
+**Verified in Safari** in the second run: an output made long after the click stayed suspended. The page now starts its outputs during the click.
+
+**The second run finished, and every song failed.** All differences are whole numbers of samples and the same in every file of a kind:
+
+| File | In pieces | `decodeAudioData` alone |
+| --- | --- | --- |
+| Opus (2), WAV (4) | Correct, and identical | Correct |
+| Vorbis (2) | Correct within 0.001 ms | **128 samples early** (2.9 and 2.7 ms). The stereo file is also 104 samples short |
+| MP3 with a tag (2) | **529 samples early** (12 ms) | Correct |
+| MP3 from LAME without a tag (3) | **529 samples early** (11 to 24 ms) | 576 samples late, where other browsers are 1,105 late |
+| MP3 from Shine | 577 samples early | 528 samples late |
+
+Safari already cuts the 529 samples that the MP3 decoder adds, and the spike cut them again. No sample was missing, no piece was late, and no file failed to decode.
+
+**Correction:** the page no longer assumes these delays. It decodes two known sounds first and measures them. Edge and Firefox measure 529, 1,105, and 0, which are the values
+assumed before, and their results stayed the same. In Edge with Safari's decoding imitated, which reproduced the MacBook's result for all 14 files:
+
+| Delays | Songs in pieces | Songs in the fallback |
+| --- | --- | --- |
+| Assumed, as in the MacBook's run | 4 of 4 fail | 4 of 4 fail |
+| Measured | 3 of 4 pass, within 0.001 ms | 3 of 4 pass, within 0.012 ms |
+
+The one that still fails holds the Shine file, as in the other browsers. **The correction has not run in Safari itself yet.**
+
 ## Limitations
 
 - Two MP3 encoders only. Others may add a different delay, which a file without a tag cannot tell.
 - The recording is taken inside the audio graph. It does not show what the speakers play.
 - Six seconds of each song were played, on a computer with little else to do.
+- The 128 samples of Vorbis in Safari's `decodeAudioData` were seen in two files from one encoder with the same block sizes. Other files may differ.
+- The known sounds are also two of the test files, so those two do not test the measurement independently. The other twelve do.
 
 ## Conclusion
 
-Open until Safari was tested. So far, in Edge and Firefox:
+Open until the correction has run in Safari. So far:
 
-- **Part 2 is refuted by one file,** and by 0.09 ms: the MP3 without a tag from a second encoder. Everything else is within 0.01 ms.
-- **Part 3 is confirmed only with a correction** that the first version of the fallback lacked, and fails for the same Shine file.
+- **Part 1 is refuted as written,** for two different reasons. MP3 in pieces started 529 samples early, which is a real error of our player and corrected above. Vorbis differs
+  because Safari's decoding of the *whole* file is off, while the pieces are right. The hypothesis took the whole file as the truth, and that does not hold for Vorbis in Safari.
+- **Part 2 is refuted by one file** in Edge and Firefox, and by 0.09 ms: the MP3 without a tag from a second encoder. In Safari it was refuted by all MP3 files before the
+  correction.
+- **Part 3 is confirmed only with corrections** that the first version of the fallback lacked, and fails for the same Shine file.
+- **For the game:** measure the decoder delays in each browser with a small known sound of our own. Create and start the audio output directly in the click or key press, before
+  loading anything, and never wait for `resume()` without a time limit.

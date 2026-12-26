@@ -74,9 +74,9 @@ function mp3Frame(bytes, at) {
   const samples = version === 3 ? 1152 : 576;
   return { rate, samples, channels: bytes[at + 3] >> 6 === 3 ? 1 : 2, size: Math.floor((samples / 8) * bitrate * 1000 / rate) + ((bytes[at + 2] >> 1) & 1) };
 }
-const decoderDelay = 529; // Every MP3 decoder adds this
+const usualDecoderDelay = 529; // Safari cuts it itself, other browsers do not. See delays.mjs
 const usualEncoderDelay = 576; // What LAME adds. Used for files that do not say it
-async function openMp3(input) {
+async function openMp3(input, decoderDelay) {
   await input.need(10);
   if (text(input.bytes, 0, 3) === "ID3") {
     const head = input.bytes;
@@ -155,13 +155,13 @@ async function openWav(input) {
   throw new Error("The WAV file has no sound");
 }
 
-export async function openStem(file) {
+export async function openStem(file, { decoderDelay = usualDecoderDelay } = {}) {
   const input = reader(file);
   await input.need(12);
   const start = text(input.bytes, 0, 4);
   if (start === "OggS") return openOgg(input);
   if (start === "RIFF") return openWav(input);
-  if (start.startsWith("ID3") || input.bytes[0] === 0xff) return openMp3(input);
+  if (start.startsWith("ID3") || input.bytes[0] === 0xff) return openMp3(input, decoderDelay);
   throw new Error("Unknown type of sound file");
 }
 
