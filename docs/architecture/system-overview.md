@@ -1,7 +1,7 @@
 # System overview
 
-**Status: conceptual.** These domains divide responsibilities. They do not prescribe modules,
-frameworks, threads, or libraries. Phase 2 ADRs will confirm or change them.
+**Status: agreed** on 2026-12-26, except where a linked decision is still Proposed. This page says what each domain is responsible for.
+Folders and allowed imports are in [ADR-0005](../decisions/0005-component-boundaries.md).
 
 ## Domains
 
@@ -14,7 +14,7 @@ frameworks, threads, or libraries. Phase 2 ADRs will confirm or change them.
 | **Audio** | Decoding, playback, mixing, and song time | Hit judgment, visuals |
 | **Input** | Turning device events into timestamped game actions; bindings | Deciding whether an action is a hit |
 | **Gameplay simulation** | Hits, sustains, combo, score, star power | Drawing, device APIs |
-| **Rendering** | The highway, effects, and themes, drawn from simulation state | Changing game state |
+| **Rendering** | The highway, HUD, effects, and themes, drawn from simulation state | Changing game state |
 | **Application UI** | Menus, setlist, settings, and flow between screens | Gameplay rules |
 | **Configuration** | Preferences, calibration values, and customization data | Applying them inside other domains |
 
@@ -41,7 +41,7 @@ These are hypotheses to test, except where a Confirmed requirement is cited.
 
 ## Open architectural questions
 
-- Can the chart model that works for five-fret tracks also hold other instruments?
+- Can the [chart model](../decisions/0006-chart-model.md), agreed for five-fret tracks, also hold other instruments?
   ([RES-007](../research/findings/RES-007-chart-model.md))
 - Does the library store complete charts, or metadata plus file references? (RQ-011, RQ-023)
 - How do the UI and the renderer share the page and the frame budget? (RQ-025)

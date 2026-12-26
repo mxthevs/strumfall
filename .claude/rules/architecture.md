@@ -8,11 +8,12 @@ paths:
 
 # Architecture rules
 
-The boundaries come from `docs/architecture/system-overview.md`. They are conceptual until
-ADRs settle them.
+Responsibilities are in `docs/architecture/system-overview.md`. Folders, allowed imports, and which
+folders are free of browser interfaces are in `docs/decisions/0005-component-boundaries.md`.
 
 ## Boundaries
 
+- Only `app` connects domains. Import between other folders only as the ADR-0005 table allows.
 - Format-specific parsing stays inside a chart format adapter. If gameplay or rendering
   needs to know the source format, the domain model is missing something: fix that.
 - Gameplay simulation does not depend on rendering, UI, or browser APIs, so that it can be

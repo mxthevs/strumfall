@@ -1,8 +1,8 @@
 # ADR-0006: One chart model with every format rule already applied
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date proposed:** 2026-12-26
-- **Decided:** pending
+- **Decided:** 2026-12-26, accepted by the owner
 - **Supersedes / superseded by:** None
 
 ## Context

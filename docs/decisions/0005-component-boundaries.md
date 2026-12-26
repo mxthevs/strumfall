@@ -1,8 +1,8 @@
 # ADR-0005: One package, with a folder per domain and checked imports
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date proposed:** 2026-12-26
-- **Decided:** pending
+- **Decided:** 2026-12-26, accepted by the owner
 - **Supersedes / superseded by:** None
 
 ## Context
@@ -81,5 +81,5 @@ violation of each rule.
 
 ## References
 
-After approval, the system overview and `.claude/rules/architecture.md` follow this table. The tool for the import rule belongs to
+The system overview and `.claude/rules/architecture.md` follow this table. The tool for the import rule belongs to
 ADR-0009, which is planned.
