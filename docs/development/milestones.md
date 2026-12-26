@@ -9,7 +9,7 @@ This is the canonical record of project status. Only the owner can mark a milest
 | M1 Research sufficient for decisions | 1 | **In progress** since 2026-12-25 | |
 | M2 Candidate architecture agreed | 2 | **In progress** since 2026-12-26, by the owner's [exception](#m1-research-sufficient-for-decisions) | |
 | M3 Key risks tested | 3 | **In progress** since 2026-12-26, by the owner's [exception](#m2-candidate-architecture-agreed) | |
-| M4 Feasibility proven | 4 | **Specification only** since 2026-12-26, by the owner's [early start](#m4-feasibility-proven) | |
+| M4 Feasibility proven | 4 | **In progress** since 2026-12-26, by the owner's [early start](#m4-feasibility-proven) | |
 | M5 Production foundation ready | 5 | Not started | |
 | M6 Feature complete | 6 | Not started | |
 | M7 Release quality | 7 | Not started | |
@@ -115,6 +115,9 @@ The branch `phase-3-spikes` stays open for these results and is merged again aft
 feasibility application.** Writing code needs the owner's separate approval of that specification (G7). If it comes before the results from the minimum tested PC,
 only the increments that the specification marks as independent of that computer may start. The work is on the branch `phase-4-feasibility`. This completes none of the
 earlier milestones.
+
+**Specification approved (2026-12-26).** The owner approved [SPEC-001](../specifications/features/SPEC-001-feasibility-application.md) and with it increments 1 to 8, which do not
+need the minimum tested PC. Increments 9 to 11 wait for its results and for ADR-0010 and ADR-0017.
 
 ## M5: Production foundation ready
 

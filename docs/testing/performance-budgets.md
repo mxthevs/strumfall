@@ -2,8 +2,8 @@
 
 **Status: preliminary.** Library import, audio clocks, a first highway, and a combined run have been measured, in
 [RES-004](../research/findings/RES-004-library-access.md), [RES-005](../research/findings/RES-005-audio-and-input-timing.md),
-[RES-006](../research/findings/RES-006-rendering-options.md), and [RES-008](../research/findings/RES-008-whole-game-load.md). The only target set so far is 60 FPS, from
-the project brief. Thresholds marked TBD will be set with evidence, not guessed.
+[RES-006](../research/findings/RES-006-rendering-options.md), and [RES-008](../research/findings/RES-008-whole-game-load.md). The targets set so far are 60 FPS, from
+the project brief, and the song clock. Thresholds marked TBD will be set with evidence, not guessed.
 
 ## Metrics
 
@@ -12,7 +12,8 @@ the project brief. Thresholds marked TBD will be set with evidence, not guessed.
 | Frame rate during gameplay | Owner's target | 60 FPS sustained | Confirmed (NFR-201) |
 | Frame time distribution (median, 95th and 99th percentile, maximum) | Averages hide stutter | About 16.7 ms per frame follows from 60 FPS; percentile limits TBD | RQ-018, RQ-031 |
 | Missed frames per minute | What the player notices | TBD | RQ-031 |
-| Audio-visual synchronization error | Core premise | TBD | RQ-015 |
+| Song clock against the audio clock | Core premise | 99% of readings within 2 ms over a song of five minutes | Approved by the owner on 2026-12-26 ([SPEC-001](../specifications/features/SPEC-001-feasibility-application.md#non-functional-requirements)) |
+| Audio-visual synchronization error, as the player perceives it | Core premise | TBD | RQ-015 |
 | Drift over a long session | Core premise | TBD, as is the session length | RQ-015 |
 | Input-to-judgment latency | Responsiveness and fairness | TBD | RQ-016 |
 | Garbage collection pauses during gameplay | Visible stutter | None noticeable; numeric limit TBD. Longest measured in Edge on the typical PC: 4 ms ([RES-008](../research/findings/RES-008-whole-game-load.md)) | RQ-021 |

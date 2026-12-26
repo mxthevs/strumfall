@@ -10,4 +10,4 @@ Feature specifications are expected from Phase 5 onward. SPEC-001 comes earlier,
 
 | ID | Title | Status | Requirements |
 | --- | --- | --- | --- |
-| [SPEC-001](SPEC-001-feasibility-application.md) | Feasibility application | In review | FR-002 to FR-004, FR-007 to FR-011, FR-019, FR-020, FR-024, and others in part |
+| [SPEC-001](SPEC-001-feasibility-application.md) | Feasibility application | In progress | FR-002 to FR-004, FR-007 to FR-011, FR-019, FR-020, FR-024, and others in part |

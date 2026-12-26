@@ -1,11 +1,13 @@
 # SPEC-001: Feasibility application
 
-- **Status:** In review
+- **Status:** In progress
 - **Requirements:** FR-002, FR-003, FR-004, FR-007 to FR-011, FR-019, FR-020, FR-024; NFR-201 to NFR-205, NFR-301 to NFR-305, NFR-308, NFR-401, NFR-601, NFR-603,
   NFR-605. Most are covered only in part: see [scope](#scope)
 - **Related ADRs:** Accepted: [0001](../../decisions/0001-typescript.md) to [0009](../../decisions/0009-biome.md), [0011](../../decisions/0011-song-clock.md) to
   [0015](../../decisions/0015-serving-and-privacy.md). **Proposed:** [0010](../../decisions/0010-audio-playback.md), [0017](../../decisions/0017-rendering.md)
-- **Approved:** pending
+- **Approved:** 2026-12-26, by the owner (G5, G6, G7), with ADR-0010 and ADR-0017 still Proposed. **Only increments 1 to 8 may start.** The approval covers the
+  70 ms window, the folder `feasibility/` with the listed spike code, the scope, the rules of F-8, the sync threshold of N-3, two short synthetic sounds that ship with the game,
+  and five calibration songs of each kind to begin with
 
 The [reference environment](../../testing/performance-budgets.md#reference-environment) describes the typical and the minimum tested PC. "Verified" and the other labels are used as in
 [AGENTS.md](../../../AGENTS.md#honesty-and-uncertainty).
@@ -172,7 +174,7 @@ Requested by the owner on 2026-12-26. Agents cannot reach the MacBook or the min
   data.** Opening another address with data in it, and WebRTC through an empty frame, are known gaps of these protections (ADR-0015).
 - **N-2, messages and reports:** the [diagnostic report](#diagnostic-report) and the console hold only numbers, versions, and fixed words of our own, never file names, paths, titles, or chart data.
 - **N-3, sync:** 99% of song clock readings are within 2 ms of the audio clock over a song of five minutes. SPK-018 used this limit, and it held on the typical PC and the MacBook. That clock corrected jumps above 4 ms at once, and with
-  the 12 ms of F-14 it must be measured again. **This would be the first agreed [sync threshold](../../testing/performance-budgets.md#metrics).**
+  the 12 ms of F-14 it must be measured again. This is the first agreed [sync threshold](../../testing/performance-budgets.md#metrics).
 - **N-4, sound:** no late piece and no missing sample during a song.
 - **N-5, frame rate:** at least 60 FPS (NFR-201). **All limits for frame time and missed frames, the resolution steps, the reserve, and what counts as "repeated" stay TBD until the minimum tested PC is measured.** They are then set with
   the owner before the final measurement.
@@ -263,12 +265,12 @@ Requested by the owner on 2026-12-26. Agents cannot reach the MacBook or the min
 - **Two ADRs are still Proposed,** but the [Definition of Ready](../../development/definition-of-ready.md) asks for Accepted ones. The [plan](#implementation-plan) keeps everything that depends on them in increments that wait.
 - **Packages:** TypeScript, Vite, Preact, Vitest with its Playwright browser package, Playwright, and Biome, from Accepted ADRs, and the type definitions of Node.js for scripts and tests. **Three.js, with its type definitions, comes only from ADR-0017, so it is not installed before that is accepted.** Anything
   else needs the owner's approval.
-- **Two known sounds** for F-12, made by our own script, about a second each. They would be **the only audio that ships with the game.** AGENTS.md allows synthetic audio as fixtures only, so this needs the owner's approval.
+- **Two known sounds** for F-12, made by our own script, about a second each. They would be **the only audio that ships with the game.** The owner approved this exception to the rule in AGENTS.md on 2026-12-26.
 - **The owner:** Safari and Chrome on the MacBook, the guitar, the headphones, the minimum tested PC, and the playtest.
 
 ### Where the code lives
 
-**Recommendation:** a new folder `feasibility/` in the root, as its own package in the workspace, with the domain folders of ADR-0005 inside. `src/` stays empty until Phase 5, and
+A new folder `feasibility/` in the root, as its own package in the workspace, with the domain folders of ADR-0005 inside. `src/` stays empty until Phase 5, and
 `prototypes/` stays a place for isolated experiments. Nothing moves to `src/` without another decision by the owner. The code meets the normal quality bar, so that moving it is possible.
 
 **Reused spike code (G5).** All of it is our own, so no third-party license is involved. It is rewritten in TypeScript, with tests, not copied as it is:
@@ -324,7 +326,7 @@ brings its own synthetic song. If the page cannot run the game, the minimum test
 
 ## Open questions
 
-**None blocks increments 1 to 8,** once the owner has decided the points of the approval request.
+**None blocks increments 1 to 8.**
 
 | Question | Blocks | Who |
 | --- | --- | --- |
@@ -339,7 +341,7 @@ brings its own synthetic song. If the page cannot run the game, the minimum test
 
 ## Implementation plan
 
-Outline for the approval; details follow after it. Each increment ends with its tests, current documents, and a commit.
+Each increment ends with its tests, current documents, and a commit.
 
 | # | Increment | Criteria | Minimum tested PC |
 | --- | --- | --- | --- |
@@ -381,3 +383,4 @@ do not depend on which one feeds the output.
 | --- | --- | --- |
 | 2026-12-26 | First version, in review. The owner chose the 70 ms window, the `feasibility/` folder with adapted spike code, whole audio files first, and HOPOs and taps while planning it | Pending (G5, G7) |
 | 2026-12-26 | Added the diagnostic report (F-35 to F-37, AC-28) while in review | Requested by the owner. The specification as a whole is still pending |
+| 2026-12-26 | Approved as described at the top, and started | Owner, 2026-12-26 |

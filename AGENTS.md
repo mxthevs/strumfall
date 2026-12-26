@@ -21,8 +21,9 @@ Changing any of these is a scope change and needs owner approval.
 - **User content stays in the browser.** No application backend, accounts, telemetry,
   uploads, or remote processing. Gameplay depends on no external service.
 - **Never distribute music content.** No songs, audio, MIDI, or charts, including in
-  tests, docs, and examples. Synthetic fixtures are the only exception
-  ([rules](docs/testing/test-fixtures.md)).
+  tests, docs, and examples. The only exceptions are synthetic fixtures
+  ([rules](docs/testing/test-fixtures.md)), and two short
+  synthetic sounds that measure the browser's decoders (owner, 2026-12-26).
 - **Desktop browsers only.** Mobile is out of scope.
 - **Stable 60 FPS is the target.** It is not a claim until measured.
 - **English only** for code, comments, docs, commits, and every other artifact.
