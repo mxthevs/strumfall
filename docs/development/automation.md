@@ -34,6 +34,5 @@ check external links or whether the content is correct.
 
 ## CI
 
-No workflow exists yet: the repository has no remote, and there is little to run. When CI is
-added it should call the same commands developers use, pin its actions, and request minimal
+No workflow exists yet, because there is little to run. When CI is added it should call the same commands developers use, pin its actions, and request minimal
 permissions. The documentation check can be its first job.
