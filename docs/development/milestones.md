@@ -8,7 +8,7 @@ This is the canonical record of project status. Only the owner can mark a milest
 | M0 Foundation approved | 0 | **Complete** | 2026-12-25, by the owner, with changes |
 | M1 Research sufficient for decisions | 1 | **In progress** since 2026-12-25 | |
 | M2 Candidate architecture agreed | 2 | **In progress** since 2026-12-26, by the owner's [exception](#m1-research-sufficient-for-decisions) | |
-| M3 Key risks tested | 3 | Not started | |
+| M3 Key risks tested | 3 | **In progress** since 2026-12-26, by the owner's [exception](#m2-candidate-architecture-agreed) | |
 | M4 Feasibility proven | 4 | Not started | |
 | M5 Production foundation ready | 5 | Not started | |
 | M6 Feature complete | 6 | Not started | |
@@ -70,13 +70,17 @@ branch `phase-1-research` and merged again. Until then, [these decisions wait](.
 | Criterion | State |
 | --- | --- |
 | ADRs cover every listed topic | Met: [decision index](../decisions/README.md). 13 are Accepted. ADR-0010, 0011, 0012, and 0017 stay Proposed |
-| Unverified assumptions map to spikes | Met, with one exception: the guitar on Linux has no computer to test it on ([ADR-0012](../decisions/0012-input.md#supporting-evidence)) |
+| Unverified assumptions map to spikes | Met, with one exception that the owner accepted on 2026-12-26: the guitar on Linux stays untested ([ADR-0012](../decisions/0012-input.md#supporting-evidence)) |
 | File name casing | Met: [ADR-0004](../decisions/0004-kebab-case-file-names.md) |
 | License | Met: [ADR-0016](../decisions/0016-project-license.md) |
 | Mockups compared | Met on 2026-12-25 |
 | ADRs reviewed, spike plan approved | Met on 2026-12-26 |
 
 By the owner's condition, Phase 2 also waits for the results from the minimum tested PC and for a decision on [ADR-0017](../decisions/0017-rendering.md).
+
+**Early start of Phase 3 (2026-12-26).** The owner approved merging Phase 2 into `main` and starting the
+[spikes that do not need the minimum tested PC](../../prototypes/README.md#what-can-start-without-the-minimum-tested-pc) while M1 and M2 are still open. Neither is
+complete. The branch `phase-2-architecture` stays open for the results and the rendering decision, and is merged again afterwards.
 
 ## M3: Key risks tested
 

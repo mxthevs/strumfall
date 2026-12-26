@@ -77,7 +77,8 @@ New questions, ADR updates, and whether to keep the code.
 
 ## Planned for Phase 3
 
-**Status: approved** by the owner on 2026-12-26. None has started, and none starts before Phase 3. Each one tests what the
+**Status: approved** by the owner on 2026-12-26. None has started. The owner allowed an early start on
+2026-12-26, for [the parts that do not need the minimum tested PC](#what-can-start-without-the-minimum-tested-pc). Each one tests what the
 [ADRs](../docs/decisions/README.md) list as unverified. The numbers below judge the spikes; they are not
 [performance budgets](../docs/testing/performance-budgets.md).
 
@@ -97,8 +98,20 @@ The first five go from the largest risk to the smallest, and SPK-020 needs worki
 **Exceptions to the isolation rule:** SPK-018, SPK-020, and SPK-022 reuse code from SPK-008 and SPK-017, because they test those parts together.
 **Packages** are limited to those of accepted or proposed ADRs, in each spike's own `package.json`. SPK-025 also downloads Playwright's own Firefox.
 
-**Tests on the minimum tested PC.** Tests there
-run from a private hosted page, or from the published game once it exists. So:
+### What can start without the minimum tested PC
+
+| Spike | Can start | Waits for the minimum tested PC |
+| --- | --- | --- |
+| SPK-019, SPK-020, SPK-021, SPK-023, SPK-024, SPK-025 | All of it | Nothing |
+| SPK-022 | The mechanism, the MacBook at 2560×1440, early shaders in Safari, and the cost of each effect | The runs there, and with them the final steps and limits |
+| SPK-018 | The hosted check page, the test itself, and runs on the typical PC and the MacBook | The runs there, which decide its hypothesis |
+
+So ADR-0011 and ADR-0012 can be decided early. ADR-0010 waits for SPK-018, and ADR-0017 for the Phase 1 tests, SPK-018, and SPK-022. **Risk:** a very poor
+result there could change the graphics library. That would affect the drawing code of SPK-018 and SPK-022, and nothing in the other six.
+
+### Tests on the minimum tested PC
+
+Tests there run from a private hosted page, or from the published game once it exists. So:
 
 - **No guitar is tested there.** SPK-021 no longer includes it.
 - **Hosted pages have limits.** By the host's own rules, workers run, but service workers and WebRTC do not. Its rules do not mention audio worklets, audio

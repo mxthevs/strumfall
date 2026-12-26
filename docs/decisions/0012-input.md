@@ -82,7 +82,8 @@ learns which reader was used.
 - WebHID and WebUSB on a page with our security headers.
 - Other guitar models. Only the owner's was available.
 - The guitar on Linux (RQ-039). It was not tested. It stays a **hypothesis** that it works there, and the
-  game must not claim it until somebody has tried it on a Linux computer.
+  game must not claim it until somebody has tried it on a Linux computer. The owner accepted this
+  gap on 2026-12-26.
 
 ## References
 
