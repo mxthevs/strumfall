@@ -46,6 +46,8 @@ Use Biome for formatting and linting:
 - Import rules generated from one table that matches ADR-0005, including "only `ui` imports Preact" and no circular imports.
 - Forgotten promises are reported as errors, because a lost error would go unnoticed.
 - Biome's default formatting, except for `lineWidth: 120` and an indentation of two spaces instead of tabs (owner's decisions).
+- `.editorconfig` gives editors the same indentation and line endings, also for files that Biome does not check, and `.gitattributes` keeps LF in every
+  checkout (owner's decision, 2026-12-26). Biome's own configuration stays explicit and does not read `.editorconfig`.
 
 Known vulnerabilities and licenses are checked with pnpm's own `audit` and `licenses` commands, without another package.
 
