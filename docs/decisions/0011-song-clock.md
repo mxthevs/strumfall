@@ -2,7 +2,8 @@
 
 - **Status:** Proposed
 - **Date proposed:** 2026-12-26
-- **Decided:** pending. Reviewed by the owner on 2026-12-26, who agrees with the direction and keeps it Proposed until Phase 3 proves it
+- **Decided:** pending. Reviewed by the owner on 2026-12-26, who agrees with the direction and keeps it Proposed until Phase 3 proves it.
+  On the same day, the owner approved three changes that followed from SPK-020: repeated calibration, the picture value, and noticing a changed device by the clock
 - **Supersedes / superseded by:** None
 
 ## Context
@@ -43,19 +44,20 @@ Use option A:
 
 - **Song time** comes from the audio position, minus the reported output delay. Small errors are corrected slowly and real jumps at once.
 - **Input is judged by when it happened,** not by the frame that handles it.
-- **Calibration has two tests:** play along with sound only, and with pictures only. Each result is a median, shown with its spread, and can be set
-  by hand.
+- **Calibration has two tests:** play along with sound only, and with pictures only. Each is played several times in short songs. The result is
+  the median, shown with how much the songs differ, and can be set by hand.
 - **How the results are used.** Both contain the input delay:
 
 | Test | Measures | Used for |
 | --- | --- | --- |
 | Sound only (S) | Remaining sound delay plus input delay | Subtracted from every press before judging |
-| Pictures only (P) | Display delay plus input delay | Notes are drawn earlier by P minus S, where the input delay cancels out |
+| Pictures only (P) | Display delay plus input delay | Notes are drawn earlier by P minus S, where the input delay cancels out, but only if it is positive |
 
+- **The picture value starts at zero and is never negative by itself.** A negative one would draw notes later, which no display delay explains. The player can still set any value by hand.
 - **Hiding the page pauses the song.** It returns through the pause menu and a short countdown.
-- **If the audio device changes or stops,** the game pauses and says so.
+- **If the audio device changes or stops,** the game pauses and says so. Browsers may send no event, so a sudden jump of the audio clock and a changed output delay count as signs too.
 
-The exact constants, such as how quickly errors are corrected, are tuning and not part of this decision.
+The exact constants, such as how quickly errors are corrected, how many calibration songs there are, and which jump pauses the game, are tuning and not part of this decision.
 
 ## Rationale
 
@@ -65,7 +67,7 @@ never get right. RES-005 describes the second value as "display and input"; the 
 ## Consequences
 
 - **Positive:** one source of time for drawing and judging. The arithmetic can be tested without a browser.
-- **Negative:** new players should calibrate once per setup, for example after changing headphones.
+- **Negative:** new players should calibrate once per setup, for example after changing headphones, and it takes longer than a single test. A jump with another cause could pause the game without need.
 - **Revisit if:** players get inconsistent results, or one value turns out to be enough.
 
 ## Supporting evidence
@@ -76,22 +78,16 @@ RES-005, RES-008, [SPK-005](../../prototypes/SPK-005-audio-timing/README.md), an
 [SPK-020](../../prototypes/SPK-020-playable-timing/README.md) tested it with the owner in four setups: Edge and Firefox on the Windows PC, Chrome and Safari on the MacBook.
 
 - **For this decision:** with sound and pictures together, the owner was judged within 10 ms of zero on average in three setups, in Chrome on the second try. Safari missed the limit narrowly, with 11 and 12 ms.
-- **Against the calibration as described:** three calibrations in a row differed by 20 to 44 ms, where 10 was the limit. With pictures only it failed in Edge, and with sound only in Safari.
+- **Against a single calibration:** three calibrations in a row differed by 20 to 44 ms, where 10 was the limit. With pictures only it failed in Edge, and with sound only in Safari.
 - **Against P minus S:** it was negative in all four setups, from -11 to -44 ms, so notes would be drawn later. A display cannot have a negative delay. This contradicts the assumption that people play equally early
   in both tests.
 - **Unplugged headphones** cost the audio clock 49 to 70 ms, and no event reported it.
 
-## Changes proposed after SPK-020
-
-Not part of the decision above until the owner agrees:
-
-1. **Each calibration is several short tests,** not one, and shows how much they differ.
-2. **The value for pictures starts at zero.** P minus S is used only when it is positive, which means a display that is late. The player can still set it by hand.
-3. **The game notices a changed device by a sudden jump of the audio clock,** besides events and the reported delay, and then pauses. The limit lies between 9 ms, the largest jump seen without a change, and 18 ms, the smallest with
-   one. This is a **hypothesis** and needs a test.
-
 **Unverified:**
 
+- **Which jump means a changed device.** It is a **hypothesis** that a limit between 9 ms, the largest jump seen without a change, and 18 ms, the smallest with one, separates them. In Firefox, blocked frames alone
+  made the song clock follow 11 jumps in 8 seconds ([SPK-018](../../prototypes/SPK-018-minimum-pc/README.md)), so a slow computer could trigger it.
+- That several short songs give a repeatable result.
 - Other players, wireless headphones, televisions, and the minimum tested PC.
 - Whether the negative value comes from the player or from a wrong reported delay.
 
