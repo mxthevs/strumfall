@@ -3,14 +3,14 @@
 - **Status:** Complete
 - **Questions:** RQ-027; partly RQ-013
 - **Date:** 2026-12-26
-- **Confidence:** High for what the lint tools catch, reproduced here on small files. Medium for Safari, whose source was read but which was
-  not run.
+- **Confidence:** High for what the lint tools catch, reproduced here on small files. High for decoding in Safari 26.2, run
+  on the owner's MacBook.
 
 ## Summary
 
 **Biome and Oxlint both enforce our file names and folder borders,** and both caught every violation that a linter should catch. The
-usual choice, ESLint with typescript-eslint, does not support TypeScript 7 in its normal setup. **WebKit's source accepts Ogg Vorbis, Ogg
-Opus, and MP3** for decoding in pieces, so Safari is likely to work, but nobody has tried it.
+usual choice, ESLint with typescript-eslint, does not support TypeScript 7 in its normal setup. **Safari decodes Ogg Vorbis, Ogg
+Opus, and MP3 in pieces,** but it handles the delay of MP3 files differently from other browsers.
 
 ## Research question
 
@@ -67,8 +67,10 @@ the current stable version, and its WebKit is built from newer sources than Safa
 - `AudioDecoder` exists in Chrome and Edge since 94, Firefox since 130, and Safari since 26 [S4]. All targets have it, because support covers
   the current and previous major versions.
 - WebKit's decoder for Apple systems accepts the names `opus`, `vorbis`, `mp3`, `flac`, AAC, and uncompressed audio [S5]. Vorbis and FLAC need
-  their header data, which our reader already supplies for Vorbis. The system then decides whether it can really decode, which the source does not
-  show.
+  their header data, which our reader already supplies for Vorbis.
+- **Verified in Safari 26.2** ([SPK-019](../../../prototypes/SPK-019-audio-variants/README.md)): all three decode in pieces, at the right position. MP3 comes without the
+  decoder's delay of 529 samples, which other browsers leave in. `decodeAudioData` gives Vorbis 128 samples early, in the two files tested.
+- **Sound starts only shortly after a click.** Otherwise `resume()` stays pending without an error [S6].
 
 ## Alternatives
 
@@ -77,15 +79,14 @@ that the tools already handle.
 
 ## Unanswered questions
 
-- Does Safari really decode these formats in pieces, with the same samples? (RQ-013,
-  [SPK-019](../../../prototypes/README.md#planned-for-phase-3))
+- Is the sound in Safari clean at 48 kHz? The owner heard possible crackling. SPK-019 has a listening check for it.
 
 ## Recommendation
 
 - **Biome** as the leading candidate: one package and one configuration cover formatting, file names, and borders. Oxlint is an equal
   alternative for linting, but its formatter is below version 1.0.
 - Generate the import rules from one table instead of writing them by hand for each folder.
-- Keep decoding in pieces as the plan for Safari too, with the fallback that RES-008 describes.
+- Decode in pieces in Safari too, with the fallback that RES-008 describes, and measure the decoder delays in each browser.
 
 ## Sources
 
@@ -96,5 +97,6 @@ that the tools already handle.
 | S3 | [Playwright, Browsers](https://playwright.dev/docs/browsers) | Primary | As served on the access date | 2026-12-26 | Firefox and WebKit builds |
 | S4 | [MDN browser-compat-data](https://github.com/mdn/browser-compat-data) | Secondary | 8.1.14 | 2026-12-26 | `AudioDecoder` support |
 | S5 | [WebKit, `AudioDecoderCocoa.cpp`](https://github.com/WebKit/WebKit/blob/30370f3abfe9faf2952414650fc10b2dea1c7795/Source/WebCore/platform/audio/cocoa/AudioDecoderCocoa.cpp) | Primary | `30370f3` | 2026-12-26 | Accepted formats |
+| S6 | [WebKit, `AudioContext.cpp`](https://github.com/WebKit/WebKit/blob/30370f3abfe9faf2952414650fc10b2dea1c7795/Source/WebCore/Modules/webaudio/AudioContext.cpp) | Primary | `30370f3` | 2026-12-26 | Starting sound |
 
 Versions and licenses come from the npm registry on 2026-12-26.

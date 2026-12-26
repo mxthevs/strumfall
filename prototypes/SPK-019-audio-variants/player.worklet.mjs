@@ -1,7 +1,7 @@
 // Plays several stems from pieces and mixes them. Each piece says where in the song it belongs, so a late piece leaves
 // silence and never shifts the song. record: also hands every block of the mix to the page.
 registerProcessor("player", class extends AudioWorkletProcessor {
-  constructor({ processorOptions: { stems, record } }) {
+  constructor({ processorOptions: { stems, record, drop } }) {
     super();
     this.queues = Array.from({ length: stems }, () => []);
     this.volumes = new Array(stems).fill(1);
@@ -10,6 +10,7 @@ registerProcessor("player", class extends AudioWorkletProcessor {
     this.missing = 0;
     this.late = 0;
     this.record = record;
+    this.drop = drop; // A fault on purpose, to prove that the listening check notices it
     this.port.onmessage = ({ data }) => this.receive(data);
   }
   receive(data) {
@@ -47,6 +48,7 @@ registerProcessor("player", class extends AudioWorkletProcessor {
       const wanted = Math.min(128, (queue.ends ?? Infinity) - at) - Math.max(0, -at);
       if (covered < wanted) this.missing += wanted - covered;
     });
+    if (this.drop && Math.floor(currentFrame / 128) % 300 === 0) output.forEach((samples) => samples.fill(0, 0, 32));
     if (this.record) this.port.postMessage({ block: output.map((samples) => samples.slice()), at });
     return true;
   }

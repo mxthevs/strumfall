@@ -6,11 +6,11 @@ const pulseLength = 0.006;
 export const pulseTimes = (slot, channel) => times.map((time) => time + slot * 0.02 + channel * 0.2);
 export const pulse = (t) => (t < 0 || t >= pulseLength ? 0 : 0.6 * Math.sin(2 * Math.PI * 1500 * t) * Math.sin((Math.PI * t) / pulseLength) ** 2);
 
-export function makeStem(rate, channels, slot) {
+export function makeStem(rate, channels, slot, { clicks = true } = {}) {
   return Array.from({ length: channels }, (_, channel) => {
     const samples = new Float32Array(seconds * rate);
     for (let i = 0; i < samples.length; i += 1) samples[i] = 0.02 * Math.sin(2 * Math.PI * (220 + 40 * slot) * (i / rate));
-    for (const time of pulseTimes(slot, channel)) {
+    for (const time of clicks ? pulseTimes(slot, channel) : []) {
       const first = Math.ceil(time * rate);
       for (let i = first; i < first + Math.ceil(pulseLength * rate) && i < samples.length; i += 1) samples[i] += pulse(i / rate - time);
     }

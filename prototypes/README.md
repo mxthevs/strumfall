@@ -75,7 +75,7 @@ New questions, ADR updates, and whether to keep the code.
 | [SPK-016](SPK-016-interface-mockups/README.md) | Interface mockups | RQ-043 | The owner chose the neck HUD and the big type menus |
 | [SPK-017](SPK-017-moving-interface/README.md) | Moving interface | RQ-043 | The owner chose this design; details may change during development |
 | [SPK-018](SPK-018-minimum-pc/README.md) | Whole game on the minimum tested PC | RQ-018, RQ-036 | Running |
-| [SPK-019](SPK-019-audio-variants/README.md) | Audio variants | RQ-013 | Running |
+| [SPK-019](SPK-019-audio-variants/README.md) | Audio variants | RQ-013 | Works in all target browsers if decoder delays are measured; refuted as written; a listening check in Safari is open |
 | [SPK-021](SPK-021-guitar-readers/README.md) | Guitar readers | RQ-016, RQ-039 | Running |
 
 ## Planned for Phase 3

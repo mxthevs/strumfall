@@ -62,7 +62,7 @@ PC market share, and approved the browsers and versions the finding recommends.
 
 | ID | Question | Priority | Status |
 | --- | --- | --- | --- |
-| RQ-013 | Which audio formats appear in target libraries, which can browsers decode, and what does decoding cost in time and memory? | P2 | Answered: [RES-008](findings/RES-008-whole-game-load.md); Safari from source only: [RES-014](findings/RES-014-code-checks-and-safari-audio.md) |
+| RQ-013 | Which audio formats appear in target libraries, which can browsers decode, and what does decoding cost in time and memory? | P2 | Answered: [RES-008](findings/RES-008-whole-game-load.md); Safari: [RES-014](findings/RES-014-code-checks-and-safari-audio.md) |
 | RQ-014 | How should playback be scheduled, and how does the audio clock relate to the animation clock? | P1 | Answered: [RES-005](findings/RES-005-audio-and-input-timing.md) |
 | RQ-015 | How accurately can we synchronize and measure audio against visuals, including drift over long sessions? | P1 | Needs spike, for what the player perceives: [hypothesis](risk-assessment.md#hypotheses-for-later-spikes). Clocks: [RES-008](findings/RES-008-whole-game-load.md) |
 | RQ-016 | What input latency and timestamp precision do keyboard and gamepad APIs provide? | P1 | Answered: [RES-005](findings/RES-005-audio-and-input-timing.md) |

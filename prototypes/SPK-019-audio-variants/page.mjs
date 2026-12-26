@@ -17,10 +17,11 @@ const within = (seconds, what, promise) => { let timer; return Promise.race([pro
 // Safari starts sound only shortly after a click, and otherwise resume() stays pending without an error. So both outputs
 // start during the click, before anything is awaited, and every song uses them again.
 let outputs = null;
-function openOutputs() {
-  outputs ??= new Map([44100, 48000].map((rate) => { const audio = new AudioContext({ sampleRate: rate }); return [rate, { audio, running: audio.resume() }]; }));
+export function openOutputs(wanted = [44100, 48000], again = false) {
+  if (again && outputs) { for (const { audio } of outputs.values()) audio.close(); outputs = null; }
+  outputs ??= new Map(wanted.map((rate) => { const audio = new AudioContext({ sampleRate: rate }); return [rate, { audio, running: audio.resume() }]; }));
 }
-async function output(rate) {
+export async function output(rate) {
   const entry = outputs.get(rate);
   await within(5, "the sound output did not start", entry.running);
   entry.module ??= entry.audio.audioWorklet.addModule("player.worklet.mjs");
@@ -72,14 +73,15 @@ export async function compareFiles({ cut = true, assume } = {}) {
 }
 
 // Parts 2 and 3: plays a song through the worker and the worklet, or through the fallback, and looks for the pulses in the output
-export async function playSong(title, { fallback = false, cutFallback = true, cut = true, volume = 0.0005, listen = 6, assume } = {}) {
+export async function playSong(title, { fallback = false, cutFallback = true, cut = true, volume = 0.0005, listen = 6, assume, own = null, ideal = null } = {}) {
   const { decoderDelay, wholeMp3, wholeVorbis } = await measured({ assume });
   const stems = [];
-  for (const name of songs[title]) stems.push({ ...variants.find(({ file }) => file === name), blob: await load(name) });
+  if (own) stems.push(...own);
+  else for (const name of songs[title]) stems.push({ ...variants.find(({ file }) => file === name), blob: await load(name) });
   const present = stems.filter(({ blob }) => blob);
   const rate = present[0].rate;
   const audio = await output(rate);
-  const player = new AudioWorkletNode(audio, "player", { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { stems: present.length, record: true } });
+  const player = new AudioWorkletNode(audio, "player", { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { stems: present.length, record: true, drop: new URLSearchParams(location.search).has("drop") } });
   const gain = new GainNode(audio, { gain: volume });
   player.connect(gain).connect(audio.destination);
   const mix = [new Float32Array(listen * rate), new Float32Array(listen * rate)];
@@ -127,8 +129,10 @@ export async function playSong(title, { fallback = false, cutFallback = true, cu
   player.disconnect();
   worker?.terminate();
   if (!status || played < listen) throw new Error(`The output stopped after ${played.toFixed(1)} s (${audio.state})`);
+  // The largest difference between the output and the sound that it should be. The first and last block are not recorded
+  const noise = ideal && Number(Math.max(...mix.map((samples, channel) => samples.subarray(128, -128).reduce((worst, value, i) => Math.max(worst, Math.abs(value - ideal[channel][i + 128])), 0))).toPrecision(3));
   return {
-    title, fallback, contextRate: rate, readyMs: Math.round(readyMs), missingSamples: status.missing, latePieces: status.late, failures,
+    title, noise, fallback, contextRate: rate, readyMs: Math.round(readyMs), missingSamples: status.missing, latePieces: status.late, failures,
     stems: present.map(({ file, slot, channels }) => ({ file, ...summary([0, 1].flatMap((channel) => findPulses(mix[channel], rate, slot, channels === 1 ? 0 : channel, { until: listen }))) })),
   };
 }
@@ -157,7 +161,7 @@ export async function runAll(options = {}, tell = () => {}, save = () => {}) {
 window.runAll = runAll;
 
 const status = document.getElementById("status");
-document.getElementById("start").onclick = async ({ target }) => {
+if (document.getElementById("start")) document.getElementById("start").onclick = async ({ target }) => {
   target.disabled = true;
   const agent = navigator.userAgent;
   const name = /Edg/.test(agent) ? "edge" : /Chrome/.test(agent) ? "chrome" : /Firefox/.test(agent) ? "firefox" : "safari";

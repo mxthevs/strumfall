@@ -40,7 +40,9 @@ All from [SPK-008](../../../prototypes/SPK-008-whole-game/README.md), and verifi
   a mistake in our own waiting code.
 - **Formats:** most of the owner's samples are Vorbis at 44.1 kHz. Vorbis and MP3 decoded in pieces match the browser's own
   decoding exactly in both browsers ([SPK-012](../../../prototypes/SPK-012-vorbis-and-mp3/README.md)). MP3 starts 23 ms
-  late in the sample tested, unless a known number of samples is cut off.
+  late in the sample tested, unless a known number of samples is cut off. **That number depends on the browser:** Safari already
+  cuts part of it. MP3 files without a LAME tag need the same correction, and one from a second encoder still started 1.09 ms early
+  ([SPK-019](../../../prototypes/SPK-019-audio-variants/README.md)).
 
 ### Browser windows in the background
 
@@ -61,7 +63,6 @@ A player looking at the game normally has it in front. Performance tests must ch
 ## Unanswered questions
 
 - Does the minimum tested PC keep up? (RQ-018)
-- Do MP3 files without a LAME tag need the same correction? More samples are needed.
 - Do sessions of many songs behave the same? No test was longer than one song. Check in Phase 4.
 
 ## Recommendation

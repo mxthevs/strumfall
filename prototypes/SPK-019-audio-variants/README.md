@@ -1,6 +1,6 @@
 # SPK-019: Audio variants
 
-- **Status:** Running
+- **Status:** Complete, except for one listening check
 - **Questions:** RQ-013
 - **Informs:** [ADR-0010](../../docs/decisions/0010-audio-playback.md)
 
@@ -29,7 +29,7 @@ that the usual value fits these encoders.
 ## Environment
 
 2026-12-26: Windows 11, Ryzen 5 5600X. Edge 159 and Firefox 162.0.2, headless. Node.js 26.15.1 on WSL2. Files encoded with ffmpeg 8.0.1
-from Ubuntu's packages, with its encoders libvorbis, libopus, LAME, and Shine. Safari 26.2 on the owner's MacBook, two runs.
+from Ubuntu's packages, with its encoders libvorbis, libopus, LAME, and Shine. Safari 26.2 on the owner's MacBook, three runs.
 
 ## Implementation
 
@@ -42,6 +42,7 @@ from Ubuntu's packages, with its encoders libvorbis, libopus, LAME, and Shine. S
 | `decoder.worker.mjs`, `player.worklet.mjs` | Decode in a worker, three seconds ahead, and mix in the audio worklet |
 | `delays.mjs` | Measures what the browser's decoders do at the start of a file, with two known sounds |
 | `safari-rule.mjs`, `run-click.mjs` | Run the page in Edge with Safari's rule for starting sound imitated |
+| `listen.html`, `listen.mjs`, `run-listen.mjs` | A listening check for crackling, with a steady hum |
 | `safari-decoding.mjs`, `run-imitated.mjs` | Run all checks in Edge with Safari's decoding imitated |
 
 Pages are served with the headers of [ADR-0015](../../docs/decisions/0015-serving-and-privacy.md). The audio runs at the rate of the first stem. The fallback
@@ -129,7 +130,21 @@ assumed before, and their results stayed the same. In Edge with Safari's decodin
 | Assumed, as in the MacBook's run | 4 of 4 fail | 4 of 4 fail |
 | Measured | 3 of 4 pass, within 0.001 ms | 3 of 4 pass, within 0.012 ms |
 
-The one that still fails holds the Shine file, as in the other browsers. **The correction has not run in Safari itself yet.**
+The one that still fails holds the Shine file, as in the other browsers.
+
+**The third run confirms the correction in Safari itself.** It measured 0, 576, and -128 samples. Every file in pieces is within 0.001 ms, except the Shine file with 1.09 ms.
+Three of four songs pass in pieces and in the fallback, within 0.008 ms, and the fourth is the one with the Shine file.
+
+### Possible crackling at 48 kHz in Safari
+
+In the third run the owner heard clean sound most of the time, but perhaps some crackling at 48 kHz, and could not tell whether it belonged to the test sound. **This is open:**
+
+- That song plays five clicks 20 ms apart, which may sound like a crackle. The mixed song at 44.1 kHz has a very similar group.
+- The report cannot exclude a fault. It checks the positions of the clicks, not the sound between them, and nothing after the player's output.
+
+`listen.html` answers it with a steady hum, in which any crackling is a fault, played with and without our player. In Edge and Firefox the hum leaves the player without any
+difference from the ideal sound, at both rates. Samples removed on purpose show up. For the songs with clicks, the figure cannot show small gaps, because Vorbis, Opus, and MP3
+change the sound by up to 0.03 themselves.
 
 ## Limitations
 
@@ -141,12 +156,16 @@ The one that still fails holds the Shine file, as in the other browsers. **The c
 
 ## Conclusion
 
-Open until the correction has run in Safari. So far:
+**Playback in pieces works in Edge, Firefox, and Safari, once each browser's delays are measured.** The hypothesis, as written, does not hold in every part:
 
-- **Part 1 is refuted as written,** for two different reasons. MP3 in pieces started 529 samples early, which is a real error of our player and corrected above. Vorbis differs
+- **Part 1 is refuted as written,** for two different reasons. MP3 in pieces started 529 samples early, which was a real error of our player and is corrected. Vorbis differs
   because Safari's decoding of the *whole* file is off, while the pieces are right. The hypothesis took the whole file as the truth, and that does not hold for Vorbis in Safari.
-- **Part 2 is refuted by one file** in Edge and Firefox, and by 0.09 ms: the MP3 without a tag from a second encoder. In Safari it was refuted by all MP3 files before the
-  correction.
+- **Part 2 is refuted by one file** in all three browsers, and by 0.09 ms: the MP3 without a tag from a second encoder. In Safari it was refuted by all MP3 files before the
+  correction. Everything else is within 0.01 ms.
 - **Part 3 is confirmed only with corrections** that the first version of the fallback lacked, and fails for the same Shine file.
-- **For the game:** measure the decoder delays in each browser with a small known sound of our own. Create and start the audio output directly in the click or key press, before
-  loading anything, and never wait for `resume()` without a time limit.
+
+For the game:
+
+- Measure the decoder delays in each browser with a small known sound of our own.
+- Create and start the audio output directly in the click or key press, before loading anything, and never wait for `resume()` without a time limit.
+- An MP3 without a tag can be off by the difference between its encoder and LAME. Two encoders do not show how large that can be.

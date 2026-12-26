@@ -63,13 +63,18 @@ Memory decides it: B needs three to eight times as much for the same sound. B st
 
 ## Supporting evidence
 
-[RES-005](../research/findings/RES-005-audio-and-input-timing.md), RES-008, RES-014, and
-[SPK-012](../../prototypes/SPK-012-vorbis-and-mp3/README.md).
+[RES-005](../research/findings/RES-005-audio-and-input-timing.md), RES-008, RES-014,
+[SPK-012](../../prototypes/SPK-012-vorbis-and-mp3/README.md), and [SPK-019](../../prototypes/SPK-019-audio-variants/README.md).
+
+SPK-019 found that option A also works in Safari, and with WAV, mono, and mixed sample rates. Two conditions came out of it:
+
+- **Decoder delays differ between browsers,** so they must be measured, not assumed. Safari already cuts 529 samples from MP3 files that others leave in.
+- **MP3 files without a tag can be slightly off.** One from a second encoder started 1.09 ms early, just above the limit of 1 ms.
 
 **Unverified:**
 
 - The minimum tested PC keeps up, with decoding in a worker during play. Tested by [SPK-018](../../prototypes/README.md#planned-for-phase-3).
-- Safari, MP3 files without a LAME tag, WAV, and mixed sample rates. Tested by [SPK-019](../../prototypes/README.md#planned-for-phase-3).
+- Clean sound in Safari at 48 kHz. The owner heard possible crackling, which may belong to the test sound. SPK-019 has a listening check for it.
 
 ## References
 
