@@ -106,6 +106,8 @@ The owner chose option A on 2026-12-25 (NFR-308).
 - **Groups:** same artist and title, ignoring case, accents, and punctuation, with lengths within two seconds. Keep the difference when a
   title has text in brackets, such as "(Live)". The two seconds are an assumption.
 - **Star power:** use the general phrases (116) when present; otherwise use those of the difficulty being played.
+  Added 2026-12-26: the Expert marker of that set is note 103, so this agrees with RES-007. The full order is proposed in
+  [ADR-0007](../../decisions/0007-chart-compatibility.md).
 - **Scanning:** blocking the menu is acceptable, with progress and a way to cancel. Reading in a worker is still worth it, so progress
   keeps moving ([RES-009](RES-009-storage-and-workers.md)).
 

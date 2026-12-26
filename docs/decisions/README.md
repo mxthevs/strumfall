@@ -56,3 +56,6 @@ fine at any time.
 | [ADR-0002](0002-vite.md) | Build and serve development code with Vite | Accepted | 2026-12-26 |
 | [ADR-0003](0003-preact-for-menus.md) | Build menus and settings with Preact | Accepted | 2026-12-26 |
 | [ADR-0004](0004-kebab-case-file-names.md) | Name files in kebab-case | Accepted | 2026-12-26 |
+| [ADR-0005](0005-component-boundaries.md) | One package, with a folder per domain and checked imports | Proposed | 2026-12-26 |
+| [ADR-0006](0006-chart-model.md) | One chart model with every format rule already applied | Proposed | 2026-12-26 |
+| [ADR-0007](0007-chart-compatibility.md) | Read each format by its own rules, with Clone Hero as the tie-breaker | Proposed | 2026-12-26 |
