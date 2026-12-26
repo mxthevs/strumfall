@@ -1,0 +1,73 @@
+# ADR-0015: Serve static files with headers that block uploads
+
+- **Status:** Proposed
+- **Date proposed:** 2026-12-26
+- **Decided:** pending
+- **Supersedes / superseded by:** None
+
+## Context
+
+The game promises that the player's files never leave the browser. The way it is served can turn that promise into something the browser enforces. The
+same choice affects timer precision and offline play.
+
+## Decision drivers
+
+- NFR-301, NFR-304: nothing is sent, and no outside service is needed. Privacy is the highest-ranked quality.
+- NFR-203: sharper timers help timing.
+- NFR-307, FR-026: play offline, and install where possible.
+
+## Considered options
+
+Evidence is from [RES-012](../research/findings/RES-012-serving-and-security-headers.md) and
+[SPK-015](../../prototypes/SPK-015-security-headers/README.md), in Edge and Firefox.
+
+### A. A host that sends our headers
+
+A strict content security policy stopped all six ways tried to send data out, and everything the game needs still worked. Isolation headers sharpen timers from
+0.1 to 0.005 ms in Edge and from 1 to 0.02 ms in Firefox. Hosts without custom headers, such as GitHub Pages, are ruled out.
+
+### B. Any host, with a service worker adding the headers
+
+More hosts to choose from. Isolation starts only with the second visit, and it was not tested whether the security policy can be added this way.
+
+### C. No special headers
+
+Simplest. Privacy then rests on review alone.
+
+## Decision
+
+Use option A:
+
+- **Static files only,** over HTTPS.
+- **Isolation headers:** `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`.
+- **The content security policy recommended in RES-012,** without WebAssembly. Loosening it needs a documented reason and the owner's approval.
+- **One copy of these headers in the repository** is used by the test server and the real host, so tests run under the real rules.
+- **A service worker** stores the game's own files for offline play. It never stores or sees the player's files. A new version starts with the next visit,
+  never during a song.
+- **A test in every build** repeats the six ways of sending data, and fails if one arrives.
+- **The host is chosen later,** because it publishes the project and needs its own approval (G5).
+
+## Rationale
+
+A is the only tested option that enforces the top-ranked quality from the first visit. It costs a slightly smaller choice of hosts.
+
+## Consequences
+
+- **Positive:** a mistake in our code or in a dependency cannot quietly upload songs in the ways tested.
+- **Negative:** the game does not run by opening a file from disk, and every new browser feature must be checked against the policy.
+- **Revisit if:** a needed feature cannot work under the policy.
+
+## Supporting evidence
+
+RES-012 and SPK-015. The policy does not stop the page from **opening another address** with data in it. Only few dependencies and review protect against
+that.
+
+**Unverified:**
+
+- A real build under this policy, offline play, and WebRTC as another way to send data. Tested by [SPK-025](../../prototypes/README.md#planned-for-phase-3).
+- WebHID and WebUSB under these headers. Tested by [SPK-021](../../prototypes/README.md#planned-for-phase-3).
+- Safari. Checked once a page is hosted.
+
+## References
+
+[ADR-0002](0002-vite.md) turns off embedded files so that the build fits this policy.

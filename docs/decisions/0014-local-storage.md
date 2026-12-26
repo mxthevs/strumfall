@@ -7,7 +7,7 @@
 
 ## Context
 
-The game saves the song index, remembered folders, settings, calibration, and key assignments and best scores (FR-029). Browser
+The game saves the song index, remembered folders, settings, calibration, key assignments, and best scores (FR-029). Browser
 storage is private to the site, but it is not guaranteed to last.
 
 ## Decision drivers
