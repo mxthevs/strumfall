@@ -101,14 +101,25 @@ Ways around it:
 | --- | --- |
 | Use Firefox | Nothing else; verified |
 | WebHID, a separate Chromium API for USB controls | Choose the guitar in a browser list, where it can take about five seconds to appear. **Verified** in Edge for frets, strum, and whammy: [SPK-004](../../../prototypes/SPK-004-owner-checks/README.md#guitar-through-webhid) |
+| WebUSB, on macOS in Chrome | Choose the guitar in a browser list; not tested |
 | Change the firmware mode to a keyboard or plain controller | Reconfigure the guitar, which affects other games; not tested |
 | Present it as a virtual gamepad, for example through Steam | Run another program; not tested |
 
 **Linux should not have this gap** (from source, not tested). The kernel's Xbox controller driver names the guitar's
 exact USB ID, 1209:2882, as "Ardwiino Controller" [S12], and Chromium accepts any input device that Linux marks as a joystick [S13].
 
-**macOS is uncertain.** Chromium reads Xbox-type devices through Apple's controller framework and only accepts full gamepads
-[S14]. Whether macOS recognizes the guitar at all needs a test with the guitar on the MacBook.
+**macOS has the same gap, and WebHID does not close it.** **Verified** by the owner on the MacBook on 2026-12-26: neither Chrome 159 nor
+Safari 26.2 reported a controller, and Chrome listed the guitar for WebHID but gave the page no device after it was selected, three times.
+
+- Chromium's list shows such a device, but Chromium then removes every keyboard and mouse part, and drops a device that has nothing left [S15].
+- In its Xbox mode, the firmware's game controls use a vendor-specific interface, and its standard input interface is only a keyboard and a
+  mouse [S16]. The branch read is the closest one found to version 9.31, not that exact version.
+- On Windows, WebHID works because Windows itself presents the Xbox interface as a gamepad. **Hypothesis:** macOS has no driver that does so.
+- Chromium reads Xbox-type devices on macOS through Apple's controller framework and only accepts full gamepads [S14].
+
+Two ways remain there. **WebUSB** in Chrome may read the Xbox interface directly: Chromium does not protect vendor-specific interfaces [S17].
+This is a hypothesis until the owner tries it. The firmware's **PlayStation 3 mode** presents a standard gamepad [S16], which should work in
+Safari too, but it needs reconfiguring and is not tested. Safari has neither WebHID nor WebUSB, so without such a mode it cannot read this guitar.
 
 WebHID exists only in Chromium, and Firefox does not need it here. Each guitar model may send its data in its own
 layout, so the player must be able to assign controls. Because this affects guitars, the genre's main controller, in the most common browsers,
@@ -172,3 +183,6 @@ As input for Phase 2:
 | S12 | [Linux, `xpad.c`](https://github.com/torvalds/linux/blob/v6.18/drivers/input/joystick/xpad.c) | Primary | v6.18 | 2026-12-25 | Guitar on Linux |
 | S13 | [Chromium, `udev_gamepad_linux.cc`](https://chromium.googlesource.com/chromium/src/+/b7e58405c91b6dd58c98eea6dedf4d654906b719/device/gamepad/udev_gamepad_linux.cc) | Primary | `b7e5840` | 2026-12-25 | Linux backend |
 | S14 | [Chromium, `game_controller_data_fetcher_mac.mm`](https://chromium.googlesource.com/chromium/src/+/b7e58405c91b6dd58c98eea6dedf4d654906b719/device/gamepad/game_controller_data_fetcher_mac.mm) | Primary | `b7e5840` | 2026-12-25 | macOS backend |
+| S15 | [Chromium, `hid_service.cc`](https://chromium.googlesource.com/chromium/src/+/9c61ad8c7e409719294a1ee754c40c9c8db186b1/content/browser/hid/hid_service.cc) | Primary | `9c61ad8` | 2026-12-26 | Protected parts removed after the choice |
+| S16 | [Ardwiino firmware, `descriptors.c`](https://github.com/Santroller/Santroller/blob/ff4f1b5e9214812226c5657e15af267154f44c7d/src/shared/output/descriptors.c) and [`defines.h`](https://github.com/Santroller/Santroller/blob/ff4f1b5e9214812226c5657e15af267154f44c7d/src/shared/config/defines.h) | Primary | `ff4f1b5` | 2026-12-26 | Interfaces and modes; read to learn behavior, no code copied |
+| S17 | [Chromium, `web_usb_service_impl.cc`](https://chromium.googlesource.com/chromium/src/+/9c61ad8c7e409719294a1ee754c40c9c8db186b1/content/browser/usb/web_usb_service_impl.cc) | Primary | `9c61ad8` | 2026-12-26 | Interface classes that WebUSB protects |

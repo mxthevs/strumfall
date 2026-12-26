@@ -47,10 +47,11 @@ node prototypes/SPK-004-owner-checks/serve.mjs
 **Guitar on other computers, about 2 minutes per browser**
 
 `guitar-check.html` needs no server: it opens as a local file and reads the guitar as a controller, through WebHID,
-or as a keyboard. `hosted/index.html` is a private page of the owner that offers this file, gives the steps, and
+as a keyboard, or through WebUSB. `hosted/index.html` is a private page of the owner that offers this file, gives the steps, and
 stores the pasted reports. The check does not run on that page itself, because hosted pages may not be allowed to
 read controllers. On 2026-12-26 the file was tested with a simulated guitar in headless Edge and Firefox. It has not
 been tested in Safari or with a real guitar.
+The owner then ran it on the MacBook in both browsers; see below. WebUSB was added after that run.
 
 ## Results
 
@@ -85,6 +86,17 @@ whether the application could save and manage their data, with allow or decline 
   with a maximum of 18 ms.
 - The owner reported possible mistakes in the Edge controller run. L2 and R1 appear swapped there, so the
   Firefox run is the reference.
+
+### Guitar on the MacBook
+
+Run by the owner on 2026-12-26 on the MacBook Air M1.
+
+| Browser | As a controller | Through WebHID |
+| --- | --- | --- |
+| Chrome 159 | Not seen | Listed as Ardwiino, but selecting it gave the page no device, three times |
+| Safari 26.2 | Not seen | Not available in Safari |
+
+The reasons are in [RES-005](../../docs/research/findings/RES-005-audio-and-input-timing.md#guitars-in-chromium). Reading it through WebUSB is not tested yet.
 
 ### Guitar through WebHID
 

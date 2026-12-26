@@ -20,7 +20,7 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const controls = ["Green fret", "Red fret", "Yellow fret", "Blue fret", "Orange fret", "Strum up", "Strum down", "Whammy bar, pressed fully", "Start", "Select", "Tilt, neck fully up", "All five frets together"];
-const report = { test: "guitar", version: 1, at: new Date().toISOString(), browser: navigator.userAgent, controllerApi: "getGamepads" in navigator, usbListApi: "hid" in navigator, runs: [] };
+const report = { test: "guitar", version: 2, at: new Date().toISOString(), browser: navigator.userAgent, controllerApi: "getGamepads" in navigator, usbListApi: "hid" in navigator, rawUsbApi: "usb" in navigator, runs: [] };
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const keys = new Set();
 let usb = {}; // Latest bytes of the devices chosen in the browser's list
@@ -102,12 +102,46 @@ async function chooseUsb() {
   for (const device of devices) { device.oninputreport = null; await device.close().catch(() => {}); }
   usb = {};
 }
+// Reads the Xbox-style interface directly. macOS has no driver for it, so Chrome may be able to claim it.
+async function chooseRaw() {
+  const fail = (step, error, extra) => { report.runs.push({ way: "raw usb", step, refused: `${error.name}: ${error.message}`, ...extra }); show(); menu("The browser could not read the guitar this way. That is in the report."); };
+  let device;
+  try { device = await navigator.usb.requestDevice({ filters: [{ vendorId: 0x1209, productId: 0x2882 }] }); } catch (error) { return fail("choose", error); }
+  const interfaces = () => (device.configuration?.interfaces ?? []).map((one) => ({ number: one.interfaceNumber, kind: [one.alternate.interfaceClass, one.alternate.interfaceSubclass, one.alternate.interfaceProtocol], inputs: one.alternate.endpoints.filter((e) => e.direction === "in").map((e) => [e.endpointNumber, e.type, e.packetSize]) }));
+  let step = "open";
+  try {
+    await device.open();
+    step = "configure"; if (!device.configuration) await device.selectConfiguration(1);
+    step = "find";
+    const found = interfaces().find(({ kind }) => kind.join() === "255,93,1");
+    if (!found?.inputs.length) throw new Error("No Xbox-style interface");
+    step = "claim"; await device.claimInterface(found.number);
+    const [[endpoint, , size]] = found.inputs;
+    let stop = false, packets = 0, problem;
+    usb = {};
+    const reading = (async () => {
+      try {
+        while (!stop) {
+          const { data } = await device.transferIn(endpoint, size);
+          packets += 1;
+          for (let i = 0; i < (data?.byteLength ?? 0); i += 1) usb[`usb raw byte ${i}`] = data.getUint8(i);
+        }
+      } catch (error) { if (!stop) problem = `${error.name}: ${error.message}`; }
+    })();
+    await run("raw usb", { name: device.productName, interfaces: interfaces() });
+    stop = true;
+    await device.close(); await reading;
+    Object.assign(report.runs.at(-1), { packets, problem }); show();
+  } catch (error) { fail(step, error, { interfaces: interfaces() }); await device.close().catch(() => {}); }
+  usb = {};
+}
 function menu(message) {
   $("now").textContent = message;
   buttons([
     ["Start the check", () => { if (pads().length) run("controller"); else menu("No controller is visible. Click this page, press a few frets, and watch “Seen right now”. If it still says 0 controllers, press “Not seen”."); }],
     ["Not seen", () => { report.runs.push({ way: "controller", seen: false }); show(); menu(report.usbListApi ? "Noted. Now press “Choose from the browser’s list”." : "Noted. Press Copy report below."); }],
     ...(report.usbListApi ? [["Choose from the browser’s list", chooseUsb]] : []),
+    ...(report.rawUsbApi ? [["Read it over raw USB", chooseRaw]] : []),
   ]);
 }
 $("copy").onclick = async () => {
