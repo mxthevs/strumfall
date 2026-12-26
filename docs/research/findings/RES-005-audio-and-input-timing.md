@@ -125,6 +125,10 @@ as in Edge. The player must choose the guitar in a browser list once. The guitar
 For Safari, one way remains. The firmware's **PlayStation 3 mode** presents a standard gamepad [S16], which should work in
 Safari too, but it needs reconfiguring and is not tested. Safari has neither WebHID nor WebUSB, so without such a mode it cannot read this guitar.
 
+**Speed and memory** (Verified, [SPK-021](../../../prototypes/SPK-021-guitar-readers/README.md)): WebHID and WebUSB deliver about 520 readings per second. On a busy page they arrive up to
+12 ms late, and in a worker they do not. WebHID gives no time of its own. Chrome on macOS remembered the guitar after a restart, and Edge did not, because Chromium remembers a WebHID device only if it
+has a serial number [S18].
+
 WebHID exists only in Chromium, and Firefox does not need it here. Each guitar model may send its data in its own
 layout, so the player must be able to assign controls. Because this affects guitars, the genre's main controller, in the most common browsers,
 it matters for FR-020.
@@ -147,7 +151,6 @@ it matters for FR-020.
 ## Unanswered questions
 
 - How far is reported latency from what the player hears and sees? (RQ-015, RQ-017)
-- Does the guitar work on the minimum tested PC, and how quick are WebHID and WebUSB? (RQ-039)
 - What happens when headphones are unplugged during a song? (RQ-017)
 
 ## Recommendation
@@ -190,3 +193,4 @@ As input for Phase 2:
 | S15 | [Chromium, `hid_service.cc`](https://chromium.googlesource.com/chromium/src/+/9c61ad8c7e409719294a1ee754c40c9c8db186b1/content/browser/hid/hid_service.cc) | Primary | `9c61ad8` | 2026-12-26 | Protected parts removed after the choice |
 | S16 | [Ardwiino firmware, `descriptors.c`](https://github.com/Santroller/Santroller/blob/ff4f1b5e9214812226c5657e15af267154f44c7d/src/shared/output/descriptors.c) and [`defines.h`](https://github.com/Santroller/Santroller/blob/ff4f1b5e9214812226c5657e15af267154f44c7d/src/shared/config/defines.h) | Primary | `ff4f1b5` | 2026-12-26 | Interfaces and modes; read to learn behavior, no code copied |
 | S17 | [Chromium, `web_usb_service_impl.cc`](https://chromium.googlesource.com/chromium/src/+/9c61ad8c7e409719294a1ee754c40c9c8db186b1/content/browser/usb/web_usb_service_impl.cc) | Primary | `9c61ad8` | 2026-12-26 | Interface classes that WebUSB protects |
+| S18 | [Chromium, `hid_chooser_context.cc`](https://chromium.googlesource.com/chromium/src/+/9c61ad8c7e409719294a1ee754c40c9c8db186b1/chrome/browser/hid/hid_chooser_context.cc) | Primary | `9c61ad8` | 2026-12-26 | Remembered devices |

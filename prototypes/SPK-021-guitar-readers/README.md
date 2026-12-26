@@ -1,6 +1,6 @@
 # SPK-021: Guitar readers
 
-- **Status:** Running
+- **Status:** Complete
 - **Questions:** RQ-016, RQ-039
 - **Informs:** [ADR-0012](../../docs/decisions/0012-input.md)
 
@@ -64,7 +64,7 @@ and open the same address with `?again`. On Windows use Edge and Firefox, on the
 
 ### The real guitar in Chrome 159 on the MacBook, through WebUSB
 
-2026-12-26, one run by the owner, under our security headers. Edge and Firefox on Windows are still to be tested.
+2026-12-26, one run by the owner, under our security headers.
 
 **Part 1 passed:** 14 of 15 movements gave exactly the prompted actions on the first try, and the chord green + red on the second. Its first try recorded green down twice,
 green up once, red down once, and no release of red. That fits a green fret that was let go and pressed again, with the chord still held when the check stopped waiting, but the
@@ -84,6 +84,43 @@ uses it (`NetworkError: Unable to claim interface`).
 
 **Part 4 passed:** after the restart, Chrome remembered the guitar and read it without choosing it again.
 
+### The real guitar on Windows, in Edge 159 through WebHID and Firefox 162 through the Gamepad API
+
+2026-12-26, one run by the owner in each browser, under our security headers.
+
+**Part 1 passed in both:** 12 of 15 movements on the first try in Edge and 14 in Firefox, and the others on the second. One of the first tries was a strum up instead of
+down. In the other three, one fret of a chord was pressed twice. The whammy bar went from 0 to 1 and back.
+
+**A fret counted twice in a chord in every browser,** once or twice per run, and never in ten quick taps. The readers compare states, so the guitar really reported a release and
+a new press. Whether that is a finger or a weak contact cannot be told, because the times were not recorded. The follow-up page of
+[SPK-020](../SPK-020-playable-timing/README.md) records them.
+
+**Part 2 is refuted for reading on the page:**
+
+| Reader | Readings per second | Median wait | 99th percentile | Longest gap |
+| --- | --- | --- | --- | --- |
+| Edge, page idle | 520 | 0.96 ms | 1.99 ms | 2.57 ms |
+| Edge, page busy for 10 ms in every frame | 520 | 4.98 ms | **9.94 ms** | 12.05 ms |
+| Edge, worker, page busy | 519 | 0.96 ms | 1.98 ms | 2.53 ms |
+| Firefox, page idle | 235 | 2.12 ms | 4.40 ms | 5.00 ms |
+| Firefox, page busy | 101 | 4.97 ms | **9.91 ms** | 10.10 ms |
+
+- **WebHID moves to a worker,** as the hypothesis says. In Edge the page and the worker could read the guitar at once: the same 269 presses had times that differed by 14.8 ms in
+  the median and 19.9 ms at the 99th percentile.
+- **WebHID has no time of its own.** Its event gets its time when the page handles it ([Chromium, `hid_device.cc`](https://chromium.googlesource.com/chromium/src/+/9c61ad8c7e409719294a1ee754c40c9c8db186b1/third_party/blink/renderer/modules/hid/hid_device.cc)), so
+  a late page also gives late times.
+- **The Gamepad API cannot move to a worker.** On the busy page it is 5.5 ms worse than on the idle one, above the limit of 4 ms. It depends on short frames. This display draws
+  about 180 frames per second, so 10 ms of work in every frame kept the page busy almost without a break.
+
+**Part 4 is refuted for Edge.** After the restart Edge did not remember the guitar, and it had to be chosen again. Then it worked. Chromium remembers a WebHID device only if it
+reports a serial number and a name ([`hid_chooser_context.cc`](https://chromium.googlesource.com/chromium/src/+/9c61ad8c7e409719294a1ee754c40c9c8db186b1/chrome/browser/hid/hid_chooser_context.cc)). **Hypothesis:** the guitar has no serial number as Windows presents
+it. Firefox needs no permission, and Chrome on macOS remembered it through WebUSB.
+
+### Part 3: calibration
+
+From [SPK-020](../SPK-020-playable-timing/README.md): S was -40 ms with WebHID in Edge and -56 ms with the Gamepad API in Firefox, and P was -65 and -79 ms. The differences of 17 and
+14 ms exceed 10 ms. But S also varied by 29 and 37 ms within each browser, so the reader cannot be separated from the player and the browser: **inconclusive.**
+
 ### The check itself, with a simulated guitar
 
 On 2026-12-26, in headless Edge 159 and Firefox 162.0.2:
@@ -93,3 +130,15 @@ On 2026-12-26, in headless Edge 159 and Firefox 162.0.2:
 - With every press reported twice, 28 tries failed. The only movement that passed was the whammy bar, which has no presses to count.
 - **Edge offers WebHID and WebUSB in a worker** on a page with our security headers. Whether a worker can also use the guitar in Edge is not shown. Firefox has neither.
 - The delays of the simulated guitar say nothing about the real one, because its timer runs on the busy page itself.
+
+## Limitations
+
+- One guitar, one player, and one run per browser.
+- Only the time of reading was measured, not the delay inside the guitar.
+
+## Conclusion
+
+1. **Confirmed.** All three readers give the prompted actions. The double press of a fret within chords needs a look, see above.
+2. **Refuted,** so WebHID and WebUSB are read in a worker. That works in Edge and Chrome under our security headers.
+3. **Inconclusive.**
+4. **Partly refuted.** Everything works under our security headers, but Edge does not remember the guitar after a restart.

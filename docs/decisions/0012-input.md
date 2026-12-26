@@ -50,8 +50,9 @@ Use option A:
 
 - **An action** has a kind (fret down or up, strum, whammy position, star power, pause, and menu movement), and a time on the
   `performance.now()` clock.
-- **The time is the best each device offers:** the event's own time for keyboard and WebHID, the moment of reading for the Gamepad API, and the moment
-  of arrival for WebUSB, which has none of its own.
+- **The time is the best each device offers:** the event's own time for the keyboard, the moment of reading for the Gamepad API, and the moment of arrival
+  for WebHID and WebUSB, which have none of their own.
+- **WebHID and WebUSB are read in a worker,** so that a busy page does not make them late.
 - **The Gamepad API is read about every 4 ms,** not once per frame.
 - **WebHID and WebUSB are offered only when the Gamepad API does not show the device,** so that no press counts twice.
 - **Nothing is assumed from a device's name or layout.** The player presses each control once to assign it. The layout of the owner's guitar is
@@ -68,18 +69,21 @@ learns which reader was used.
 - **Positive:** new devices need a reader or an assignment, not changes to the game.
 - **Negative:** WebHID and WebUSB exist only in Chromium, and depend on how each guitar sends its data. Tilt did not work in any test, so star power needs
   a button.
+- **Negative:** Edge does not remember the guitar after a restart, so the player chooses it again. The Gamepad API exists only on the page, so its
+  precision depends on short frames.
 - **Revisit if:** Chromium shows guitars through the Gamepad API, or gets controller events.
 
 ## Supporting evidence
 
-[RES-005](../research/findings/RES-005-audio-and-input-timing.md) and [SPK-004](../../prototypes/SPK-004-owner-checks/README.md).
+[RES-005](../research/findings/RES-005-audio-and-input-timing.md) [SPK-004](../../prototypes/SPK-004-owner-checks/README.md), and
+[SPK-021](../../prototypes/SPK-021-guitar-readers/README.md). SPK-021 read the owner's guitar through all three readers, under our security headers. On a busy page, 99% of
+presses were read within 10 to 11 ms, and in a worker within 2 ms. It led to the changes of 2026-12-26 in the decision above: the worker, and the time of WebHID.
 
-**Unverified,** tested by [SPK-021](../../prototypes/README.md#planned-for-phase-3) unless stated:
+**Unverified:**
 
-- The delay of WebHID and WebUSB. A busy page could make WebUSB and Gamepad readings late. WebHID and WebUSB can also be read in a worker
-  according to [browser data](https://github.com/mdn/browser-compat-data) 8.1.14, which would avoid that.
-- Whether the browser remembers the chosen guitar after it is unplugged or the browser restarts.
-- WebHID and WebUSB on a page with our security headers.
+- Why a fret within a chord was sometimes counted twice. The guitar itself reported it. A follow-up in [SPK-020](../../prototypes/SPK-020-playable-timing/README.md) tells a finger from
+  a weak contact.
+- Whether the guitar must be chosen again after it is unplugged, without a restart.
 - Other guitar models. Only the owner's was available.
 - The guitar on Linux (RQ-039). It was not tested. It stays a **hypothesis** that it works there, and the
   game must not claim it until somebody has tried it on a Linux computer. The owner accepted this

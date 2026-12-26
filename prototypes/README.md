@@ -77,7 +77,7 @@ New questions, ADR updates, and whether to keep the code.
 | [SPK-018](SPK-018-minimum-pc/README.md) | Whole game on the minimum tested PC | RQ-018, RQ-036 | Running |
 | [SPK-019](SPK-019-audio-variants/README.md) | Audio variants | RQ-013 | Works in all target browsers if decoder delays are measured; refuted as written |
 | [SPK-020](SPK-020-playable-timing/README.md) | Playable timing | RQ-015, RQ-017 | Running |
-| [SPK-021](SPK-021-guitar-readers/README.md) | Guitar readers | RQ-016, RQ-039 | Running |
+| [SPK-021](SPK-021-guitar-readers/README.md) | Guitar readers | RQ-016, RQ-039 | All three readers work; WebHID and WebUSB need a worker; Edge forgets the guitar after a restart |
 
 ## Planned for Phase 3
 
