@@ -148,6 +148,32 @@ frame. In Firefox that wait dominated, with 9 to 16 ms at every size, so the rea
 
 - **Performance test on the owner's PC (2026-12-26),** one full run in Edge, not in full screen: 180 frames per second and no late frame in all ten cases, including one minute of
   play. Full-speed time was 0.7 ms at 1280×720, 1.3 to 1.5 ms at 1920×1080, and 2.2 ms at 2560×1440. In Firefox, a short run of the same cases gave 1.5, 2.0 to 2.1, and 2.9 ms.
+- **The MacBook Air M1 misses the goal at 1920×1080.** The owner ran the performance test there on 2026-12-26, in full screen, plugged in, at 60 Hz:
+
+| Canvas | Chrome 158: frames per second, full-speed time | Safari 26.2: frames per second, full-speed time |
+| --- | --- | --- |
+| 1280×720 | 60.0, 7.6 ms | 59.8, 7.5 ms |
+| 1920×1080, seven cases | 51.8 to 52.9, 16.1 to 16.2 ms | 43.6 to 45.9, 16.0 to 17.0 ms |
+| 2560×1440 | 31.2, 28.2 ms | 27.4, 28.0 ms |
+| Song list | 60.0 | 59.8 |
+
+  The song hardly matters: all scenes cost the same, and the time follows the number of pixels, about 7.4 ms per million. So the cost is in full-screen work, not in notes or
+  scripts. Outside the test, the page draws up to 2560×1440 on that display, which is the slowest case.
+- **On the owner's PC in Firefox,** the hosted test ran in full screen and saved its report: 180 frames per second in all cases, with one gap of 28 ms in the song list.
+- **Most of the cost is avoidable (Verified on the owner's PC).** Edge at 3840×2160, full-speed time with one part changed:
+
+| Change | Time |
+| --- | --- |
+| None | 4.9 ms |
+| Stage or neck drawn in one flat color | 4.7 to 4.8 ms |
+| No bloom | 3.7 ms |
+| No FXAA | 3.6 ms |
+| Multisampling for the scene only, not for the later passes | 2.8 ms |
+| No multisampling, FXAA only | 2.0 ms |
+
+  The prototype multisamples the buffers of every pass, although only the scene needs it. With the scene-only version, at most 0.001% of color values differed by more than 8 of 255, against
+  0.000% between two runs of the current version. FXAA alone changed up to 1.2% of them. **Hypothesis:** the same change brings the MacBook to about 9 to 10 ms at 1920×1080. Its
+  graphics chip is built differently, so only a run there can show it. The change is not in the prototype yet.
 - **Page effects over the highway made Edge pause.** When star power or the alarm began, Edge stopped once for up to 256 ms. The pause was there with the 3D drawing switched
   off and never with the page overlay hidden. Most of it came from the multiplier: text with CSS glows and moving colors. The pauses were gone after the pick was
   drawn on its own canvas, with all glows prepared at the start, and the other effects were shown once while the page loads. Firefox never paused.
@@ -174,7 +200,7 @@ frame. In Firefox that wait dominated, with 9 to 16 ms at every size, so the rea
 - The whammy bar is a key or a switch, and the song bends its longest notes by itself.
 - The menus work with keyboard and mouse only, not yet with a guitar or controller (FR-027).
 - "Add music", "Customize", "Calibrate", and "Settings" do nothing.
-- Not measured on the minimum tested PC. Not tested in Safari. In Firefox, only a few pictures were checked.
+- Not measured on the minimum tested PC. In Safari, only performance was measured. In Firefox, only a few pictures were checked.
 - With star power on, every note still has the same color. Color vision filters were not repeated here.
 
 ## Conclusion
@@ -184,4 +210,4 @@ decision is recorded in the [visual direction](../../docs/vision/visual-directio
 
 ## Follow-up work
 
-Measure on the minimum tested PC, add guitar and controller navigation and a real whammy bar, and choose typefaces (G4).
+Multisample only the scene, let the drawing size adapt to the computer, repeat the test on the MacBook, measure on the minimum tested PC, add guitar and controller navigation and a real whammy bar, and choose typefaces (G4).

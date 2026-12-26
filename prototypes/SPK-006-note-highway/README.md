@@ -87,6 +87,9 @@ Run by the owner with `device-test.html`, full screen at 60 Hz, once per browser
 | Three.js for one minute | 60 FPS, 0.08% missed | 60 FPS, none missed |
 | Longest gaps | Single gaps of 61 to 103 ms in 4 of 9 cases | One gap of 1.15 s, early in the first Three.js case |
 
+A second run on 2026-12-26 again held 60 FPS in every case. In Safari, times were within 0.4 ms of the first run. In Chrome they were 0.6 to 3.7 ms higher for every version, with
+Three.js at 5.7 ms (normal) and 8.0 ms (heavy), for an unknown reason. The long gap in Chrome did not return.
+
 The cause of the single gaps is unknown. The first use of a library, when its shaders are prepared, is a
 possible one (**hypothesis**).
 
