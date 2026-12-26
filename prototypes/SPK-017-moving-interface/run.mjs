@@ -22,7 +22,7 @@ if (values.shots) {
   const problems = [];
   const browser = await openBrowser("edge", { headless: true, timeoutMs: 115000, onEvent: ({ method, params }) => { if (method === "Runtime.exceptionThrown") problems.push(params.exceptionDetails.exception?.description ?? params.exceptionDetails.text); if (method === "Runtime.consoleAPICalled" && ["error", "warning"].includes(params.type)) problems.push(params.args.map((a) => a.value ?? a.description).join(" ").slice(0, 900)); } });
   const size = (width, height) => browser.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
-  const save = async (name) => writeFileSync(`${values.shots}/${name}.png`, Buffer.from((await browser.send("Page.captureScreenshot", { format: "png" })).data, "base64"));
+  const save = async (name, clip) => writeFileSync(`${values.shots}/${name}.png`, Buffer.from((await browser.send("Page.captureScreenshot", { format: "png", ...(clip && { clip }) })).data, "base64"));
   try {
     await browser.send("Runtime.enable"); await size(1280, 720); await browser.navigate(address);
     for (let i = 0; i < 40 && !(await browser.evaluate("Boolean(window.proto)")); i += 1) await sleep(250);
@@ -31,11 +31,15 @@ if (values.shots) {
     await browser.evaluate(`(document.head.insertAdjacentHTML("beforeend", "<style>#stage{position:fixed!important;inset:0;z-index:9;width:100vw}.screen{transition:none!important}</style>"), true)`);
     const at = (moment, seconds) => browser.evaluate(`(() => { const g = proto.game; g.stop(); proto.moment("${moment}"); for (let t = 0; t < ${seconds}; t += 1 / 60) { g.step(1 / 60); g.render(); } g.resize(); g.render(); return JSON.stringify({ streak: g.state.streak, rock: +g.state.rock.toFixed(2), star: +g.state.star.toFixed(1), active: g.state.active }); })()`);
     console.log("Fret centers and the thick line, as parts of the screen height:", await browser.evaluate(`JSON.stringify([-2, 0, 2].map((x) => proto.game.highway.project(x, 0, 0)).concat([[0, proto.game.highway.project(0, 0, -0.2)[1]], [0, proto.game.highway.project(0, 0, 0.2)[1]]]).map((p) => p.map((v) => +v.toFixed(4))))`));
-    for (const [name, moment, seconds, theme, style] of [["well", "well", 2.6, "tungsten", "round"], ["star", "star", 1.1, "tungsten", "round"], ["fail", "fail", 6.2, "tungsten", "round"], ["block", "star", 1.1, "cobalt", "block"], ["crimson", "well", 6.4, "crimson", "round"], ["acid", "well", 4.4, "acid", "round"], ["silver", "combo", 2.6, "silver", "block"]]) { await browser.evaluate(`(proto.open("hud"), proto.paint("${theme}"), proto.shape("${style}"), true)`); console.log(name, await at(moment, seconds)); await sleep(500); await save(name); }
-    for (const theme of ["tungsten", "cobalt", "crimson"]) { await browser.evaluate(`(proto.paint("${theme}"), proto.open("main"), true)`); await sleep(400); await save(`main-${theme}`); }
+    for (const [name, moment, seconds, theme, style, pattern] of [["well", "well", 2.6, "silver", "round", "thorns"], ["held", "well", 1.35, "silver", "round", "waves"], ["star", "star", 1.1, "silver", "round", "thorns"], ["fail", "fail", 6.2, "silver", "round", "rings"], ["block", "well", 2.6, "silver", "block", "thorns"], ["block-star", "star", 1.1, "silver", "block", "scales"], ["orange", "well", 1.35, "tungsten", "block", "chevrons"]]) { await browser.evaluate(`(proto.open("hud"), proto.paint("${theme}"), proto.shape("${style}"), proto.carve("${pattern}"), true)`); console.log(name, await at(moment, seconds)); await sleep(500); await save(name); }
+    // Close-ups at 2560 x 1440, to compare the details with the references
+    await size(2560, 1440); await browser.evaluate(`(proto.open("hud"), proto.paint("silver"), proto.carve("thorns"), true)`);
+    for (const [name, moment, seconds, style] of [["near-round", "well", 1.05, "round"], ["near-star", "well", 3.05, "round"], ["near-block", "well", 1.05, "block"], ["near-block-star", "well", 3.05, "block"]]) { await browser.evaluate(`(proto.shape("${style}"), true)`); await sleep(150); await at(moment, seconds); await sleep(300); await save(name, { x: 660, y: 560, width: 1240, height: 740, scale: 0.8 }); }
+    await size(1280, 720);
+    for (const theme of ["silver", "tungsten"]) { await browser.evaluate(`(proto.paint("${theme}"), proto.open("main"), true)`); await sleep(400); await save(`main-${theme}`); }
     await browser.evaluate(`(proto.open("songs"), true)`); await sleep(300); await save("songs-start"); await sleep(3200); await save("songs-slide");
-    await browser.evaluate(`(proto.paint("acid"), proto.list.go(18), true)`); await sleep(700); await save("songs-middle"); await browser.evaluate(`(proto.list.go(0), true)`); await sleep(900); await save("songs-top");
-    await browser.evaluate(`(document.head.lastElementChild.remove(), proto.paint("tungsten"), proto.open("hud"), true)`);
+    await browser.evaluate(`(proto.paint("silver"), proto.list.go(18), true)`); await sleep(700); await save("songs-middle"); await browser.evaluate(`(proto.list.go(0), true)`); await sleep(900); await save("songs-top");
+    await browser.evaluate(`(document.head.lastElementChild.remove(), proto.paint("silver"), proto.open("hud"), true)`);
     for (const [w, h] of [[400, 800], [720, 900], [1440, 1000]]) { await size(w, h); await sleep(700); await save(`page-${w}`); console.log(w, "sideways scroll:", await browser.evaluate("document.documentElement.scrollWidth > innerWidth")); }
     if (problems.length) console.log("Problems:", [...new Set(problems)].join("\n")); else console.log("No errors or warnings");
   } finally { await browser.close(); web.close(); }

@@ -20,7 +20,7 @@ export function createGame(stage) {
   const $ = (name) => stage.querySelector(`[data-hud=${name}]`);
   const canvas = stage.querySelector("canvas"), highway = createHighway(canvas), notes = song();
   const s = { time: 0, streak: 0, score: 0, rock: 0.7, star: 0, active: false, struggling: false, speed: 13, missed: 0 };
-  const pressed = [0, 0, 0, 0, 0], struck = [0, 0, 0, 0, 0], burning = [0, 0, 0, 0, 0], shown = {};
+  const pressed = [0, 0, 0, 0, 0], struck = [0, 0, 0, 0, 0], burning = [0, 0, 0, 0, 0], held = [0, 0, 0, 0, 0], shown = {};
   let running = false, before = 0, gaps = [], clock = 0;
   const set = (name, value, apply) => { if (shown[name] !== value) { shown[name] = value; apply($(name), value); } };
   const words = (name, value) => set(name, value, (e, v) => { e.textContent = v; });
@@ -29,7 +29,7 @@ export function createGame(stage) {
   const multiplier = () => Math.min(4, 1 + Math.floor(s.streak / 10)) * (s.active ? 2 : 1);
   function hit(note) {
     s.streak += 1; s.score += 50 * note.lanes.length * multiplier(); s.rock = Math.min(1, s.rock + (s.active ? 0.02 : 0.008)); if (note.star && !s.active) s.star = Math.min(6, s.star + 0.22);
-    for (const lane of note.lanes) { struck[lane] = 1; pressed[lane] = Math.max(pressed[lane], note.len || 0.09); highway.burst(lane, s.active, note.len ? 14 : 9); }
+    for (const lane of note.lanes) { struck[lane] = 1; pressed[lane] = Math.max(pressed[lane], note.len || 0.1); highway.burst(lane, s.active, note.len ? 14 : 9); }
     if (s.streak === 50 || s.streak % 100 === 0) say(`${s.streak} note streak!`);
     if (s.star >= 6) activate();
   }
@@ -47,6 +47,7 @@ export function createGame(stage) {
     const from = s.time; s.time += dt; const round = Math.floor(s.time / LOOP); struck.fill(0);
     for (let i = 0; i < 5; i += 1) pressed[i] = Math.max(0, pressed[i] - dt); burning.fill(0);
     for (const note of notes) {
+      const wait = note.t - (s.time - round * LOOP); if (wait > 0 && wait < 0.07) for (const lane of note.lanes) pressed[lane] = Math.max(pressed[lane], wait);
       if (s.time - round * LOOP >= note.t && note.done !== round) { note.done = round; note.hit = !(s.struggling && Math.random() < (s.rock > 0.13 ? 0.7 : 0.1)); if (note.hit) hit(note); else miss(); }
       if (note.hit && note.done === round && note.len && s.time - round * LOOP < note.t + note.len) { for (const lane of note.lanes) burning[lane] = 1; s.score += dt * 100 * multiplier(); }
     }
@@ -63,10 +64,10 @@ export function createGame(stage) {
     return list.sort((a, b) => a.z - b.z);
   }
   function display() {
-    const position = (s.time % LOOP) / LOOP, m = multiplier(), next = [10000, 30000, 80000, 160000, 240000], stars = next.filter((n) => s.score >= n).length, low = stars ? next[stars - 1] : 0, high = next[Math.min(4, stars)];
-    words("score", Math.floor(s.score / 10) * 10 >= 0 ? (Math.floor(s.score / 10) * 10).toLocaleString("en-US") : ""); words("streak", String(s.streak)); words("multiplier", `${m}×`); words("stars", String(stars));
-    const seconds = Math.round((1 - position) * LOOP); words("left", `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`);
-    const bar = (name, v) => set(name, Math.round(v * 400) / 400, (e, x) => { e.style.transform = `scaleX(${x})`; }); bar("progress", position); bar("next", stars > 4 ? 1 : (s.score - low) / (high - low));
+    const position = (s.time % LOOP) / LOOP, m = multiplier(), next = [10000, 30000, 80000, 160000, 240000];
+    words("score", Math.floor(s.score / 10) * 10 >= 0 ? (Math.floor(s.score / 10) * 10).toLocaleString("en-US") : ""); words("streak", String(s.streak)); words("multiplier", `${m}×`);
+    next.forEach((n, i) => { const low = i ? next[i - 1] : 0; set(`star${i}`, Math.round(Math.max(0, Math.min(1, (s.score - low) / (n - low))) * 100), (e, v) => { e.style.setProperty("--full", `${100 - v}%`); e.classList.toggle("done", v === 100); }); });
+    const bar = (name, v) => set(name, Math.round(v * 400) / 400, (e, x) => { e.style.transform = `scaleX(${x})`; }); bar("progress", position);
     set("fill", s.streak >= 30 ? 10 : s.streak % 10, (e, v) => { e.style.transform = `scaleY(${v / 10})`; });
     set("panel", `${s.active ? "active" : ""} ${s.rock < 0.2 ? "danger" : ""} ${m === 1 ? "cold" : ""}`, (e, v) => { e.className = v; });
   }
@@ -76,11 +77,11 @@ export function createGame(stage) {
     step(Math.min(0.05, gap / 1000)); render(); display();
     if (clock > 1000) { const sorted = [...gaps].sort((a, b) => a - b); stage.dispatchEvent(new CustomEvent("speed", { detail: { fps: Math.round(1000 * gaps.length / clock), worst: sorted[Math.floor(sorted.length * 0.99)] } })); gaps = []; clock = 0; }
   }
-  const render = () => { const phase = (s.time % BEAT) / BEAT; highway.draw(visible(), { time: s.time, travel: s.time * s.speed, beat: Math.exp(-phase * 5), active: s.active, danger: s.rock < 0.2, rock: s.rock, star: s.star, ready: s.star >= 3, pressed, struck, burning }); };
+  const render = () => { const phase = (s.time % BEAT) / BEAT; highway.draw(visible(), { time: s.time, travel: s.time * s.speed, beat: Math.exp(-phase * 5), active: s.active, danger: s.rock < 0.2, rock: s.rock, star: s.star, ready: s.star >= 3, pressed: pressed.map((p, i) => p || held[i]), struck, burning }); };
   const resize = () => { const w = Math.max(320, Math.min(2560, Math.round(canvas.clientWidth * devicePixelRatio))); highway.resize(w, Math.round(w * 9 / 16)); if (!running) render(); };
   new ResizeObserver(resize).observe(canvas); moment("well");
   return {
-    state: s, highway, moment, activate, step, render: () => { render(); display(); }, resize,
+    state: s, held, highway, moment, activate, step, render: () => { render(); display(); }, resize,
     start() { if (running) return; running = true; before = performance.now(); gaps = []; clock = 0; requestAnimationFrame(frame); }, stop() { running = false; },
   };
 }

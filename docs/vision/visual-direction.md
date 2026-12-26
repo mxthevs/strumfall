@@ -34,11 +34,12 @@ The owner requires mockups and prototypes before any interface is settled:
 
 The owner chose these options for the moving prototypes on 2026-12-25. They are not the final decision:
 
-- **Playing: on the neck.** Rock meter on the left edge and star power on the right, shown by bars, light, and lightning without text labels. The base of the neck stays
+- **Playing: on the neck.** Rock meter on the left edge and star power on the right, shown by one fluorescent tube each, without text labels. The base of the neck stays
   empty. Score, stars, streak, and song length sit in a container to the right of the neck. Text at the top is only for streak messages. Star power also
   changes the sustains.
 - **Main menu and song list: big type.** Long titles slide after about half a second, and the list shows clearly that it scrolls.
-- **No colors are chosen.** Teal and orange is one theme among several to compare.
+- **Colors are not final.** The owner likes black and silver best so far. The neck is graphite with a notched pattern in every theme, and the player can choose the pattern.
+- **Frets rise when pressed,** in both presets. The stage behind the neck stays gray, so that it does not compete with the notes.
 
 Every option is judged on the same points:
 
