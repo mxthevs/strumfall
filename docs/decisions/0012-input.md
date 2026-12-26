@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Date proposed:** 2026-12-26
-- **Decided:** pending; it waits for the spike below
+- **Decided:** pending. Reviewed by the owner on 2026-12-26, who agrees with the direction and keeps it Proposed until Phase 3 proves it
 - **Supersedes / superseded by:** None
 
 ## Context
@@ -56,7 +56,7 @@ Use option A:
 - **WebHID and WebUSB are offered only when the Gamepad API does not show the device,** so that no press counts twice.
 - **Nothing is assumed from a device's name or layout.** The player presses each control once to assign it. The layout of the owner's guitar is
   included as a starting point.
-- **Safari:** the game explains that such guitars do not work there, and suggests another browser.
+- **Safari:** the game explains that such guitars do not work there, and suggests another browser. The owner accepted this limit on 2026-12-26.
 
 ## Rationale
 

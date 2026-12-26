@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Date proposed:** 2026-12-26
-- **Decided:** pending; it waits for the spike below
+- **Decided:** pending. Reviewed by the owner on 2026-12-26, who agrees with the direction and keeps it Proposed until Phase 3 proves it
 - **Supersedes / superseded by:** None
 
 ## Context
