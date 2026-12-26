@@ -21,6 +21,23 @@ A private hosted page may not allow everything the test needs. **The test can ru
 Vorbis and Opus in pieces inside a worker all work. If one of them is missing, this spike waits for a published build, which needs its own approval (G5).
 Isolation is recorded, but not required: without it, timers are coarser, and the report must state their precision.
 
+### How each part is judged
+
+Written before the first run of the game test.
+
+| Part | Confirmed if | Refuted if |
+| --- | --- | --- |
+| 1 | The average is at least 59.5 FPS, and fewer than 1% of the gaps between frames are above 25 ms | Either is missed |
+| 2 | The audio worklet reports no late piece and no missing sample | It reports any |
+| 3 | 99% of readings are within 2 ms. The audio clock is coarse, so the average of its readings over the surrounding second stands for its true value | Fewer are |
+| 4 | The median memory of the last minute is at most 50 MB above that of the second minute | It is more |
+
+- Every part must hold in one run for each format (Vorbis and Opus) and browser. The first two seconds are warm-up. A run in a hidden window is void.
+- **The resolution** is chosen once before the songs, as in [SPK-022](../SPK-022-adaptive-resolution/README.md), but never below 1280×720. A size can also be set by hand.
+- **Memory:** a page cannot see the memory of its browser. On this PC the script reads that of all browser processes. On the minimum tested PC, the page records what the browser offers, which may be nothing in
+  Firefox. There, part 4 needs the owner to read the Task Manager after two minutes and at the end.
+- Other computers can show faults of the test, but do not decide this spike.
+
 ## Implementation
 
 `check/` is the check page. `run-check.mjs` opens it in Edge or Firefox to test the page itself. The hosted copy is a private page of the owner, which saves each report with
