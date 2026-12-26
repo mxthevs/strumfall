@@ -44,6 +44,14 @@ node prototypes/SPK-004-owner-checks/serve.mjs
 1. Connect one device at a time, open <http://localhost:4180/input.html>, and press any button on it.
 2. Choose the device and follow the page. If the browser does not see it, choose **Not detected**.
 
+**Guitar on other computers, about 2 minutes per browser**
+
+`guitar-check.html` needs no server: it opens as a local file and reads the guitar as a controller, through WebHID,
+or as a keyboard. `hosted/index.html` is a private page of the owner that offers this file, gives the steps, and
+stores the pasted reports. The check does not run on that page itself, because hosted pages may not be allowed to
+read controllers. On 2026-12-26 the file was tested with a simulated guitar in headless Edge and Firefox. It has not
+been tested in Safari or with a real guitar.
+
 ## Results
 
 Run by the owner on 2026-12-25 with Edge 159 and Firefox 162, in their normal profiles.

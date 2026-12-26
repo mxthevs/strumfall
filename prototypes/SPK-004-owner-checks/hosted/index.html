@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Strumfall guitar check</title>
+<meta name="claude:search" content="Steps, a download, and a report box for checking whether a USB guitar controller works in the browsers of another computer. Plain black and white page with numbered steps. Also: guitar controller test, gamepad check, Strumfall device test.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0d);--ink:light-dark(#111,#f2f2f2);--soft:light-dark(#e9e9ea,#232326)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif;overflow-x:clip}
+header{background:#111;color:#fff;padding:40px 20px}header>*,main{max-width:680px;margin-inline:auto}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.05;margin-block:0 12px}header p{margin-block:0 20px}h2{font-size:22px;margin:36px 0 8px}
+main{padding:0 20px 56px}li{margin-block:10px}
+button{font:inherit;font-weight:700;min-height:48px;padding:0 20px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);cursor:pointer}header button{background:#fff;color:#111}
+button:focus-visible,textarea:focus-visible{outline:3px solid #6aa7ff;outline-offset:2px}
+textarea{width:100%;height:150px;padding:12px;margin-bottom:12px;border:1px solid;border-radius:8px;background:var(--soft);color:inherit;font:16px/1.4 ui-monospace,monospace}
+[role=status]{min-height:1.6em}
+</style>
+</head>
+<body>
+<header>
+<h1>Guitar check</h1>
+<p>Finds out whether the browsers on this computer can read the guitar. About two minutes per browser.</p>
+<button id="download">Download guitar-check.html</button>
+<p id="downloaded" role="status"></p>
+</header>
+<main>
+<h2>Check each browser</h2>
+<ol>
+<li>Plug in the guitar. On a Mac, press Allow if it asks about the accessory, and close the keyboard assistant if it opens.</li>
+<li>Open the downloaded file in the browser you are testing. On a Mac: right-click the file, then Open With.</li>
+<li>Click the page and press a few frets. If a controller appears under “Seen right now”, press <b>Start the check</b> and follow it. If not, press <b>Start the check</b>, then <b>Not seen</b>.</li>
+<li>In Chrome only: also press <b>Choose from the browser’s list</b>, wait about ten seconds for Ardwiino to appear, choose it, and follow the same steps.</li>
+<li>Press <b>Copy report</b>.</li>
+</ol>
+<h2>Return the report</h2>
+<p>Paste it here and save. Use one save per browser. The report holds the browser version, the guitar’s name and the signals of each control.</p>
+<textarea id="paste" aria-label="Report"></textarea>
+<button id="save">Save report</button>
+<p id="saved" role="status"></p>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const use = (name) => Promise.race([Promise.resolve(window.claude?.use(name)).catch(() => null), new Promise((done) => setTimeout(done, 10000, null))]);
+const downloads = use("downloads"), db = use("db");
+const file = fetch("guitar-check.txt").then((answer) => (answer.ok ? answer.text() : null)).catch(() => null);
+$("download").onclick = async () => {
+  $("downloaded").textContent = "Preparing…";
+  try {
+    const [api, data] = [await downloads, await file];
+    if (!api || !data) throw new Error("unavailable");
+    await api.save({ filename: "guitar-check.html", data });
+    $("downloaded").textContent = "Saved. It is in your downloads folder.";
+  } catch (error) { $("downloaded").textContent = `The file was not saved (${error.code ?? error.message}). Reload the page and try again.`; }
+};
+$("save").onclick = async () => {
+  let report;
+  try { report = JSON.parse($("paste").value); if (report.test !== "guitar") throw 0; } catch { $("saved").textContent = "That is not a complete report. Copy it again from the check."; return; }
+  $("saved").textContent = "Saving…";
+  try {
+    const api = await db;
+    if (!api) throw new Error("unavailable");
+    await api.doc(`runs/r${Date.now()}`).set(report);
+    $("paste").value = ""; $("saved").textContent = "Saved. Check the next browser, or tell Claude that the guitar check is done.";
+  } catch (error) { $("saved").textContent = `Not saved (${error.code ?? error.message}). Paste the report to Claude instead.`; }
+};
+</script>
+</body>
+</html>
