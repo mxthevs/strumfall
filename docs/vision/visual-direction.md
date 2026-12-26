@@ -1,7 +1,7 @@
 # Visual direction
 
-What the game should look like, according to the owner on 2026-12-25. It answers RQ-022. **It is a direction, not a design:** no layout is
-settled until the owner has compared prototypes.
+What the game should look like, according to the owner on 2026-12-25. It answers RQ-022. The owner chose the
+layouts from moving prototypes on 2026-12-26 and closed the design exploration.
 
 ## References
 
@@ -30,9 +30,10 @@ The owner requires mockups and prototypes before any interface is settled:
    2026-12-25:** [SPK-016](../../prototypes/SPK-016-interface-mockups/README.md).
 2. **Moving prototypes:** the chosen options with moving notes, because a layout that looks good still may be hard to read in motion. **Ready since
    2026-12-25:** [SPK-017](../../prototypes/SPK-017-moving-interface/README.md).
-3. **Decision:** the owner picks one of each, or a mix. The choice and its reasons are recorded here.
+3. **Decision:** the owner picks one of each, or a mix. **Made on 2026-12-26,** after three rounds of changes.
 
-The owner chose these options for the moving prototypes on 2026-12-25. They are not the final decision:
+**The decision.** Details can still change during development, because building the game and its rules may show gaps or better options. Such changes are
+recorded here:
 
 - **Playing: on the neck.** Rock meter on the left edge and star power on the right, shown by one fluorescent tube each, without text labels. The base of the neck stays
   empty. Score, stars, streak, and song length sit in a container to the right of the neck. Text at the top is only for streak messages. Star power also
@@ -41,11 +42,12 @@ The owner chose these options for the moving prototypes on 2026-12-25. They are 
 - **Theme: black and silver.** It is the only one kept. The neck is graphite with a notched pattern, and the player can choose the pattern.
 - **Multiplier on a guitar pick:** gray, orange, green, and purple for ×1 to ×4, and the star power color during star power. A golden border means that no note was missed.
 - **Whammy bar:** the sustain splits into two twisting strands, in both presets.
-- **Open notes:** a purple bar across the neck, as a glass tube in the rectangular preset. Their sustain is a clear band with bright edges. Proposed; the owner has not judged it yet.
+- **Open notes:** a purple bar across the neck, as a thin glass tube in the rectangular preset. Their sustain is a clear band with bright edges. In star notes, the star
+  power color and purple flow through the bar. A hit lifts all frets a little less than a press, turns their centers yellow, and raises purple flames.
 - **No-fail setting:** it hides the rock meter.
 - **Frets rise when pressed,** in both presets. The stage behind the neck stays gray, so that it does not compete with the notes.
 
-Every option is judged on the same points:
+Every option, and every later change, is judged on the same points:
 
 | Point | How to judge it |
 | --- | --- |
@@ -55,5 +57,5 @@ Every option is judged on the same points:
 | Cost | Frame time on the minimum tested PC |
 | Fit | It works at 1280×720 up to 2560×1440, and with both presets |
 
-**No specification for the gameplay display or menus can be approved before that decision.** The work is planned in the
-[roadmap](../development/roadmap.md).
+Cost on the minimum tested PC and color vision filters on the final version are still to be checked. The specifications of the gameplay display and menus start from
+this decision and need their own approval (G7). The work is planned in the [roadmap](../development/roadmap.md).

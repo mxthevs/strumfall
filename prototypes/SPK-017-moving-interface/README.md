@@ -1,6 +1,6 @@
 # SPK-017: Moving interface
 
-- **Status:** Running; ready for the owner to judge
+- **Status:** Completed (2026-12-26)
 - **Questions:** RQ-043
 - **Informs:** The specifications of the HUD and menus
 
@@ -89,14 +89,21 @@ eight seconds with every case.
 | --- | --- | --- |
 | Strummed | A purple bar with a black line on a white base | A glass tube with purple liquid and metal ends |
 | Hammer-on or tap | No black line, and a bright line on top | Thinner, with the same bright line |
-| Star note | The base takes the star power color | Long sleeves in the star power color |
+| Star note | The base takes the star power color. Inside the bar, that color and purple flow from right to left | Long sleeves in the star power color, and the same flow |
 | Together with a fret | The fretted note sits on the bar | The tube is thinner, so that the fretted note stands out |
 | Sustain | A clear band over the middle three lanes with bright edges, so that notes on top of it stay readable | The same, with thinner edges |
 | Whammy bar | The two edges become the two strands | The same |
-| Hit | A low purple flame across the whole line. All frets stay down, because none is pressed | The same |
+| Hit | All frets rise to 65% of the height of a press, their centers turn yellow, and purple flames rise. In a chord, the fretted note keeps its own flame and full height | The same |
 
 In the first version of the rectangular style, star notes had a silver tube like other star notes. A fretted star note in the same chord could not be seen against it, so
-the tube stays purple.
+the tube has its own colors.
+
+The owner then asked for three changes: the hit as in Clone Hero, the flow in star notes, and a thinner tube. The flow follows the
+[animation in the Clone Hero wiki](https://wiki.clonehero.net/uploads/images/gallery/2023-06/open-strum-sp.webp) (accessed 2026-12-26): 16 frames of 50 ms, in which the colors
+cross the bar once. Only the motion was taken from it. While an open sustain is held, the frets go back down so that the frets pressed for other notes stay clear;
+how Clone Hero behaves there was not checked.
+
+The button in the middle of the round frets had been invisible, because its surface faced inward. It is drawn now, so a pressed fret also lights up in its color.
 
 ## Test procedure
 
@@ -154,8 +161,9 @@ Open `http://localhost:4182`. Add `--shots <folder>` to save pictures from Edge,
 
 ## Conclusion
 
-The owner accepts the direction. The verdict on the changes from the second review, its follow-up, and open notes is pending.
+Confirmed. The owner accepted the design on 2026-12-26 with the last changes to open notes, and closed the design exploration. Details may change during development. The
+decision is recorded in the [visual direction](../../docs/vision/visual-direction.md).
 
 ## Follow-up work
 
-Apply the owner's changes, measure on the minimum tested PC, add guitar and controller navigation and a real whammy bar, and choose typefaces (G4).
+Measure on the minimum tested PC, add guitar and controller navigation and a real whammy bar, and choose typefaces (G4).

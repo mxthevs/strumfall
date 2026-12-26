@@ -57,7 +57,7 @@ added the mockup step. The results are in [requirements](../vision/requirements.
 - The file name casing convention is defined together with the stack and written into the
   project rules.
 - Licensing implications are reviewed and the project license is proposed.
-- The owner has compared the HUD and menu mockups and picked those to prototype.
+- The owner has compared the HUD and menu mockups and picked those to prototype. Done early, on 2026-12-25.
 - The owner has reviewed every ADR and approved the spike plan.
 
 ## M3: Key risks tested
@@ -66,7 +66,8 @@ added the mockup step. The results are in [requirements](../vision/requirements.
 
 - Every planned spike has a complete report, including negative results.
 - Each affected ADR is accepted, revised, or replaced in light of the results.
-- The owner has chosen a HUD and menu direction from moving prototypes, and the choice is recorded.
+- The owner has chosen a HUD and menu direction from moving prototypes, and the choice is recorded. Done early, on 2026-12-26:
+  [visual direction](../vision/visual-direction.md).
 - No known risk without a mitigation would prevent the Phase 4 application.
 
 ## M4: Feasibility proven

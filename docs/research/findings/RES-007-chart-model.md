@@ -64,7 +64,7 @@ How YARG handles them (S8, S9), and how charts mark them (S1, S10):
 | Hammer-ons and taps | Possible like on other notes, for example when all frets are released after a fretted note. Taps look the same as hammer-ons |
 | Chords | An open note can sound together with frets. The player holds exactly those frets, and lower frets may not stay down |
 | Sustains | Possible. An open sustain can continue while other notes are fretted above it |
-| Display | A bar across the neck with its own sustain shape. A hit plays the effect on all frets, and none counts as pressed |
+| Display | A bar across the neck with its own sustain shape. A hit plays the effect on all frets, and none counts as pressed. In Clone Hero, a hit also lifts all frets and turns their centers yellow (owner's observation, 2026-12-26) |
 | Marking in `.chart` | Note number 7 |
 | Marking in MIDI | A SysEx phrase that turns every note in it into an open note, or the note below green if the track has the `ENHANCED_OPENS` text event |
 
