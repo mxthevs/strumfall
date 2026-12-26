@@ -79,7 +79,8 @@ that the tools already handle.
 
 ## Unanswered questions
 
-- Is the sound in Safari clean at 48 kHz? The owner heard possible crackling. SPK-019 has a listening check for it.
+- Is the sound in Safari clean at 48 kHz? The owner heard crackling, also without our player, and the test sound itself is the likely cause. SPK-019 has a
+  listening check with a better sound.
 
 ## Recommendation
 

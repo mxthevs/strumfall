@@ -42,7 +42,7 @@ from Ubuntu's packages, with its encoders libvorbis, libopus, LAME, and Shine. S
 | `decoder.worker.mjs`, `player.worklet.mjs` | Decode in a worker, three seconds ahead, and mix in the audio worklet |
 | `delays.mjs` | Measures what the browser's decoders do at the start of a file, with two known sounds |
 | `safari-rule.mjs`, `run-click.mjs` | Run the page in Edge with Safari's rule for starting sound imitated |
-| `listen.html`, `listen.mjs`, `run-listen.mjs` | A listening check for crackling, with a steady hum |
+| `listen.html`, `listen.mjs`, `run-listen.mjs` | A listening check for crackling, with a pure tone |
 | `safari-decoding.mjs`, `run-imitated.mjs` | Run all checks in Edge with Safari's decoding imitated |
 
 Pages are served with the headers of [ADR-0015](../../docs/decisions/0015-serving-and-privacy.md). The audio runs at the rate of the first stem. The fallback
@@ -142,9 +142,15 @@ In the third run the owner heard clean sound most of the time, but perhaps some 
 - That song plays five clicks 20 ms apart, which may sound like a crackle. The mixed song at 44.1 kHz has a very similar group.
 - The report cannot exclude a fault. It checks the positions of the clicks, not the sound between them, and nothing after the player's output.
 
-`listen.html` answers it with a steady hum, in which any crackling is a fault, played with and without our player. In Edge and Firefox the hum leaves the player without any
-difference from the ideal sound, at both rates. Samples removed on purpose show up. For the songs with clicks, the figure cannot show small gaps, because Vorbis, Opus, and MP3
-change the sound by up to 0.03 themselves.
+**The first listening check was badly made.** It played a hum that the page called perfectly smooth, and the owner heard crackling in all four versions of it, also in the one
+that the browser played without our player. The two sounds with clicks were clean. But the hum is not smooth: it adds the five tones of the songs, which are 40 Hz apart, so
+their sum peaks 40 times a second, between 0.096 and 0.020. The songs contain the same hum. What this does show:
+
+- **Our player is not the cause.** What it played was identical to the ideal hum, sample for sample, and the same crackling was heard without it.
+- **The test sound is the likely cause,** but a fault of Safari or of the speakers is not excluded.
+
+`listen.html` now plays a single pure tone, with and without our player, and the old hum once for comparison. The level of the tone is constant, checked by calculation. In Edge
+and Firefox it leaves the player without any difference from the ideal sound, at both rates, and samples removed on purpose show up. **It has not been heard in Safari yet.**
 
 ## Limitations
 

@@ -74,7 +74,8 @@ SPK-019 found that option A also works in Safari, and with WAV, mono, and mixed 
 **Unverified:**
 
 - The minimum tested PC keeps up, with decoding in a worker during play. Tested by [SPK-018](../../prototypes/README.md#planned-for-phase-3).
-- Clean sound in Safari at 48 kHz. The owner heard possible crackling, which may belong to the test sound. SPK-019 has a listening check for it.
+- Clean sound in Safari at 48 kHz. The owner heard crackling, also without our player. The test sound itself is the likely cause. SPK-019 has a
+  listening check with a better sound.
 
 ## References
 
