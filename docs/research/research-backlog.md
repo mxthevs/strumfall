@@ -67,7 +67,7 @@ PC market share, and approved the browsers and versions the finding recommends.
 | RQ-015 | How accurately can we synchronize and measure audio against visuals, including drift over long sessions? | P1 | Needs spike, for what the player perceives: [hypothesis](risk-assessment.md#hypotheses-for-later-spikes). Clocks: [RES-008](findings/RES-008-whole-game-load.md) |
 | RQ-016 | What input latency and timestamp precision do keyboard and gamepad APIs provide? | P1 | Answered: [RES-005](findings/RES-005-audio-and-input-timing.md) |
 | RQ-017 | How reliable is reported output latency, how should calibration work, and how do we recover from interruptions such as tab switches and device changes? | P1 | Needs spike, for unplugged devices and real latency: [hypothesis](risk-assessment.md#hypotheses-for-later-spikes). The rest: [RES-005](findings/RES-005-audio-and-input-timing.md) |
-| RQ-039 | How can XInput guitars, which Chromium on Windows does not expose, be used there, and do Linux and macOS have the same gap? | P1 | In progress; WebHID works in Edge, Linux should work, on macOS WebUSB works in Chrome and Safari has no way to read it: [RES-005](findings/RES-005-audio-and-input-timing.md#guitars-in-chromium) |
+| RQ-039 | How can XInput guitars, which Chromium on Windows does not expose, be used there, and do Linux and macOS have the same gap? | P1 | In progress; WebHID works in Edge, Linux should work but was not tested, on macOS WebUSB works in Chrome and Safari has no way to read it: [RES-005](findings/RES-005-audio-and-input-timing.md#guitars-in-chromium) |
 
 ## Rendering
 

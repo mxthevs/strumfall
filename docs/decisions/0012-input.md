@@ -81,7 +81,8 @@ learns which reader was used.
 - Whether the browser remembers the chosen guitar after it is unplugged or the browser restarts.
 - WebHID and WebUSB on a page with our security headers.
 - Other guitar models. Only the owner's was available.
-- The guitar on the minimum tested PC (RQ-039), which the owner tests in Phase 1.
+- The guitar on Linux (RQ-039). It was not tested. It stays a **hypothesis** that it works there, and the
+  game must not claim it until somebody has tried it on a Linux computer.
 
 ## References
 

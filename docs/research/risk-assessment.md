@@ -27,7 +27,7 @@ Evidence: 1 in [RES-004](findings/RES-004-library-access.md) and [RES-009](findi
 | Highway test on the minimum tested PC (RQ-018) | The owner | Only the final choice of the graphics library |
 | The chosen look on the same PC (RQ-018). The highway test is older and has no stage, flames, or second smoothing pass, so it cannot answer this | The owner, with the [performance test](../../prototypes/SPK-017-moving-interface/README.md#on-other-computers) | The same |
 | What the player really hears and sees (RQ-015, RQ-017) | A playable spike and a person | No; hypotheses below |
-| The guitar on the minimum tested PC (RQ-039) | The owner, with the guitar | No |
+| The guitar on Linux (RQ-039) | A person who tries it on a computer running Linux | No |
 
 **Against the [M1 criteria](../development/milestones.md#m1-research-sufficient-for-decisions) on 2026-12-26:** all are met except the first, which asks that every P1 question is
 answered or waits for a spike with a hypothesis. RQ-018 and RQ-039 are still in progress. Every P2 question has a finding or an owner's decision; the project license (RQ-030) is

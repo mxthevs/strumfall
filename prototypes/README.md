@@ -77,7 +77,7 @@ New questions, ADR updates, and whether to keep the code.
 
 ## Planned for Phase 3
 
-**Status: proposed** on 2026-12-26, waiting for the owner's approval. None has started, and none starts before Phase 3. Each one tests what the
+**Status: approved** by the owner on 2026-12-26. None has started, and none starts before Phase 3. Each one tests what the
 [ADRs](../docs/decisions/README.md) list as unverified. The numbers below judge the spikes; they are not
 [performance budgets](../docs/testing/performance-budgets.md).
 
@@ -97,16 +97,26 @@ The first five go from the largest risk to the smallest, and SPK-020 needs worki
 **Exceptions to the isolation rule:** SPK-018, SPK-020, and SPK-022 reuse code from SPK-008 and SPK-017, because they test those parts together.
 **Packages** are limited to those of accepted or proposed ADRs, in each spike's own `package.json`. SPK-025 also downloads Playwright's own Firefox.
 
+**Tests on the minimum tested PC.** Tests there
+run from a private hosted page, or from the published game once it exists. So:
+
+- **No guitar is tested there.** SPK-021 no longer includes it.
+- **Hosted pages have limits.** By the host's own rules, workers run, but service workers and WebRTC do not. Its rules do not mention audio worklets, audio
+  decoding, controllers, or isolation headers.
+
 ### SPK-018: Whole game on the minimum tested PC
 
-- **Hypothesis:** in Chrome and Firefox on the minimum tested PC, a five minute song with eight stereo stems, the chosen look, a dense chart, and controller checks
+- **Hypothesis:** in Chrome and Firefox on the minimum tested PC, a five minute song with eight stereo stems, the chosen look, a dense chart, and simulated key presses
   runs together at one fixed resolution of at least 1280×720, with:
   1. at least 60 FPS and fewer than 1% late frames,
   2. no late audio piece, with decoding in a worker,
   3. 99% of song clock readings within 2 ms of the audio clock,
   4. no lasting rise in memory after the first minute.
 - **Content:** synthetic stems, made as Vorbis and as Opus. Repeated on the MacBook in Safari and Chrome.
-- **Owner:** runs it on both computers. Agents cannot reach them.
+- **Delivery:** a private hosted page that saves its own report. **First step:** a small page that checks whether audio worklets, audio decoding, and workers run
+  there, and whether the page is isolated. If something essential is missing, this spike waits for a published build, which needs its own approval (G5).
+- **Limit:** without isolation headers, timers are coarser than in the real game, so the report must state their precision.
+- **Owner:** opens the page on both computers. Agents cannot reach them.
 
 ### SPK-019: Audio variants
 
@@ -135,7 +145,8 @@ The first five go from the largest risk to the smallest, and SPK-020 needs worki
      move to a worker.
   3. Calibration results differ by less than 10 ms between the readers.
   4. All of it works under our security headers, and the browser remembers the guitar after a restart.
-- **Owner:** plays the guitar on Windows, the MacBook, and the minimum tested PC. Another guitar model would show whether assigning controls is enough.
+- **Not covered:** the guitar on Linux, which nobody has tried yet.
+- **Owner:** plays the guitar on Windows and the MacBook. Another guitar model would show whether assigning controls is enough.
 
 ### SPK-022: Adaptive drawing resolution
 
@@ -145,6 +156,7 @@ The first five go from the largest risk to the smallest, and SPK-020 needs worki
      the minimum tested PC.
   3. Preparing all shaders early removes gaps above 50 ms in Safari.
 - **Also:** the frame time that each part of the look costs, as input for the graphics quality levels.
+- **Delivery:** on the minimum tested PC, a private hosted page, as in SPK-018.
 - **Owner:** runs it on both computers, and says whether a change of resolution is visible.
 
 ### SPK-023: Format coverage

@@ -48,7 +48,8 @@ added the mockup step. The results are in [requirements](../vision/requirements.
 [visual direction](../vision/visual-direction.md).
 
 **Early start of Phase 2 (2026-12-26).** The owner approved merging the research into `main` and starting Phase 2 while M1 is still open. M1 is **not**
-complete: the tests on the minimum tested PC are missing (RQ-018, RQ-039), and the owner runs them later. The results are documented on the
+complete: the tests on the minimum tested PC are missing (RQ-018), and the owner runs them later. The guitar
+(RQ-039) is not tested there. The results are documented on the
 branch `phase-1-research` and merged again. Until then, [these decisions wait](../research/risk-assessment.md#what-phase-2-can-decide-without-them).
 
 ## M2: Candidate architecture agreed
@@ -63,6 +64,19 @@ branch `phase-1-research` and merged again. Until then, [these decisions wait](.
 - Licensing implications are reviewed and the project license is proposed.
 - The owner has compared the HUD and menu mockups and picked those to prototype. Done early, on 2026-12-25.
 - The owner has reviewed every ADR and approved the spike plan.
+
+**Status on 2026-12-26: not complete.** The owner has reviewed all 17 ADRs and approved the [spike plan](../../prototypes/README.md#planned-for-phase-3).
+
+| Criterion | State |
+| --- | --- |
+| ADRs cover every listed topic | Met: [decision index](../decisions/README.md). 13 are Accepted. ADR-0010, 0011, 0012, and 0017 stay Proposed |
+| Unverified assumptions map to spikes | Met, with one exception: the guitar on Linux has no computer to test it on ([ADR-0012](../decisions/0012-input.md#supporting-evidence)) |
+| File name casing | Met: [ADR-0004](../decisions/0004-kebab-case-file-names.md) |
+| License | Met: [ADR-0016](../decisions/0016-project-license.md) |
+| Mockups compared | Met on 2026-12-25 |
+| ADRs reviewed, spike plan approved | Met on 2026-12-26 |
+
+By the owner's condition, Phase 2 also waits for the results from the minimum tested PC and for a decision on [ADR-0017](../decisions/0017-rendering.md).
 
 ## M3: Key risks tested
 
