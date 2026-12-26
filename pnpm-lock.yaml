@@ -275,6 +275,12 @@ importers:
         specifier: 0.188.0
         version: 0.188.0
 
+  prototypes/SPK-022-adaptive-resolution:
+    dependencies:
+      three:
+        specifier: 0.188.0
+        version: 0.188.0
+
 packages:
 
   '@blazediff/core@1.10.0':

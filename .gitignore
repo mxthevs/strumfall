@@ -53,3 +53,6 @@ coverage/
 
 # Copied from SPK-019 by run-check.mjs
 /prototypes/SPK-018-minimum-pc/check/stems.mjs
+
+# Made by prepare.mjs in SPK-022
+/prototypes/SPK-022-adaptive-resolution/built/

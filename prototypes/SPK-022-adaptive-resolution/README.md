@@ -32,4 +32,64 @@ Written before the first run.
 - **The choice** measures at full speed, which may keep the graphics chip at a higher clock than normal play does. Part 2 shows whether that matters.
 - **Whether a change is visible:** the owner presses a key when they notice one, without knowing when it happens.
 
+**Known before the first run:** the highway of SPK-017 already draws every effect once when it is created, at a tiny size, and Safari still had gaps of 76 to 138 ms in
+some runs. Here, songs without preparation leave that out, and prepared songs repeat it at the chosen resolution.
+
 No threshold for the product is set here. On the minimum tested PC, this waits for a hosted page.
+
+## Implementation
+
+| File | Contents |
+| --- | --- |
+| `prepare.mjs` | Puts Three.js 0.188.0 and the highway of SPK-017 into `built/`, which Git ignores, with small changes that this test needs |
+| `adapt.mjs`, `adapt.test.mjs` | The steps and the choice, without a browser, and their tests |
+| `page.mjs`, `index.html`, `stage.css` | The test: the choice, visible changes, 20 changes, the cost of each part, and eight songs |
+| `run.mjs` | Runs a short version in Edge or Firefox on Windows |
+
+**The choice:** the smallest and a middle size are measured at full speed for 0.3 seconds each. The time grows evenly with the number of pixels, so these two predict all sizes. The largest one within
+the reserve is measured again, and if it is too slow, the next smaller one is taken.
+
+## Test procedure
+
+```bash
+node prototypes/SPK-022-adaptive-resolution/prepare.mjs
+```
+
+```bash
+node prototypes/SPK-022-adaptive-resolution/run.mjs edge --headless
+```
+
+**With the owner:** run `node prototypes/shared/serve.mjs`, open `http://localhost:4280/SPK-022-adaptive-resolution/`, and press **Start**. It takes about 20 minutes in each browser, and only the first
+minute needs a person.
+
+## Results
+
+2026-12-26, typical PC (Ryzen 5 5600X, RTX 5060, 180 Hz), short version, **headless**, as if the display were 2560 pixels wide. The MacBook and the minimum tested PC have not been measured, so parts 2 and 3 are open.
+
+| | Edge 159 | Firefox 162 |
+| --- | --- | --- |
+| Chosen height, and time for the choice | 1440, 1.0 s | 1440, 1.0 s |
+| **Part 1:** longest gap in 20 changes, over two runs | 5.8 ms | 16.7 ms |
+| Song of 5 s, prepared: longest gap | 5.7 ms | 11.1 ms |
+| Song of 5 s, not prepared: longest gap | **117 to 128 ms** | **1,016 to 1,033 ms** |
+
+- **Without preparation, the first frames wait for the shaders,** for a tenth of a second in Edge and a full second in Firefox. With it, no gap was above 17 ms.
+- In Firefox, prepared songs ran at 144 to 147 frames per second, not at 180. This was a hidden window. SPK-017 measured 180 in a visible one.
+
+**What each part costs** at 2560×1440, in milliseconds per frame at full speed, as the median of three rounds in changing order:
+
+| Left out | Edge | Saves | Firefox | Saves |
+| --- | --- | --- | --- | --- |
+| Nothing | 1.33 | | 1.42 | |
+| Multisampling | 1.06 | 0.27 | 1.15 | 0.27 |
+| Bloom | 1.09 | 0.24 | 1.17 | 0.25 |
+| FXAA | 1.17 | 0.16 | 1.27 | 0.15 |
+| Stage lights | 1.20 | 0.13 | 1.27 | 0.15 |
+| The neck | 1.20 | 0.13 | 1.29 | 0.13 |
+| Only the neck's pattern | 1.24 | 0.09 | 1.32 | 0.10 |
+| Sparks | 1.32 | 0.01 | 1.42 | 0.00 |
+| Bloom, FXAA, and multisampling | 0.66 | **0.67** | 0.90 | **0.52** |
+
+So on this card, edge smoothing and glow are half of the time in Edge and over a third in Firefox, and sparks cost nothing measurable. Other graphics chips may differ.
+
+What went wrong first: "nothing left out" always ran first, after a pause, and was up to 0.2 ms too slow, which exaggerated every saving. The order now changes in each round.
