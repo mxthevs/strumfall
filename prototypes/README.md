@@ -74,3 +74,19 @@ New questions, ADR updates, and whether to keep the code.
 | [SPK-015](SPK-015-security-headers/README.md) | Security headers that enforce local-only content | RQ-034 | Confirmed |
 | [SPK-016](SPK-016-interface-mockups/README.md) | Interface mockups | RQ-043 | The owner chose the neck HUD and the big type menus |
 | [SPK-017](SPK-017-moving-interface/README.md) | Moving interface | RQ-043 | The owner chose this design; details may change during development |
+
+## Planned for Phase 3
+
+**Draft.** ADRs refer to these spikes for what is still unproven. Hypotheses and full plans follow before Phase 2 ends, and the owner approves
+them then. None has started.
+
+| ID | Title | Tests | Questions |
+| --- | --- | --- | --- |
+| SPK-018 | Whole game on the minimum tested PC | Audio decoding, the chosen look, a chart, and input together | RQ-018, RQ-036 |
+| SPK-019 | Audio variants | Codecs in Safari, MP3 without a LAME tag, WAV, mixed sample rates, and the fallback | RQ-013 |
+| SPK-020 | Playable timing | Calibration and judgment with a real player, and unplugged headphones | RQ-015, RQ-017 |
+| SPK-021 | Guitar readers | The same actions through the Gamepad API, WebHID, and WebUSB, and their delay | RQ-016, RQ-039 |
+| SPK-022 | Adaptive drawing resolution | Changing the resolution during play, with shaders prepared early | RQ-018 |
+| SPK-023 | Format coverage | One synthetic chart per documented feature, including `.sng` | RQ-040 |
+| SPK-024 | Library life cycle | Import, restart, rescan, moved folders, and duplicates, also in Safari | RQ-010, RQ-011, RQ-041 |
+| SPK-025 | Tool skeleton | A real build under the strict security policy and offline, import rules, a smoke test in Firefox, and a larger menu | RQ-026, RQ-027, RQ-034 |

@@ -52,4 +52,7 @@ fine at any time.
 
 | ADR | Title | Status | Date |
 | --- | --- | --- | --- |
-| None yet | | | |
+| [ADR-0001](0001-typescript.md) | Write the game in TypeScript | Proposed | 2026-12-26 |
+| [ADR-0002](0002-vite.md) | Build and serve development code with Vite | Proposed | 2026-12-26 |
+| [ADR-0003](0003-preact-for-menus.md) | Build menus and settings with Preact | Proposed | 2026-12-26 |
+| [ADR-0004](0004-kebab-case-file-names.md) | Name files in kebab-case | Proposed | 2026-12-26 |
