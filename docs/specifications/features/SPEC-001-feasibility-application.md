@@ -1,0 +1,354 @@
+# SPEC-001: Feasibility application
+
+- **Status:** In review
+- **Requirements:** FR-002, FR-003, FR-004, FR-007 to FR-011, FR-019, FR-020, FR-024; NFR-201 to NFR-205, NFR-301 to NFR-305, NFR-308, NFR-401, NFR-601, NFR-603,
+  NFR-605. Most are covered only in part: see [scope](#scope)
+- **Related ADRs:** Accepted: [0001](../../decisions/0001-typescript.md) to [0009](../../decisions/0009-biome.md), [0011](../../decisions/0011-song-clock.md) to
+  [0015](../../decisions/0015-serving-and-privacy.md). **Proposed:** [0010](../../decisions/0010-audio-playback.md), [0017](../../decisions/0017-rendering.md)
+- **Approved:** pending
+
+The [reference environment](../../testing/performance-budgets.md#reference-environment) describes the typical and the minimum tested PC. "Verified" and the other labels are used as in
+[AGENTS.md](../../../AGENTS.md#honesty-and-uncertainty).
+
+## Objective
+
+The spikes proved the parts of the game one by one. This application shows whether they work **together**: the player opens their own song in a browser, sees and hears it
+in sync, plays it, and the game recognizes the hits. Its measurements and the owner's playtest decide whether production starts
+([M4](../../development/milestones.md#m4-feasibility-proven)). It is a proof, not the first version of the game.
+
+## Scope
+
+| Topic | In the proof |
+| --- | --- |
+| Songs | A folder chosen by the player, with one or more song folders at any depth |
+| Charts | `.chart` and MIDI, with the `song.ini` values that affect play. The samples hold 47 folders with the first and 86 with the second |
+| Parts | Lead, rhythm, co-op, and bass guitar on five frets, in every difficulty. They share one model, so a limit to one part would save nothing |
+| Audio | Ogg Vorbis, Ogg Opus, and MP3, in one or several files |
+| Input | Keyboard, and the owner's guitar |
+| Play | Hits and misses of single notes, chords, open notes, hammer-ons (HOPO), and taps, with a combo. Sustains are only drawn |
+| Picture | First a plain 2D view, which calibration needs anyway. Then the highway of the main preset, with the effects whose cost is in question |
+| Saved | Calibration, and later the drawing resolution |
+
+## Out of scope
+
+- **Rules:** score, multiplier, star power, rock meter, whammy, and an effect of sustains or solos.
+- **Songs:** `.sng`, WAV, single files, a remembered folder, a saved index, rescans, duplicates, search, and other instruments.
+- **Input:** assigning controls, other controllers, menus with the guitar, and "Optional Strumming" (FR-025). Every strummed note needs a strum key here.
+- **Picture:** the second preset, themes, the final HUD and menus, and quality levels.
+- **Delivery:** publishing, offline play, installing, and CI. The service worker of ADR-0015 is left out, and nothing here replaces that decision.
+
+All of these stay requirements of the game. Leaving them out is a limit of the proof.
+
+## Functional requirements
+
+### Choosing a song
+
+- **F-1:** The player chooses a folder in the browser's form. The game searches it and all folders below it, and only reads files, never changes them.
+- **F-2:** The list shows at once that it is loading, with the number of songs read so far, and stays usable for songs that are already there. Listing 5,000 stored songs took up to 1.7 s in
+  Firefox ([SPK-024](../../../prototypes/SPK-024-library-life-cycle/README.md)), so a wait must never look like an empty list.
+- **F-3:** Import depends only on the files that the player just chose. It **never waits for anything else,** such as permission to remember the folder: in SPK-024 that request got no
+  answer for some folders. The proof does not remember folders, so the full rule passes on to the library specification.
+- **F-4:** A song that cannot be read is listed with a reason that the player can act on. The other songs stay playable. Recognized but unused features are shown as a note.
+- **F-5:** The player picks a song, then one of its supported parts and difficulties.
+- **F-6:** The song plays every audio file with a [reserved name](../../research/findings/RES-003-chart-formats.md#audio-file-names-fact-added-2026-12-26), except `preview`. Other audio files are
+  mentioned and not played. A damaged file counts as silence. If none can be played, the song does not start and says why.
+
+### Reading charts
+
+- **F-7:** Both formats are read by the rules of [ADR-0007](../../decisions/0007-chart-compatibility.md) into the model of [ADR-0006](../../decisions/0006-chart-model.md).
+- **F-8:** The cases that [SPK-023](../../../prototypes/SPK-023-format-coverage/README.md) left open are settled as follows, for this proof:
+
+| Case | Rule here | Basis |
+| --- | --- | --- |
+| A tap phrase by SysEx ends exactly on a note | The note is a tap | SPK-023's proposal: documentation |
+| `eighthnote_hopo` in `.chart`, one tick too far | Strum | SPK-023's proposal: documentation |
+| `.chart` without a resolution | Read with 192, and noted | SPK-023's proposal: YARG |
+| MIDI file that is cut off | Refused with a clear error | **Recommendation.** The spike does not answer it. A song that stops early would look like a fault of the game |
+| The same note starts again before it ends | Two notes | **Recommendation.** The spike does not answer it. Nothing is lost silently, and the owner can judge it: one Frets on Fire sample has 85 of them |
+| Lanes, big ending, `.sng` version | Not needed | Lanes and endings have no effect here, and `.sng` is out of scope |
+
+### Playing in sync
+
+- **F-9:** A song starts from a click or a key press, and **the sound output is created and started directly in that click or key press,** before anything is loaded. Safari otherwise stays silent without an
+  error ([SPK-019](../../../prototypes/SPK-019-audio-variants/README.md)). The guitar alone cannot start a song.
+- **F-10:** If the output does not run after 2 seconds, the game says so and offers a button that tries again. It never waits without a limit. (2 seconds is an assumption.)
+- **F-11:** The song's sample rate is known before the player can press Play, so that the output can use it. Files with another rate are converted.
+- **F-12:** **Decoder delays are measured in each browser** when the game starts, with two short sounds of our own, and cut off. They are not assumed: Safari differs from Edge and Firefox by
+  hundreds of samples (SPK-019).
+- **F-13:** Song time follows [ADR-0011](../../decisions/0011-song-clock.md). `delay` and `Offset` shift the notes against the audio, in the direction that
+  [RES-002](../../research/findings/RES-002-frets-on-fire-songs.md#delay-in-songini) describes.
+- **F-14:** The song pauses, and says why, when the **audio clock jumps by 12 ms or more,** when the browser reports a changed or stopped output, or when the page is hidden. Smaller errors are
+  corrected gradually. **The limit was tested on the Windows PC only** ([SPK-020](../../../prototypes/SPK-020-playable-timing/README.md)). So each pause is counted with its cause and size, also when no
+  device changed.
+- **F-15:** A lasting change of the reported output delay is also a sign of a changed device (ADR-0011). The spikes give no limit for it, and in Edge it flickers for up to 30 ms. Increment 6 records it. The limit is TBD
+  until then, and the proof does not pause for it before.
+- **F-16:** The player can pause. A paused song continues from the same position after a countdown, or ends. Three seconds is an assumption.
+
+### Input
+
+- **F-17:** Every device gives the same actions with a time ([ADR-0012](../../decisions/0012-input.md)): fret down, fret up, strum, and pause.
+- **F-18:** The owner's guitar is read in this way, with its layout included:
+
+| Browser | Reader | Where | Evidence |
+| --- | --- | --- | --- |
+| Edge on Windows | WebHID | **Worker** | Verified ([SPK-021](../../../prototypes/SPK-021-guitar-readers/README.md)) |
+| Chrome on macOS | WebUSB | **Worker** | Verified (SPK-021) |
+| Firefox on Windows | Gamepad API, about every 4 ms | Page; it does not exist in workers | Verified (SPK-021) |
+| Safari | None. The game says that this guitar does not work there and suggests another browser | | Verified (SPK-004) |
+| Any browser on Linux | Not claimed | | **Untested** |
+
+- **F-19:** WebHID and WebUSB are offered only when the Gamepad API does not show the guitar, so no press counts twice. The game says that choosing it takes one click, that it may take about five
+  seconds to appear, and that Edge asks again after a restart.
+- **F-20:** The keyboard works in every browser, with fixed keys for five frets, two strums, and pause. Held keys do not repeat.
+
+### Hits
+
+- **F-21:** The timing window is **70 ms before and 70 ms after** the note, the same at every tempo. Exactly 70 ms is still a hit. The player cannot change it in the proof. See
+  [why 70 ms](#why-70-ms).
+- **F-22:** A press is judged by the time when it happened, not when the game handled it. A note may only count as missed once no press inside its window can still arrive.
+- **F-23:** The rules follow [YARG's behavior](../../research/findings/RES-007-chart-model.md#hitting-notes-on-five-frets-fact-added-2026-12-26), implemented from that description:
+
+| Situation | Result |
+| --- | --- |
+| Strum on a single note | Hit if its fret is the highest one held |
+| Strum on a chord | Hit if exactly its frets are held |
+| Open note | Hit if no fret is held. An open note in a chord does not change which frets are held |
+| HOPO or tap without a strum | Hit if the frets are right and changed since the last note, at most 70 ms before this one. Frets already down count after a strummed note. Lower frets below a chord may stay down. A HOPO needs a combo above zero, or to be the first note |
+| HOPO or tap with a strum | Hit, like any strummed note |
+| Strum with the wrong frets | Waits 50 ms for the right ones, or 25 ms if the next note is not in its window yet, then counts as a wrong strum. A second strum makes the first one wrong at once |
+| Strum within 80 ms after a HOPO or tap that was hit without one | Ignored, once |
+| Combo | Plus one for each hit, also for a chord. Zero after a miss or a wrong strum. A wrong strum has no effect before the first note is judged or after the last |
+| Which note | The next one. At a combo of zero, a strum or tap may hit a later note in its window, and those before it are missed |
+
+- **F-24:** **Left out on purpose:** a wrong fret without a strum has no penalty. YARG blocks the next HOPO or tap after one.
+- **F-25:** The player sees hits, misses, and the combo while playing, and at the end the number of hits, misses, wrong strums, and the average and scatter of their timing.
+
+### Calibration
+
+- **F-26:** Calibration has a test with sound only and one with pictures only. **Each is several short songs, not one:** five of 24 beats to begin with, and never fewer than three. The result is the median of the
+  songs. The five are an **assumption:** single tests of 24 beats varied by 20 to 44 ms (SPK-020), and that several give a repeatable result is still untested.
+- **F-27:** The game shows the result and how much the songs differ. A song with strums on fewer than 18 of 24 beats is repeated.
+- **F-28:** The sound value is subtracted from every press. **The picture value starts at zero.** Calibration may only raise it, and never makes it negative. The player can set both by hand to any
+  value.
+- **F-29:** Both values are kept in this browser between sessions, and can be deleted. If they are lost, play still works with zeros.
+
+### Picture
+
+- **F-30:** Before the highway exists, a plain 2D view shows lanes, notes by kind, the strikeline, held frets, and hits. It is removed as the playing view when the highway replaces it, and stays for calibration.
+- **F-31:** The highway shows the main preset of the [visual direction](../../vision/visual-direction.md): neck, notes, open notes, sustains, hit effects, stage, and glow, with the combo beside it. **Waits for ADR-0017.**
+- **F-32:** **Every effect is prepared before the song starts,** at the resolution that will be used. Without that, the first frame took up to a second
+  ([SPK-022](../../../prototypes/SPK-022-adaptive-resolution/README.md)).
+- **F-33:** The game picks a resolution before a song and **lowers it by a step during the song** after repeated missed frames. A short measurement alone is not enough: on the MacBook it chose
+  1920×1080, and the whole game ran at 42 to 49 FPS ([SPK-018](../../../prototypes/SPK-018-minimum-pc/README.md)). It never rises during a song. The player can also fix a step.
+- **F-34:** A change of resolution **resizes first and draws in the same frame,** so the picture does not blink (SPK-022).
+
+## Non-functional requirements
+
+- **N-1, privacy:** nothing is sent anywhere. The build is served with the headers of ADR-0015. **WebRTC is removed before any other code runs, a build that mentions it fails, and every build tests all seven ways of sending
+  data.** Opening another address with data in it, and WebRTC through an empty frame, are known gaps of these protections (ADR-0015).
+- **N-2, logs and reports:** they hold numbers and versions, never file names, paths, titles, or chart data.
+- **N-3, sync:** 99% of song clock readings are within 2 ms of the audio clock over a song of five minutes. SPK-018 used this limit, and it held on the typical PC and the MacBook. That clock corrected jumps above 4 ms at once, and with
+  the 12 ms of F-14 it must be measured again. **This would be the first agreed [sync threshold](../../testing/performance-budgets.md#metrics).**
+- **N-4, sound:** no late piece and no missing sample during a song.
+- **N-5, frame rate:** at least 60 FPS (NFR-201). **All limits for frame time and missed frames, the resolution steps, the reserve, and what counts as "repeated" stay TBD until the minimum tested PC is measured.** They are then set with
+  the owner before the final measurement.
+- **N-6, memory:** measured and reported, without a limit. Until increment 9, whole files are decoded, which took 700 to 890 MB for eight stereo stems ([RES-008](../../research/findings/RES-008-whole-game-load.md)).
+- **N-7, independence:** chart, formats, and gameplay run in Node.js without a browser, and the borders of [ADR-0005](../../decisions/0005-component-boundaries.md) are checked in every build.
+
+### Why 70 ms
+
+- **It is what comparable charts are played with today:** YARG uses it by default. Frets on Fire and FoFiX use about 142 ms at 120 BPM and narrow it with the tempo. Clone Hero's value is not documented in our sources
+  ([RES-007](../../research/findings/RES-007-chart-model.md)).
+- **It fits the measured timing.** In SPK-020, single strums scattered by 16 to 35 ms in Edge and 14 to 46 ms in Firefox, and after calibration the average was between 3.5 and 12.5 ms from zero at the last try.
+  **Calculated,** for strums that scatter normally:
+
+| Window, each side | Scatter 25 ms, average 0 / 13 ms | Scatter 35 ms | Scatter 46 ms |
+| --- | --- | --- | --- |
+| 50 ms | 95% / 93% | 85% / 82% | 72% / 70% |
+| **70 ms** | **99.5% / 99%** | **95% / 94%** | **87% / 86%** |
+| 100 ms | 100% / 100% | 99.6% / 99% | 97% / 96% |
+
+- **Limits of this:** one player strummed along with beats, not songs. The playtest decides whether 70 ms feels right, and it is one number to change.
+
+## User scenarios
+
+1. **First song.** The owner opens the game, calibrates, chooses a folder, picks a song, a part, and a difficulty, clicks Play, and plays it to the end with the guitar.
+2. **Only a keyboard,** as in Safari or on the minimum tested PC. The same, with keys.
+3. **Headphones come loose.** The song pauses and says that the sound output seems to have changed. The owner plugs them in and continues from the same place.
+4. **A damaged folder.** One of ten songs has a chart that is cut off. Nine are playable, and the tenth says what is wrong.
+5. **The computer gets warm.** In the third song frames are missed. The picture gets softer once, without a blink, and the song goes on smoothly.
+
+## Acceptance criteria
+
+**Without the minimum tested PC**
+
+- **AC-1:** Given a folder tree with synthetic songs of both formats, damaged ones, and folders without songs, when it is chosen, then every readable song is listed, every damaged one has its own message, and no file is changed.
+- **AC-2:** Given an import that is still reading, when the list is shown, then it says that it is loading and counts up, and a song that is already listed can be opened. The import finishes although every request to remember a folder stays unanswered.
+- **AC-3:** Given one synthetic chart per documented `.chart`, MIDI, and `song.ini` feature that this scope uses, and per case in F-8, when it is read, then notes, types, lengths, and times equal a result written by hand from the documentation, and
+  unused features are reported.
+- **AC-4:** Given presses at 70 ms and at 70.1 ms before and after a note, then the first two hit and the others do not, at 60 and at 240 BPM.
+- **AC-5:** Given one scripted sequence of actions per row of F-23 and for F-24, when it is judged, then hits, misses, wrong strums, and combo equal the result written by hand.
+- **AC-6:** Given a press inside the window that reaches the game 50 ms after it happened, then the note counts as hit. (The longest delay seen was about 20 ms, in SPK-021.)
+- **AC-7:** Given a click or key press on Play, then the output is created and started before any other work, also with Safari's rule for starting sound imitated. If the output never starts, a message with a button appears within 3 seconds.
+- **AC-8:** Given files whose sounds are at known positions, when they are played as Vorbis, Opus, MP3 with a tag, and MP3 from LAME without one, also with mixed sample rates, then every sound in the recorded output is within 1 ms of its place, in Edge,
+  Firefox, and Safari. With assumed instead of measured delays, the test fails when Safari's decoding is imitated.
+- **AC-9:** Given a synthetic song of five minutes, then N-3 and N-4 hold in Edge and Firefox on the typical PC, and in Chrome and Safari on the MacBook.
+- **AC-10:** Given a recorded or simulated clock that jumps by 18 ms or more, then the song pauses within one second and continues from the same position, within 10 ms. Given busy frames without a changed device, then it does not pause, on the
+  typical PC.
+- **AC-11:** Given real headphones that are unplugged during a song, on the typical PC and the MacBook, then the song pauses and says why. All pauses in normal songs on the MacBook are reported.
+- **AC-12:** Given a page that is hidden and shown again, then the song has paused, and continues from the same position after the countdown.
+- **AC-13:** Given the owner's guitar in Edge on Windows, Chrome on macOS, and Firefox on Windows, when each fret, five chords, and both strums are played, then exactly these actions arrive, each once. In Safari the message of F-18 appears.
+- **AC-14:** Given a page that is busy for 10 ms in every frame, then 99% of readings in the WebHID and WebUSB workers wait less than 4 ms.
+- **AC-15:** Given a simulated player with known delays, when they calibrate, then the values are within 5 ms of these delays. Given a player who strums earlier with pictures than with sound, then the picture value stays zero.
+- **AC-16:** Given two complete calibrations by the owner in one browser, then both results and their difference are reported. This has **no limit,** because the spikes do not show which one is fair.
+- **AC-17:** Given saved calibration values, when the browser is restarted, then they are used. When they are deleted, then the game uses zeros.
+- **AC-18:** Given the production build in Playwright's Chromium and Firefox, when a synthetic song is imported and a scripted player plays it to the end in the plain view, then the expected hits and misses are shown, and no error or policy violation occurs.
+- **AC-19:** Given the same build, when all seven ways of sending data are tried, then nothing arrives at a second server or a UDP port. Without the headers, the six ways other than WebRTC arrive, and without the removal WebRTC does. A build that mentions WebRTC fails.
+- **AC-20:** Given each deliberate violation of a border, a file name, or a type, then the checks fail.
+- **AC-21:** Given an import with a title and paths that contain a marker, damaged files included, when all messages to the console and the measurement report are searched, then the marker is not there.
+
+**After the minimum tested PC results**
+
+- **AC-22:** Given ADR-0010 accepted, then AC-8 and AC-9 also hold when audio is decoded in pieces, and with one file that can only be decoded whole.
+- **AC-23:** Given the highway, then AC-18 passes with it, and notes, open notes, sustains, and hits are drawn from the same state as in the plain view.
+- **AC-24:** Given a prepared song, then its first two seconds have no gap longer than the limit agreed for N-5, in every browser of AC-9.
+- **AC-25:** Given frames that are missed on purpose, then the resolution goes down by one step during the song and never up, no empty frame is drawn, and a fixed step stays as it is.
+- **AC-26:** Given the whole game with a dense synthetic song of five minutes and eight stems, then frame rate and frame times meet the agreed limits on the typical PC, the MacBook, and the minimum tested PC.
+- **AC-27:** Given their own songs, the owner plays at least one per format, with the guitar and with the keyboard, and judges timing and feel acceptable, or says what is not.
+
+## Edge cases
+
+| Case | Behavior |
+| --- | --- |
+| No song in the folder, or the form is cancelled | The list says so, or stays as it was |
+| Empty, cut off, or damaged chart; text that is not UTF-8 | A message for that song; older text encodings are read ([RES-003](../../research/findings/RES-003-chart-formats.md)) |
+| A song without a supported part | Listed with the reason, not playable |
+| A file that was moved or deleted after the choice | A message that asks for the folder again |
+| Audio shorter or longer than the chart | The song ends when both the audio and the last note are over |
+| Notes before the start of the audio | The song begins earlier, in silence |
+| Very large folder | Reading runs in a worker, and only charts and `song.ini` are read. 5,000 songs is the stress case |
+| Too little memory for whole files | A message instead of a frozen page, as far as the browser reports it. Not tested by a spike |
+| Guitar unplugged during a song | The song pauses, if the browser reports it. Not tested by a spike |
+| Frames blocked for a long time in Firefox | May look like a changed device and pause. Counted under F-14 |
+
+## Dependencies
+
+- **Two ADRs are still Proposed,** but the [Definition of Ready](../../development/definition-of-ready.md) asks for Accepted ones. The [plan](#implementation-plan) keeps everything that depends on them in increments that wait.
+- **Packages:** TypeScript, Vite, Preact, Vitest with its Playwright browser package, Playwright, and Biome, from Accepted ADRs, and the type definitions of Node.js for scripts and tests. **Three.js, with its type definitions, comes only from ADR-0017, so it is not installed before that is accepted.** Anything
+  else needs the owner's approval.
+- **Two known sounds** for F-12, made by our own script, about a second each. They would be **the only audio that ships with the game.** AGENTS.md allows synthetic audio as fixtures only, so this needs the owner's approval.
+- **The owner:** Safari and Chrome on the MacBook, the guitar, the headphones, the minimum tested PC, and the playtest.
+
+### Where the code lives
+
+**Recommendation:** a new folder `feasibility/` in the root, as its own package in the workspace, with the domain folders of ADR-0005 inside. `src/` stays empty until Phase 5, and
+`prototypes/` stays a place for isolated experiments. Nothing moves to `src/` without another decision by the owner. The code meets the normal quality bar, so that moving it is possible.
+
+**Reused spike code (G5).** All of it is our own, so no third-party license is involved. It is rewritten in TypeScript, with tests, not copied as it is:
+
+| From | Files | For |
+| --- | --- | --- |
+| SPK-025 | `borders.mjs`, `checks.mjs`, `violations.mjs`, `finish-build.mjs` without the offline part, `headers.json`, `serve.mjs`, `attempts.mjs`, `protections.mjs`, `src/app/no-direct-connections.ts`, and the configuration files | Skeleton |
+| SPK-023 | `read.mjs` without `.sng`, `cases.mjs`, `build.mjs` | Readers and their fixtures |
+| SPK-021 | `readers.mjs`, `reader.worker.mjs`, `analysis.mjs` | Guitar |
+| SPK-024 | The search for songs in `library.mjs`, `import.worker.mjs` | Choosing a song |
+| SPK-019 | `signal.mjs`, `make-audio.mjs`, `delays.mjs`, and the fallback in the page; later `stems.mjs`, `decoder.worker.mjs`, `player.worklet.mjs` | Audio |
+| SPK-020 | `calibration.mjs`, `clock.mjs`, `detect.mjs`, the simulated player in `simulate.mjs` | Clock and calibration |
+| SPK-018 | `make-audio.mjs`, `game/chart.mjs`, `game/verdict.mjs` | Measurements |
+| SPK-017, SPK-022 | `highway.mjs`, `adapt.mjs`, and the change without a blink in `seamless.mjs` | Highway |
+| `prototypes/shared` | Nothing. [ADR-0008](../../decisions/0008-test-tools.md) says that the measuring tool is written anew | |
+
+## Testing strategy
+
+Levels are those of the [strategy](../../testing/strategy.md). All content is synthetic, except in AC-27.
+
+| Criterion | Test level or manual check |
+| --- | --- |
+| AC-1 | Integration in Node.js, and browser test through the form in Chromium. **Manual** in Firefox and Safari: their folder dialog cannot be automated with our tools (SPK-024) |
+| AC-2 | Browser test with files that arrive slowly and an answer that never comes |
+| AC-3 | Contract tests in Node.js, the same for both adapters |
+| AC-4, AC-5, AC-6 | Unit tests in Node.js |
+| AC-7 | Browser test in Chromium with the rule imitated. **Manual** in Safari, which only the owner can run |
+| AC-8 | Automated in Edge and Firefox with our own tool. **Manual** in Safari: the owner opens the page, which judges itself |
+| AC-9 | Automated in Edge and Firefox on the typical PC. **Manual** on the MacBook, for the same reason |
+| AC-10 | Unit test with recorded clocks, and an automated run with busy frames in Edge and Firefox |
+| AC-11 | **Manual:** a person must pull the plug, and only the owner has the MacBook |
+| AC-12 | Browser test with a simulated change of visibility. **Manual** once in each browser, because automation does not really hide the window |
+| AC-13 | Unit tests with recorded readings. **Manual:** a person must press the real guitar |
+| AC-14 | **Manual start,** then measured by the page: it needs the real guitar |
+| AC-15 | Unit test, and browser test with the simulated player |
+| AC-16 | **Manual:** only a person has a player's timing |
+| AC-17 | Browser test for storage. **Manual** once in Safari |
+| AC-18, AC-19 | Smoke test in every build. **Manual** in Safari at the end of increment 8 |
+| AC-20 | Automated with the checks |
+| AC-21 | Smoke test |
+| AC-22 | As AC-8 and AC-9 |
+| AC-23 | Smoke test, and unit tests of what is drawn. **Manual** for the look, which needs a person |
+| AC-24, AC-26 | Automated in Edge and Firefox on the typical PC. **Manual** on the MacBook and the minimum tested PC, which agents cannot reach |
+| AC-25 | Browser test that counts empty frames, as in SPK-022. **Manual** for whether the owner sees a blink |
+| AC-27 | **Manual:** feel needs a person. Notes follow the [playtest rules](../../testing/strategy.md#playtests), without titles |
+
+Playwright's own browsers must decode Vorbis, Opus, and MP3 for AC-18. This is checked first in increment 6, and a gap is reported.
+
+**On the minimum tested PC,** tests use a private hosted page and only the keyboard. By its host's rules a hosted page has no service worker, and whether an
+audio worklet, isolation, or the folder form works there is **not known yet.** The check page of SPK-018 answers the first two. Without isolation, timers are coarser, and the report states their precision. The measurement build therefore
+brings its own synthetic song. If the page cannot run the game, the minimum tested PC waits for a published build, which needs its own approval (G5).
+
+## Open questions
+
+**None blocks increments 1 to 8,** once the owner has decided the points of the approval request.
+
+| Question | Blocks | Who |
+| --- | --- | --- |
+| Does the minimum tested PC keep up with audio in pieces, and at which resolution? | Increments 9 to 11 | Owner, SPK-018 and SPK-022 |
+| Limits for frame time, missed frames, steps, and reserve | AC-24 to AC-26 | Agent proposes after the minimum tested PC; owner approves |
+| Does 12 ms also work on the MacBook and the minimum tested PC? A slow computer may pause without need | Nothing; measured by AC-11 and AC-26 | Agent, with the owner's runs |
+| Which lasting change of the reported delay means a changed device? | Nothing; F-15 | Agent, increment 6 |
+| Do five short songs give a repeatable calibration? | Nothing; AC-16 | Agent, with the owner's runs |
+| Is the picture value measured with the plain view right for the heavier highway? | Increment 11; calibrate again with the highway and compare | Agent |
+| Does a hosted page run the game on the minimum tested PC? | AC-26 on the minimum tested PC | Owner, with the check page |
+| Do the guitar on Linux and other guitar models work? | Nothing; not claimed | Open: no hardware |
+
+## Implementation plan
+
+Outline for the approval; details follow after it. Each increment ends with its tests, current documents, and a commit.
+
+| # | Increment | Criteria | Minimum tested PC |
+| --- | --- | --- | --- |
+| 1 | Skeleton: folders, checks, headers, WebRTC protections, first smoke test | AC-19, AC-20 | **Independent** |
+| 2 | Chart model, tempo map, `.chart` and MIDI readers, fixtures | AC-3 | **Independent** |
+| 3 | Hits and combo | AC-4 to AC-6 | **Independent** |
+| 4 | Keyboard, and the three guitar readers | AC-13, AC-14 | **Independent** |
+| 5 | Choosing a folder and a song | AC-1, AC-2, AC-21 | **Independent** |
+| 6 | Audio from whole files, measured delays, song clock, pauses | AC-7 to AC-12 | **Independent,** see below |
+| 7 | Calibration with the plain view, and saved values | AC-15 to AC-17 | **Independent** |
+| 8 | A whole song in the plain view, results, and the full smoke test | AC-18 | **Independent** |
+| 9 | Audio in pieces | AC-22 | **Waits** for ADR-0010 |
+| 10 | Highway, effects, and adaptive resolution | AC-23 to AC-25 | **Waits** for ADR-0017 |
+| 11 | Limits, final measurements, playtest, and the owner's go or no-go | AC-26, AC-27 | **Waits** |
+
+Increments 2, 3, 4, and 5 need only the first one. The sixth starts from a chosen song, the seventh needs 4 and 6, and the eighth joins all of them.
+
+**Why increment 6 does not wait.** ADR-0010 decodes in pieces and falls back to whole files. The fallback is needed whatever the minimum tested PC shows: beside the pieces if they work, or instead of them if not. Song clock, delays, pauses, and calibration
+do not depend on which one feeds the output.
+
+### If the minimum tested PC results are bad
+
+| Result | What changes | What stays |
+| --- | --- | --- |
+| Audio pieces arrive late | First decode further ahead and measure again. If that fails, whole files become the main way, with 700 to 890 MB for eight stems, and ADR-0010 is rewritten for the owner. Increment 9 shrinks or disappears. **Not covered by SPK-018:** whether the minimum tested PC can decode whole files in an acceptable time; that would be measured next | Increments 1 to 8 |
+| The song clock fails, probably because of missed frames ([hypothesis](../../../prototypes/SPK-018-minimum-pc/README.md#game-test)) | Reduce the drawing first. If it still fails, ADR-0011 is reopened, and increments 6 and 7 with it | Increments 1 to 5 |
+| 60 FPS only at a lower resolution | Only the steps and limits | Everything |
+| Below 60 FPS at 1280×720 | Fewer effects, then other libraries, as [ADR-0017](../../decisions/0017-rendering.md#what-the-minimum-tested-pc-decides) says. Increment 10 changes | Increments 1 to 9 |
+
+### Risks
+
+- **The parts disturb each other only when combined.** Increment 8 shows this for everything except the highway, and increment 11 for all of it.
+- **False pauses** on slower computers (F-14). Counting them shows it early.
+- **The proof grows into the game.** Whatever is not in [scope](#scope) needs a change of this specification.
+
+## Change log
+
+| Date | Change | Approval |
+| --- | --- | --- |
+| 2026-12-26 | First version, in review. The owner chose the 70 ms window, the `feasibility/` folder with adapted spike code, whole audio files first, and HOPOs and taps while planning it | Pending (G5, G7) |

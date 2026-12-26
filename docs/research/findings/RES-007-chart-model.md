@@ -68,6 +68,26 @@ How YARG handles them (S8, S9), and how charts mark them (S1, S10):
 | Marking in `.chart` | Note number 7 |
 | Marking in MIDI | A SysEx phrase that turns every note in it into an open note, or the note below green if the track has the `ENHANCED_OPENS` text event |
 
+### Hitting notes on five frets (Fact, added 2026-12-26)
+
+How YARG decides with its default settings (S4, S8, S11, S12), read to learn the behavior. It describes YARG only. Clone Hero's rules are not documented in the sources used.
+
+| Topic | Behavior |
+| --- | --- |
+| Timing window | 140 ms in total, divided evenly: 70 ms before and 70 ms after the note |
+| Single note | Its fret is the highest one held. Lower frets may stay down |
+| Strummed chord | Exactly its frets |
+| HOPO or tap chord | Its frets, and lower frets below the chord may stay down |
+| HOPO without a strum | Only as the next note, and only with a combo above zero, or as the first note of the chart |
+| Tap without a strum | As the next note, also without a combo |
+| Both without a strum | The frets must have changed since the last note was hit or missed, no earlier than 70 ms before the note. After a strummed note, frets that are already down count too |
+| Strum with the wrong frets | Waits 50 ms for the right ones, or 25 ms if the next note is not in its window yet. Then it is a wrong strum. A second strum while waiting makes the first one wrong at once |
+| Strum right after a HOPO or tap was hit without one | Forgiven once within 80 ms |
+| Wrong strum | Ends the combo. It has no effect before the first note was hit or missed, or after the last one |
+| Skipping notes | With a combo, a strum hits only the next note. At zero, a strum or tap can hit a later note inside its window, and the notes before it are missed. A HOPO never skips |
+| Wrong fret without a strum | Blocks the next HOPO or tap from being hit without a strum ("ghosting") |
+| Combo | A chord counts once |
+
 ## Alternatives
 
 | Option | For | Against |
@@ -82,7 +102,8 @@ How YARG handles them (S8, S9), and how charts mark them (S1, S10):
   the game can show this.
 - Should Frets on Fire songs keep that game's HOPO rule, or use the modern one? This is a product choice.
 - Which timing window should Strumfall use, and should it be adjustable? This is a product choice for
-  the gameplay specification.
+  the gameplay specification. A value for the feasibility application is proposed in
+  [SPEC-001](../../specifications/features/SPEC-001-feasibility-application.md).
 
 ## Recommendation
 
@@ -101,6 +122,8 @@ How YARG handles them (S8, S9), and how charts mark them (S1, S10):
 | S5 | [FoFiX, `GuitarScene.py`](https://github.com/fofix/fofix/blob/f7e4e403b3324dab45983371d47656c01b6495ce/fofix/game/guitarscene/GuitarScene.py) | Primary for FoFiX | `f7e4e40` | 2026-12-25 | Note 103 |
 | S6 | [Frets on Fire, `Guitar.py`](https://github.com/skyostil/fretsonfire/blob/83bc0709bde4af29ca5313312a7d64fad4e29c62/src/Guitar.py) | Primary | `83bc070` | 2026-12-25 | Timing window |
 | S7 | [FoFiX, `Instrument.py`](https://github.com/fofix/fofix/blob/f7e4e403b3324dab45983371d47656c01b6495ce/fofix/game/guitarscene/instruments/Instrument.py) | Primary for FoFiX | `f7e4e40` | 2026-12-25 | Timing window |
-| S8 | [YARG.Core, `YargFiveFretGuitarEngine.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Engine/Guitar/Engines/YargFiveFretGuitarEngine.cs) and [`GuitarEngine.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Engine/Guitar/GuitarEngine.cs) | Primary for YARG | `6450892` | 2026-12-26 |
-| S9 | [YARG, `FiveFretGuitarNoteElement.cs`](https://github.com/YARC-Official/YARG/blob/f5bfbe6/Assets/Script/Gameplay/Visuals/TrackElements/Guitar/FiveFretGuitarNoteElement.cs) and [`FretArray.cs`](https://github.com/YARC-Official/YARG/blob/f5bfbe6/Assets/Script/Gameplay/Visuals/Fret/FretArray.cs) | Primary for YARG | `f5bfbe6` | 2026-12-26 |
-| S10 | [Chart formats: `.chart` five-fret](https://github.com/TheNathannator/GuitarGame_ChartFormats/blob/3d3640574821e1f7f0ec4be70627893aa88fdff6/docs/Chart-File-Formats/chart-format/Tracks/5-Fret-Guitar.md) | Secondary | `3d36405` | 2026-12-26 |
+| S8 | [YARG.Core, `YargFiveFretGuitarEngine.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Engine/Guitar/Engines/YargFiveFretGuitarEngine.cs) and [`GuitarEngine.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Engine/Guitar/GuitarEngine.cs) | Primary for YARG | `6450892` | 2026-12-26 | Open notes, hit rules |
+| S9 | [YARG, `FiveFretGuitarNoteElement.cs`](https://github.com/YARC-Official/YARG/blob/f5bfbe6/Assets/Script/Gameplay/Visuals/TrackElements/Guitar/FiveFretGuitarNoteElement.cs) and [`FretArray.cs`](https://github.com/YARC-Official/YARG/blob/f5bfbe6/Assets/Script/Gameplay/Visuals/Fret/FretArray.cs) | Primary for YARG | `f5bfbe6` | 2026-12-26 | Display of open notes |
+| S10 | [Chart formats: `.chart` five-fret](https://github.com/TheNathannator/GuitarGame_ChartFormats/blob/3d3640574821e1f7f0ec4be70627893aa88fdff6/docs/Chart-File-Formats/chart-format/Tracks/5-Fret-Guitar.md) | Secondary | `3d36405` | 2026-12-26 | Marking of open notes |
+| S11 | [YARG.Core, `HitWindowSettings.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Engine/HitWindowSettings.cs) | Primary for YARG | `6450892` | 2026-12-26 | How the timing window is divided |
+| S12 | [YARG.Core, `BaseEngine.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Engine/BaseEngine.cs) and [`EngineTimer.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Engine/EngineTimer.cs) | Primary for YARG | `6450892` | 2026-12-26 | Waiting times and combo |

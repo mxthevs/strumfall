@@ -77,6 +77,13 @@ an index of file positions, and the files. Contents are lightly masked with a 16
 file, which is not encryption, and are not compressed. A reader can therefore fetch the metadata and
 chart without reading the audio.
 
+### Audio file names (Fact, added 2026-12-26)
+
+Some names are reserved [S12]: `song`, `guitar`, `rhythm`, `bass`, `keys`, `drums` or `drums_1` to `drums_4`, `vocals` or `vocals_1` and `vocals_2`,
+`vocals_explicit` with its numbered forms, `crowd`, and `preview`. The last one is for the song list and is not part of the song. The single `drums` and `vocals` files are
+ignored if numbered ones exist. `.chart` files can also name their audio files themselves. In every sample folder, all audio files that belong to the song use reserved names
+([SPK-002](../../../prototypes/SPK-002-corpus-survey/README.md), run again on 2026-12-26).
+
 ### What the samples contain
 
 From [SPK-002](../../../prototypes/SPK-002-corpus-survey/README.md):
@@ -165,3 +172,4 @@ YARG's code is primary for YARG only. It was read to learn behavior, and no code
 | S9 | [YARG.Core, `CONFile.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/IO/ConHandler/CONFile.cs) | Primary | `6450892` | 2026-12-25 | Xbox 360 packages |
 | S10 | [YARG.Core, `SongEntry.UnpackedRBPKG.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Song/Entries/RBCON/SongEntry.UnpackedRBPKG.cs) | Primary | `6450892` | 2026-12-25 | PlayStation 3 folders, encrypted MIDI |
 | S11 | [YARG.Core, `SongEntry.RBCON.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Song/Entries/RBCON/SongEntry.RBCON.cs) | Primary | `6450892` | 2026-12-25 | Encrypted audio |
+| S12 | [Chart formats: supported audio files](https://github.com/TheNathannator/GuitarGame_ChartFormats/blob/3d3640574821e1f7f0ec4be70627893aa88fdff6/docs/Chart-File-Formats/Supported-Audio-Files.md) | Secondary | `3d36405` | 2026-12-26 | Audio file names |
