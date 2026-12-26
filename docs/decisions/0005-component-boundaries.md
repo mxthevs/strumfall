@@ -82,4 +82,4 @@ violation of each rule.
 ## References
 
 The system overview and `.claude/rules/architecture.md` follow this table. The tool for the import rule belongs to
-ADR-0009, which is planned.
+[ADR-0009](0009-biome.md).

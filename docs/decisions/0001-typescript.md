@@ -62,4 +62,4 @@ more writing. C solves a performance problem that was not found.
 
 ## References
 
-License: Apache-2.0. Development tool, not shipped to players. ADR-0009 is planned.
+License: Apache-2.0. Development tool, not shipped to players. The lint tool is chosen in [ADR-0009](0009-biome.md).

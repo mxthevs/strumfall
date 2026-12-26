@@ -50,7 +50,7 @@ It is the only option that removes the difference between operating systems, and
 ## Supporting evidence
 
 A listing of the repository's files on 2026-12-26. No unverified assumption that needs a spike. Which tool checks the rule belongs to
-ADR-0009, which is planned.
+[ADR-0009](0009-biome.md).
 
 ## References
 
