@@ -105,7 +105,7 @@ then Safari.
 | | 720 | 8.1 ms | 60 | 0.01% |
 
 - **A short measurement cannot promise a whole song on this computer.** The same size took 10.4 ms to draw at the start and 14.8 to 17.6 ms later. The MacBook Air has no fan, so heat is the
-  likely cause (**hypothesis**, no temperature was read). A song starts within the limit and then slows down. The game needs to lower the resolution during a song as well.
+  likely cause: the owner found it pretty hot by the end (no temperature was read). A song starts within the limit and then slows down. The game needs to lower the resolution during a song as well.
 - **Preparing removes the gap at the start of a song** in both browsers. The gaps above 50 ms in Safari are something else: about 40 frames in a row of 55 to 63 ms, between seconds 2.6 and 5.1, only in the
   two songs that were too slow anyway. Their cause is open.
 - **A change takes longest in Chrome when it goes from 1080 to 900,** 67 to 84 ms in all five cases, of which 75 ms are the resize call itself. The other steps down took at most 18 ms, and going up
@@ -132,7 +132,21 @@ been judged.
 
 ### The follow-up: changing without a blink
 
-2026-12-26, typical PC, **headless**, steps up to 1440. The MacBook has not run it.
+**The MacBook,** 2026-12-26, one run by the owner per browser, blind, steps up to 1080. Longest gap between frames after a change, over two rounds of eight changes:
+
+| Way | Chrome 159: gap, seen | Safari 26.2: gap, seen |
+| --- | --- | --- |
+| After (as in the main test) | 17.6 ms, **blinked** in 2 of 2 rounds | 47 ms, **blinked** in 2 of 2 |
+| Before | 17.7 ms, only sharper or softer | 49 ms, only sharper or softer |
+| Kept | 17.7 ms, only sharper or softer | **21 ms**, only sharper or softer |
+
+- **The owner saw no blink with either other way,** and found the blink far more noticeable in Safari than in Chrome.
+- **Kept buffers more than halve Safari's gap.** Going up to 1080 took 46 to 49 ms without them and 20 to 21 ms with them, and going down to 900 took 30 to 34 ms and 17 to 18 ms. So creating buffers does cost that time.
+  The owner did not notice the difference, so resizing before drawing may be enough.
+- **Kept buffers make each frame slightly slower:** 3.0 to 3.1 ms at 540 instead of 2.8 to 2.9 ms, because the last pass still fills the large canvas.
+- **Chrome's gaps of 67 to 84 ms did not come back,** not even the old way. This run was much shorter. Their cause is open.
+
+**The typical PC,** 2026-12-26, **headless**, steps up to 1440, with empty frames counted:
 
 | Way | Empty frames, Edge | Empty frames, Firefox | Longest gap in two rounds, Edge | Firefox |
 | --- | --- | --- | --- | --- |
@@ -141,7 +155,7 @@ been judged.
 | Kept | 0 of 16 | 0 of 16 | 5.9 ms | 26.1 ms |
 
 - **The blink is explained:** the main test resized after drawing. Resizing first and drawing in the same frame avoids it at no cost.
-- Whether kept buffers also shorten the gap of 56 to 84 ms on the MacBook is open. They cost graphics memory: by calculation about 400 MB for four steps up to 1080, so a game would keep only the
+- Kept buffers cost graphics memory: by calculation about 400 MB for four steps up to 1080, so a game would keep only the
   current and the next lower step.
 - A picture of each way at 960×540 looks the same, except that sparks are larger with kept buffers, because their size follows the canvas. A game would have to correct that.
 - Both browsers ran at the same time here, so these gaps are not a measurement of either.
@@ -186,7 +200,7 @@ The minimum tested PC is missing. On the MacBook:
 2. **Refuted** in both browsers. The choice takes one second, but does not hold for whole songs once the computer has been busy for some minutes.
 3. **Refuted as written,** because two prepared songs in Safari had gaps above 50 ms. What it was meant to show holds: preparing removes the long gap of the first frame, 223 to 235 ms.
 
-For ADR-0017: the measurement at the start needs a larger reserve or the step down during a song, which the ADR already plans. The step itself must happen before drawing, and its cost should be
-known in advance. The values stay TBD until the minimum tested PC is measured.
+For ADR-0017: the measurement at the start needs a larger reserve or the step down during a song, which the ADR already plans. The step itself must happen before drawing in the same
+frame. Then the owner saw no blink. Buffers made in advance also shorten Safari's gap, if that turns out to matter. The values stay TBD until the minimum tested PC is measured.
 
-**Not done:** the follow-up on the MacBook, and everything on the minimum tested PC.
+**Not done:** everything on the minimum tested PC.

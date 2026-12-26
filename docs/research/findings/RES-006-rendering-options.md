@@ -54,7 +54,8 @@ From [SPK-006](../../../prototypes/SPK-006-note-highway/README.md):
 
 - **Under a long load, the MacBook Air slows down** (Verified, [SPK-022](../../../prototypes/SPK-022-adaptive-resolution/README.md) and
   [SPK-018](../../../prototypes/SPK-018-minimum-pc/README.md)). The chosen look at 1080p took 10 to 11 ms per frame at first and up to 17.6 ms later. The whole game ran at 42 to 49 FPS there. Heat is the
-  likely cause (**hypothesis**).
+  likely cause: the owner found the computer pretty hot by the end.
+- **Changing the resolution during play need not blink** (Verified on the MacBook, SPK-022). The canvas must be resized before the frame is drawn, not after.
 - **Multisampling is more than half of a frame on the MacBook,** 6 of 11 ms at 1080p, and a fifth on the typical PC (Verified, SPK-022).
 
 ## Alternatives
