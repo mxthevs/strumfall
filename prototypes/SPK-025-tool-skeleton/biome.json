@@ -1,546 +1,546 @@
 {
-	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-	"files": {
-		"includes": [
-			"src/**",
-			"tests/**"
-		]
-	},
-	"formatter": {
-		"indentStyle": "tab",
-		"lineWidth": 120
-	},
-	"linter": {
-		"domains": {
-			"project": "recommended"
-		},
-		"rules": {
-			"style": {
-				"useFilenamingConvention": {
-					"level": "error",
-					"options": {
-						"filenameCases": [
-							"kebab-case"
-						]
-					}
-				}
-			},
-			"suspicious": {
-				"noImportCycles": "error"
-			},
-			"nursery": {
-				"noFloatingPromises": "error"
-			}
-		}
-	},
-	"overrides": [
-		{
-			"includes": [
-				"biome.json"
-			],
-			"formatter": {
-				"enabled": false
-			}
-		},
-		{
-			"includes": [
-				"src/chart/**"
-			],
-			"linter": {
-				"rules": {
-					"style": {
-						"noRestrictedImports": {
-							"level": "error",
-							"options": {
-								"patterns": [
-									{
-										"group": [
-											"**/formats",
-											"**/formats/**",
-											"**/gameplay",
-											"**/gameplay/**",
-											"**/settings",
-											"**/settings/**",
-											"**/storage",
-											"**/storage/**",
-											"**/library",
-											"**/library/**",
-											"**/audio",
-											"**/audio/**",
-											"**/input",
-											"**/input/**",
-											"**/rendering",
-											"**/rendering/**",
-											"**/ui",
-											"**/ui/**",
-											"**/app",
-											"**/app/**"
-										],
-										"message": "chart may import only: nothing (ADR-0005)"
-									},
-									{
-										"group": [
-											"preact",
-											"preact/**"
-										],
-										"message": "Only ui may import Preact (ADR-0003)"
-									}
-								]
-							}
-						}
-					}
-				}
-			}
-		},
-		{
-			"includes": [
-				"src/formats/**"
-			],
-			"linter": {
-				"rules": {
-					"style": {
-						"noRestrictedImports": {
-							"level": "error",
-							"options": {
-								"patterns": [
-									{
-										"group": [
-											"**/gameplay",
-											"**/gameplay/**",
-											"**/settings",
-											"**/settings/**",
-											"**/storage",
-											"**/storage/**",
-											"**/library",
-											"**/library/**",
-											"**/audio",
-											"**/audio/**",
-											"**/input",
-											"**/input/**",
-											"**/rendering",
-											"**/rendering/**",
-											"**/ui",
-											"**/ui/**",
-											"**/app",
-											"**/app/**"
-										],
-										"message": "formats may import only: chart (ADR-0005)"
-									},
-									{
-										"group": [
-											"preact",
-											"preact/**"
-										],
-										"message": "Only ui may import Preact (ADR-0003)"
-									}
-								]
-							}
-						}
-					}
-				}
-			}
-		},
-		{
-			"includes": [
-				"src/gameplay/**"
-			],
-			"linter": {
-				"rules": {
-					"style": {
-						"noRestrictedImports": {
-							"level": "error",
-							"options": {
-								"patterns": [
-									{
-										"group": [
-											"**/formats",
-											"**/formats/**",
-											"**/settings",
-											"**/settings/**",
-											"**/storage",
-											"**/storage/**",
-											"**/library",
-											"**/library/**",
-											"**/audio",
-											"**/audio/**",
-											"**/input",
-											"**/input/**",
-											"**/rendering",
-											"**/rendering/**",
-											"**/ui",
-											"**/ui/**",
-											"**/app",
-											"**/app/**"
-										],
-										"message": "gameplay may import only: chart (ADR-0005)"
-									},
-									{
-										"group": [
-											"preact",
-											"preact/**"
-										],
-										"message": "Only ui may import Preact (ADR-0003)"
-									}
-								]
-							}
-						}
-					}
-				}
-			}
-		},
-		{
-			"includes": [
-				"src/settings/**"
-			],
-			"linter": {
-				"rules": {
-					"style": {
-						"noRestrictedImports": {
-							"level": "error",
-							"options": {
-								"patterns": [
-									{
-										"group": [
-											"**/chart",
-											"**/chart/**",
-											"**/formats",
-											"**/formats/**",
-											"**/gameplay",
-											"**/gameplay/**",
-											"**/storage",
-											"**/storage/**",
-											"**/library",
-											"**/library/**",
-											"**/audio",
-											"**/audio/**",
-											"**/input",
-											"**/input/**",
-											"**/rendering",
-											"**/rendering/**",
-											"**/ui",
-											"**/ui/**",
-											"**/app",
-											"**/app/**"
-										],
-										"message": "settings may import only: nothing (ADR-0005)"
-									},
-									{
-										"group": [
-											"preact",
-											"preact/**"
-										],
-										"message": "Only ui may import Preact (ADR-0003)"
-									}
-								]
-							}
-						}
-					}
-				}
-			}
-		},
-		{
-			"includes": [
-				"src/storage/**"
-			],
-			"linter": {
-				"rules": {
-					"style": {
-						"noRestrictedImports": {
-							"level": "error",
-							"options": {
-								"patterns": [
-									{
-										"group": [
-											"**/chart",
-											"**/chart/**",
-											"**/formats",
-											"**/formats/**",
-											"**/gameplay",
-											"**/gameplay/**",
-											"**/settings",
-											"**/settings/**",
-											"**/library",
-											"**/library/**",
-											"**/audio",
-											"**/audio/**",
-											"**/input",
-											"**/input/**",
-											"**/rendering",
-											"**/rendering/**",
-											"**/ui",
-											"**/ui/**",
-											"**/app",
-											"**/app/**"
-										],
-										"message": "storage may import only: nothing (ADR-0005)"
-									},
-									{
-										"group": [
-											"preact",
-											"preact/**"
-										],
-										"message": "Only ui may import Preact (ADR-0003)"
-									}
-								]
-							}
-						}
-					}
-				}
-			}
-		},
-		{
-			"includes": [
-				"src/library/**"
-			],
-			"linter": {
-				"rules": {
-					"style": {
-						"noRestrictedImports": {
-							"level": "error",
-							"options": {
-								"patterns": [
-									{
-										"group": [
-											"**/gameplay",
-											"**/gameplay/**",
-											"**/settings",
-											"**/settings/**",
-											"**/audio",
-											"**/audio/**",
-											"**/input",
-											"**/input/**",
-											"**/rendering",
-											"**/rendering/**",
-											"**/ui",
-											"**/ui/**",
-											"**/app",
-											"**/app/**"
-										],
-										"message": "library may import only: chart, formats, storage (ADR-0005)"
-									},
-									{
-										"group": [
-											"preact",
-											"preact/**"
-										],
-										"message": "Only ui may import Preact (ADR-0003)"
-									}
-								]
-							}
-						}
-					}
-				}
-			}
-		},
-		{
-			"includes": [
-				"src/audio/**"
-			],
-			"linter": {
-				"rules": {
-					"style": {
-						"noRestrictedImports": {
-							"level": "error",
-							"options": {
-								"patterns": [
-									{
-										"group": [
-											"**/chart",
-											"**/chart/**",
-											"**/formats",
-											"**/formats/**",
-											"**/gameplay",
-											"**/gameplay/**",
-											"**/settings",
-											"**/settings/**",
-											"**/storage",
-											"**/storage/**",
-											"**/library",
-											"**/library/**",
-											"**/input",
-											"**/input/**",
-											"**/rendering",
-											"**/rendering/**",
-											"**/ui",
-											"**/ui/**",
-											"**/app",
-											"**/app/**"
-										],
-										"message": "audio may import only: nothing (ADR-0005)"
-									},
-									{
-										"group": [
-											"preact",
-											"preact/**"
-										],
-										"message": "Only ui may import Preact (ADR-0003)"
-									}
-								]
-							}
-						}
-					}
-				}
-			}
-		},
-		{
-			"includes": [
-				"src/input/**"
-			],
-			"linter": {
-				"rules": {
-					"style": {
-						"noRestrictedImports": {
-							"level": "error",
-							"options": {
-								"patterns": [
-									{
-										"group": [
-											"**/chart",
-											"**/chart/**",
-											"**/formats",
-											"**/formats/**",
-											"**/gameplay",
-											"**/gameplay/**",
-											"**/storage",
-											"**/storage/**",
-											"**/library",
-											"**/library/**",
-											"**/audio",
-											"**/audio/**",
-											"**/rendering",
-											"**/rendering/**",
-											"**/ui",
-											"**/ui/**",
-											"**/app",
-											"**/app/**"
-										],
-										"message": "input may import only: settings (ADR-0005)"
-									},
-									{
-										"group": [
-											"preact",
-											"preact/**"
-										],
-										"message": "Only ui may import Preact (ADR-0003)"
-									}
-								]
-							}
-						}
-					}
-				}
-			}
-		},
-		{
-			"includes": [
-				"src/rendering/**"
-			],
-			"linter": {
-				"rules": {
-					"style": {
-						"noRestrictedImports": {
-							"level": "error",
-							"options": {
-								"patterns": [
-									{
-										"group": [
-											"**/formats",
-											"**/formats/**",
-											"**/storage",
-											"**/storage/**",
-											"**/library",
-											"**/library/**",
-											"**/audio",
-											"**/audio/**",
-											"**/input",
-											"**/input/**",
-											"**/ui",
-											"**/ui/**",
-											"**/app",
-											"**/app/**"
-										],
-										"message": "rendering may import only: chart, gameplay, settings (ADR-0005)"
-									},
-									{
-										"group": [
-											"preact",
-											"preact/**"
-										],
-										"message": "Only ui may import Preact (ADR-0003)"
-									}
-								]
-							}
-						}
-					}
-				}
-			}
-		},
-		{
-			"includes": [
-				"src/ui/**"
-			],
-			"linter": {
-				"rules": {
-					"style": {
-						"noRestrictedImports": {
-							"level": "error",
-							"options": {
-								"patterns": [
-									{
-										"group": [
-											"**/chart",
-											"**/chart/**",
-											"**/formats",
-											"**/formats/**",
-											"**/gameplay",
-											"**/gameplay/**",
-											"**/storage",
-											"**/storage/**",
-											"**/audio",
-											"**/audio/**",
-											"**/input",
-											"**/input/**",
-											"**/rendering",
-											"**/rendering/**",
-											"**/app",
-											"**/app/**"
-										],
-										"message": "ui may import only: library, settings (ADR-0005)"
-									}
-								]
-							}
-						}
-					}
-				}
-			}
-		},
-		{
-			"includes": [
-				"src/app/**"
-			],
-			"linter": {
-				"rules": {
-					"style": {
-						"noRestrictedImports": {
-							"level": "error",
-							"options": {
-								"patterns": [
-									{
-										"group": [],
-										"message": "app may import only: chart, formats, gameplay, settings, storage, library, audio, input, rendering, ui, app (ADR-0005)"
-									},
-									{
-										"group": [
-											"preact",
-											"preact/**"
-										],
-										"message": "Only ui may import Preact (ADR-0003)"
-									}
-								]
-							}
-						}
-					}
-				}
-			}
-		}
-	]
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": [
+      "src/**",
+      "tests/**"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 120
+  },
+  "linter": {
+    "domains": {
+      "project": "recommended"
+    },
+    "rules": {
+      "style": {
+        "useFilenamingConvention": {
+          "level": "error",
+          "options": {
+            "filenameCases": [
+              "kebab-case"
+            ]
+          }
+        }
+      },
+      "suspicious": {
+        "noImportCycles": "error"
+      },
+      "nursery": {
+        "noFloatingPromises": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "biome.json"
+      ],
+      "formatter": {
+        "enabled": false
+      }
+    },
+    {
+      "includes": [
+        "src/chart/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/formats",
+                      "**/formats/**",
+                      "**/gameplay",
+                      "**/gameplay/**",
+                      "**/settings",
+                      "**/settings/**",
+                      "**/storage",
+                      "**/storage/**",
+                      "**/library",
+                      "**/library/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "chart may import only: nothing (ADR-0005)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/formats/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/gameplay",
+                      "**/gameplay/**",
+                      "**/settings",
+                      "**/settings/**",
+                      "**/storage",
+                      "**/storage/**",
+                      "**/library",
+                      "**/library/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "formats may import only: chart (ADR-0005)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/gameplay/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/formats",
+                      "**/formats/**",
+                      "**/settings",
+                      "**/settings/**",
+                      "**/storage",
+                      "**/storage/**",
+                      "**/library",
+                      "**/library/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "gameplay may import only: chart (ADR-0005)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/settings/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/chart",
+                      "**/chart/**",
+                      "**/formats",
+                      "**/formats/**",
+                      "**/gameplay",
+                      "**/gameplay/**",
+                      "**/storage",
+                      "**/storage/**",
+                      "**/library",
+                      "**/library/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "settings may import only: nothing (ADR-0005)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/storage/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/chart",
+                      "**/chart/**",
+                      "**/formats",
+                      "**/formats/**",
+                      "**/gameplay",
+                      "**/gameplay/**",
+                      "**/settings",
+                      "**/settings/**",
+                      "**/library",
+                      "**/library/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "storage may import only: nothing (ADR-0005)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/library/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/gameplay",
+                      "**/gameplay/**",
+                      "**/settings",
+                      "**/settings/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "library may import only: chart, formats, storage (ADR-0005)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/audio/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/chart",
+                      "**/chart/**",
+                      "**/formats",
+                      "**/formats/**",
+                      "**/gameplay",
+                      "**/gameplay/**",
+                      "**/settings",
+                      "**/settings/**",
+                      "**/storage",
+                      "**/storage/**",
+                      "**/library",
+                      "**/library/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "audio may import only: nothing (ADR-0005)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/input/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/chart",
+                      "**/chart/**",
+                      "**/formats",
+                      "**/formats/**",
+                      "**/gameplay",
+                      "**/gameplay/**",
+                      "**/storage",
+                      "**/storage/**",
+                      "**/library",
+                      "**/library/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "input may import only: settings (ADR-0005)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/rendering/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/formats",
+                      "**/formats/**",
+                      "**/storage",
+                      "**/storage/**",
+                      "**/library",
+                      "**/library/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "rendering may import only: chart, gameplay, settings (ADR-0005)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/ui/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/chart",
+                      "**/chart/**",
+                      "**/formats",
+                      "**/formats/**",
+                      "**/gameplay",
+                      "**/gameplay/**",
+                      "**/storage",
+                      "**/storage/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "ui may import only: library, settings (ADR-0005)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/app/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [],
+                    "message": "app may import only: chart, formats, gameplay, settings, storage, library, audio, input, rendering, ui, app (ADR-0005)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

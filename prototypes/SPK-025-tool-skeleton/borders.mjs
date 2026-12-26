@@ -14,7 +14,7 @@ const rule = (folder, allowed) => {
 const config = {
   $schema: "./node_modules/@biomejs/biome/configuration_schema.json",
   files: { includes: ["src/**", "tests/**"] },
-  formatter: { indentStyle: "tab", lineWidth: 120 },
+  formatter: { indentStyle: "space", lineWidth: 120 },
   linter: { domains: { project: "recommended" }, rules: {
     style: { useFilenamingConvention: { level: "error", options: { filenameCases: ["kebab-case"] } } },
     suspicious: { noImportCycles: "error" },
@@ -22,4 +22,4 @@ const config = {
   } },
   overrides: [{ includes: ["biome.json"], formatter: { enabled: false } }, ...Object.entries(borders).filter(([, allowed]) => allowed).map(([folder, allowed]) => rule(folder, allowed)), rule("app", folders)],
 };
-writeFileSync(new URL("biome.json", import.meta.url), `${JSON.stringify(config, null, "\t")}\n`);
+writeFileSync(new URL("biome.json", import.meta.url), `${JSON.stringify(config, null, 2)}\n`);
