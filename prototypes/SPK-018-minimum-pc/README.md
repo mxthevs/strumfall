@@ -20,3 +20,25 @@ chart, and simulated key presses runs together at one fixed resolution of at lea
 A private hosted page may not allow everything the test needs. **The test can run there** if module workers, an audio worklet, and decoding of
 Vorbis and Opus in pieces inside a worker all work. If one of them is missing, this spike waits for a published build, which needs its own approval (G5).
 Isolation is recorded, but not required: without it, timers are coarser, and the report must state their precision.
+
+## Implementation
+
+`check/` is the check page. `run-check.mjs` opens it in Edge or Firefox to test the page itself. The hosted copy is a private page of the owner, which saves each report with
+the page. The game test does not exist yet.
+
+## Test procedure
+
+The check page needs `stems.mjs` and three short sound files from [SPK-019](../SPK-019-audio-variants/README.md); the script copies the first, and the
+files are `tone.ogg` (Vorbis), `tone-opus.ogg`, and `tone.mp3` from its `audio/` folder.
+
+```bash
+node prototypes/SPK-018-minimum-pc/run-check.mjs edge
+```
+
+**On the minimum tested PC:** open the hosted page in Chrome, press **Start**, wait for the verdict, and do the same in Firefox. It takes about ten seconds each.
+
+## Results
+
+2026-12-26, served locally with our security headers, headless Edge 159 and Firefox 162.0.2: every required part works in both. Before the sound files existed, the page
+correctly answered that the test could not run. Workers and worklets made from memory do not start there, because our policy forbids them. The hosted copy has not been opened
+yet.

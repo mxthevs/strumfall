@@ -50,3 +50,6 @@ coverage/
 
 # Results of manual checks, written by the check pages
 /prototypes/*/results/
+
+# Copied from SPK-019 by run-check.mjs
+/prototypes/SPK-018-minimum-pc/check/stems.mjs
