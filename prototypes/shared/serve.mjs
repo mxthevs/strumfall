@@ -53,7 +53,8 @@ export function serve(port = 0, { withHeaders = true } = {}) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const port = Number(process.argv[2] ?? 4190);
+  // Not 4190: Safari blocks it and shows an empty page (WebKit 30370f3, Source/WTF/wtf/URL.cpp, portAllowed)
+  const port = Number(process.argv[2] ?? 4280);
   await serve(port).catch((error) => { console.error(error.code === "EADDRINUSE" ? `Port ${port} is in use. The server may already be running.` : error.message); process.exit(1); });
   console.log(`Ready on http://localhost:${port}/ - press Ctrl+C to stop`);
 }

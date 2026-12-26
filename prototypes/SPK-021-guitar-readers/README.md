@@ -57,7 +57,7 @@ Start, select, star power, and tilt are left out, because the hypothesis names f
 node prototypes/SPK-021-guitar-readers/run.mjs edge hid usb double
 ```
 
-**With the guitar:** run `node shared/serve.mjs` in `prototypes`, open `http://localhost:4190/SPK-021-guitar-readers/`, and follow the page. Then close the browser completely
+**With the guitar:** run `node shared/serve.mjs` in `prototypes`, open `http://localhost:4280/SPK-021-guitar-readers/`, and follow the page. Then close the browser completely
 and open the same address with `?again`. On Windows use Edge and Firefox, on the MacBook Chrome.
 
 ## Results
