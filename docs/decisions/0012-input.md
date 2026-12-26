@@ -76,7 +76,7 @@ learns which reader was used.
 
 ## Supporting evidence
 
-[RES-005](../research/findings/RES-005-audio-and-input-timing.md) [SPK-004](../../prototypes/SPK-004-owner-checks/README.md), and
+[RES-005](../research/findings/RES-005-audio-and-input-timing.md), [SPK-004](../../prototypes/SPK-004-owner-checks/README.md), and
 [SPK-021](../../prototypes/SPK-021-guitar-readers/README.md). SPK-021 read the owner's guitar through all three readers, under our security headers. On a busy page, 99% of
 presses were read within 10 to 11 ms, and in a worker within 2 ms. It led to the changes of 2026-12-26 in the decision above: the worker, and the time of WebHID.
 
