@@ -2,6 +2,7 @@
 // Frets, the thick line, and arriving notes all use z = 0, so they cannot drift apart. One lane is 1 unit wide.
 import * as THREE from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { FXAAPass } from "three/addons/postprocessing/FXAAPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
@@ -36,6 +37,9 @@ export function createHighway(canvas) {
   const hall = new THREE.Scene(); hall.background = new THREE.Color("#0b0e10");
   for (const [x, y, z, w, h, power] of [[0, 9, -4, 12, 3, 9], [-9, 5, 3, 3, 8, 4], [9, 5, 3, 3, 8, 4], [0, 4, 10, 14, 2, 3]]) { const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(power, power, power), side: THREE.DoubleSide })); panel.position.set(x, y, z); panel.lookAt(0, 0, 0); hall.add(panel); }
   const maker = new THREE.PMREMGenerator(renderer); scene.environment = maker.fromScene(hall, 0.03).texture; maker.dispose();
+  // Edges are smoothed before colors are brought into the range of the screen. A reflection many times brighter than white wins every
+  // pixel it touches and looks jagged, so brightness is capped from here on for all built-in materials.
+  THREE.ShaderChunk.opaque_fragment = THREE.ShaderChunk.opaque_fragment.replace("vec4( outgoingLight,", "vec4( min( outgoingLight, vec3( 1.6 ) ),");
   const camera = new THREE.PerspectiveCamera(52, 16 / 9, 0.1, 100);
   camera.position.set(0, 5.2, 5.6); camera.rotation.x = THREE.MathUtils.degToRad(-24.5); camera.updateMatrixWorld();
   const key = new THREE.DirectionalLight("#ffffff", 1.6); key.position.set(-2, 8, 4); scene.add(key);
@@ -99,9 +103,9 @@ export function createHighway(canvas) {
   const TUBE = 5, tube = (side) => {
     const group = new THREE.Group(); scene.add(group);
     const uniforms = { level: { value: 0 }, color: { value: new THREE.Color() }, power: { value: 1 }, run: { value: 0 }, time: u.time }, z = -0.75 - TUBE / 2, x = side * 2.93;
-    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, TUBE, 24, 1, true).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms, transparent: true, vertexShader: "varying float along,face;void main(){along=uv.y;vec4 v=modelViewMatrix*vec4(position,1.);vec3 w=(modelMatrix*vec4(position,1.)).xyz;face=max(0.,dot(normal.xy,normalize(cameraPosition.xy-w.xy)));gl_Position=projectionMatrix*v;}", fragmentShader: `varying float along,face;uniform float level,power,run,time;uniform vec3 color;
-      void main(){float lit=smoothstep(level+.012,level-.012,along)*step(.004,level);float hum=.96+.04*sin(time*47.);float wave=run*exp(-pow((fract(time*.55)*1.3-.15-along)*9.,2.));
-        vec3 on=(color*(.45+.9*face)+vec3(1.1)*pow(face,7.))*power*hum+vec3(.5)*wave;float rim=pow(1.-face,2.),shine=smoothstep(.9,.99,face);vec3 off=vec3(.1,.11,.115)+vec3(.42)*rim+vec3(.5)*shine;gl_FragColor=mix(vec4(off,.34+.5*rim+.4*shine),vec4(on,1.),lit);}` }));
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, TUBE, 24, 1, true).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms, transparent: true, vertexShader: "varying float along,facing;void main(){along=uv.y;vec4 v=modelViewMatrix*vec4(position,1.);vec3 w=(modelMatrix*vec4(position,1.)).xyz;facing=(dot(normal.xy,normalize(cameraPosition.xy-w.xy)));gl_Position=projectionMatrix*v;}", fragmentShader: `varying float along,facing;uniform float level,power,run,time;uniform vec3 color;
+      void main(){float face=clamp(facing,0.,1.);float lit=smoothstep(level+.012,level-.012,along)*step(.004,level);float hum=.96+.04*sin(time*47.);float wave=run*exp(-pow((fract(time*.55)*1.3-.15-along)*9.,2.));
+        vec3 on=(color*(.45+.9*face)+vec3(1.1)*pow(face,7.))*power*hum+vec3(.5)*wave;float outline_=smoothstep(0.,.3,face),rim=pow(1.-face,2.)*outline_,shine=smoothstep(.9,.99,face);vec3 off=vec3(.1,.11,.115)+vec3(.42)*rim+vec3(.5)*shine;gl_FragColor=mix(vec4(off,(.34+.5*rim+.4*shine)*outline_),vec4(on,mix(.55,1.,outline_)),lit);}` }));
     glass.position.set(x, 0.1, z); glass.renderOrder = 2; group.add(glass);
     const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.9, TUBE).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: "varying vec2 p;void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "varying vec2 p;uniform float level,power;uniform vec3 color;void main(){float x=abs(p.x-.5)*2.;gl_FragColor=vec4(color*.34*power*pow(1.-x,2.)*smoothstep(level+.03,level-.03,p.y)*smoothstep(0.,.03,p.y)*step(.004,level),1.);}" }));
     glow.position.set(x, 0.02, z); glow.renderOrder = 2; group.add(glow);
@@ -160,14 +164,15 @@ export function createHighway(canvas) {
       void main(){float along=p.y*size;float x=(p.x-.5)*2.;
         // Rounded end: the beam narrows like a half circle over its last bit
         float full=mix(.3,.13,thin),left_=(1.-p.y)*size,cap=sqrt(max(0.,1.-pow(1.-min(left_/(full*1.5),1.),2.)));
-        // Whammy: the beam splits into two strands that twist around each other and meet at both ends
-        float turn=along*2.6-time*9.,reach=whammy*.62*smoothstep(0.,.7,along)*smoothstep(0.,.7,left_),body=mix(full,.1,whammy)*cap+.0001;
-        float s1=sin(turn)*reach,slope=1./sqrt(1.+pow(cos(turn)*reach*1.3,2.)),r1=abs(x-s1)*slope/body,r2=abs(x+s1)*slope/body,front=step(0.,cos(turn));
-        float t1=smoothstep(1.04,.9,r1),t2=smoothstep(1.04,.9,r2);
-        float r=min(r1,r2);float tube=max(t1,t2);float round=sqrt(max(0.,1.-r*r));
+        // Whammy: the beam splits into two strands that twist around each other. Both ends are loose, and each strand swings by its own changing amount
+        float turn=along*2.6-time*9.,reach=whammy*.62,body=mix(full,.1,whammy)*cap+.0001,near_=mix(.6,1.,smoothstep(0.,.8,along));
+        float a1=reach*near_*(.45+.75*noise(vec2(along*.8-time*2.6,time*.9))),a2=reach*near_*(.45+.75*noise(vec2(along*.65-time*2.1+40.,time*1.2+9.))),lag=.9*(noise(vec2(along*.5-time*1.5,71.))-.5);
+        float s1=sin(turn)*a1,s2=-sin(turn+lag)*a2,l1=1./sqrt(1.+pow(cos(turn)*a1*1.3,2.)),l2=1./sqrt(1.+pow(cos(turn+lag)*a2*1.3,2.)),r1=abs(x-s1)*l1/body,r2=abs(x-s2)*l2/body,front=step(0.,cos(turn));
+        float soft=clamp(fwidth(x)/body,.07,.9),t1=smoothstep(1.+soft*.6,1.-soft*.6,r1),t2=smoothstep(1.+soft*.6,1.-soft*.6,r2);
+        float r=min(r1,r2),tube=max(t1,t2),round=sqrt(max(0.,1.-r*r));
         // The strand behind is darker, which gives the twist depth
         float behind=mix(t1,t2,front)*(1.-mix(t2,t1,front));round*=1.-.55*behind*whammy;vec3 c=color*(.12+.75*round)*tube;c+=vec3(1.)*pow(max(0.,1.-abs(x+body*.3)/(body*.3)),3.)*.35*tube*(1.-whammy);
-        c+=color*held*(tube*.7+.22*exp(-abs(x)*4.5)*cap+.2*whammy*exp(-min(abs(x-s1),abs(x+s1))*7.));c+=vec3(1.)*held*.5*smoothstep(.45,.0,r);
+        c+=color*held*(tube*.7+.22*exp(-abs(x)*4.5)*cap+.2*whammy*exp(-min(abs(x-s1),abs(x-s2))*7.)*cap);c+=vec3(1.)*held*.5*smoothstep(.45,.0,r);
         float path=(noise(vec2(along*2.6-time*16.,time*5.))-.5)*1.5+(noise(vec2(along*8.-time*30.,3.))-.5)*.5;float bolt=.035/(abs(x-path)+.03);float path2=(noise(vec2(along*3.4+time*12.,time*7.+9.))-.5)*1.7;bolt+=.02/(abs(x-path2)+.03);
         c+=color*bolt*starOn*(.2+held*.5)*cap*(1.-.7*whammy);c*=mix(1.,.22,dead);float edge=smoothstep(1.,.75,abs(x));float alpha=clamp(tube+max(c.r,max(c.g,c.b))*edge,0.,1.);gl_FragColor=vec4(c*mix(edge,1.,tube),alpha)*smoothstep(-${LENGTH}.,-${LENGTH - 13}.,z);}` });
     const mesh = new THREE.Mesh(ribbon, material); mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 1; scene.add(mesh); return mesh;
@@ -180,14 +185,14 @@ export function createHighway(canvas) {
       vec3 c=mix(color,vec3(1.,.93,.75),smoothstep(.45,1.,f*(1.1-q.y)));gl_FragColor=vec4(c*f*power*1.15,1.);}` })); m.position.set(laneX(lane), 0.1, 0); m.renderOrder = 4; scene.add(m); return m; });
   const sparks = new THREE.BufferGeometry(), SPARKS = 500, where = new Float32Array(SPARKS * 3), shades = new Float32Array(SPARKS * 3), speed = new Float32Array(SPARKS * 3), life = new Float32Array(SPARKS); where.fill(-99);
   sparks.setAttribute("position", new THREE.BufferAttribute(where, 3)); sparks.setAttribute("color", new THREE.BufferAttribute(shades, 3));
-  const dots = new THREE.Points(sparks, new THREE.PointsMaterial({ size: 0.075, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); dots.frustumCulled = false; dots.renderOrder = 5; scene.add(dots);
+  const dots = new THREE.Points(sparks, new THREE.PointsMaterial({ size: 0.11, map: picture(32, 32, (c) => { const g = c.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, "#fff"); g.addColorStop(0.45, "#fff"); g.addColorStop(1, "#000"); c.fillStyle = g; c.fillRect(0, 0, 32, 32); }), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); dots.frustumCulled = false; dots.renderOrder = 5; scene.add(dots);
   let spark = 0;
   function burst(lane, color, count) { for (let i = 0; i < count; i += 1) { const k = spark++ % SPARKS, a = Math.random() * 6.3, r = 0.8 + Math.random() * 2.2; where.set([laneX(lane), 0.25, 0], k * 3); speed.set([Math.cos(a) * r, 2.2 + Math.random() * 4, Math.sin(a) * r], k * 3); life[k] = 0.35 + Math.random() * 0.45; shades.set([color.r * 2.2 + 0.4, color.g * 2.2 + 0.4, color.b * 2.2 + 0.4], k * 3); } }
   const edges = [-1, 1].map((side) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, LENGTH + NEAR).rotateX(-Math.PI / 2).translate(0, 0.13, (NEAR - LENGTH) / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: u, vertexShader: "varying vec2 p;void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "varying vec2 p;uniform float starOn,beat;uniform vec3 star;void main(){float x=abs(p.x-.5)*2.;gl_FragColor=vec4(star*starOn*(.75*smoothstep(.16,.06,x)+.22*pow(1.-x,3.))*(.85+.15*beat)*smoothstep(1.,.6,p.y),1.);}" })); m.position.x = side * 2.56; m.renderOrder = 3; scene.add(m); return m; });
 
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType }));
   composer.addPass(new RenderPass(back, flat)); const over = new RenderPass(scene, camera); over.clear = false; over.clearDepth = true; composer.addPass(over);
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.2, 0.3, 1.5); composer.addPass(bloom); composer.addPass(new OutputPass());
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.2, 0.3, 1.5); composer.addPass(bloom); composer.addPass(new OutputPass()); composer.addPass(new FXAAPass());
 
   // Draw everything once, so the browser does not prepare shaders in the middle of a song
   const hidden = []; scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });

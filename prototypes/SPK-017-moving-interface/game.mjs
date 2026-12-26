@@ -83,7 +83,8 @@ export function createGame(stage) {
   // The song bends its longest notes by itself, so the effect shows without a whammy bar
   const auto = () => { const t = s.time % LOOP; return notes.some((n) => n.len > 1.5 && n.hit && t > n.t + 0.35 && t < n.t + n.len - 0.1); };
   const render = () => { const phase = (s.time % BEAT) / BEAT; highway.draw(visible(), { time: s.time, travel: s.time * s.speed, beat: Math.exp(-phase * 5), active: s.active, danger: danger(), whammy: s.whammy || auto(), rock: s.rock, star: s.star, ready: s.star >= 3, pressed: pressed.map((p, i) => p || held[i]), struck, burning }); };
-  const resize = () => { const w = Math.max(320, Math.min(2560, Math.round(canvas.clientWidth * devicePixelRatio))); highway.resize(w, Math.round(w * 9 / 16)); if (!running) render(); };
+  // Below 1920 pixels, the highway is drawn with up to twice the detail and scaled down, which smooths thin lines
+  const resize = () => { const own = canvas.clientWidth * devicePixelRatio, w = Math.max(320, Math.min(2560, Math.round(own * Math.max(1, Math.min(2, 1920 / own))))); highway.resize(w, Math.round(w * 9 / 16)); if (!running) render(); };
   new ResizeObserver(resize).observe(canvas); moment("well");
   return {
     state: s, held, highway, settle, moment, activate, step, render: () => { render(); display(); }, resize,

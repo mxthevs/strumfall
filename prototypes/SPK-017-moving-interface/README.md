@@ -75,6 +75,11 @@ The owner asked for these changes on 2026-12-25. All are applied:
 YARG passes a smoothed whammy amount to a shader (`Visuals/TrackElements/SustainLine.cs`). That shader was not in the copy that was read, so the strands follow the
 owner's picture and are our own code.
 
+### Follow-up on 2026-12-26
+
+- **Whammy strands:** both ends are loose and swing, and the width of each strand changes on its own, so the pattern is not symmetric.
+- **Jagged edges:** the owner saw them on the meters and, at small sizes, on the frets. See the results.
+
 ## Test procedure
 
 ```bash
@@ -90,11 +95,11 @@ Open `http://localhost:4182`. Add `--shots <folder>` to save pictures from Edge,
 ## Results
 
 - **Alignment:** the centers of the frets are at 84.06% of the screen height, and the thick line runs from 82.08% to 86.14%.
-- **Frame rate at 1920×1080** after the second review, in a visible window that stayed in front:
+- **Frame rate at 1920×1080** after the second review and its follow-up, in a visible window that stayed in front:
 
 | Scene | Edge, frames per second | Edge, longest frame | Firefox, frames per second | Firefox, longest frame |
 | --- | --- | --- | --- | --- |
-| Going well (7 s) | 180.0 | 5.7 ms | 180.0 | 5.6 ms |
+| Going well (7 s) | 180.0 | 5.8 ms | 180.0 | 5.6 ms |
 | Star power (7 s) | 180.0 | 5.7 ms | 180.0 | 5.6 ms |
 | About to fail (7 s) | 180.0 | 5.7 ms | 180.0 | 5.6 ms |
 | Scrolling the song list (5 s) | 180.0 | 5.7 ms | 180.0 | 5.6 ms |
@@ -103,6 +108,16 @@ Open `http://localhost:4182`. Add `--shots <folder>` to save pictures from Edge,
   off and never with the page overlay hidden. Most of it came from the multiplier: text with CSS glows and moving colors. The pauses were gone after the pick was
   drawn on its own canvas, with all glows prepared at the start, and the other effects were shown once while the page loads. Firefox never paused.
   **Recommendation:** in the game, draw HUD parts with glows on a canvas or in the 3D scene, not with CSS effects.
+- **Jagged edges had four causes**, found in enlarged captures at canvas widths of 700, 1280, and 1920 pixels:
+
+| Cause | Fix |
+| --- | --- |
+| The glass of the meters was brightest exactly at its outline | It fades out at the outline |
+| Reflections far brighter than white defeat multisampling, which runs before colors are brought into the range of the screen | Brightness of built-in materials is capped, and an FXAA pass runs last |
+| Little detail at small sizes | Below 1920 pixels, the highway is drawn with up to twice the detail and scaled down |
+| Sparks were hard squares | They are round and soft |
+
+  The dotted outlines were gone in the same captures afterwards. The frame rates in the table above were measured with these fixes.
 - **Menu text:** white text has a contrast of at least 7.1 to 1 against the brightest point of the background, over 60 seconds of motion. Songs far from the selected
   one are faded on purpose and have less.
 - **Long titles:** in Firefox, the slide had not started 0.4 seconds after a song was selected, and was running after 0.9 seconds.
@@ -120,7 +135,7 @@ Open `http://localhost:4182`. Add `--shots <folder>` to save pictures from Edge,
 
 ## Conclusion
 
-The owner accepts the direction. The verdict on the changes from the second review is pending.
+The owner accepts the direction. The verdict on the changes from the second review and its follow-up is pending.
 
 ## Follow-up work
 
