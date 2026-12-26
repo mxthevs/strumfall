@@ -28,6 +28,7 @@ in sync, plays it, and the game recognizes the hits. Its measurements and the ow
 | Play | Hits and misses of single notes, chords, open notes, hammer-ons (HOPO), and taps, with a combo. Sustains are only drawn |
 | Picture | First a plain 2D view, which calibration needs anyway. Then the highway of the main preset, with the effects whose cost is in question |
 | Saved | Calibration, and later the drawing resolution |
+| Diagnosis | A report of the current session that the player can copy or save. It is never sent |
 
 ## Out of scope
 
@@ -35,6 +36,7 @@ in sync, plays it, and the game recognizes the hits. Its measurements and the ow
 - **Songs:** `.sng`, WAV, single files, a remembered folder, a saved index, rescans, duplicates, search, and other instruments.
 - **Input:** assigning controls, other controllers, menus with the guitar, and "Optional Strumming" (FR-025). Every strummed note needs a strum key here.
 - **Picture:** the second preset, themes, the final HUD and menus, and quality levels.
+- **Diagnosis:** log levels, a history over several sessions, and a screen for analysis. General logging belongs to Phase 5 ([M5](../../development/milestones.md#m5-production-foundation-ready)).
 - **Delivery:** publishing, offline play, installing, and CI. The service worker of ADR-0015 is left out, and nothing here replaces that decision.
 
 All of these stay requirements of the game. Leaving them out is a limit of the proof.
@@ -142,11 +144,33 @@ All of these stay requirements of the game. Leaving them out is a limit of the p
   1920×1080, and the whole game ran at 42 to 49 FPS ([SPK-018](../../../prototypes/SPK-018-minimum-pc/README.md)). It never rises during a song. The player can also fix a step.
 - **F-34:** A change of resolution **resizes first and draws in the same frame,** so the picture does not blink (SPK-022).
 
+### Diagnostic report
+
+Requested by the owner on 2026-12-26. Agents cannot reach the MacBook or the minimum tested PC, so the owner copies the report there and passes it on when asked.
+
+- **F-35:** The game collects the report below for the current session, in memory only. It is gone when the page is closed.
+
+| Topic | Holds |
+| --- | --- |
+| Environment | Build, browser and version, refresh rate, drawing and window size, precision of the timer, and whether the page is isolated |
+| Audio | Time until the sound started, measured decoder delays, sample rate, late pieces and missing samples, and changes of the reported output delay |
+| Song clock | Its error against the audio clock: median, 99th percentile, and maximum |
+| Pauses | Cause, size of the jump, and seconds since the song began |
+| Picture | Frame rate, frame times, missed frames, the longest gap, and each change of resolution |
+| Input | Kind of reader, waiting time between readings, and disconnections |
+| Hits | Numbers of hits, misses, and wrong strums, and how the timing differences are distributed. No position of a single note |
+| Calibration | The result of each short song, their spread, and the values in use |
+| Import | Duration, number of songs, and number of problems of each kind |
+| Errors | Our own code for the kind of error, and the part of the game. Never the browser's message, which may contain a path |
+
+- **F-36:** The player can see the report as text, and **copy it or save it to a file. Nothing else leaves the page:** the game never sends it and has no function for that.
+- **F-37:** Collecting does not disturb what it measures. Its memory is reserved before a song and limited, and the text is made only when the player asks for it. If the limit is reached, the report says that something was left out.
+
 ## Non-functional requirements
 
 - **N-1, privacy:** nothing is sent anywhere. The build is served with the headers of ADR-0015. **WebRTC is removed before any other code runs, a build that mentions it fails, and every build tests all seven ways of sending
   data.** Opening another address with data in it, and WebRTC through an empty frame, are known gaps of these protections (ADR-0015).
-- **N-2, logs and reports:** they hold numbers and versions, never file names, paths, titles, or chart data.
+- **N-2, messages and reports:** the [diagnostic report](#diagnostic-report) and the console hold only numbers, versions, and fixed words of our own, never file names, paths, titles, or chart data.
 - **N-3, sync:** 99% of song clock readings are within 2 ms of the audio clock over a song of five minutes. SPK-018 used this limit, and it held on the typical PC and the MacBook. That clock corrected jumps above 4 ms at once, and with
   the 12 ms of F-14 it must be measured again. **This would be the first agreed [sync threshold](../../testing/performance-budgets.md#metrics).**
 - **N-4, sound:** no late piece and no missing sample during a song.
@@ -176,7 +200,8 @@ All of these stay requirements of the game. Leaving them out is a limit of the p
 2. **Only a keyboard,** as in Safari or on the minimum tested PC. The same, with keys.
 3. **Headphones come loose.** The song pauses and says that the sound output seems to have changed. The owner plugs them in and continues from the same place.
 4. **A damaged folder.** One of ten songs has a chart that is cut off. Nine are playable, and the tenth says what is wrong.
-5. **The computer gets warm.** In the third song frames are missed. The picture gets softer once, without a blink, and the song goes on smoothly.
+5. **Something is wrong on the MacBook.** The owner copies the report and passes it to the agent, who sees two pauses with jumps of 13 ms and no missed frames.
+6. **The computer gets warm.** In the third song frames are missed. The picture gets softer once, without a blink, and the song goes on smoothly.
 
 ## Acceptance criteria
 
@@ -205,7 +230,9 @@ All of these stay requirements of the game. Leaving them out is a limit of the p
 - **AC-18:** Given the production build in Playwright's Chromium and Firefox, when a synthetic song is imported and a scripted player plays it to the end in the plain view, then the expected hits and misses are shown, and no error or policy violation occurs.
 - **AC-19:** Given the same build, when all seven ways of sending data are tried, then nothing arrives at a second server or a UDP port. Without the headers, the six ways other than WebRTC arrive, and without the removal WebRTC does. A build that mentions WebRTC fails.
 - **AC-20:** Given each deliberate violation of a border, a file name, or a type, then the checks fail.
-- **AC-21:** Given an import with a title and paths that contain a marker, damaged files included, when all messages to the console and the measurement report are searched, then the marker is not there.
+- **AC-21:** Given an import with a title and paths that contain a marker, damaged files included, when all messages to the console and the diagnostic report are searched, as shown, copied, and saved, then the marker is not there.
+- **AC-28:** Given a session with an import that has a damaged song, a calibration, a song with one simulated jump of the clock, and one forced error, when the report is copied and saved, then both texts are the same, hold every topic of F-35 that exists by then with the
+  values of the session, and nothing was sent. After a reload, the report is empty.
 
 **After the minimum tested PC results**
 
@@ -282,6 +309,7 @@ Levels are those of the [strategy](../../testing/strategy.md). All content is sy
 | AC-18, AC-19 | Smoke test in every build. **Manual** in Safari at the end of increment 8 |
 | AC-20 | Automated with the checks |
 | AC-21 | Smoke test |
+| AC-28 | Unit tests for the contents and the limit, and a browser test for copying and saving. **Manual** once in Safari |
 | AC-22 | As AC-8 and AC-9 |
 | AC-23 | Smoke test, and unit tests of what is drawn. **Manual** for the look, which needs a person |
 | AC-24, AC-26 | Automated in Edge and Firefox on the typical PC. **Manual** on the MacBook and the minimum tested PC, which agents cannot reach |
@@ -315,19 +343,19 @@ Outline for the approval; details follow after it. Each increment ends with its 
 
 | # | Increment | Criteria | Minimum tested PC |
 | --- | --- | --- | --- |
-| 1 | Skeleton: folders, checks, headers, WebRTC protections, first smoke test | AC-19, AC-20 | **Independent** |
+| 1 | Skeleton: folders, checks, headers, WebRTC protections, first smoke test, and the report with its environment and errors | AC-19, AC-20 | **Independent** |
 | 2 | Chart model, tempo map, `.chart` and MIDI readers, fixtures | AC-3 | **Independent** |
 | 3 | Hits and combo | AC-4 to AC-6 | **Independent** |
 | 4 | Keyboard, and the three guitar readers | AC-13, AC-14 | **Independent** |
 | 5 | Choosing a folder and a song | AC-1, AC-2, AC-21 | **Independent** |
 | 6 | Audio from whole files, measured delays, song clock, pauses | AC-7 to AC-12 | **Independent,** see below |
 | 7 | Calibration with the plain view, and saved values | AC-15 to AC-17 | **Independent** |
-| 8 | A whole song in the plain view, results, and the full smoke test | AC-18 | **Independent** |
+| 8 | A whole song in the plain view, results, the complete report, and the full smoke test | AC-18, AC-28 | **Independent** |
 | 9 | Audio in pieces | AC-22 | **Waits** for ADR-0010 |
 | 10 | Highway, effects, and adaptive resolution | AC-23 to AC-25 | **Waits** for ADR-0017 |
 | 11 | Limits, final measurements, playtest, and the owner's go or no-go | AC-26, AC-27 | **Waits** |
 
-Increments 2, 3, 4, and 5 need only the first one. The sixth starts from a chosen song, the seventh needs 4 and 6, and the eighth joins all of them.
+Each increment adds its own topics to the report. Increments 2, 3, 4, and 5 need only the first one. The sixth starts from a chosen song, the seventh needs 4 and 6, and the eighth joins all of them.
 
 **Why increment 6 does not wait.** ADR-0010 decodes in pieces and falls back to whole files. The fallback is needed whatever the minimum tested PC shows: beside the pieces if they work, or instead of them if not. Song clock, delays, pauses, and calibration
 do not depend on which one feeds the output.
@@ -352,3 +380,4 @@ do not depend on which one feeds the output.
 | Date | Change | Approval |
 | --- | --- | --- |
 | 2026-12-26 | First version, in review. The owner chose the 70 ms window, the `feasibility/` folder with adapted spike code, whole audio files first, and HOPOs and taps while planning it | Pending (G5, G7) |
+| 2026-12-26 | Added the diagnostic report (F-35 to F-37, AC-28) while in review | Requested by the owner. The specification as a whole is still pending |
