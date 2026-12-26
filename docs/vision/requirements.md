@@ -104,7 +104,7 @@ Metrics and thresholds are in [performance-budgets.md](../testing/performance-bu
 | NFR-504 | Support post-processing, camera effects, animated backgrounds, and smooth transitions | Confirmed |
 | NFR-505 | Support customizable visual themes | Confirmed |
 | NFR-506 | Keep notes readable whatever effects are active | Confirmed 2026-12-25 |
-| NFR-507 | Let the user lower visual quality to protect the frame rate | Confirmed 2026-12-25 |
+| NFR-507 | Let the user lower visual quality to protect the frame rate, with separate settings for resolution and graphics quality | Confirmed 2026-12-25; the two settings were added by the owner on 2026-12-26 |
 | NFR-508 | Offer two highway presets: a main one in the style of Guitar Hero 5, and one with rectangular notes in the style of Rock Band. [Visual direction](visual-direction.md) | Confirmed 2026-12-25 |
 | NFR-509 | Make every screen feel like a game rather than a website | Confirmed 2026-12-25 |
 

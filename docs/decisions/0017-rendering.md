@@ -2,7 +2,8 @@
 
 - **Status:** Proposed
 - **Date proposed:** 2026-12-26
-- **Decided:** pending; it waits for the results from the minimum tested PC
+- **Decided:** pending. Reviewed by the owner on 2026-12-26, who agrees with the direction, keeps it Proposed until the minimum tested PC is measured, and
+  asked for the settings below
 - **Supersedes / superseded by:** None
 
 ## Context
@@ -73,10 +74,18 @@ Use option A, with these rules:
 2. **During a song:** repeated missed frames lower it by one step. It never rises during a song, because a game that waits for the display cannot see how much
    room is left.
 3. **Between songs:** it may rise again after a new measurement.
-4. **By hand:** the player can fix the resolution and turn effects down.
-5. **Text and menus stay sharp,** because they are drawn separately from the scene.
+4. **Text and menus stay sharp,** because they are drawn separately from the scene.
 
-If the lowest step is not enough, effects are reduced next. The steps, the reserve, and what counts as "repeated" stay **TBD** until the minimum tested PC is
+**The player has the last word (NFR-507).** Two separate settings trade looks for smoothness:
+
+| Setting | Choices | Effect |
+| --- | --- | --- |
+| Resolution | Automatic (the default), or one fixed step | A fixed step is never changed by the game |
+| Graphics quality | A few levels, from full effects to the simplest look | Reduces glow, particles, stage, and edge smoothing. Notes stay readable at every level (NFR-506) |
+
+Which effects each level removes, and how the settings look, belong to their specification.
+
+If the lowest automatic step is not enough, effects are reduced next. The steps, the reserve, and what counts as "repeated" stay **TBD** until the minimum tested PC is
 measured.
 
 ## Rationale
