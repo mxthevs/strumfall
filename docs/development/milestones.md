@@ -7,7 +7,7 @@ This is the canonical record of project status. Only the owner can mark a milest
 | --- | --- | --- | --- |
 | M0 Foundation approved | 0 | **Complete** | 2026-12-25, by the owner, with changes |
 | M1 Research sufficient for decisions | 1 | **In progress** since 2026-12-25 | |
-| M2 Candidate architecture agreed | 2 | Not started | |
+| M2 Candidate architecture agreed | 2 | **In progress** since 2026-12-26, by the owner's [exception](#m1-research-sufficient-for-decisions) | |
 | M3 Key risks tested | 3 | Not started | |
 | M4 Feasibility proven | 4 | Not started | |
 | M5 Production foundation ready | 5 | Not started | |
@@ -46,6 +46,10 @@ and the quality attribute ranking, stay Proposed until the owner confirms them.
 **Owner decisions (2026-12-25).** The owner answered every proposed requirement, set the accepted file types, gave the visual direction, and
 added the mockup step. The results are in [requirements](../vision/requirements.md) and the
 [visual direction](../vision/visual-direction.md).
+
+**Early start of Phase 2 (2026-12-26).** The owner approved merging the research into `main` and starting Phase 2 while M1 is still open. M1 is **not**
+complete: the tests on the minimum tested PC are missing (RQ-018, RQ-039), and the owner runs them later. The results are documented on the
+branch `phase-1-research` and merged again. Until then, [these decisions wait](../research/risk-assessment.md#what-phase-2-can-decide-without-them).
 
 ## M2: Candidate architecture agreed
 

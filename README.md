@@ -2,7 +2,7 @@
 
 A browser-based rhythm game that plays the charts you already have. Working title.
 
-> **Status: Phase 1, technical research.** There is nothing to play yet, and no
+> **Status: Phase 2, architecture decisions.** There is nothing to play yet, and no
 > technology stack has been chosen. See the [milestones](docs/development/milestones.md) for progress.
 
 ## What it aims to be

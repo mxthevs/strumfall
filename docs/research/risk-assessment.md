@@ -1,7 +1,6 @@
 # Assessment of the five main risks
 
-Phase 1 must judge the five high-risk questions of the [roadmap](../development/roadmap.md) before Phase 2 can start
-([M1](../development/milestones.md)). This page sums up the findings; the evidence is in the linked documents.
+Phase 1 must judge the five high-risk questions of the [roadmap](../development/roadmap.md) ([M1](../development/milestones.md)). This page sums up the findings; the evidence is in the linked documents.
 
 - **Date:** 2026-12-25; checked again on 2026-12-26
 - **Overall:** nothing found so far threatens the project. **One important result is missing:** performance on the minimum
@@ -25,14 +24,37 @@ Evidence: 1 in [RES-004](findings/RES-004-library-access.md) and [RES-009](findi
 
 | Item | Needs | Blocks Phase 2? |
 | --- | --- | --- |
-| Highway test on the minimum tested PC (RQ-018) | The owner | Yes, for the graphics library |
-| The chosen look on the same PC (RQ-018). The highway test is older and has no stage, flames, or second smoothing pass, so it cannot answer this | The owner, with the [performance test](../../prototypes/SPK-017-moving-interface/README.md#on-other-computers) | Yes, for the same reason |
+| Highway test on the minimum tested PC (RQ-018) | The owner | Only the final choice of the graphics library |
+| The chosen look on the same PC (RQ-018). The highway test is older and has no stage, flames, or second smoothing pass, so it cannot answer this | The owner, with the [performance test](../../prototypes/SPK-017-moving-interface/README.md#on-other-computers) | The same |
 | What the player really hears and sees (RQ-015, RQ-017) | A playable spike and a person | No; hypotheses below |
 | The guitar on the minimum tested PC (RQ-039) | The owner, with the guitar | No |
 
 **Against the [M1 criteria](../development/milestones.md#m1-research-sufficient-for-decisions) on 2026-12-26:** all are met except the first, which asks that every P1 question is
 answered or waits for a spike with a hypothesis. RQ-018 and RQ-039 are still in progress. Every P2 question has a finding or an owner's decision; the project license (RQ-030) is
 chosen in Phase 2.
+
+### What Phase 2 can decide without them
+
+Phase 2 started on 2026-12-26 with these tests open, by the owner's
+[exception](../development/milestones.md#m1-research-sufficient-for-decisions).
+
+| Phase 2 decision | Waits for the minimum tested PC? |
+| --- | --- |
+| Language, build tools, UI framework, and file name casing | No |
+| Boundaries between components, and the domain model | No |
+| Chart compatibility | No |
+| Audio playback and synchronization | No |
+| Local persistence | No |
+| Testing tools | No |
+| Project license | No |
+| Rendering: graphics library and effects | The ADR can be written; it stays Proposed until the results are in |
+| Performance thresholds marked TBD that depend on frame time | Yes |
+
+**Assumption:** a poor result would lead to a lower drawing resolution or fewer effects before another library. On the MacBook, the three library versions differed by at
+most 1.5 ms per frame, while multisampling and the drawing size changed the time by 6 ms and more.
+
+The two tests cover graphics only. Audio decoding and the whole game together were measured on the typical PC only
+([RES-008](findings/RES-008-whole-game-load.md)), so Phase 3 needs a spike for them on the minimum tested PC.
 
 ## Hypotheses for later spikes
 
