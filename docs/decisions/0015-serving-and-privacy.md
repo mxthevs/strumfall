@@ -62,11 +62,16 @@ A is the only tested option that enforces the top-ranked quality from the first 
 RES-012 and SPK-015. The policy does not stop the page from **opening another address** with data in it. Only few dependencies and review protect against
 that.
 
+[SPK-025](../../prototypes/SPK-025-tool-skeleton/README.md) tested a real build in Edge and Firefox:
+
+- It runs under this policy and starts offline, and a new version waits until every page is closed.
+- **WebRTC gets around the headers.** It reached another address in both browsers, and the policy's own rule for it, `webrtc 'block'`, changed nothing. So the six blocked ways are not all ways. The report
+  recommends removing the feature at the start, checking every build for it, and adding it to the test. That change needs the owner's approval.
+
 **Unverified:**
 
-- A real build under this policy, offline play, and WebRTC as another way to send data. Tested by [SPK-025](../../prototypes/README.md#planned-for-phase-3).
 - WebHID and WebUSB under these headers. Tested by [SPK-021](../../prototypes/README.md#planned-for-phase-3).
-- Safari. Also SPK-025, from a local server on the MacBook.
+- Safari. Tested by SPK-025, from a local server on the MacBook.
 
 ## References
 

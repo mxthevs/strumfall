@@ -33,6 +33,9 @@ From [SPK-015](../../../prototypes/SPK-015-security-headers/README.md), verified
   arrived without it.
 - **The policy has a gap:** it does not stop the page from going to another address with data in it. Such code would have to be
   in our own application, so review and few dependencies remain the protection.
+- **WebRTC is a second gap** (Verified in Edge and Firefox, [SPK-025](../../../prototypes/SPK-025-tool-skeleton/README.md)). It reached another address despite the headers, also with the policy's own rule `webrtc 'block'`.
+  Removing the feature when the page starts stops it, except through an empty frame.
+- **Offline play works** with a service worker, and the isolation headers stay in force (Verified, SPK-025).
 - **WebAssembly** needs `'wasm-unsafe-eval'` in the policy. Leave it out if we do not use WebAssembly.
 
 Hosts, from their documentation:
@@ -70,7 +73,6 @@ required anyway (NFR-307). The main gain is for Chrome and Edge players, who no 
 ## Unanswered questions
 
 - Does the same policy work in Safari? Check on the MacBook once a page is hosted.
-- Does it block WebRTC in each browser?
 
 ## Recommendation
 

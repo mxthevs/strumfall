@@ -68,8 +68,7 @@ tool, which measurements need in any case.
 
 SPK-011, RES-014, and [RES-010](../research/findings/RES-010-application-stack.md).
 
-**Unverified:** smoke tests in Playwright's Firefox, which was never installed here. Tested by
-[SPK-025](../../prototypes/README.md#planned-for-phase-3).
+[SPK-025](../../prototypes/SPK-025-tool-skeleton/README.md): the same smoke test passed 20 times in a row in Playwright's Chromium and in its Firefox.
 
 ## References
 

@@ -70,8 +70,9 @@ only.
 
 [RES-010](../research/findings/RES-010-application-stack.md), SPK-010, and SPK-017.
 
-**Unverified:** how it works for larger screens and guitar navigation, and that it runs under the strict security policy. Tested by
-[SPK-025](../../prototypes/README.md#planned-for-phase-3) with the song list of the chosen design.
+[SPK-025](../../prototypes/SPK-025-tool-skeleton/README.md): it runs under the strict security policy in Edge and Firefox, and a simulated controller alone reaches and chooses every song.
+
+**Unverified:** the owner's judgment with the real guitar, Safari, and larger screens.
 
 ## References
 

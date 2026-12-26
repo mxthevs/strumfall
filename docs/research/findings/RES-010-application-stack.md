@@ -76,10 +76,11 @@ Playwright's WebKit is not Safari, so it does not replace the owner's checks on 
 | C. Svelte | Short code | Own file format; checking with TypeScript 7 is experimental |
 | D. React | Most widely documented | Eight times the size of Preact with no measured benefit here |
 
+**Added 2026-12-26:** Playwright's own Firefox passed the same smoke test 20 times in a row ([SPK-025](../../../prototypes/SPK-025-tool-skeleton/README.md)).
+
 ## Unanswered questions
 
 - Do the results hold on the minimum tested PC? (RQ-018)
-- Can Firefox run the smoke tests? Playwright's own Firefox was not installed. Our runner is the fallback. (RQ-027)
 
 ## Recommendation
 

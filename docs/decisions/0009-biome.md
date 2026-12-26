@@ -62,8 +62,7 @@ changing later costs a configuration and one reformatting.
 
 ## Supporting evidence
 
-RES-014. **Unverified:** that the rules hold in a real build with all checks together. Tested by
-[SPK-025](../../prototypes/README.md#planned-for-phase-3).
+RES-014. [SPK-025](../../prototypes/SPK-025-tool-skeleton/README.md): with all checks together, 107 of 107 deliberate mistakes were noticed, and correct code passed.
 
 ## References
 

@@ -76,8 +76,7 @@ clean imports is easy to turn into a package.
 [SPK-007](../../prototypes/SPK-007-chart-model/README.md) read real charts in Node.js without a browser.
 [SPK-008](../../prototypes/SPK-008-whole-game/README.md) joined files, audio, graphics, and input on one page.
 
-**Unverified:** that the two checks catch real violations. Tested by [SPK-025](../../prototypes/README.md#planned-for-phase-3), with a deliberate
-violation of each rule.
+[SPK-025](../../prototypes/SPK-025-tool-skeleton/README.md): the two checks caught all 89 forbidden imports between folders, and browser features in each pure folder.
 
 ## References
 

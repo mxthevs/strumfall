@@ -80,6 +80,8 @@ New questions, ADR updates, and whether to keep the code.
 | [SPK-021](SPK-021-guitar-readers/README.md) | Guitar readers | RQ-016, RQ-039 | All three readers work; WebHID and WebUSB need a worker; Edge forgets the guitar after a restart |
 | [SPK-022](SPK-022-adaptive-resolution/README.md) | Adaptive drawing resolution | RQ-018 | Running. Refuted on the MacBook: a short measurement does not hold for whole songs |
 | [SPK-023](SPK-023-format-coverage/README.md) | Format coverage | RQ-040 | Every documented feature is read and fits the model; nine rare cases differ from YARG |
+| [SPK-024](SPK-024-library-life-cycle/README.md) | Library life cycle | RQ-010, RQ-011, RQ-041 | Running. Changes are recognized in Edge and Firefox; Firefox sometimes needs over a second to list 5,000 songs after a restart |
+| [SPK-025](SPK-025-tool-skeleton/README.md) | Tool skeleton | RQ-026, RQ-027, RQ-034 | Running. WebRTC gets around the security headers; the rest holds in Edge and Firefox |
 
 ## Planned for Phase 3
 
