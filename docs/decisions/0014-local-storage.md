@@ -1,0 +1,76 @@
+# ADR-0014: Keep all saved data in IndexedDB, one record per song
+
+- **Status:** Proposed
+- **Date proposed:** 2026-12-26
+- **Decided:** pending
+- **Supersedes / superseded by:** None
+
+## Context
+
+The game saves the song index, remembered folders, settings, calibration, and key assignments, and best scores if the owner confirms FR-029. Browser
+storage is private to the site, but it is not guaranteed to last.
+
+## Decision drivers
+
+- FR-013, FR-014, FR-016: settings and index survive, and single songs can change.
+- NFR-306: the player can delete everything from within the game.
+- NFR-301: nothing leaves the browser.
+- NFR-206: large libraries.
+
+## Considered options
+
+Times are for 5,000 songs on the typical PC ([RES-009](../research/findings/RES-009-storage-and-workers.md)).
+
+### A. IndexedDB, one record per song
+
+Reads everything in under 50 ms, and changes one song in about 1 ms or less. It can also store remembered folders. The first write takes 0.3 to 0.5
+seconds, and the interface is awkward.
+
+### B. IndexedDB, the whole index as one record
+
+Reads and writes in 16 to 43 ms, but every small change writes everything again, and a failed write risks the whole index.
+
+### C. A JSON file in the browser's private file system
+
+As quick as B, with the same drawback. It cannot hold remembered folders, so IndexedDB would be needed anyway.
+
+### D. `localStorage` for settings, beside A
+
+Simple and immediate. A second place to read, delete, and export, and it pauses the page.
+
+## Decision
+
+Use option A for everything:
+
+- **Separate stores** for songs, folders, settings, and scores.
+- **Songs hold** metadata, every `song.ini` value that affects play, the chart's hash, and file positions. They hold no chart and no audio.
+- **Updates keep the data.** A new version converts existing records. The index is not simply thrown away, because on Windows a remembered folder cannot
+  give back the `song.ini` values ([ADR-0013](0013-library-access.md)).
+- **If the data is lost,** the game starts empty and asks for the folder again. Nothing depends on the index being there.
+- **Settings and scores can be saved to a file and loaded again,** because nothing else can bring them back.
+- **Scores belong to the chart's hash, instrument, and difficulty,** so they survive a moved or re-added folder.
+- **Protected storage** is requested after the first import.
+- **"Delete everything"** removes all stores, stored permissions included.
+- **No helper library** for now.
+
+## Rationale
+
+A is the only option that handles single changes and remembered folders together. Its slower first write happens once, during an import that takes seconds
+anyway.
+
+## Consequences
+
+- **Positive:** one place to read, export, and delete.
+- **Negative:** we write our own small layer over IndexedDB, and conversions between versions.
+- **Revisit if:** that layer grows complicated. A helper library is then the first alternative (G3).
+
+## Supporting evidence
+
+RES-009 and [SPK-009](../../prototypes/SPK-009-storage-and-workers/README.md).
+
+**Unverified,** tested by [SPK-024](../../prototypes/README.md#planned-for-phase-3): reading after a browser restart, and Safari. By its documentation,
+Safari can delete a site's data after seven days of use without a visit, which makes the saved file and protected storage important there.
+
+## References
+
+[ADR-0005](0005-component-boundaries.md) places this in `src/storage`.

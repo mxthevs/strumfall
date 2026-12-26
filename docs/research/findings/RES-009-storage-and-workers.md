@@ -63,7 +63,8 @@ Sharing memory between threads needs a page served with isolation headers [S3]. 
 ## Recommendation
 
 - Take option A into Phase 2, without a helper library at first.
-- Treat the index as a cache. Keep scores and settings small, and let the player export them, because they cannot be
+- Treat the index as a cache. (Corrected 2026-12-26: on Windows, a folder remembered by Chromium hides `song.ini`, so rebuilding needs the player to add the
+  folder again. See [ADR-0013](../../decisions/0013-library-access.md).) Keep scores and settings small, and let the player export them, because they cannot be
   rebuilt.
 - Ask for protected storage after the first import, when the player can see why.
 - Read charts and build the index in a worker. Transfer buffers instead of copying them.

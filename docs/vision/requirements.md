@@ -39,6 +39,7 @@ Delivery order is in the [roadmap](../development/roadmap.md).
 | FR-026 | Let the player install the game as an app where the browser allows it. [Assessment](../research/findings/RES-012-serving-and-security-headers.md#installing-the-game-as-an-app) | Confirmed 2026-12-25 |
 | FR-027 | Navigate the menus with the connected guitar or controller | Confirmed 2026-12-25 |
 | FR-028 | End the song when the rock meter runs out, as if the crowd booed the player off the stage. A no-fail setting turns this off | Confirmed 2026-12-25 |
+| FR-029 | Keep the player's best scores between sessions, only on their computer, for each chart, instrument, and difficulty | Proposed 2026-12-26 |
 
 ## Compatibility requirements
 

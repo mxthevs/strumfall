@@ -64,3 +64,5 @@ fine at any time.
 | [ADR-0010](0010-audio-playback.md) | Decode audio in pieces and play it in an audio worklet | Proposed | 2026-12-26 |
 | [ADR-0011](0011-song-clock.md) | Let the audio clock decide song time, smoothed and calibrated by the player | Proposed | 2026-12-26 |
 | [ADR-0012](0012-input.md) | Turn every device into the same timestamped actions | Proposed | 2026-12-26 |
+| [ADR-0013](0013-library-access.md) | Remember the music folder in Chromium, and select it again elsewhere | Proposed | 2026-12-26 |
+| [ADR-0014](0014-local-storage.md) | Keep all saved data in IndexedDB, one record per song | Proposed | 2026-12-26 |
