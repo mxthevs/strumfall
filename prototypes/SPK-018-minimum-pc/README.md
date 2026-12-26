@@ -41,7 +41,21 @@ Written before the first run of the game test.
 ## Implementation
 
 `check/` is the check page. `run-check.mjs` opens it in Edge or Firefox to test the page itself. The hosted copy is a private page of the owner, which saves each report with
-the page. The game test does not exist yet.
+the page.
+
+`game/` is the whole-game test. It joins the audio player of SPK-019 (decoding in a worker, mixing in an audio worklet), the song clock of SPK-008, and the look of SPK-017 with the choice of resolution of
+SPK-022.
+
+| File | Contents |
+| --- | --- |
+| `make-audio.mjs` | Makes eight stereo stems of five minutes, as Vorbis at 44.1 kHz and as Opus at 48 kHz: pulsing chords with noise, about 90 kbit/s each. Git ignores them |
+| `prepare.mjs` | Copies the parts of earlier spikes into `game/built/`, which Git ignores |
+| `game/chart.mjs` | A dense chart, up to eight strums per second and about 40% chords, and a simulated player who skips 3% of the notes |
+| `game/verdict.mjs`, `game/game.test.mjs` | The criteria above as code, and tests |
+| `game/page.mjs` | The test page. It saves its report with a hosted page or through the local server |
+| `run-game.mjs` | Runs it in Edge or Firefox on Windows, and reads the memory of all browser processes |
+
+Key presses are events that the page sends to itself. They cost what real ones cost in the page, but say nothing about the delay of a keyboard.
 
 ## Test procedure
 
@@ -52,10 +66,55 @@ files are `tone.ogg` (Vorbis), `tone-opus.ogg`, and `tone.mp3` from its `audio/`
 node prototypes/SPK-018-minimum-pc/run-check.mjs edge
 ```
 
+The game test needs ffmpeg once, for the sound files:
+
+```bash
+node prototypes/SPK-018-minimum-pc/make-audio.mjs
+```
+
+```bash
+node prototypes/SPK-018-minimum-pc/prepare.mjs
+```
+
+```bash
+node prototypes/SPK-018-minimum-pc/run-game.mjs edge
+```
+
+`--seconds 12 --headless` gives a short run, and `--fault late`, `busy`, or `clock` adds a fault that the test must notice.
+
 **On the minimum tested PC:** open the hosted page in Chrome, press **Start**, wait for the verdict, and do the same in Firefox. It takes about ten seconds each.
 
 ## Results
 
+### Check page
+
 2026-12-26, served locally with our security headers, headless Edge 159 and Firefox 162.0.2: every required part works in both. Before the sound files existed, the page
 correctly answered that the test could not run. Workers and worklets made from memory do not start there, because our policy forbids them. The hosted copy has not been opened
 yet.
+
+### Game test
+
+**Only short runs on the typical PC so far,** which check the test itself and decide nothing. 2026-12-26, Ryzen 5 5600X, RTX 5060, 180 Hz, **headless**, 12 seconds for each format, drawn at 1920×1080:
+
+| | Edge 159, Vorbis | Edge, Opus | Firefox 162, Vorbis | Firefox, Opus |
+| --- | --- | --- | --- | --- |
+| Frames per second | 180 | 180 | 178.5 | 178.3 |
+| Longest gap | 6.1 ms | 5.9 ms | 11.1 ms | 11.1 ms |
+| Late pieces, missing samples | 0, 0 | 0, 0 | 0, 0 | 0, 0 |
+| Song clock error, 99th percentile | 0.11 ms | 0.08 ms | 0.48 ms | 0.33 ms |
+| Ready after loading | 0.15 s | 0.14 s | 0.26 s | 0.18 s |
+| Script time per frame: median, 99th percentile | 1.6, 2.5 ms | 1.7, 2.6 ms | 2.2, 3.4 ms | 2.0, 3.2 ms |
+
+- **Memory was not judged,** because that takes at least three minutes. The highest reading over all processes was 939 MB in Edge and 1,485 MB in Firefox, including the browser itself.
+- **The test notices faults** (8 seconds each):
+
+| Fault | Noticed as |
+| --- | --- |
+| Sound starts four seconds too soon for the decoder | 7,168 missing samples in Edge; 14,848 and 7 late pieces in Firefox |
+| Every 30th frame blocked for 35 ms | 3.4% late frames in Edge, 3.3% in Firefox |
+| Song clock wrong by 6 ms in 5% of frames | Only 95.1% of readings within 2 ms (run in Firefox only) |
+
+- **Blocked frames also disturbed the song clock in Firefox:** only 62.7% of readings were within 2 ms, and the clock followed 11 jumps in 8 seconds. In Edge, all stayed within 0.5 ms.
+  **Hypothesis:** if the minimum tested PC misses frames in Firefox, part 3 may fail there because of part 1.
+
+**Not done:** the five minute runs on this PC and the MacBook, everything on the minimum tested PC, and a hosted copy of the game test.

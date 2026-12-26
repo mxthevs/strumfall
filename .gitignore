@@ -56,3 +56,6 @@ coverage/
 
 # Made by prepare.mjs in SPK-022
 /prototypes/SPK-022-adaptive-resolution/built/
+
+# Made by prepare.mjs in SPK-018
+/prototypes/SPK-018-minimum-pc/game/built/
