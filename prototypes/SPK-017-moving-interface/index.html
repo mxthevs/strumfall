@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Strumfall moving prototypes</title>
+<meta name="claude:search" content="Moving prototypes of a guitar rhythm game: a 3D note highway that plays itself, a main menu in huge slanted type, and a scrolling song list. Switch between five color themes, two note styles, and moments such as star power or nearly failing, and move through the menus with the keyboard.">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/" } }</script>
+<style>
+:root{color-scheme:dark;--heavy:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;--plain:Bahnschrift,'Avenir Next Condensed','Roboto Condensed','Segoe UI',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#101112;color:#eceeed;font:16px/1.5 var(--plain);overflow-x:clip}
+main{max-width:1500px;margin:auto;padding:14px max(16px,2vw) 40px}
+h1{font:400 28px/1.1 var(--heavy);margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;margin:0 0 12px}
+.bar>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar button{font:inherit;color:inherit;background:#26292a;border:0;border-radius:6px;min-height:44px;padding:4px 13px;cursor:pointer}
+.bar button:hover{background:#363a3c}.bar button[aria-pressed=true]{background:#eceeed;color:#101112}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid #7fd4ff;outline-offset:2px}
+.swatch{display:inline-block;width:12px;height:18px;vertical-align:-3px}.swatch:last-of-type{margin-right:8px}
+input[type=range]{width:130px;accent-color:#eceeed;height:44px}
+p{max-width:80ch;margin:12px 0 0}kbd{font:inherit;background:#26292a;border-radius:4px;padding:1px 7px}
+#stage{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;container-type:size;user-select:none}
+#frame:fullscreen{display:grid;place-items:center;background:#000}#frame:fullscreen #stage{width:min(100vw,177.78vh)}
+.screen{position:absolute;inset:0;--u:calc(100cqw / 1280);visibility:hidden;opacity:0;transition:opacity .22s,visibility .22s;color:#fff}
+.screen.on{visibility:visible;opacity:1}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* Display beside the neck */
+#panel{position:absolute;left:calc(900*var(--u));top:calc(352*var(--u));width:calc(344*var(--u));height:calc(126*var(--u));filter:drop-shadow(0 calc(8*var(--u)) calc(12*var(--u)) #000a)}
+#panel .plate{position:absolute;left:calc(52*var(--u));right:0;top:calc(10*var(--u));height:calc(74*var(--u));background:linear-gradient(#34383a,#15181a 55%,#0c0e0f);clip-path:polygon(0 0,100% 0,97% 100%,0 100%);padding:calc(9*var(--u)) calc(82*var(--u)) 0 calc(62*var(--u))}
+#panel .plate::before{content:"";position:absolute;inset:0 0 auto;height:calc(2*var(--u));background:#ffffff70}
+.track{position:relative;height:calc(4*var(--u));background:#ffffff26;overflow:hidden}.track i{position:absolute;inset:0;transform-origin:0 0;transform:scaleX(0)}
+[data-hud=progress]{background:#fff}[data-hud=next]{background:var(--light)}
+[data-hud=score]{display:block;font:400 calc(35*var(--u))/calc(46*var(--u)) var(--heavy);text-align:right;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#panel .under{position:absolute;left:calc(112*var(--u));top:calc(84*var(--u));height:calc(32*var(--u));width:calc(176*var(--u));background:linear-gradient(#0d0f10,#1c1f21);clip-path:polygon(0 0,100% 0,95% 100%,4% 100%);display:flex;justify-content:space-between;align-items:center;padding:0 calc(16*var(--u));font-size:calc(18*var(--u))}
+[data-hud=streak]{font:400 calc(23*var(--u))/1 var(--heavy);color:var(--light)}[data-hud=left]{color:#d3d8d7;font-variant-numeric:tabular-nums}
+.pick{position:absolute;left:0;top:calc(-4*var(--u));width:calc(104*var(--u));height:calc(112*var(--u));color:var(--hot)}
+.pick svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pick .level{position:absolute;inset:calc(8*var(--u));clip-path:path("M0 0");overflow:hidden}
+[data-hud=fill]{transform-box:view-box;transform-origin:50% 100%;transition:transform .12s}
+[data-hud=multiplier]{position:absolute;inset:calc(14*var(--u)) 0 auto;text-align:center;font:400 calc(54*var(--u))/calc(66*var(--u)) var(--heavy);color:#fff;text-shadow:0 calc(2*var(--u)) calc(6*var(--u)) #000}
+.badge{position:absolute;right:calc(-16*var(--u));top:calc(4*var(--u));width:calc(84*var(--u));height:calc(84*var(--u));color:var(--light)}.badge svg{width:100%;height:100%;overflow:visible}
+[data-hud=stars]{position:absolute;inset:0;text-align:center;font:400 calc(31*var(--u))/calc(91*var(--u)) var(--heavy);color:#fff}
+#hud{--hot:var(--light)}#hud .active{--hot:var(--star)}#hud .cold{--hot:#7c8583}
+[data-hud=panel]{position:absolute;inset:0}
+[data-hud=panel]::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#0000 52%,#e0140acc 125%);opacity:0;transition:opacity .4s}
+[data-hud=panel].danger::before{opacity:1;animation:alarm .9s infinite alternate ease-in-out}@keyframes alarm{to{opacity:.45}}
+[data-hud=message]{position:absolute;left:0;right:0;top:calc(66*var(--u));text-align:center;font:400 calc(58*var(--u))/1 var(--heavy);transform:skewX(-7deg);color:#fff;opacity:0;text-shadow:0 0 calc(22*var(--u)) var(--hotmsg),0 calc(3*var(--u)) 0 #000}
+[data-hud=message].go{animation:say 2.1s both}@keyframes say{0%{opacity:0;transform:skewX(-7deg) scale(1.7)}9%{opacity:1;transform:skewX(-7deg) scale(.96)}14%{transform:skewX(-7deg) scale(1)}80%{opacity:1;transform:skewX(-7deg) scale(1)}100%{opacity:0;transform:skewX(-7deg) translateY(-30%)}}
+
+/* Menus */
+.lit{background:linear-gradient(100deg,var(--g0),var(--g1) 46%,var(--g2) 92%,var(--g0) 135%)}
+.lit .bokeh{position:absolute;border-radius:50%;animation:drift var(--t) infinite alternate ease-in-out;opacity:var(--o)}@keyframes drift{to{transform:translate(var(--dx),var(--dy)) scale(1.18)}}
+.lit::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0009,#0002 60%,#0000)}
+.lit>*:not(.bokeh){z-index:1}
+.word{position:absolute;font:400 calc(var(--s)*var(--u))/1 var(--heavy);transform:skewX(-7deg);transform-origin:0 100%;margin:0;letter-spacing:0}
+.word i{position:absolute;top:97%;width:calc(var(--s)*.05*var(--u));transform-origin:0 0;animation:ring 3.4s infinite ease-out}@keyframes ring{0%,64%,100%{transform:scaleY(1)}68%{transform:scaleY(1.5)}76%{transform:scaleY(.8)}84%{transform:scaleY(1.15)}92%{transform:scaleY(.96)}}
+#main nav{position:absolute;left:0;top:calc(226*var(--u))}
+#main nav::before{content:"";position:absolute;left:calc(-60*var(--u));top:calc(var(--pick)*78*var(--u) + 2*var(--u));width:calc(700*var(--u));height:calc(76*var(--u));background:var(--light);transform:skewX(-7deg);transition:top .16s cubic-bezier(.2,1.5,.5,1)}
+#main nav button{position:relative;display:block;height:calc(78*var(--u));width:calc(620*var(--u));padding:0 0 0 calc(84*var(--u));border:0;background:none;color:#fff;text-align:left;font:400 calc(58*var(--u))/calc(80*var(--u)) var(--heavy);text-transform:uppercase;cursor:pointer;transform:skewX(-7deg);transition:color .1s,padding .16s}
+#main nav button.on{color:var(--dark);padding-left:calc(112*var(--u))}
+.foot{position:absolute;left:0;right:0;bottom:0;height:calc(66*var(--u));background:#000b;display:flex;align-items:center;gap:calc(30*var(--u));padding:0 calc(50*var(--u));font-size:calc(22*var(--u))}
+.foot span:first-child{margin-right:auto;color:var(--light)}.foot em{display:inline-block;width:calc(32*var(--u));height:calc(18*var(--u));border:calc(2*var(--u)) solid #fff;border-radius:50%;margin-right:calc(9*var(--u));vertical-align:calc(-1*var(--u))}
+.now{position:absolute;right:calc(50*var(--u));bottom:calc(96*var(--u));text-align:right;font-size:calc(20*var(--u));color:var(--light)}.now b{display:block;font:400 calc(32*var(--u))/1.2 var(--heavy);color:#fff}
+#songs .view{position:absolute;left:0;top:0;width:calc(800*var(--u));bottom:calc(66*var(--u));overflow:hidden;-webkit-mask:linear-gradient(#0000 calc(30*var(--u)),#000 calc(150*var(--u)),#000 calc(100% - 140*var(--u)),#0000 calc(100% - 26*var(--u)));mask:linear-gradient(#0000 calc(30*var(--u)),#000 calc(150*var(--u)),#000 calc(100% - 140*var(--u)),#0000 calc(100% - 26*var(--u)))}
+.shelf{position:absolute;left:calc(-60*var(--u));top:calc(285*var(--u));width:calc(830*var(--u));height:calc(84*var(--u));background:var(--light);transform:skewX(-7deg)}
+[data-song=list]{position:absolute;left:calc(66*var(--u));top:calc(285*var(--u));width:calc(660*var(--u))}
+.row{position:absolute;left:0;right:0;height:calc(84*var(--u));display:flex;align-items:center;gap:calc(26*var(--u));cursor:pointer;font:400 calc(38*var(--u))/calc(84*var(--u)) var(--heavy);will-change:transform}
+.row .title{flex:1;overflow:hidden;white-space:nowrap;text-transform:uppercase;padding-left:calc(4*var(--u));-webkit-mask:linear-gradient(90deg,#000 calc(100% - 44*var(--u)),#0000);mask:linear-gradient(90deg,#000 calc(100% - 44*var(--u)),#0000)}
+.row.slide .title{-webkit-mask:linear-gradient(90deg,#0000,#000 calc(22*var(--u)),#000 calc(100% - 44*var(--u)),#0000);mask:linear-gradient(90deg,#0000,#000 calc(22*var(--u)),#000 calc(100% - 44*var(--u)),#0000)}
+.row i{display:inline-block;font-style:normal;padding-right:calc(20*var(--u));transform-origin:0 50%}.row .title{transform:skewX(-7deg)}
+.row b{font:400 calc(26*var(--u))/1 var(--plain)}.row.on{color:var(--dark);font-size:calc(50*var(--u))}
+.arrow{position:absolute;left:calc(350*var(--u));width:calc(80*var(--u));height:calc(40*var(--u));border:0;background:none;color:var(--light);cursor:pointer;padding:0;z-index:2;transition:opacity .2s;animation:nudge 1.3s infinite alternate ease-in-out}.arrow svg{width:calc(44*var(--u));display:block;margin:auto}.arrow.end{opacity:.12;animation:none}
+[data-song=up]{top:calc(8*var(--u));--n:-1}[data-song=down]{bottom:calc(68*var(--u));--n:1}@keyframes nudge{to{transform:translateY(calc(5*var(--n)*var(--u)))}}
+.rail{position:absolute;left:calc(782*var(--u));top:calc(64*var(--u));bottom:calc(130*var(--u));width:calc(6*var(--u));background:#ffffff2b}.rail i{position:absolute;left:calc(-2*var(--u));right:calc(-2*var(--u));height:12%;background:var(--light)}
+.card{position:absolute;left:calc(862*var(--u));top:calc(76*var(--u));width:calc(330*var(--u));font-size:calc(24*var(--u));line-height:1.3}.card svg{display:block;width:calc(300*var(--u));height:calc(300*var(--u))}
+.card [data-song=title]{font:400 calc(33*var(--u))/1.08 var(--heavy);margin:calc(18*var(--u)) 0 calc(4*var(--u));display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.card .soft{color:var(--light)}
+[data-song=level]{display:flex;gap:calc(7*var(--u));margin:calc(8*var(--u)) 0}[data-song=level] i{width:calc(13*var(--u));height:calc(13*var(--u));border-radius:50%;background:#fff3}[data-song=level] i.on{background:var(--light)}
+@media(prefers-reduced-motion:reduce){.bokeh,.word i,.arrow,[data-hud=panel].danger::before{animation:none!important}.card [data-song=title]{-webkit-line-clamp:5}}
+</style>
+</head>
+<body>
+<main>
+<div class="bar"><h1>Strumfall moving prototypes</h1><div id="screens" role="group" aria-label="Screen"></div><div id="themes" role="group" aria-label="Color theme"></div></div>
+<div id="frame"><div id="stage" tabindex="0" aria-label="Game screen. Arrow keys move, Enter selects, Escape goes back.">
+  <section class="screen" id="hud"><canvas></canvas><div data-hud="panel">
+    <div id="panel"><div class="plate"><div class="track"><i data-hud="progress"></i></div><span data-hud="score"></span><div class="track"><i data-hud="next"></i></div></div>
+      <div class="under"><span data-hud="streak"></span><span data-hud="left"></span></div>
+      <div class="pick"><svg viewBox="0 0 104 112"><defs><clipPath id="pickclip"><path d="M52 104C30 84 9 53 9 31C9 13 30 8 52 8S95 13 95 31C95 53 74 84 52 104Z"/></clipPath></defs><path d="M52 111C27 90 2 56 2 30C2 8 26 1 52 1S102 8 102 30C102 56 77 90 52 111Z" fill="#cfd5d4"/><path d="M52 104C30 84 9 53 9 31C9 13 30 8 52 8S95 13 95 31C95 53 74 84 52 104Z" fill="#0c0e0f"/><g clip-path="url(#pickclip)"><rect data-hud="fill" width="104" height="104" fill="currentColor" opacity=".62"/></g></svg><span data-hud="multiplier"></span></div>
+      <div class="badge"><svg viewBox="-50 -50 100 100"><path d="M0-46L13-17L45-14L21 8L28 39L0 23L-28 39L-21 8L-45-14L-13-17Z" fill="#17191a" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/></svg><span data-hud="stars"></span></div></div>
+    <div data-hud="message" role="status"></div></div></section>
+  <section class="screen lit" id="main"><h2 class="word" style="--s:104;left:calc(80*var(--u));top:calc(58*var(--u))">STRUMFALL</h2>
+    <nav aria-label="Main menu"><button data-go="songs">Play</button><button data-go="">Add music</button><button data-go="">Customize</button><button data-go="">Calibrate</button><button data-go="">Settings</button></nav>
+    <div class="now">Now playing<b>Tempo Ladder 01</b></div><div class="foot"><span>40 songs in your library</span><span><em style="background:#1fc04f"></em>Select</span><span><em style="background:#e5302d"></em>Back</span><span><em style="background:#f4cd1a"></em>Search</span></div></section>
+  <section class="screen lit" id="songs"><div class="view"><div class="shelf"></div><div data-song="list" role="listbox" aria-label="Songs"></div></div>
+    <button class="arrow" data-song="up" aria-label="Previous song"><svg viewBox="0 0 44 22"><path d="M4 18L22 5L40 18" fill="none" stroke="currentColor" stroke-width="6"/></svg></button><button class="arrow" data-song="down" aria-label="Next song"><svg viewBox="0 0 44 22"><path d="M4 4L22 17L40 4" fill="none" stroke="currentColor" stroke-width="6"/></svg></button>
+    <div class="rail"><i data-song="thumb"></i></div>
+    <div class="card"><svg data-song="cover" viewBox="0 0 100 100" aria-hidden="true"></svg><div data-song="title"></div><div class="soft" data-song="artist"></div><div>Lead guitar, Expert</div><div data-song="level" role="img"></div><div class="soft">Best: <span data-song="best"></span></div></div>
+    <div class="foot"><span data-song="count"></span><span><em style="background:#1fc04f"></em>Play</span><span><em style="background:#e5302d"></em>Back</span><span><em style="background:#f4cd1a"></em>Sort</span><span><em style="background:#2d7bf0"></em>Instrument</span><span><em style="background:#ff8518"></em>Difficulty</span></div></section>
+</div></div>
+<div class="bar" style="margin-top:12px"><div id="moments" role="group" aria-label="Moment"></div><div id="styles" role="group" aria-label="Note style"></div><div id="pace"><label for="speed">Note speed</label><input id="speed" type="range" min="7" max="24" value="13"></div><div><button id="full">Full screen</button></div><div id="rate" role="status"></div></div>
+<p>The song plays itself, without sound. In the menus, use the arrow keys, the mouse wheel, <kbd>Enter</kbd>, and <kbd>Esc</kbd>. While playing, <kbd>Space</kbd> turns star power on. Songs and scores are made up.</p>
+</main>
+<script type="module">
+import { themes, frets } from "./themes.mjs";
+import { createGame } from "./game.mjs";
+import { createMenu, createSongs } from "./menu.mjs";
+const $ = (id) => document.getElementById(id), stage = $("stage");
+const view = { screen: "hud", theme: "tungsten", style: "round", moment: "well", speed: 13 };
+try { Object.assign(view, JSON.parse(localStorage.getItem("moving-view") ?? "{}")); } catch { /* The page works without saved choices */ }
+if (["hud", "main", "songs"].includes(location.hash.slice(1))) view.screen = location.hash.slice(1);
+if (!themes[view.theme]) view.theme = "tungsten";
+for (const word of document.querySelectorAll(".word")) frets.forEach((color, i) => { const s = document.createElement("i"); s.style.cssText = `left:${10 + i * 4.5}%;height:${[42, 72, 55, 90, 34][i]}%;background:linear-gradient(${color},#0000);animation-delay:${i * 0.07}s`; word.append(s); });
+let seed = 41; const next = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+for (const lit of document.querySelectorAll(".lit")) for (let i = 0; i < 22; i += 1) { const b = document.createElement("div"), r = 5 + next() * 13; b.className = "bokeh"; b.style.cssText = `left:${next() * 100 - 5}%;top:${next() * 90 - 8}%;width:${r}cqw;height:${r}cqw;background:var(--l${i % 2});--o:${(0.08 + next() * 0.16).toFixed(2)};--dx:${(next() * 16 - 8).toFixed(1)}cqw;--dy:${(next() * 10 - 5).toFixed(1)}cqw;--t:${(9 + next() * 12).toFixed(1)}s`; lit.prepend(b); }
+const game = createGame(stage), menu = createMenu($("main").querySelector("nav"), (to) => { if (to) open(to); }), list = createSongs($("songs"), () => { game.moment(view.moment); open("hud"); });
+const buttons = (id, key, choices, act) => { $(id).replaceChildren(...choices.map(([value, label, extra]) => { const b = document.createElement("button"); b.id = `${key}-${value}`; b.append(...(extra ?? []), label); b.onclick = () => { act(value); }; return b; })); };
+const press = () => { for (const key of ["screen", "theme", "style", "moment"]) for (const b of document.querySelectorAll(`[id^="${key}-"]`)) b.setAttribute("aria-pressed", b.id === `${key}-${view[key]}`); try { localStorage.setItem("moving-view", JSON.stringify(view)); } catch { /* Same */ } };
+function open(screen) { view.screen = screen; for (const s of document.querySelectorAll(".screen")) s.classList.toggle("on", s.id === screen); screen === "hud" ? game.start() : game.stop(); screen === "songs" ? list.start() : list.stop(); for (const id of ["moments", "styles", "pace", "rate"]) $(id).style.display = screen === "hud" ? "" : "none"; press(); }
+function paint(name) { view.theme = name; const t = themes[name], put = (k, v) => stage.style.setProperty(k, v); t.ground.forEach((c, i) => put(`--g${i}`, c)); t.lamps.forEach((c, i) => put(`--l${i}`, c)); put("--light", t.light); put("--dark", t.dark); put("--star", t.star); put("--hotmsg", t.lamps[0]); game.highway.setTheme(t); list.setTheme(t); press(); }
+function shape(style) { view.style = style; game.highway.setStyle(style); press(); }
+function moment(name) { view.moment = name; game.moment(name); press(); }
+buttons("screens", "screen", [["hud", "Playing"], ["main", "Main menu"], ["songs", "Song list"]], open);
+buttons("themes", "theme", Object.entries(themes).map(([id, t]) => [id, t.name, [t.ground[1], t.lamps[0], t.light].map((c) => { const s = document.createElement("span"); s.className = "swatch"; s.style.background = c; return s; })]), paint);
+buttons("moments", "moment", [["well", "Going well"], ["star", "Star power"], ["fail", "About to fail"], ["combo", "Full combo"]], moment);
+buttons("styles", "style", [["round", "Round notes"], ["block", "Rectangular notes"]], shape);
+$("speed").value = view.speed; game.state.speed = view.speed; $("speed").oninput = (e) => { game.state.speed = view.speed = Number(e.target.value); press(); };
+$("full").onclick = () => $("frame").requestFullscreen?.().then(() => stage.focus()).catch(() => { $("full").textContent = "Full screen is not available here"; });
+stage.addEventListener("speed", ({ detail }) => { $("rate").textContent = `${detail.fps} frames per second, slowest ${detail.worst.toFixed(1)} ms`; });
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest?.(".bar") || e.ctrlKey || e.metaKey || e.altKey) return;
+  const on = { main: menu, songs: list }[view.screen], act = { ArrowUp: () => on?.move(-1), ArrowDown: () => on?.move(1), PageUp: () => view.screen === "songs" && list.move(-8), PageDown: () => view.screen === "songs" && list.move(8), Enter: () => on?.enter(), Escape: () => { if (view.screen !== "main") open(view.screen === "hud" ? "songs" : "main"); }, " ": () => view.screen === "hud" && game.activate() }[e.key];
+  if (act) { e.preventDefault(); act(); }
+});
+paint(view.theme); shape(view.style); moment(view.moment); open(view.screen);
+window.proto = { game, list, menu, open, paint, shape, moment, view };
+</script>
+</body>
+</html>

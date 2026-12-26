@@ -28,8 +28,17 @@ The owner requires mockups and prototypes before any interface is settled:
 
 1. **Mockups:** at least three still options for the gameplay display and three for the menus, shown side by side with the same content. **Ready since
    2026-12-25:** [SPK-016](../../prototypes/SPK-016-interface-mockups/README.md).
-2. **Moving prototypes:** the best two of each, with moving notes, because a layout that looks good still may be hard to read in motion.
+2. **Moving prototypes:** the chosen options with moving notes, because a layout that looks good still may be hard to read in motion. **Ready since
+   2026-12-25:** [SPK-017](../../prototypes/SPK-017-moving-interface/README.md).
 3. **Decision:** the owner picks one of each, or a mix. The choice and its reasons are recorded here.
+
+The owner chose these options for the moving prototypes on 2026-12-25. They are not the final decision:
+
+- **Playing: on the neck.** Rock meter on the left edge and star power on the right, shown by bars, light, and lightning without text labels. The base of the neck stays
+  empty. Score, stars, streak, and song length sit in a container to the right of the neck. Text at the top is only for streak messages. Star power also
+  changes the sustains.
+- **Main menu and song list: big type.** Long titles slide after about half a second, and the list shows clearly that it scrolls.
+- **No colors are chosen.** Teal and orange is one theme among several to compare.
 
 Every option is judged on the same points:
 

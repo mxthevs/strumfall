@@ -1,6 +1,6 @@
 # SPK-016: Interface mockups
 
-- **Status:** Running; the still mockups are done and wait for the owner's choice
+- **Status:** Completed (2026-12-25)
 - **Questions:** RQ-043
 - **Informs:** The specifications of the HUD and menus
 
@@ -42,7 +42,8 @@ Save pictures of every option from Edge: add `--shots <folder>`.
   therefore needs another set of colors or marks on the notes, whichever option wins.
 - **With star power on, every note turns the same blue,** as in the original games, so only the position tells them apart.
 
-The owner's choice: pending.
+The owner chose on 2026-12-25: **B, on the neck,** for playing, with changes, and **A, big type,** for the main menu and the song list. The changes are in
+[SPK-017](../SPK-017-moving-interface/README.md).
 
 ## Limitations
 
@@ -53,8 +54,8 @@ The owner's choice: pending.
 
 ## Conclusion
 
-Pending the owner's choice.
+Confirmed: the owner chose one option of each kind and named what to change.
 
 ## Follow-up work
 
-Build moving prototypes of the chosen options on the real highway, and choose the typefaces, which need a license review (G4).
+[SPK-017](../SPK-017-moving-interface/README.md) builds the moving prototypes. Still to do: choose the typefaces, which need a license review (G4).

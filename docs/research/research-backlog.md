@@ -78,7 +78,7 @@ PC market share, and approved the browsers and versions the finding recommends.
 | RQ-020 | How available is WebGPU on our target browsers and platforms, and what are its practical limits? | P2 | Answered: [RES-006](findings/RES-006-rendering-options.md) |
 | RQ-021 | What causes noticeable garbage collection pauses in this kind of application, and how can we avoid them? | P2 | Answered: [RES-008](findings/RES-008-whole-game-load.md) |
 | RQ-022 | What visual reference should define "sophisticated", so that rendering options can be judged against it? | P2 | Answered by the owner: [visual direction](../vision/visual-direction.md) |
-| RQ-043 | Which HUD and menu layouts work best, judged with prototypes? | P2 | In progress; still mockups wait for the owner's choice: [SPK-016](../../prototypes/SPK-016-interface-mockups/README.md) |
+| RQ-043 | Which HUD and menu layouts work best, judged with prototypes? | P2 | In progress; mockups chosen in [SPK-016](../../prototypes/SPK-016-interface-mockups/README.md); moving prototypes wait for the owner's verdict: [SPK-017](../../prototypes/SPK-017-moving-interface/README.md) |
 
 ## Application architecture
 
