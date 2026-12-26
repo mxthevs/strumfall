@@ -70,6 +70,7 @@ the current stable version, and its WebKit is built from newer sources than Safa
   their header data, which our reader already supplies for Vorbis.
 - **Verified in Safari 26.2** ([SPK-019](../../../prototypes/SPK-019-audio-variants/README.md)): all three decode in pieces, at the right position. MP3 comes without the
   decoder's delay of 529 samples, which other browsers leave in. `decodeAudioData` gives Vorbis 128 samples early, in the two files tested.
+- **Pure tones sounded smooth** to the owner at 44.1 and 48 kHz, through our player and without it.
 - **Sound starts only shortly after a click.** Otherwise `resume()` stays pending without an error [S6].
 
 ## Alternatives
@@ -79,8 +80,7 @@ that the tools already handle.
 
 ## Unanswered questions
 
-- Is the sound in Safari clean at 48 kHz? The owner heard crackling, also without our player, and the test sound itself is the likely cause. SPK-019 has a
-  listening check with a better sound.
+None for these questions.
 
 ## Recommendation
 

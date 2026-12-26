@@ -1,6 +1,6 @@
 # SPK-019: Audio variants
 
-- **Status:** Complete, except for one listening check
+- **Status:** Complete
 - **Questions:** RQ-013
 - **Informs:** [ADR-0010](../../docs/decisions/0010-audio-playback.md)
 
@@ -137,7 +137,7 @@ Three of four songs pass in pieces and in the fallback, within 0.008 ms, and the
 
 ### Possible crackling at 48 kHz in Safari
 
-In the third run the owner heard clean sound most of the time, but perhaps some crackling at 48 kHz, and could not tell whether it belonged to the test sound. **This is open:**
+In the third run the owner heard clean sound most of the time, but perhaps some crackling at 48 kHz, and could not tell whether it belonged to the test sound. **The test sound was the cause.** What was known at first:
 
 - That song plays five clicks 20 ms apart, which may sound like a crackle. The mixed song at 44.1 kHz has a very similar group.
 - The report cannot exclude a fault. It checks the positions of the clicks, not the sound between them, and nothing after the player's output.
@@ -147,10 +147,11 @@ that the browser played without our player. The two sounds with clicks were clea
 their sum peaks 40 times a second, between 0.096 and 0.020. The songs contain the same hum. What this does show:
 
 - **Our player is not the cause.** What it played was identical to the ideal hum, sample for sample, and the same crackling was heard without it.
-- **The test sound is the likely cause,** but a fault of Safari or of the speakers is not excluded.
+- **The test sound was the likely cause,** but a fault of Safari or of the speakers was not excluded.
 
-`listen.html` now plays a single pure tone, with and without our player, and the old hum once for comparison. The level of the tone is constant, checked by calculation. In Edge
-and Firefox it leaves the player without any difference from the ideal sound, at both rates, and samples removed on purpose show up. **It has not been heard in Safari yet.**
+**The second listening check settled it.** `listen.html` now plays a single pure tone, with and without our player, and the old hum once for comparison. The level of the tone is constant, checked by calculation. In Edge
+and Firefox it leaves the player without any difference from the ideal sound, at both rates, and samples removed on purpose show up. **The owner heard every
+pure tone as smooth in Safari,** at both rates, with and without our player, and with a second output open. Only the old hum rattled. The order was random and not shown.
 
 ## Limitations
 
