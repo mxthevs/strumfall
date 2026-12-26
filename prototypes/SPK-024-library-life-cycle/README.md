@@ -43,7 +43,7 @@ Written before the first run.
 | `store.mjs`, `import.worker.mjs` | IndexedDB as in ADR-0014, and reading in a worker |
 | `make-library.mjs` | Writes two states of one library, and what must be recognized between them, written by hand |
 | `index.html`, `page.mjs`, `run.mjs` | The automated runs |
-| `owner.html`, `owner.mjs`, `pack.mjs` | The guided check with the real folder dialog, and its package for the MacBook |
+| `owner.html`, `owner.mjs`, `start.mjs`, `pack.mjs` | The guided check with the real folder dialog, one command that starts it, and its package for the MacBook |
 
 The chart readers come from [SPK-023](../SPK-023-format-coverage/README.md). No packages.
 

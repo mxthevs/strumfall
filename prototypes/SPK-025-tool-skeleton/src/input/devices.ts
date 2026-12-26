@@ -45,6 +45,7 @@ export const needsChoosing = () => Boolean(hid());
 export async function chooseGuitar(set: (control: Control, down: boolean, time: number) => void): Promise<boolean> {
 	const devices = await hid()?.requestDevice({
 		filters: [
+			{ vendorId: 0x1209, productId: 0x2882 },
 			{ usagePage: 1, usage: 5 },
 			{ usagePage: 1, usage: 4 },
 		],
