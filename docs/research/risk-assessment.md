@@ -26,7 +26,7 @@ Evidence: 1 in [RES-004](findings/RES-004-library-access.md) and [RES-009](findi
 | Item | Needs | Blocks Phase 2? |
 | --- | --- | --- |
 | Highway test on the minimum tested PC (RQ-018) | The owner | Yes, for the graphics library |
-| The chosen look on the same PC (RQ-018). The highway test is older and has no stage, flames, or second smoothing pass, so it cannot answer this | A version of the prototype that saves its measurements, then the owner | Yes, for the same reason |
+| The chosen look on the same PC (RQ-018). The highway test is older and has no stage, flames, or second smoothing pass, so it cannot answer this | The owner, with the [performance test](../../prototypes/SPK-017-moving-interface/README.md#on-other-computers) | Yes, for the same reason |
 | What the player really hears and sees (RQ-015, RQ-017) | A playable spike and a person | No; hypotheses below |
 | The guitar on the MacBook and the minimum tested PC (RQ-039) | The owner, with the guitar | No |
 

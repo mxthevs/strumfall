@@ -69,6 +69,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .card{position:absolute;left:calc(862*var(--u));top:calc(76*var(--u));width:calc(330*var(--u));font-size:calc(24*var(--u));line-height:1.3}.card svg{display:block;width:calc(300*var(--u));height:calc(300*var(--u))}
 .card [data-song=title]{font:400 calc(33*var(--u))/1.08 var(--heavy);margin:calc(18*var(--u)) 0 calc(4*var(--u));display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.card .soft{color:var(--light)}
 [data-song=level]{display:flex;gap:calc(7*var(--u));margin:calc(8*var(--u)) 0}[data-song=level] i{width:calc(13*var(--u));height:calc(13*var(--u));border-radius:50%;background:#fff3}[data-song=level] i.on{background:var(--light)}
+#test{border-top:1px solid #34383a;margin-top:26px;padding-top:6px}#test h2{font-size:21px;margin:12px 0 0}#test .wide,#test pre{overflow-x:auto}#test pre{font-size:13px}#test summary{min-height:44px;line-height:44px;cursor:pointer}
+#test table{border-collapse:collapse;font-variant-numeric:tabular-nums}#test td,#test th{text-align:left;padding:7px 20px 7px 0;border-bottom:1px solid #34383a;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.stars .done,.word i,.arrow,[data-hud=panel].danger::before{animation:none!important}.card [data-song=title]{-webkit-line-clamp:5}}
 </style>
 </head>
@@ -93,6 +95,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 </div></div>
 <div class="bar" style="margin-top:12px"><div id="moments" role="group" aria-label="Moment"></div><div id="styles" role="group" aria-label="Note style"></div><div id="patterns" role="group" aria-label="Neck pattern"></div><div id="options" role="group" aria-label="Options"></div><div id="pace"><label for="speed">Note speed</label><input id="speed" type="range" min="7" max="24" value="13"></div><div><button id="full">Full screen</button></div><div id="rate" role="status"></div></div>
 <p>The song plays itself, without sound. In the menus, use the arrow keys, the mouse wheel, <kbd>Enter</kbd>, and <kbd>Esc</kbd>. While playing, <kbd>Space</kbd> turns star power on, and <kbd>1</kbd> to <kbd>5</kbd> press the frets. Hold <kbd>W</kbd> for the whammy bar. Songs and scores are made up.</p>
+<section id="test"><h2>Performance test</h2>
+<p>Measures how quickly this computer draws every scene. It fills the screen and takes about two and a half minutes. Plug the computer in, close other heavy programs, and leave the mouse and keyboard alone until it finishes.</p>
+<div class="bar"><button data-test="start">Start the test</button><button data-test="copy" hidden>Copy report</button></div>
+<p data-test="status" role="status"></p>
+<div class="wide"><table data-test="results" hidden><thead><tr><th>Scene</th><th>Frames per second</th><th>Late frames</th><th>Longest gap</th><th>Full-speed time</th></tr></thead><tbody></tbody></table></div>
+<p>The report holds these numbers, the browser version, the graphics card name, the number of processor cores, and the screen size. It contains no files or personal details, and is saved with this page so that Claude can read it.</p>
+<details><summary>Report</summary><pre data-test="report"></pre></details></section>
 </main>
 <script type="module">
 import { theme, frets } from "./theme.mjs";
@@ -100,6 +109,7 @@ import { createLiquid } from "./liquid.mjs";
 import { patterns } from "./highway.mjs";
 import { createGame } from "./game.mjs";
 import { createMenu, createSongs } from "./menu.mjs";
+import { createTest } from "./performance.mjs";
 const $ = (id) => document.getElementById(id), stage = $("stage");
 const view = { screen: "hud", style: "round", pattern: "thorns", moment: "well", speed: 13, noFail: false };
 try { Object.assign(view, JSON.parse(localStorage.getItem("moving-view-3") ?? "{}")); } catch { /* The page works without saved choices */ }
@@ -148,6 +158,7 @@ async function rehearse() {
 }
 noFail(Boolean(view.noFail)); whammy(false); shape(view.style); carve(view.pattern); moment(view.moment); await rehearse();
 open(view.screen);
+createTest({ box: $("test"), frame: $("frame"), game, list, view, controls: { open, noFail, shape, moment } });
 window.proto = { game, list, menu, liquid, open, noFail, whammy, shape, carve, moment, view };
 </script>
 </body>

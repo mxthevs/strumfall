@@ -23,6 +23,7 @@ The owner's Windows PC (Ryzen 5 5600X, GeForce RTX 5060, 1920x1080 at about 180 
 | `theme.mjs` | The black and silver theme, and the fret colors |
 | `pick.mjs` | The multiplier on a guitar pick |
 | `liquid.mjs` | The moving menu background |
+| `performance.mjs` | The performance test for computers that agents cannot reach |
 | `index.html` | The page with all switches |
 
 All artwork is drawn in code. The text uses fonts that are already on the computer.
@@ -117,6 +118,21 @@ node prototypes/SPK-017-moving-interface/run.mjs
 
 Open `http://localhost:4182`. Add `--shots <folder>` to save pictures from Edge, or `--measure edge` or `--measure firefox` to measure frames.
 
+### On other computers
+
+The page is also hosted as a private page of the owner, where the performance test saves its report with the page. On the minimum tested PC:
+
+1. Plug the laptop in, set the power mode to its usual setting, and close other heavy programs.
+2. In Firefox, open the hosted page, wait until the highway moves, and press **Start the test** at the bottom. Do not touch the computer until it says "Finished".
+3. Do the same in Chrome.
+4. Run the older test of [SPK-006](../SPK-006-note-highway/README.md) in both browsers. It compares the graphics libraries, which this page cannot do.
+5. Tell the agent which power mode was set, whether anything looked wrong, and whether a page asked to run again.
+
+The goal is at least 60 frames per second in every scene at 1920×1080 (NFR-201). If only the 720p scene reaches it, lower graphics settings are needed.
+
+**Full-speed time** is the average time per frame when the display is not waited for, over groups of 30 frames. A first version forced the graphics card to finish after every
+frame. In Firefox that wait dominated, with 9 to 16 ms at every size, so the read now happens once per group.
+
 ## Results
 
 - **Alignment:** the centers of the frets are at 84.06% of the screen height, and the thick line runs from 82.08% to 86.14%.
@@ -130,6 +146,8 @@ Open `http://localhost:4182`. Add `--shots <folder>` to save pictures from Edge,
 | Open notes (7 s) | 180.0 | 5.7 ms | 180.0 | 5.6 ms |
 | Scrolling the song list (5 s) | 180.0 | 5.7 ms | 180.0 | 5.6 ms |
 
+- **Performance test on the owner's PC (2026-12-26),** one full run in Edge, not in full screen: 180 frames per second and no late frame in all ten cases, including one minute of
+  play. Full-speed time was 0.7 ms at 1280×720, 1.3 to 1.5 ms at 1920×1080, and 2.2 ms at 2560×1440. In Firefox, a short run of the same cases gave 1.5, 2.0 to 2.1, and 2.9 ms.
 - **Page effects over the highway made Edge pause.** When star power or the alarm began, Edge stopped once for up to 256 ms. The pause was there with the 3D drawing switched
   off and never with the page overlay hidden. Most of it came from the multiplier: text with CSS glows and moving colors. The pauses were gone after the pick was
   drawn on its own canvas, with all glows prepared at the start, and the other effects were shown once while the page loads. Firefox never paused.
