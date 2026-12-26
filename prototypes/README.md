@@ -74,10 +74,12 @@ New questions, ADR updates, and whether to keep the code.
 | [SPK-015](SPK-015-security-headers/README.md) | Security headers that enforce local-only content | RQ-034 | Confirmed |
 | [SPK-016](SPK-016-interface-mockups/README.md) | Interface mockups | RQ-043 | The owner chose the neck HUD and the big type menus |
 | [SPK-017](SPK-017-moving-interface/README.md) | Moving interface | RQ-043 | The owner chose this design; details may change during development |
+| [SPK-018](SPK-018-minimum-pc/README.md) | Whole game on the minimum tested PC | RQ-018, RQ-036 | Running |
+| [SPK-019](SPK-019-audio-variants/README.md) | Audio variants | RQ-013 | Running |
 
 ## Planned for Phase 3
 
-**Status: approved** by the owner on 2026-12-26. None has started. The owner allowed an early start on
+**Status: approved** by the owner on 2026-12-26. The [index](#index) shows which have started. The owner allowed an early start on
 2026-12-26, for [the parts that do not need the minimum tested PC](#what-can-start-without-the-minimum-tested-pc). Each one tests what the
 [ADRs](../docs/decisions/README.md) list as unverified. The numbers below judge the spikes; they are not
 [performance budgets](../docs/testing/performance-budgets.md).
