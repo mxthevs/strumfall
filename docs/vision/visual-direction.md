@@ -41,6 +41,7 @@ The owner chose these options for the moving prototypes on 2026-12-25. They are 
 - **Theme: black and silver.** It is the only one kept. The neck is graphite with a notched pattern, and the player can choose the pattern.
 - **Multiplier on a guitar pick:** gray, orange, green, and purple for ×1 to ×4, and the star power color during star power. A golden border means that no note was missed.
 - **Whammy bar:** the sustain splits into two twisting strands, in both presets.
+- **Open notes:** a purple bar across the neck, as a glass tube in the rectangular preset. Their sustain is a clear band with bright edges. Proposed; the owner has not judged it yet.
 - **No-fail setting:** it hides the rock meter.
 - **Frets rise when pressed,** in both presets. The stage behind the neck stays gray, so that it does not compete with the notes.
 

@@ -125,7 +125,7 @@ function carve(name) { view.pattern = name; game.highway.setPattern(name); press
 function moment(name) { view.moment = name; game.moment(name); press(); }
 buttons("screens", "screen", [["hud", "Playing"], ["main", "Main menu"], ["songs", "Song list"]], open);
 for (const [id, label, act] of [["no-fail", "Never fail", () => noFail(!view.noFail)], ["whammy", "Whammy", () => whammy(!game.state.whammy)]]) { const b = document.createElement("button"); b.id = id; b.textContent = label; b.onclick = act; $("options").append(b); }
-buttons("moments", "moment", [["well", "Going well"], ["star", "Star power"], ["fail", "About to fail"], ["combo", "Full combo"]], moment);
+buttons("moments", "moment", [["well", "Going well"], ["star", "Star power"], ["fail", "About to fail"], ["combo", "Full combo"], ["open", "Open notes"]], moment);
 buttons("patterns", "pattern", Object.entries(patterns), carve);
 buttons("styles", "style", [["round", "Round notes"], ["block", "Rectangular notes"]], shape);
 $("speed").value = view.speed; game.state.speed = view.speed; $("speed").oninput = (e) => { game.state.speed = view.speed = Number(e.target.value); press(); };

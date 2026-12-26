@@ -7,9 +7,11 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { frets, theme } from "./theme.mjs";
+import { frets, open, theme } from "./theme.mjs";
 
 const LENGTH = 34, NEAR = 5, MAX = 160;
+// An open note is a bar across the whole neck. In a list of lanes, it is the number after the last fret
+export const OPEN = 5;
 export const patterns = { thorns: "Thorns", rings: "Rings", waves: "Contours", scales: "Scales", chevrons: "Chevrons", none: "Plain" };
 const laneX = (lane) => lane - 2;
 const lathe = (points, parts = 40) => new THREE.LatheGeometry(points.map(([x, y]) => new THREE.Vector2(x, y)), parts);
@@ -153,9 +155,20 @@ export function createHighway(canvas) {
     // Rectangular style: a glass pill on its side, with liquid inside and metal ends
     pill: many(new THREE.CylinderGeometry(0.17, 0.17, 0.68, 28, 1, true).rotateZ(Math.PI / 2).translate(0, 0.1, 0), new THREE.MeshPhysicalMaterial({ roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 0.45 }), true),
     ends: many(mergeGeometries([-1, 1].map((side) => lathe([[0, 0.12], [0.1, 0.115], [0.16, 0.085], [0.182, 0.05], [0.182, 0], [0.165, -0.01]], 28).rotateZ(side * -Math.PI / 2).translate(side * 0.34, 0.1, 0))), new THREE.MeshStandardMaterial({ metalness: 0.55, roughness: 0.3 })),
+    // Open notes, round style: a white base, a black line for strummed notes only, the colored top, and a bright line for hammer-ons
+    barBase: many(slabShape(4.74, 0.03, 0.38, 0.18), white()),
+    barLine: many(slabShape(4.66, 0.03, 0.3, 0.14).translate(0, 0.045, 0), black.clone()),
+    barTop: many(slabShape(4.56, 0.05, 0.19, 0.09).translate(0, 0.065, 0), paintNote()),
+    barCore: many(slabShape(4.4, 0.01, 0.03, 0.014).translate(0, 0.135, 0), new THREE.MeshBasicMaterial()),
+    // Rectangular style: the same glass and liquid as the pills, as one long tube
+    tube: many(new THREE.CylinderGeometry(0.13, 0.13, 4.6, 28, 1, true).rotateZ(Math.PI / 2), new THREE.MeshPhysicalMaterial({ roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 0.45 }), true),
+    // Star notes keep the purple liquid, so that a silver star note played together with them stands out. Long sleeves mark them instead
+    sleeves: many(mergeGeometries([-1, 1].map((side) => new THREE.CylinderGeometry(0.14, 0.14, 0.62, 28, 1, true).rotateZ(Math.PI / 2).translate(side * 1.95, 0, 0))), new THREE.MeshStandardMaterial({ metalness: 0.55, roughness: 0.3 })),
+    tubeEnds: many(mergeGeometries([-1, 1].map((side) => lathe([[0, 0.16], [0.09, 0.155], [0.135, 0.12], [0.15, 0.08], [0.15, -0.06], [0.135, -0.07]], 28).rotateZ(side * -Math.PI / 2).translate(side * 2.27, 0, 0))), new THREE.MeshStandardMaterial({ metalness: 0.55, roughness: 0.3 })),
   };
-  const matrix = new THREE.Matrix4(), size = new THREE.Vector3(), silver = new THREE.Color("#8f999c"), tint = new THREE.Color(), fretColors = frets.map((f) => new THREE.Color(f)), grey = new THREE.Color("#3a3f3f"), bright = new THREE.Color(1.7, 1.7, 1.7), plain = new THREE.Color("#ffffff");
+  const matrix = new THREE.Matrix4(), size = new THREE.Vector3(), silver = new THREE.Color("#8f999c"), tint = new THREE.Color(), fretColors = [...frets, open].map((f) => new THREE.Color(f)), grey = new THREE.Color("#3a3f3f"), bright = new THREE.Color(1.7, 1.7, 1.7), plain = new THREE.Color("#ffffff");
   const put = (part, x, z, color, scale = 1, turn = 0) => { const mesh = parts[part], i = mesh.count; if (i >= MAX) return; matrix.makeRotationY(turn).scale(size.setScalar(scale)).setPosition(x, 0.03, z); mesh.setMatrixAt(i, matrix); mesh.setColorAt(i, color); mesh.count = i + 1; };
+  const putBar = (part, z, color, y = 0.03, thick = 1) => { const mesh = parts[part], i = mesh.count; if (i >= MAX) return; matrix.makeScale(1, thick, thick).setPosition(0, y, z); mesh.setMatrixAt(i, matrix); mesh.setColorAt(i, color); mesh.count = i + 1; };
 
   /* Sustains: a ribbon whose shader fakes a round tube, with sparks running along it during star power */
   const ribbon = new THREE.PlaneGeometry(1, 1, 1, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.5);
@@ -178,6 +191,28 @@ export function createHighway(canvas) {
     const mesh = new THREE.Mesh(ribbon, material); mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 1; scene.add(mesh); return mesh;
   });
 
+  /* Sustains of open notes: a clear band over the middle lanes with two bright edges, so that notes on top of it stay readable */
+  const bands = Array.from({ length: 6 }, () => {
+    const material = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { color: { value: new THREE.Color() }, held: { value: 0 }, starOn: { value: 0 }, size: { value: 1 }, thin: { value: 0 }, dead: { value: 0 }, whammy: { value: 0 }, time: u.time }, vertexShader: "varying vec2 p;varying float z;void main(){p=uv;vec4 w=modelMatrix*vec4(position,1.);z=w.z;gl_Position=projectionMatrix*viewMatrix*w;}", fragmentShader: `varying vec2 p;varying float z;uniform vec3 color;uniform float held,starOn,size,time,thin,dead,whammy;${hash}
+      void main(){float x=(p.x-.5)*4.4,along=p.y*size,left_=(1.-p.y)*size,wide=1.42,body=mix(.085,.05,thin),aa=fwidth(x);
+        // At rest, the edges are one outline with a rounded far end
+        vec2 q=vec2(abs(x)-wide+.8,max(.8-left_,0.));float outline_=length(max(q,0.))+min(max(q.x,q.y),0.)-.8;float rest=abs(outline_+body);
+        // Whammy: both edges come loose and twist around each other, each with its own changing swing
+        float turn=along*1.25-time*7.,a1=wide*(.5+.62*noise(vec2(along*.45-time*1.9,time*.8))),a2=wide*(.5+.62*noise(vec2(along*.4-time*1.6+40.,time*1.1+9.))),lag=.8*(noise(vec2(along*.35-time*1.2,71.))-.5);
+        float s1=cos(turn)*a1,s2=-cos(turn+lag)*a2,l1=1./sqrt(1.+pow(sin(turn)*a1*1.25,2.)),l2=1./sqrt(1.+pow(sin(turn+lag)*a2*1.25,2.));
+        float e1=mix(-wide+body,s1,whammy),e2=mix(wide-body,s2,whammy),d1=abs(x-e1)*mix(1.,l1,whammy),d2=abs(x-e2)*mix(1.,l2,whammy),loose=min(d1,d2),d=mix(rest,loose,smoothstep(0.,.25,whammy));
+        float cap=smoothstep(0.,aa+.03,left_),edge=smoothstep(body+aa,body-aa*.5,d)*mix(1.,cap,whammy),inside=mix(smoothstep(aa,-aa,outline_),smoothstep(-aa,aa,x-min(e1,e2))*smoothstep(-aa,aa,max(e1,e2)-x)*cap,whammy);
+        float near=exp(-d*5.),round=sqrt(max(0.,1.-pow(min(d/body,1.),2.)));
+        vec3 c=color*(edge*(.35+.6*round)+inside*(.05+.16*near)*(1.+held));c+=color*held*(edge*.7+near*.12*mix(inside,1.,whammy*cap));c+=vec3(1.)*held*edge*.35*round;
+        float path=(noise(vec2(along*2.2-time*14.,time*5.))-.5)*.5,bolt=.02/(abs(abs(x)-wide+.1-path)+.03);c+=color*bolt*starOn*(.15+held*.35)*(1.-whammy)*cap*smoothstep(2.2,1.7,abs(x));
+        c*=mix(1.,.22,dead);float alpha=clamp(edge+inside*.34+max(c.r,max(c.g,c.b))*.5,0.,1.);gl_FragColor=vec4(c,alpha)*smoothstep(-${LENGTH}.,-${LENGTH - 13}.,z);}` });
+    const mesh = new THREE.Mesh(ribbon, material); mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 0.5; scene.add(mesh); return mesh;
+  });
+  // An open note presses no fret, so its hit is a low flame across the whole line and all frets stay down
+  const wideFire = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 1.5).translate(0, 0.6, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: { time: u.time, power: { value: 0 }, color: { value: new THREE.Color(open) } }, vertexShader: "varying vec2 p;void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: `varying vec2 p;uniform float time,power;uniform vec3 color;${hash}
+    void main(){float x=(p.x-.5)*5.4,y=(p.y-.1)*1.5;float n=noise(vec2(x*2.2,y*3.-time*4.))*.65+noise(vec2(x*5.5,y*6.-time*7.5))*.35;float ends=smoothstep(2.6,2.2,abs(x));float f=smoothstep(.18+n*.85,.0,y)*smoothstep(-.1,.04,y)*ends;
+      vec3 c=mix(color,vec3(1.,.95,1.),smoothstep(.8,1.,f)*.45);gl_FragColor=vec4(c*f*f*power*.75,1.);}` })); wideFire.position.set(0, 0.08, 0); wideFire.renderOrder = 4; wideFire.visible = false; scene.add(wideFire);
+
   /* Fire on the frets, sparks, and lightning along the rails */
   const facing = new THREE.PlaneGeometry(1.7, 2.3).translate(0, 0.95, 0);
   const fires = frets.map((color, lane) => { const m = new THREE.Mesh(facing, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: { time: u.time, power: { value: 0 }, color: { value: new THREE.Color(color) }, seed: { value: lane * 7.3 } }, vertexShader: "varying vec2 p;void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: `varying vec2 p;uniform float time,power,seed;uniform vec3 color;${hash}
@@ -187,7 +222,7 @@ export function createHighway(canvas) {
   sparks.setAttribute("position", new THREE.BufferAttribute(where, 3)); sparks.setAttribute("color", new THREE.BufferAttribute(shades, 3));
   const dots = new THREE.Points(sparks, new THREE.PointsMaterial({ size: 0.11, map: picture(32, 32, (c) => { const g = c.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, "#fff"); g.addColorStop(0.45, "#fff"); g.addColorStop(1, "#000"); c.fillStyle = g; c.fillRect(0, 0, 32, 32); }), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); dots.frustumCulled = false; dots.renderOrder = 5; scene.add(dots);
   let spark = 0;
-  function burst(lane, color, count) { for (let i = 0; i < count; i += 1) { const k = spark++ % SPARKS, a = Math.random() * 6.3, r = 0.8 + Math.random() * 2.2; where.set([laneX(lane), 0.25, 0], k * 3); speed.set([Math.cos(a) * r, 2.2 + Math.random() * 4, Math.sin(a) * r], k * 3); life[k] = 0.35 + Math.random() * 0.45; shades.set([color.r * 2.2 + 0.4, color.g * 2.2 + 0.4, color.b * 2.2 + 0.4], k * 3); } }
+  function burst(lane, color, count) { for (let i = 0; i < count; i += 1) { const k = spark++ % SPARKS, a = Math.random() * 6.3, r = 0.8 + Math.random() * 2.2; where.set([lane === OPEN ? (Math.random() - 0.5) * 4.8 : laneX(lane), 0.25, 0], k * 3); speed.set([Math.cos(a) * r, 2.2 + Math.random() * 4, Math.sin(a) * r], k * 3); life[k] = 0.35 + Math.random() * 0.45; shades.set([color.r * 2.2 + 0.4, color.g * 2.2 + 0.4, color.b * 2.2 + 0.4], k * 3); } }
   const edges = [-1, 1].map((side) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, LENGTH + NEAR).rotateX(-Math.PI / 2).translate(0, 0.13, (NEAR - LENGTH) / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: u, vertexShader: "varying vec2 p;void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "varying vec2 p;uniform float starOn,beat;uniform vec3 star;void main(){float x=abs(p.x-.5)*2.;gl_FragColor=vec4(star*starOn*(.75*smoothstep(.16,.06,x)+.22*pow(1.-x,3.))*(.85+.15*beat)*smoothstep(1.,.6,p.y),1.);}" })); m.position.x = side * 2.56; m.renderOrder = 3; scene.add(m); return m; });
 
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType }));
@@ -215,20 +250,26 @@ export function createHighway(canvas) {
       const step = Math.min(0.05, Math.max(0, game.time - last)); last = game.time;
       u.time.value = game.time; u.travel.value = game.travel; u.beat.value = game.beat; u.starOn.value += ((game.active ? 1 : 0) - u.starOn.value) * Math.min(1, step * 7); u.danger.value += ((game.danger ? 1 : 0) - u.danger.value) * Math.min(1, step * 3);
       for (const mesh of Object.values(parts)) mesh.count = 0;
-      let used = 0; bend += ((game.whammy ? 1 : 0) - bend) * Math.min(1, step * 8);
+      let used = 0, usedBands = 0; bend += ((game.whammy ? 1 : 0) - bend) * Math.min(1, step * 8);
       for (const note of notes) for (const lane of note.lanes) {
-        const x = laneX(lane), color = note.missed ? grey : game.active ? starColor : fretColors[lane];
-        if (note.length > 0 && used < tails.length) {
-          const tail = tails[used++], start = note.held ? 0 : note.z, q = tail.material.uniforms; tail.visible = note.length > 0.05; tail.position.set(x, 0.07, start); tail.scale.set(1, 1, note.length); q.color.value.copy(color); q.held.value = note.held ? 1 : 0; q.starOn.value = note.missed ? 0 : u.starOn.value; q.size.value = note.length; q.thin.value = style === "round" ? 0 : 1; q.dead.value = note.missed ? 1 : 0; q.whammy.value = note.held ? bend : 0;
+        const wide = lane === OPEN, x = wide ? 0 : laneX(lane), color = note.missed ? grey : game.active ? starColor : fretColors[lane];
+        if (note.length > 0 && (wide ? usedBands < bands.length : used < tails.length)) {
+          const tail = wide ? bands[usedBands++] : tails[used++], start = note.held ? 0 : note.z, q = tail.material.uniforms; tail.visible = note.length > 0.05; tail.position.set(x, wide ? 0.05 : 0.07, start); tail.scale.set(wide ? 4.4 : 1, 1, note.length); q.color.value.copy(color); q.held.value = note.held ? 1 : 0; q.starOn.value = note.missed ? 0 : u.starOn.value; q.size.value = note.length; q.thin.value = style === "round" ? 0 : 1; q.dead.value = note.missed ? 1 : 0; q.whammy.value = note.held ? bend : 0;
         }
         if (note.held) continue;
+        if (wide) {
+          const mark = note.star && !note.missed ? starColor : plain, hopo = note.hopo && !note.missed;
+          if (style === "round") { putBar("barBase", note.z, game.active ? plain : mark); if (!note.hopo) putBar("barLine", note.z, plain); putBar("barTop", note.z, color); if (hopo) putBar("barCore", note.z, bright); }
+          else { const thick = note.lanes.length > 1 ? 0.6 : note.hopo ? 0.72 : 1; putBar("tube", note.z, color, 0.13, thick); putBar("tubeEnds", note.z, mark, 0.13, thick); if (note.star && !note.missed) putBar("sleeves", note.z, starColor, 0.13, thick); if (hopo) putBar("barCore", note.z, bright, 0.095); }
+          continue;
+        }
         const turn = note.star ? game.time * 1.1 + lane : 0;
         if (style === "round") {
           if (note.star) { put("border", x, note.z, note.missed ? grey : game.active ? plain : starColor, 1, turn); put("star", x, note.z, color, 1, turn); } else { put("base", x, note.z, plain); put("dome", x, note.z, color); }
           if (!note.hopo) put("collar", x, note.z, plain); put("cap", x, note.z, note.hopo && !note.missed ? bright : plain);
         } else { const scale = note.hopo ? 0.8 : 1; put("pill", x, note.z, note.star && !game.active && !note.missed ? silver : color, scale); put("ends", x, note.z, note.star && !note.missed ? starColor : plain, scale); }
       }
-      while (used < tails.length) tails[used++].visible = false;
+      while (used < tails.length) tails[used++].visible = false; while (usedBands < bands.length) bands[usedBands++].visible = false;
       for (const mesh of Object.values(parts)) { mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; }
       targets.forEach((t, lane) => {
         // A pressed fret rises and lights up, and goes back down when released
@@ -237,6 +278,8 @@ export function createHighway(canvas) {
         fires[lane].position.y = 0.12 + 0.2 * t.press; const fire = fires[lane].material.uniforms; fire.power.value = Math.max(game.burning[lane] ? 0.95 : 0, fire.power.value - step * 5.5); if (game.struck[lane]) fire.power.value = 1.15; fire.color.value.copy(game.active ? starColor : fretColors[lane]); fires[lane].visible = fire.power.value > 0.01;
         if (game.burning[lane] && Math.random() < step * 40) burst(lane, game.active ? starColor : fretColors[lane], 2);
       });
+      const blaze = wideFire.material.uniforms; blaze.power.value = Math.max(game.burning[OPEN] ? 0.5 : 0, blaze.power.value - step * 5.5); if (game.struck[OPEN]) blaze.power.value = 1.15; blaze.color.value.copy(game.active ? starColor : fretColors[OPEN]); wideFire.visible = blaze.power.value > 0.01;
+      if (game.burning[OPEN] && Math.random() < step * 40) burst(OPEN, game.active ? starColor : fretColors[OPEN], 2);
       for (let k = 0; k < SPARKS; k += 1) if (life[k] > 0) { life[k] -= step; speed[k * 3 + 1] -= 11 * step; for (let j = 0; j < 3; j += 1) { where[k * 3 + j] += speed[k * 3 + j] * step; shades[k * 3 + j] *= 1 - step * 2; } if (life[k] <= 0) where[k * 3 + 1] = -99; }
       sparks.attributes.position.needsUpdate = true; sparks.attributes.color.needsUpdate = true; for (const e of edges) e.visible = u.starOn.value > 0.02;
       // The crowd tube turns yellow, then red, and flickers when the song is about to end. A light runs along the star tube when it can be used

@@ -80,6 +80,24 @@ owner's picture and are our own code.
 - **Whammy strands:** both ends are loose and swing, and the width of each strand changes on its own, so the pattern is not symmetric.
 - **Jagged edges:** the owner saw them on the meters and, at small sizes, on the frets. See the results.
 
+### Open notes on 2026-12-26
+
+The owner asked for open notes, which no prototype had shown. The rules come from [RES-007](../../docs/research/findings/RES-007-chart-model.md). The "Open notes" switch starts
+eight seconds with every case.
+
+| Case | Round style | Rectangular style |
+| --- | --- | --- |
+| Strummed | A purple bar with a black line on a white base | A glass tube with purple liquid and metal ends |
+| Hammer-on or tap | No black line, and a bright line on top | Thinner, with the same bright line |
+| Star note | The base takes the star power color | Long sleeves in the star power color |
+| Together with a fret | The fretted note sits on the bar | The tube is thinner, so that the fretted note stands out |
+| Sustain | A clear band over the middle three lanes with bright edges, so that notes on top of it stay readable | The same, with thinner edges |
+| Whammy bar | The two edges become the two strands | The same |
+| Hit | A low purple flame across the whole line. All frets stay down, because none is pressed | The same |
+
+In the first version of the rectangular style, star notes had a silver tube like other star notes. A fretted star note in the same chord could not be seen against it, so
+the tube stays purple.
+
 ## Test procedure
 
 ```bash
@@ -95,13 +113,14 @@ Open `http://localhost:4182`. Add `--shots <folder>` to save pictures from Edge,
 ## Results
 
 - **Alignment:** the centers of the frets are at 84.06% of the screen height, and the thick line runs from 82.08% to 86.14%.
-- **Frame rate at 1920×1080** after the second review and its follow-up, in a visible window that stayed in front:
+- **Frame rate at 1920×1080** after open notes were added, in a visible window that stayed in front:
 
 | Scene | Edge, frames per second | Edge, longest frame | Firefox, frames per second | Firefox, longest frame |
 | --- | --- | --- | --- | --- |
-| Going well (7 s) | 180.0 | 5.8 ms | 180.0 | 5.6 ms |
+| Going well (7 s) | 180.0 | 5.7 ms | 180.0 | 5.6 ms |
 | Star power (7 s) | 180.0 | 5.7 ms | 180.0 | 5.6 ms |
 | About to fail (7 s) | 180.0 | 5.7 ms | 180.0 | 5.6 ms |
+| Open notes (7 s) | 180.0 | 5.7 ms | 180.0 | 5.6 ms |
 | Scrolling the song list (5 s) | 180.0 | 5.7 ms | 180.0 | 5.6 ms |
 
 - **Page effects over the highway made Edge pause.** When star power or the alarm began, Edge stopped once for up to 256 ms. The pause was there with the 3D drawing switched
@@ -135,7 +154,7 @@ Open `http://localhost:4182`. Add `--shots <folder>` to save pictures from Edge,
 
 ## Conclusion
 
-The owner accepts the direction. The verdict on the changes from the second review and its follow-up is pending.
+The owner accepts the direction. The verdict on the changes from the second review, its follow-up, and open notes is pending.
 
 ## Follow-up work
 

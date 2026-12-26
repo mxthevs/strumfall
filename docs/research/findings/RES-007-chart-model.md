@@ -54,6 +54,20 @@ This was enough in [SPK-007](../../../prototypes/SPK-007-chart-model/README.md):
 - Guitar Hero 1 marks star power separately for each difficulty ([RES-003](RES-003-chart-formats.md)). Both
   our reader and YARG use one marker for all of them.
 
+### Open notes on five frets (Fact, added 2026-12-26)
+
+How YARG handles them (S8, S9), and how charts mark them (S1, S10):
+
+| Topic | Behavior |
+| --- | --- |
+| Playing | Strummed with no fret held. Pressing any fret ends the "open" state |
+| Hammer-ons and taps | Possible like on other notes, for example when all frets are released after a fretted note. Taps look the same as hammer-ons |
+| Chords | An open note can sound together with frets. The player holds exactly those frets, and lower frets may not stay down |
+| Sustains | Possible. An open sustain can continue while other notes are fretted above it |
+| Display | A bar across the neck with its own sustain shape. A hit plays the effect on all frets, and none counts as pressed |
+| Marking in `.chart` | Note number 7 |
+| Marking in MIDI | A SysEx phrase that turns every note in it into an open note, or the note below green if the track has the `ENHANCED_OPENS` text event |
+
 ## Alternatives
 
 | Option | For | Against |
@@ -87,3 +101,6 @@ This was enough in [SPK-007](../../../prototypes/SPK-007-chart-model/README.md):
 | S5 | [FoFiX, `GuitarScene.py`](https://github.com/fofix/fofix/blob/f7e4e403b3324dab45983371d47656c01b6495ce/fofix/game/guitarscene/GuitarScene.py) | Primary for FoFiX | `f7e4e40` | 2026-12-25 | Note 103 |
 | S6 | [Frets on Fire, `Guitar.py`](https://github.com/skyostil/fretsonfire/blob/83bc0709bde4af29ca5313312a7d64fad4e29c62/src/Guitar.py) | Primary | `83bc070` | 2026-12-25 | Timing window |
 | S7 | [FoFiX, `Instrument.py`](https://github.com/fofix/fofix/blob/f7e4e403b3324dab45983371d47656c01b6495ce/fofix/game/guitarscene/instruments/Instrument.py) | Primary for FoFiX | `f7e4e40` | 2026-12-25 | Timing window |
+| S8 | [YARG.Core, `YargFiveFretGuitarEngine.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Engine/Guitar/Engines/YargFiveFretGuitarEngine.cs) and [`GuitarEngine.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Engine/Guitar/GuitarEngine.cs) | Primary for YARG | `6450892` | 2026-12-26 |
+| S9 | [YARG, `FiveFretGuitarNoteElement.cs`](https://github.com/YARC-Official/YARG/blob/f5bfbe6/Assets/Script/Gameplay/Visuals/TrackElements/Guitar/FiveFretGuitarNoteElement.cs) and [`FretArray.cs`](https://github.com/YARC-Official/YARG/blob/f5bfbe6/Assets/Script/Gameplay/Visuals/Fret/FretArray.cs) | Primary for YARG | `f5bfbe6` | 2026-12-26 |
+| S10 | [Chart formats: `.chart` five-fret](https://github.com/TheNathannator/GuitarGame_ChartFormats/blob/3d3640574821e1f7f0ec4be70627893aa88fdff6/docs/Chart-File-Formats/chart-format/Tracks/5-Fret-Guitar.md) | Secondary | `3d36405` | 2026-12-26 |

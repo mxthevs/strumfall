@@ -73,4 +73,4 @@ New questions, ADR updates, and whether to keep the code.
 | [SPK-014](SPK-014-interruptions/README.md) | Hiding the game and changing the audio output | RQ-017 | Confirmed; a real unplugged device is untested |
 | [SPK-015](SPK-015-security-headers/README.md) | Security headers that enforce local-only content | RQ-034 | Confirmed |
 | [SPK-016](SPK-016-interface-mockups/README.md) | Interface mockups | RQ-043 | The owner chose the neck HUD and the big type menus |
-| [SPK-017](SPK-017-moving-interface/README.md) | Moving interface | RQ-043 | Direction accepted; changes from the second review await the owner |
+| [SPK-017](SPK-017-moving-interface/README.md) | Moving interface | RQ-043 | Direction accepted; changes from the second review and open notes await the owner |

@@ -1,7 +1,7 @@
 // Serves the moving prototypes.
 // Usage: node run.mjs                               opens at http://localhost:4182
 //        node run.mjs --shots <folder>              checks alignment and saves pictures from Edge, without a window
-//        node run.mjs --measure edge|firefox        measures frames in a visible window at 1920 x 1080 for about 30 seconds
+//        node run.mjs --measure edge|firefox        measures frames in a visible window at 1920 x 1080 for about 40 seconds
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -37,7 +37,7 @@ if (values.shots) {
     await browser.evaluate("(proto.noFail(false), true)");
     // Close-ups at 2560 x 1440, to compare the details with the references
     await size(2560, 1440); await browser.evaluate(`(proto.open("hud"), proto.carve("thorns"), true)`);
-    for (const [name, moment, seconds, style] of [["near-round", "well", 1.05, "round"], ["near-star", "well", 3.05, "round"], ["near-block", "well", 1.05, "block"], ["near-block-star", "well", 3.05, "block"], ["near-whammy", "whammy", 0.75, "round"], ["near-whammy-block", "whammy", 0.75, "block"]]) { await browser.evaluate(`(proto.shape("${style}"), true)`); await sleep(150); await at(moment, seconds); await sleep(300); await save(name, { x: 660, y: 560, width: 1240, height: 740, scale: 0.8 }); }
+    for (const [name, moment, seconds, style] of [["near-round", "well", 1.05, "round"], ["near-star", "well", 3.05, "round"], ["near-block", "well", 1.05, "block"], ["near-block-star", "well", 3.05, "block"], ["near-whammy", "whammy", 0.75, "round"], ["near-whammy-block", "whammy", 0.75, "block"], ...["round", "block"].flatMap((style) => [["strum", 1.02], ["star", 3.72], ["whammy", 6.1], ["under", 7.75]].map(([name, seconds]) => [`open-${name}-${style}`, "open", seconds, style]))]) { await browser.evaluate(`(proto.shape("${style}"), true)`); await sleep(150); await at(moment, seconds); await sleep(300); await save(name, { x: 660, y: 560, width: 1240, height: 740, scale: 0.8 }); }
     await size(1280, 720);
     await browser.evaluate(`(proto.open("main"), true)`); await sleep(500); await save("main"); await save("logo", { x: 60, y: 40, width: 540, height: 200, scale: 2 }); await sleep(2500); await save("main-later");
     // The brightest point of the background over 60 seconds decides how readable white text is
@@ -56,7 +56,7 @@ if (values.shots) {
     await browser.evaluate("(proto.game.highway.resize(1920, 1080), true)");
     const watch = (seconds) => browser.evaluate(`new Promise((done) => { const gaps = []; let last = 0; const go = (now) => { if (last) gaps.push(now - last); last = now; if (gaps.reduce((a, b) => a + b, 0) < ${seconds * 1000}) requestAnimationFrame(go); else { gaps.sort((a, b) => a - b); const usual = gaps[gaps.length >> 1]; done({ fps: +(1000 * gaps.length / gaps.reduce((a, b) => a + b, 0)).toFixed(1), p99: +gaps[Math.floor(gaps.length * .99)].toFixed(1), longest: +gaps.at(-1).toFixed(1), late: gaps.filter((g) => g > usual * 1.5).length, frames: gaps.length }); } }; requestAnimationFrame(go); })`);
     console.log(values.measure, "canvas", await browser.evaluate(`document.querySelector("canvas").width + " x " + document.querySelector("canvas").height`));
-    for (const moment of ["well", "star", "fail"]) { await browser.evaluate(`(proto.moment("${moment}"), true)`); await sleep(700); console.log(moment, JSON.stringify(await watch(7))); }
+    for (const moment of ["well", "star", "fail", "open"]) { await browser.evaluate(`(proto.moment("${moment}"), true)`); await sleep(700); console.log(moment, JSON.stringify(await watch(7))); }
     await browser.evaluate(`(proto.open("songs"), window.roll = setInterval(() => proto.list.move(proto.list.current().title.includes("40") ? -39 : 1), 160), true)`); await sleep(500); console.log("scrolling songs", JSON.stringify(await watch(5)));
     console.log("In front until the end:", browser.isInFront());
   } finally { await browser.close(); web.close(); }
