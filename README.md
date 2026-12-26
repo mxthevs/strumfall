@@ -33,5 +33,12 @@ does not target mobile devices.
 
 ## License
 
-No license has been selected yet, so no permission to use, copy, or distribute this work is
-granted for now. See [LICENSE](LICENSE) and the [licensing policy](docs/licensing/policy.md).
+Copyright (C) 2026 The Strumfall authors
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License
+as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the [GNU General Public License](LICENSE) for more details.
+
+Third-party components keep their own licenses: see the [notices](docs/licensing/third-party-notices.md).

@@ -1,6 +1,7 @@
 {
   "name": "strumfall",
   "private": true,
+  "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "check:docs": "node scripts/check-docs.mjs"

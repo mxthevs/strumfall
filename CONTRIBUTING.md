@@ -1,8 +1,8 @@
 # Contributing
 
-The project is in its foundation phase, led by one owner working with AI agents. Outside code
-contributions cannot be accepted until a [project license](docs/licensing/policy.md) is
-selected. Issues and suggestions are welcome.
+The project is in its foundation phase, led by one owner working with AI agents. Issues and suggestions are
+welcome. Contributions are accepted under the project's license, [GPL-3.0-or-later](LICENSE). Ask before starting on code,
+because production code begins in Phase 5.
 
 ## Before you start
 

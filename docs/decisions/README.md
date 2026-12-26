@@ -66,5 +66,5 @@ fine at any time.
 | [ADR-0012](0012-input.md) | Turn every device into the same timestamped actions | Proposed | 2026-12-26 |
 | [ADR-0013](0013-library-access.md) | Remember the music folder in Chromium, and select it again elsewhere | Accepted | 2026-12-26 |
 | [ADR-0014](0014-local-storage.md) | Keep all saved data in IndexedDB, one record per song | Accepted | 2026-12-26 |
-| [ADR-0015](0015-serving-and-privacy.md) | Serve static files with headers that block uploads | Proposed | 2026-12-26 |
-| [ADR-0016](0016-project-license.md) | License the project under GPL-3.0 or later | Proposed | 2026-12-26 |
+| [ADR-0015](0015-serving-and-privacy.md) | Serve static files with headers that block uploads | Accepted | 2026-12-26 |
+| [ADR-0016](0016-project-license.md) | License the project under GPL-3.0 or later | Accepted | 2026-12-26 |

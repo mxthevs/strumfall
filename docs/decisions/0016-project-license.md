@@ -1,8 +1,8 @@
 # ADR-0016: License the project under GPL-3.0 or later
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date proposed:** 2026-12-26
-- **Decided:** pending
+- **Decided:** 2026-12-26, accepted by the owner
 - **Supersedes / superseded by:** None
 
 This is engineering research, not legal advice, and it has not been legally validated.
@@ -66,7 +66,8 @@ RES-011 and S1. No unverified assumption that a spike could test.
 
 ## References
 
-After approval, `LICENSE` gets the official text, unchanged, `package.json` names the license, and the policy, contribution guide, and README follow.
+[LICENSE](../../LICENSE) holds the official text, downloaded unchanged from gnu.org on 2026-12-26. The copyright notice is in the
+[README](../../README.md#license).
 
 | ID | Source | Accessed |
 | --- | --- | --- |

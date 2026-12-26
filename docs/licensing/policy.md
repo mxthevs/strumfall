@@ -2,13 +2,14 @@
 
 This is an engineering policy, not legal advice. Nothing here has been legally validated.
 
-## Project license: undecided
+## Project license: GPL-3.0-or-later
 
-No license has been selected, and [LICENSE](../../LICENSE) says so. The owner is open to GPL
-licensing if necessary. The choice will be made in Phase 2 through an ADR (RQ-030, gate G9),
-because it affects which code we could reuse and which dependencies we can ship.
+Decided by the owner on 2026-12-26 in [ADR-0016](../decisions/0016-project-license.md), so that changed versions others distribute stay open. The text is
+in [LICENSE](../../LICENSE).
 
-Resolve this before publishing the application or accepting outside contributions.
+- Everything we ship must be compatible with it. MIT and Apache-2.0 are ([RES-011](../research/findings/RES-011-reference-projects-and-licensing.md)); check any
+  other license first.
+- The published game must link to its source.
 
 ## Default: original implementation
 

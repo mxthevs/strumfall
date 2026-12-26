@@ -101,7 +101,7 @@ evidence that a feature works. See the [strategy](docs/testing/strategy.md).
 Reading other projects to learn how a format behaves is fine; record the source.
 Copying or closely translating their code needs the review in the
 [licensing policy](docs/licensing/policy.md) and approval under G4 and G9. The project
-has no selected license yet.
+is licensed under GPL-3.0-or-later ([ADR-0016](docs/decisions/0016-project-license.md)), so every dependency must be compatible with it.
 
 ## Definition of Done
 
