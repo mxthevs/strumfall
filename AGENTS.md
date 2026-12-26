@@ -120,6 +120,5 @@ deviations disclosed, and required approvals recorded.
 `pnpm exec` or `pnpm <script>`. The repository is one pnpm workspace with one lockfile, `pnpm-lock.yaml`. Install scripts
 stay off unless they are approved in `pnpm-workspace.yaml`.
 
-There is no build, lint, or test command yet, because the project is set up in Phase 5. Chosen so far: TypeScript, Vite, and
-Preact for menus ([decisions](docs/decisions/README.md)). Add
-commands here when they exist.
+There is no build, lint, or test command yet, because the project is set up in Phase 5. What is chosen so far is in the
+[decision index](docs/decisions/README.md). Add commands here when they exist.

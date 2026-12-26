@@ -7,17 +7,17 @@ unless its status says so.
 | Check | Purpose | Choose | Introduce | Status |
 | --- | --- | --- | --- | --- |
 | Documentation validation | Broken links and anchors, unlisted documents, undefined IDs | Phase 0 | Phase 0 | **Available** |
-| Formatting | Consistent style without review effort | Phase 2 | Phase 5 | Planned |
-| Linting | Likely defects; import rules between domains; file name casing | Phase 2 | Phase 5 | Planned |
+| Formatting | Consistent style without review effort | Phase 2 | Phase 5 | Planned, with Biome ([ADR-0009](../decisions/0009-biome.md)) |
+| Linting | Likely defects; import rules between domains; file name casing | Phase 2 | Phase 5 | Planned, with Biome ([ADR-0009](../decisions/0009-biome.md)) |
 | Type checking | Contract errors | Phase 2 | Phase 5 | Planned, with TypeScript ([ADR-0001](../decisions/0001-typescript.md)) |
-| Unit and integration tests | Logic and component behavior | Phase 2 | Phase 5 | Planned |
-| Browser and smoke tests | The real application works | Phase 2 | Phase 4 | Planned |
+| Unit and integration tests | Logic and component behavior | Phase 2 | Phase 5 | Planned, with Vitest ([ADR-0008](../decisions/0008-test-tools.md)) |
+| Browser and smoke tests | The real application works | Phase 2 | Phase 4 | Planned, with Vitest and Playwright ([ADR-0008](../decisions/0008-test-tools.md)) |
 | Build verification | The production build succeeds | Phase 2 | Phase 5 | Planned, with Vite ([ADR-0002](../decisions/0002-vite.md)) |
-| Dependency auditing | Known vulnerabilities | Phase 2 | Phase 5 | Planned |
-| License auditing | Incompatible or missing licenses | Phase 2 | Phase 5 | Planned |
-| Network isolation test | No unexpected requests during import and play | Phase 2 | Phase 5 | Planned |
-| Performance regression | Budget violations | Phase 2 | Phase 6 | Planned, depends on RQ-033 |
-| Graphics regression | Unintended visual changes | Phase 2 | Phase 6 | Planned, depends on RQ-032 |
+| Dependency auditing | Known vulnerabilities | Phase 2 | Phase 5 | Planned, with `pnpm audit` ([ADR-0009](../decisions/0009-biome.md)) |
+| License auditing | Incompatible or missing licenses | Phase 2 | Phase 5 | Planned, with `pnpm licenses` ([ADR-0009](../decisions/0009-biome.md)) |
+| Network isolation test | No unexpected requests during import and play | Phase 2 | Phase 5 | Planned, with Playwright ([ADR-0008](../decisions/0008-test-tools.md)) |
+| Performance regression | Budget violations | Phase 2 | Phase 6 | Planned, with our own tool ([ADR-0008](../decisions/0008-test-tools.md)); see RQ-033 |
+| Graphics regression | Unintended visual changes | Phase 2 | Phase 6 | Planned; see RQ-032 |
 | CI | Run all of the above on every change | Phase 2 | Phase 5 | Planned |
 
 ## Documentation check

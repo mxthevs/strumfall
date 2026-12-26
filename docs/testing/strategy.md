@@ -25,7 +25,7 @@
 | Compatibility | Interpretation compared with reference games | Adapter changes and milestones |
 | Playtest | Feel, readability, visual quality | Milestones and gameplay features |
 
-Tool selection belongs to Phase 2 (RQ-027). Fixture rules are in
+Tools, and what each is for, are in [ADR-0008](../decisions/0008-test-tools.md). Fixture rules are in
 [test-fixtures.md](test-fixtures.md).
 
 ## Risks that deserve the most testing

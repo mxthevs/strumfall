@@ -59,5 +59,5 @@ fine at any time.
 | [ADR-0005](0005-component-boundaries.md) | One package, with a folder per domain and checked imports | Accepted | 2026-12-26 |
 | [ADR-0006](0006-chart-model.md) | One chart model with every format rule already applied | Accepted | 2026-12-26 |
 | [ADR-0007](0007-chart-compatibility.md) | Read each format by its own rules, with Clone Hero as the tie-breaker | Accepted | 2026-12-26 |
-| [ADR-0008](0008-test-tools.md) | Test with Vitest, Playwright, and our own measuring tool | Proposed | 2026-12-26 |
-| [ADR-0009](0009-biome.md) | Format and lint with Biome | Proposed | 2026-12-26 |
+| [ADR-0008](0008-test-tools.md) | Test with Vitest, Playwright, and our own measuring tool | Accepted | 2026-12-26 |
+| [ADR-0009](0009-biome.md) | Format and lint with Biome | Accepted | 2026-12-26 |

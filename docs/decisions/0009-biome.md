@@ -1,8 +1,8 @@
 # ADR-0009: Format and lint with Biome
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date proposed:** 2026-12-26
-- **Decided:** pending
+- **Decided:** 2026-12-26, accepted by the owner, who set the line width to 120
 - **Supersedes / superseded by:** None
 
 ## Context
@@ -45,7 +45,7 @@ Use Biome for formatting and linting:
 - File names in kebab-case, with exceptions for expected conventions.
 - Import rules generated from one table that matches ADR-0005, including "only `ui` imports Preact" and no circular imports.
 - Forgotten promises are reported as errors, because a lost error would go unnoticed.
-- Biome's default formatting, unless a rule causes a real problem.
+- Biome's default formatting, except for `lineWidth: 120` (owner's decision).
 
 Known vulnerabilities and licenses are checked with pnpm's own `audit` and `licenses` commands, without another package.
 
