@@ -92,6 +92,13 @@ complete. The branch `phase-2-architecture` stays open for the results and the r
   [visual direction](../vision/visual-direction.md).
 - No known risk without a mitigation would prevent the Phase 4 application.
 
+**Status on 2026-12-26: not complete.** The owner approved merging Phase 3 into `main` while M1, M2, and M3 are still open. This does not start Phase 4.
+
+- **Finished:** SPK-019, 020, 021, 023, 024, and 025, including the parts that were refuted ([reports](../../prototypes/README.md)).
+- **Open:** SPK-018 and SPK-022 on the minimum tested PC, which the owner runs later. ADR-0010 and ADR-0017 wait for them.
+
+The branch `phase-3-spikes` stays open for these results and is merged again afterwards.
+
 ## M4: Feasibility proven
 
 **Objective:** the whole chain works together in a browser.
