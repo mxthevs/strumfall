@@ -1,5 +1,6 @@
 // A made-up song that plays itself, and the display beside the neck. This is not the real scoring or hit detection.
 import { createHighway } from "./highway.mjs";
+import { createPick } from "./pick.mjs";
 
 const LOOP = 64, BEAT = 0.5;
 function song() {
@@ -18,8 +19,8 @@ function song() {
 
 export function createGame(stage) {
   const $ = (name) => stage.querySelector(`[data-hud=${name}]`);
-  const canvas = stage.querySelector("canvas"), highway = createHighway(canvas), notes = song();
-  const s = { time: 0, streak: 0, score: 0, rock: 0.7, star: 0, active: false, struggling: false, speed: 13, missed: 0 };
+  const canvas = stage.querySelector("canvas"), highway = createHighway(canvas), notes = song(), pick = createPick($("pick"));
+  const s = { time: 0, streak: 0, score: 0, rock: 0.7, star: 0, active: false, struggling: false, speed: 13, missed: 0, noFail: false, whammy: false };
   const pressed = [0, 0, 0, 0, 0], struck = [0, 0, 0, 0, 0], burning = [0, 0, 0, 0, 0], held = [0, 0, 0, 0, 0], shown = {};
   let running = false, before = 0, gaps = [], clock = 0;
   const set = (name, value, apply) => { if (shown[name] !== value) { shown[name] = value; apply($(name), value); } };
@@ -34,11 +35,13 @@ export function createGame(stage) {
     if (s.star >= 6) activate();
   }
   function miss() { s.streak = 0; s.rock = Math.max(0.05, s.rock - 0.055); s.missed += 1; }
+  const danger = () => s.rock < 0.2 && !s.noFail;
   function activate() { if (!s.active && s.star >= 3) s.active = true; }
+  const settle = () => { for (const note of notes) { note.done = note.t < s.time ? 0 : -1; note.hit = note.t < s.time; } };
   // Prepares a moment worth looking at
   function moment(name) {
-    Object.assign(s, { active: false, struggling: false, missed: 0 }, { well: { streak: 91, score: 38172, rock: 0.72, star: 3.4, time: 4 }, star: { streak: 138, score: 71900, rock: 0.9, star: 6, time: 1.4 }, fail: { streak: 6, score: 12480, rock: 0.3, star: 1, time: 8 }, combo: { streak: 412, score: 248250, rock: 1, star: 4, time: LOOP - 5 } }[name]);
-    for (const note of notes) { note.done = note.t < s.time ? 0 : -1; note.hit = note.t < s.time; }
+    Object.assign(s, { active: false, struggling: false, missed: 0 }, { well: { missed: 1, streak: 91, score: 38172, rock: 0.72, star: 3.4, time: 4 }, star: { streak: 138, score: 71900, rock: 0.9, star: 6, time: 1.4 }, fail: { missed: 1, streak: 6, score: 12480, rock: 0.3, star: 1, time: 8 }, combo: { streak: 412, score: 248250, rock: 1, star: 4, time: LOOP - 5 } }[name]);
+    settle();
     pressed.fill(0); burning.fill(0);
     if (name === "star") s.active = true; if (name === "fail") s.struggling = true; $("message").classList.remove("go");
   }
@@ -65,11 +68,11 @@ export function createGame(stage) {
   }
   function display() {
     const position = (s.time % LOOP) / LOOP, m = multiplier(), next = [10000, 30000, 80000, 160000, 240000];
-    words("score", Math.floor(s.score / 10) * 10 >= 0 ? (Math.floor(s.score / 10) * 10).toLocaleString("en-US") : ""); words("streak", String(s.streak)); words("multiplier", `${m}×`);
+    words("score", Math.floor(s.score / 10) * 10 >= 0 ? (Math.floor(s.score / 10) * 10).toLocaleString("en-US") : ""); words("streak", String(s.streak));
     next.forEach((n, i) => { const low = i ? next[i - 1] : 0; set(`star${i}`, Math.round(Math.max(0, Math.min(1, (s.score - low) / (n - low))) * 100), (e, v) => { e.style.setProperty("--full", `${100 - v}%`); e.classList.toggle("done", v === 100); }); });
     const bar = (name, v) => set(name, Math.round(v * 400) / 400, (e, x) => { e.style.transform = `scaleX(${x})`; }); bar("progress", position);
-    set("fill", s.streak >= 30 ? 10 : s.streak % 10, (e, v) => { e.style.transform = `scaleY(${v / 10})`; });
-    set("panel", `${s.active ? "active" : ""} ${s.rock < 0.2 ? "danger" : ""} ${m === 1 ? "cold" : ""}`, (e, v) => { e.className = v; });
+    pick.draw({ value: String(m), look: s.active ? "star" : String(m), gauge: s.streak >= 30 ? 1 : (s.streak % 10) / 10, perfect: !s.missed, time: s.time });
+    set("panel", danger() ? "danger" : "", (e, v) => { e.className = v; });
   }
   function frame(now) {
     if (!running) return; requestAnimationFrame(frame);
@@ -77,11 +80,13 @@ export function createGame(stage) {
     step(Math.min(0.05, gap / 1000)); render(); display();
     if (clock > 1000) { const sorted = [...gaps].sort((a, b) => a - b); stage.dispatchEvent(new CustomEvent("speed", { detail: { fps: Math.round(1000 * gaps.length / clock), worst: sorted[Math.floor(sorted.length * 0.99)] } })); gaps = []; clock = 0; }
   }
-  const render = () => { const phase = (s.time % BEAT) / BEAT; highway.draw(visible(), { time: s.time, travel: s.time * s.speed, beat: Math.exp(-phase * 5), active: s.active, danger: s.rock < 0.2, rock: s.rock, star: s.star, ready: s.star >= 3, pressed: pressed.map((p, i) => p || held[i]), struck, burning }); };
+  // The song bends its longest notes by itself, so the effect shows without a whammy bar
+  const auto = () => { const t = s.time % LOOP; return notes.some((n) => n.len > 1.5 && n.hit && t > n.t + 0.35 && t < n.t + n.len - 0.1); };
+  const render = () => { const phase = (s.time % BEAT) / BEAT; highway.draw(visible(), { time: s.time, travel: s.time * s.speed, beat: Math.exp(-phase * 5), active: s.active, danger: danger(), whammy: s.whammy || auto(), rock: s.rock, star: s.star, ready: s.star >= 3, pressed: pressed.map((p, i) => p || held[i]), struck, burning }); };
   const resize = () => { const w = Math.max(320, Math.min(2560, Math.round(canvas.clientWidth * devicePixelRatio))); highway.resize(w, Math.round(w * 9 / 16)); if (!running) render(); };
   new ResizeObserver(resize).observe(canvas); moment("well");
   return {
-    state: s, held, highway, moment, activate, step, render: () => { render(); display(); }, resize,
+    state: s, held, highway, settle, moment, activate, step, render: () => { render(); display(); }, resize,
     start() { if (running) return; running = true; before = performance.now(); gaps = []; clock = 0; requestAnimationFrame(frame); }, stop() { running = false; },
   };
 }

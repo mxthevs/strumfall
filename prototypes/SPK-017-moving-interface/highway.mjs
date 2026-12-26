@@ -6,7 +6,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { frets } from "./themes.mjs";
+import { frets, theme } from "./theme.mjs";
 
 const LENGTH = 34, NEAR = 5, MAX = 160;
 export const patterns = { thorns: "Thorns", rings: "Rings", waves: "Contours", scales: "Scales", chevrons: "Chevrons", none: "Plain" };
@@ -96,18 +96,21 @@ export function createHighway(canvas) {
 
   /* Meters: one fluorescent tube on each side of the neck. They are real cylinders, so the perspective is that of the neck */
   const chrome = new THREE.MeshStandardMaterial({ color: "#dfe4e3", metalness: 1, roughness: 0.3, envMapIntensity: 0.42 });
-  const TUBE = 7, tube = (side) => {
+  const TUBE = 5, tube = (side) => {
+    const group = new THREE.Group(); scene.add(group);
     const uniforms = { level: { value: 0 }, color: { value: new THREE.Color() }, power: { value: 1 }, run: { value: 0 }, time: u.time }, z = -0.75 - TUBE / 2, x = side * 2.93;
-    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, TUBE, 24, 1, true).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms, vertexShader: "varying float along,face;void main(){along=uv.y;vec4 v=modelViewMatrix*vec4(position,1.);vec3 w=(modelMatrix*vec4(position,1.)).xyz;face=max(0.,dot(normal.xy,normalize(cameraPosition.xy-w.xy)));gl_Position=projectionMatrix*v;}", fragmentShader: `varying float along,face;uniform float level,power,run,time;uniform vec3 color;
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, TUBE, 24, 1, true).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms, transparent: true, vertexShader: "varying float along,face;void main(){along=uv.y;vec4 v=modelViewMatrix*vec4(position,1.);vec3 w=(modelMatrix*vec4(position,1.)).xyz;face=max(0.,dot(normal.xy,normalize(cameraPosition.xy-w.xy)));gl_Position=projectionMatrix*v;}", fragmentShader: `varying float along,face;uniform float level,power,run,time;uniform vec3 color;
       void main(){float lit=smoothstep(level+.012,level-.012,along)*step(.004,level);float hum=.96+.04*sin(time*47.);float wave=run*exp(-pow((fract(time*.55)*1.3-.15-along)*9.,2.));
-        vec3 on=(color*(.45+.9*face)+vec3(1.1)*pow(face,7.))*power*hum+vec3(.5)*wave;vec3 off=vec3(.012)+vec3(.12)*pow(1.-face,2.)+vec3(.09)*smoothstep(.93,.99,face);gl_FragColor=vec4(mix(off,on,lit),1.);}` }));
-    glass.position.set(x, 0.1, z); scene.add(glass);
+        vec3 on=(color*(.45+.9*face)+vec3(1.1)*pow(face,7.))*power*hum+vec3(.5)*wave;float rim=pow(1.-face,2.),shine=smoothstep(.9,.99,face);vec3 off=vec3(.1,.11,.115)+vec3(.42)*rim+vec3(.5)*shine;gl_FragColor=mix(vec4(off,.34+.5*rim+.4*shine),vec4(on,1.),lit);}` }));
+    glass.position.set(x, 0.1, z); glass.renderOrder = 2; group.add(glass);
     const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.9, TUBE).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: "varying vec2 p;void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "varying vec2 p;uniform float level,power;uniform vec3 color;void main(){float x=abs(p.x-.5)*2.;gl_FragColor=vec4(color*.34*power*pow(1.-x,2.)*smoothstep(level+.03,level-.03,p.y)*smoothstep(0.,.03,p.y)*step(.004,level),1.);}" }));
-    glow.position.set(x, 0.02, z); glow.renderOrder = 2; scene.add(glow);
-    for (const end of [-1, 1]) { const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.135, 0.3, 24).rotateX(Math.PI / 2), chrome); cap.position.set(x, 0.1, z + end * (TUBE / 2 + 0.1)); const arm = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.08, 0.16), chrome); arm.position.set(side * 2.74, 0.06, z + end * (TUBE / 2 + 0.1)); scene.add(cap, arm); }
-    return uniforms;
+    glow.position.set(x, 0.02, z); glow.renderOrder = 2; group.add(glow);
+    for (const end of [-1, 1]) { const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.135, 0.3, 24).rotateX(Math.PI / 2), chrome); cap.position.set(x, 0.1, z + end * (TUBE / 2 + 0.1)); const arm = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.08, 0.16), chrome); arm.position.set(side * 2.74, 0.06, z + end * (TUBE / 2 + 0.1)); group.add(cap, arm); }
+    return { ...uniforms, group, x, z };
   };
   const crowdMeter = tube(-1), starMeter = tube(1);
+  // Star power can be used from this ring on
+  const half = new THREE.Mesh(lathe([[0.12, -0.055], [0.15, -0.045], [0.155, 0], [0.15, 0.045], [0.12, 0.055]], 28).rotateX(Math.PI / 2), chrome); half.position.set(starMeter.x, 0.1, starMeter.z); starMeter.group.add(half);
 
   /* Frets */
   const ringShape = lathe([[0.4, 0], [0.475, 0], [0.485, 0.03], [0.46, 0.065], [0.41, 0.07], [0.4, 0.03]]), wellShape = new THREE.CircleGeometry(0.41, 40).rotateX(-Math.PI / 2);
@@ -117,11 +120,11 @@ export function createHighway(canvas) {
   // Rectangular frets: a thin border with a bar across the middle, over two panes of dark glass
   const frameShape = new THREE.ExtrudeGeometry(outline(0.84, 0.5, [[0, 0.112, 0.385, 0.093], [0, -0.112, 0.385, 0.093]]), { depth: 0.05, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.015, bevelSegments: 2 }).rotateX(-Math.PI / 2), skirtShape = new THREE.BoxGeometry(0.82, 0.4, 0.48).translate(0, -0.2, 0), paneShape = new THREE.PlaneGeometry(0.8, 0.46).rotateX(-Math.PI / 2).translate(0, 0.012, 0);
   const black = new THREE.MeshStandardMaterial({ color: "#060707", roughness: 0.6 }), stemPaint = new THREE.MeshStandardMaterial({ color: "#3a3f40", metalness: 0.9, roughness: 0.4 });
-  // Rectangular style: a metal tray, with posts that separate the frets
-  const tray = new THREE.Group(), trayPaint = new THREE.MeshStandardMaterial({ color: "#6d7476", metalness: 1, roughness: 0.42, envMapIntensity: 0.6 }); scene.add(tray);
-  for (const z of [-0.32, 0.32]) { const bar = new THREE.Mesh(slabShape(5.08, 0.07, 0.05, 0.02), trayPaint); bar.position.set(0, 0.02, z); tray.add(bar); }
-  const bed = new THREE.Mesh(new THREE.BoxGeometry(5.05, 0.03, 0.6), black); bed.position.y = 0.012; tray.add(bed);
-  for (let i = 0; i < 6; i += 1) { const post = new THREE.Mesh(slabShape(i % 5 ? 0.045 : 0.03, 0.1, 0.52, 0.02), trayPaint); post.position.set(Math.max(-2.49, Math.min(2.49, i - 2.5)), 0.03, 0); tray.add(post); }
+  // Rectangular style: a metal tray, cut from one piece, that surrounds all frets
+  const windows = Array.from({ length: 5 }, (_, i) => [i - 2, 0, 0.455, 0.29]);
+  const tray = new THREE.Group(), trayPaint = new THREE.MeshStandardMaterial({ color: "#7b8385", metalness: 1, roughness: 0.4, envMapIntensity: 0.6 }); scene.add(tray);
+  const frame = new THREE.Mesh(new THREE.ExtrudeGeometry(outline(5.06, 0.76, windows), { depth: 0.075, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.025, bevelSegments: 3 }).rotateX(-Math.PI / 2), trayPaint); frame.position.y = 0.035;
+  const bed = new THREE.Mesh(new THREE.BoxGeometry(5.05, 0.03, 0.74), black); bed.position.y = 0.012; tray.add(frame, bed);
   const targets = frets.map((color, lane) => {
     const paint = new THREE.MeshPhysicalMaterial({ color, roughness: 0.45, clearcoat: 0.3, envMapIntensity: 0.35, emissive: color, emissiveIntensity: 0.06 }), lamp = new THREE.MeshStandardMaterial({ color: "#3d4344", metalness: 0.75, roughness: 0.35, envMapIntensity: 0.6, emissive: color, emissiveIntensity: 0 }), pane = new THREE.MeshStandardMaterial({ color: "#0a0b0b", roughness: 0.25, metalness: 0.2, envMapIntensity: 0.4, emissive: color, emissiveIntensity: 0.05 });
     const round = new THREE.Group(), block = new THREE.Group(), head = new THREE.Group(), lid = new THREE.Group(), well = new THREE.Mesh(wellShape, black); well.position.y = 0.012;
@@ -153,11 +156,20 @@ export function createHighway(canvas) {
   /* Sustains: a ribbon whose shader fakes a round tube, with sparks running along it during star power */
   const ribbon = new THREE.PlaneGeometry(1, 1, 1, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.5);
   const tails = Array.from({ length: 28 }, () => {
-    const material = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { color: { value: new THREE.Color() }, held: { value: 0 }, starOn: { value: 0 }, size: { value: 1 }, thin: { value: 0 }, dead: { value: 0 }, time: u.time }, vertexShader: "varying vec2 p;varying float z;void main(){p=uv;vec4 w=modelMatrix*vec4(position,1.);z=w.z;gl_Position=projectionMatrix*viewMatrix*w;}", fragmentShader: `varying vec2 p;varying float z;uniform vec3 color;uniform float held,starOn,size,time,thin,dead;${hash}
-      void main(){float along=p.y*size;float x=(p.x-.5)*2.;float body=mix(.3,.13,thin);float r=abs(x)/body;float tube=smoothstep(1.04,.94,r);float round=sqrt(max(0.,1.-r*r));vec3 c=color*(.12+.75*round)*tube;c+=vec3(1.)*pow(max(0.,1.-abs(x+body*.3)/(body*.3)),3.)*.35*tube;
-        c+=color*held*(tube*.7+.22*exp(-abs(x)*4.5));c+=vec3(1.)*held*.5*smoothstep(.45,.0,r);
+    const material = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { color: { value: new THREE.Color() }, held: { value: 0 }, starOn: { value: 0 }, size: { value: 1 }, thin: { value: 0 }, dead: { value: 0 }, whammy: { value: 0 }, time: u.time }, vertexShader: "varying vec2 p;varying float z;void main(){p=uv;vec4 w=modelMatrix*vec4(position,1.);z=w.z;gl_Position=projectionMatrix*viewMatrix*w;}", fragmentShader: `varying vec2 p;varying float z;uniform vec3 color;uniform float held,starOn,size,time,thin,dead,whammy;${hash}
+      void main(){float along=p.y*size;float x=(p.x-.5)*2.;
+        // Rounded end: the beam narrows like a half circle over its last bit
+        float full=mix(.3,.13,thin),left_=(1.-p.y)*size,cap=sqrt(max(0.,1.-pow(1.-min(left_/(full*1.5),1.),2.)));
+        // Whammy: the beam splits into two strands that twist around each other and meet at both ends
+        float turn=along*2.6-time*9.,reach=whammy*.62*smoothstep(0.,.7,along)*smoothstep(0.,.7,left_),body=mix(full,.1,whammy)*cap+.0001;
+        float s1=sin(turn)*reach,slope=1./sqrt(1.+pow(cos(turn)*reach*1.3,2.)),r1=abs(x-s1)*slope/body,r2=abs(x+s1)*slope/body,front=step(0.,cos(turn));
+        float t1=smoothstep(1.04,.9,r1),t2=smoothstep(1.04,.9,r2);
+        float r=min(r1,r2);float tube=max(t1,t2);float round=sqrt(max(0.,1.-r*r));
+        // The strand behind is darker, which gives the twist depth
+        float behind=mix(t1,t2,front)*(1.-mix(t2,t1,front));round*=1.-.55*behind*whammy;vec3 c=color*(.12+.75*round)*tube;c+=vec3(1.)*pow(max(0.,1.-abs(x+body*.3)/(body*.3)),3.)*.35*tube*(1.-whammy);
+        c+=color*held*(tube*.7+.22*exp(-abs(x)*4.5)*cap+.2*whammy*exp(-min(abs(x-s1),abs(x+s1))*7.));c+=vec3(1.)*held*.5*smoothstep(.45,.0,r);
         float path=(noise(vec2(along*2.6-time*16.,time*5.))-.5)*1.5+(noise(vec2(along*8.-time*30.,3.))-.5)*.5;float bolt=.035/(abs(x-path)+.03);float path2=(noise(vec2(along*3.4+time*12.,time*7.+9.))-.5)*1.7;bolt+=.02/(abs(x-path2)+.03);
-        c+=color*bolt*starOn*(.2+held*.5);c*=mix(1.,.22,dead);float edge=smoothstep(1.,.75,abs(x));float alpha=clamp(tube+max(c.r,max(c.g,c.b))*edge,0.,1.);gl_FragColor=vec4(c*mix(edge,1.,tube),alpha)*smoothstep(-${LENGTH}.,-${LENGTH - 13}.,z);}` });
+        c+=color*bolt*starOn*(.2+held*.5)*cap*(1.-.7*whammy);c*=mix(1.,.22,dead);float edge=smoothstep(1.,.75,abs(x));float alpha=clamp(tube+max(c.r,max(c.g,c.b))*edge,0.,1.);gl_FragColor=vec4(c*mix(edge,1.,tube),alpha)*smoothstep(-${LENGTH}.,-${LENGTH - 13}.,z);}` });
     const mesh = new THREE.Mesh(ribbon, material); mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 1; scene.add(mesh); return mesh;
   });
 
@@ -182,11 +194,12 @@ export function createHighway(canvas) {
   matrix.makeScale(0.001, 0.001, 0.001); for (const mesh of Object.values(parts)) { mesh.setMatrixAt(0, matrix); mesh.count = 1; }
   composer.setSize(64, 36); composer.render(0); for (const o of hidden) o.visible = false;
 
-  let theme; let style = "round"; let last = 0;
-  const starColor = new THREE.Color();
+  let style = "round"; let last = 0; let bend = 0;
+  u.lampA.value.set(theme.lamps[0]); u.lampB.value.set(theme.lamps[1]); u.star.value.set(theme.star);
+  const starColor = new THREE.Color(theme.star);
   return {
     renderer, burst: (lane, starOn, count) => burst(lane, starOn ? starColor : fretColors[lane], count),
-    setTheme(next) { theme = next; u.lampA.value.set(theme.lamps[0]); u.lampB.value.set(theme.lamps[1]); u.star.value.set(theme.star); starColor.set(theme.star); },
+    setNoFail(on) { crowdMeter.group.visible = !on; },
     setStyle(next) { style = next; for (const t of targets) { t.round.visible = style === "round"; t.block.visible = style !== "round"; } tray.visible = style !== "round"; line.visible = style === "round"; },
     setPattern(name) { u.pattern.value = { none: 0, thorns: 1, rings: 2, waves: 3, scales: 4, chevrons: 5 }[name] ?? 0; },
     resize(width, height) { renderer.setPixelRatio(1); renderer.setSize(width, height, false); composer.setPixelRatio(1); composer.setSize(width, height); },
@@ -197,11 +210,11 @@ export function createHighway(canvas) {
       const step = Math.min(0.05, Math.max(0, game.time - last)); last = game.time;
       u.time.value = game.time; u.travel.value = game.travel; u.beat.value = game.beat; u.starOn.value += ((game.active ? 1 : 0) - u.starOn.value) * Math.min(1, step * 7); u.danger.value += ((game.danger ? 1 : 0) - u.danger.value) * Math.min(1, step * 3);
       for (const mesh of Object.values(parts)) mesh.count = 0;
-      let used = 0;
+      let used = 0; bend += ((game.whammy ? 1 : 0) - bend) * Math.min(1, step * 8);
       for (const note of notes) for (const lane of note.lanes) {
         const x = laneX(lane), color = note.missed ? grey : game.active ? starColor : fretColors[lane];
         if (note.length > 0 && used < tails.length) {
-          const tail = tails[used++], start = note.held ? 0 : note.z, q = tail.material.uniforms; tail.visible = note.length > 0.05; tail.position.set(x, 0.07, start); tail.scale.set(1, 1, note.length); q.color.value.copy(color); q.held.value = note.held ? 1 : 0; q.starOn.value = note.missed ? 0 : u.starOn.value; q.size.value = note.length; q.thin.value = style === "round" ? 0 : 1; q.dead.value = note.missed ? 1 : 0;
+          const tail = tails[used++], start = note.held ? 0 : note.z, q = tail.material.uniforms; tail.visible = note.length > 0.05; tail.position.set(x, 0.07, start); tail.scale.set(1, 1, note.length); q.color.value.copy(color); q.held.value = note.held ? 1 : 0; q.starOn.value = note.missed ? 0 : u.starOn.value; q.size.value = note.length; q.thin.value = style === "round" ? 0 : 1; q.dead.value = note.missed ? 1 : 0; q.whammy.value = note.held ? bend : 0;
         }
         if (note.held) continue;
         const turn = note.star ? game.time * 1.1 + lane : 0;
