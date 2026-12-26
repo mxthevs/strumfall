@@ -6,6 +6,8 @@ const browser = await openBrowser(process.argv[2], { headless: true, timeoutMs: 
 try {
   await browser.navigate(`http://localhost:${web.address().port}/SPK-020-playable-timing/simulate.html?${process.argv[3] ?? ""}`);
   for (let i = 0; i < 50 && !(await browser.evaluate("globalThis.ready === true")); i += 1) await new Promise((done) => setTimeout(done, 100));
-  const { calibration, soundSpread, pictureSpread, checks, unplugging, tests, error, deviceDelayMs } = await browser.evaluate("startCheck()", { gesture: true });
-  console.log(process.argv[2], process.argv[3] ?? "", JSON.stringify({ calibration, soundSpread, pictureSpread, checks, unplugging, error, deviceDelayMs, invalid: tests.filter(({ valid }) => !valid).length, jumps: tests.map(({ jumps }) => jumps).join("") }));
+  const result = await browser.evaluate("startCheck()", { gesture: true });
+  if (result.following) console.log(process.argv[2], JSON.stringify({ following: result.following, order: result.tests.map(({ drawnEarlierMs }) => drawnEarlierMs), headphones: result.headphones }));
+  const { calibration, soundSpread, pictureSpread, checks, unplugging, tests, error, deviceDelayMs } = result;
+  if (!result.following) console.log(process.argv[2], process.argv[3] ?? "", JSON.stringify({ calibration, soundSpread, pictureSpread, checks, unplugging, error, deviceDelayMs, invalid: tests.filter(({ valid }) => !valid).length, jumps: tests.map(({ jumps }) => jumps).join("") }));
 } finally { await browser.close(); web.close(); }

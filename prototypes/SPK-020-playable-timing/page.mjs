@@ -28,7 +28,8 @@ let onStrum = null;
 export const strum = (time) => onStrum?.(time);
 const strumKeys = new Set(["Space", "Enter", "ArrowDown", "ArrowUp"]);
 addEventListener("keydown", (event) => { if (!onStrum || !strumKeys.has(event.code)) return; event.preventDefault(); if (!event.repeat && report.way === "keyboard") strum(event.timeStamp); });
-const fromAction = ({ control, down, time }) => { if (down && control.startsWith("strum")) strum(time); };
+let onAction = null;
+const fromAction = ({ control, down, time }) => { onAction?.({ control, down, time }); if (down && control.startsWith("strum")) strum(time); };
 async function connect() {
   if (simulated) return "simulated";
   if (await ask("Play with the guitar", "Play with the keyboard") === "Play with the keyboard") return "keyboard";
@@ -227,7 +228,100 @@ export async function checkUnplugging() {
   await save(report.name);
 }
 
+// ---- Follow-up of 2026-12-26: questions that the first sitting left open
+// Do strums follow the notes when these are drawn earlier or later? Six songs with pictures only, in a random order that is not shown
+async function checkFollowing() {
+  const shifts = [-40, 0, 40, -40, 0, 40].map((shift) => [Math.random(), shift]).sort(([a], [b]) => a - b).map(([, shift]) => shift);
+  report.tests = [];
+  for (const [i, shift] of shifts.entries()) {
+    $("step").textContent = `Pictures ${i + 1} of ${shifts.length}`;
+    const result = await test("following", "picture", { calibration: { sound: 0, picture: shift }, reach: 250 });
+    result.drawnEarlierMs = shift;
+  }
+  const at = (shift) => median(report.tests.filter(({ drawnEarlierMs, valid }) => valid && drawnEarlierMs === shift).map((one) => one.median));
+  report.following = { later40: at(-40), unchanged: at(0), earlier40: at(40), movedMs: Number((at(-40) - at(40)).toFixed(1)), expectedMs: 80 };
+  await save(report.name);
+}
+// Does a fret held in a chord report itself twice? The times tell a contact fault (a few milliseconds) from a finger
+async function checkChords() {
+  $("step").textContent = "Chords";
+  const doubles = [];
+  const held = new Set();
+  let chords = 0;
+  let presses = 0;
+  const since = {};
+  onAction = ({ control, down, time }) => {
+    if (!["green", "red", "yellow", "blue", "orange"].includes(control)) return;
+    if (down) { presses += 1; if (since[control] !== undefined && time - since[control] < 150) doubles.push({ control, releasedForMs: Number((time - since[control]).toFixed(1)) }); held.add(control); if (held.size === 2) chords += 1; } else { since[control] = time; held.delete(control); }
+  };
+  say("Press green and red together, hold them for a moment, and let go. Do this 20 times at your own pace. Then the same 20 times with all five frets. Press the button when you are done.");
+  await ask("I am done");
+  onAction = null;
+  report.chords = { chords, presses, doubles };
+  await save(report.name);
+}
+// What the page notices while the only headphones are unplugged and plugged in again
+async function checkHeadphones() {
+  $("step").textContent = "Headphones";
+  say("A song plays for about a minute. Keep the headphones plugged in until the page asks for something.");
+  await ask("Start the song");
+  const begin = performance.now();
+  const at = () => Math.round(performance.now() - begin);
+  const events = [];
+  const note = (what) => events.push({ at: at(), what });
+  const count = async () => (await navigator.mediaDevices?.enumerateDevices().catch(() => []) ?? []).filter(({ kind }) => kind === "audiooutput").length;
+  const changed = () => { note("devicechange"); count().then((outputs) => note(`outputs listed: ${outputs}`)); };
+  navigator.mediaDevices?.addEventListener("devicechange", changed);
+  audio.onstatechange = () => note(`state ${audio.state}`);
+  note(`outputs listed: ${await count()}`);
+  const readings = [];
+  let done = false;
+  let latency = null;
+  (async () => {
+    const pause = (ms) => wait(simulated ? ms / 10 : ms);
+    await pause(8000);
+    say("Unplug the headphones now, then press the button at once.");
+    await ask("Unplugged"); note("button: unplugged");
+    say("Wait ten seconds, please.");
+    await pause(10000);
+    say("Plug them in again, then press the button at once.");
+    await ask("Plugged in"); note("button: plugged in");
+    say("Listen for ten seconds.");
+    await pause(10000);
+    note("end"); done = true;
+  })();
+  await play({ ...modes.both, beats: 100, onTick: () => {
+    readings.push([at(), audio.currentTime * 1000 - performance.now()]);
+    const now = Math.round(outputDelay() * 1000);
+    if (latency !== null && Math.abs(now - latency) >= 3) note(`reported delay ${latency} to ${now} ms`);
+    latency = now;
+    return done ? "stop" : null;
+  } });
+  navigator.mediaDevices?.removeEventListener("devicechange", changed);
+  audio.onstatechange = null;
+  const base = median(readings.filter(([time]) => time < (simulated ? 700 : 7000)).map(([, value]) => value));
+  const perSecond = {};
+  for (const [time, value] of readings) (perSecond[Math.floor(time / 1000)] ??= []).push(value - base);
+  report.headphones = { events, clockErrorPerSecondMs: Object.values(perSecond).map((values) => Number(median(values).toFixed(1))), stateAtEnd: audio.state };
+  say("After plugging the headphones in again, what did you hear?");
+  report.headphones.heardAfter = await ask("The song came back by itself", "It stayed silent", "Something else");
+  await save(report.name);
+}
+async function followUp() {
+  await openAudio();
+  say("With what do you play?");
+  report.way = await connect();
+  report.name = `${browser}-follow-up`;
+  await checkFollowing();
+  if (report.way !== "keyboard" && !simulated) await checkChords();
+  await checkHeadphones();
+  $("step").textContent = "";
+  say("Finished. Thank you.");
+  return report;
+}
 export async function start() {
+  if (new URLSearchParams(location.search).has("follow-up")) return followUp();
+
   await openAudio();
   report.deviceDelayMs = Number((outputDelay() * 1000).toFixed(1));
   say("With what do you play?");
@@ -238,4 +332,5 @@ export async function start() {
   return report;
 }
 globalThis.startCheck = start;
+if (new URLSearchParams(location.search).has("follow-up") && $("intro")) $("intro").textContent = "Six songs with pictures only, then some chords, then the headphones: about four minutes. Play as before, and do not try to correct yourself.";
 if (!simulated) $("begin").onclick = ({ target }) => { target.remove(); start().catch((error) => { report.error = `${error.name}: ${error.message}`; say(`The check stopped: ${error.message}`); save(report.name ?? browser); }); };

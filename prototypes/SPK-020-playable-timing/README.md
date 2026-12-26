@@ -51,6 +51,16 @@ scatter by 20 ms, which is an assumption, the mean of 24 is itself uncertain by 
 
 Notes are drawn as plain bars on a 2D canvas, not with the game's highway. A heavier picture could reach the display later.
 
+## Follow-up
+
+Added after the first sitting. It changes no hypothesis or limit. `index.html?follow-up` asks:
+
+1. **Do strums follow the notes?** Six songs with pictures only, drawn 40 ms later, unchanged, or 40 ms earlier, in a random order that is not shown.
+2. **Is the double fret press a finger or a contact?** Forty chords, with the time between release and new press.
+3. **What does the page notice while the only headphones are unplugged and plugged in again?** At least ten seconds after each.
+
+With the simulated player, strums moved by 76 ms in Edge and 80 ms in Firefox, where 80 was expected.
+
 ## Test procedure
 
 **The check itself:**
@@ -69,7 +79,32 @@ node prototypes/SPK-020-playable-timing/run.mjs edge "sound=70&display=25&input=
 
 ## Results
 
-**No person has played yet.** On 2026-12-26, only the check itself was tested, in headless Edge 159 and Firefox 162.0.2. The simulated player has known delays that the
+### The owner on Windows
+
+2026-12-26, one run per browser, with the real guitar and wired headphones. Negative means before the beat. The PC has no speakers. All values are in milliseconds.
+
+| | Edge 159, WebHID in a worker | Firefox 162, Gamepad API |
+| --- | --- | --- |
+| S in three calibrations | -67.6, -39.8, -39.0 | -60.0, -56.4, -22.6 |
+| P in three calibrations | -64.5, -68.8, -64.9 | -78.9, -75.8, -87.4 |
+| **Part 3:** difference of S, and of P | **28.6**, 4.3 | **37.4**, **11.6** |
+| **Part 1:** mean with sound and pictures | 6.4 | -3.5 |
+| **Part 2:** mean with sound only | -1.0 | 19.1, then -3.1 |
+| **Part 2:** mean with pictures only | **-23.1, then -26.0** | 1.0 |
+| Scatter of single strums, over all tests | 16 to 35 | 14 to 46 |
+
+- **The player strums before the beat,** by 40 to 80 ms in every calibration. Whether that is a habit of the player or a wrong delay reported by the browser cannot be told from this.
+- **S changes from song to song.** Chance alone, estimated by drawing again from the same strums, gives a difference as large in 15% of cases in Edge and 2% in Firefox. The limit
+  of 10 ms would be met in 19% and 36% of cases even if nothing changed. So the limit is hard to meet with 24 strums, and in Firefox the player probably also changed.
+- **Pictures only failed in Edge,** and the failure is as large as the whole correction (P minus S is -25 ms). In all five tests with pictures in Edge, the strums came 64 to 69 ms
+  before the notes would have arrived without a correction, whether the notes were moved or not. In Firefox they followed. The simulated player follows in both browsers, so the drawing does move. The cause is
+  open.
+- **Headphones, Edge only:** the audio clock stayed within 0.6 ms of real time, no event was reported, and the song paused and continued from the same position. But the watch ended less
+  than four seconds after the song began, because the button was pressed early. **Firefox was skipped,** because without speakers there was nothing to hear.
+
+### The check itself
+
+On 2026-12-26, before any person played, in headless Edge 159 and Firefox 162.0.2. The simulated player has known delays that the
 page does not know, and scatters by 8 ms.
 
 | Browser | Hidden delays: sound, display, input | Expected S and P | Found S and P | Mean in the check songs: both, sound, pictures |
@@ -98,3 +133,14 @@ Calculated on 2026-12-26, before any person played, from 20,000 simulated player
 
 So part 3 can fail although nothing is wrong with the method, if the player scatters by 15 ms or more. The hypothesis and its limit stay as approved. The report gives each test's
 scatter, so that such a failure can be recognized.
+
+## Interim conclusion
+
+The MacBook and the follow-up are missing. So far, on the Windows PC:
+
+1. **Confirmed** in both browsers, for sound and pictures together, which is how the game is played.
+2. **Refuted in Edge** for pictures only, in two attempts in a row. Confirmed in Firefox, and with sound only in both.
+3. **Refuted** in both browsers.
+4. **Confirmed in Edge as written,** because the clock kept running, but the watch was too short to rely on. Not tested in Firefox.
+
+So [ADR-0011](../../docs/decisions/0011-song-clock.md) is not ready for a decision: its separate value for pictures and the length of its calibration are in question.

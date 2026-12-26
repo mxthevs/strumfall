@@ -73,6 +73,9 @@ never get right. RES-005 describes the second value as "display and input"; the 
 RES-005, RES-008, [SPK-005](../../prototypes/SPK-005-audio-timing/README.md), and
 [SPK-014](../../prototypes/SPK-014-interruptions/README.md).
 
+[SPK-020](../../prototypes/SPK-020-playable-timing/README.md) is under way. On the Windows PC, the owner was judged within 7 ms of zero on average with sound and pictures.
+**Against this decision:** with pictures only it failed in Edge (-23 and -26 ms), and three calibrations differed by up to 37 ms, where 10 was the limit.
+
 **Unverified,** all tested by [SPK-020](../../prototypes/README.md#planned-for-phase-3) with a person:
 
 - What the player hears and sees agrees with these clocks (RQ-015).
