@@ -48,6 +48,7 @@ scatter by 20 ms, which is an assumption, the mean of 24 is itself uncertain by 
 | `readers.mjs`, `clock.mjs` | Copies from SPK-021 and SPK-008, so that the folder can be packed for the MacBook |
 | `simulate.mjs`, `simulate.html`, `run.mjs` | A made-up player with known delays |
 | `run-page.mjs` | Opens the real page and presses the space bar in the first song |
+| `jumps.html`, `jumps.mjs`, `burn.mjs`, `run-jumps.mjs`, `detect.mjs` | The second follow-up: records the clock under trouble and with real losses, and compares two detectors |
 
 Notes are drawn as plain bars on a 2D canvas, not with the game's highway. A heavier picture could reach the display later.
 
@@ -60,6 +61,17 @@ Added after the first sitting. It changes no hypothesis or limit. `index.html?fo
 3. **What does the page notice while the only headphones are unplugged and plugged in again?** At least ten seconds after each.
 
 With the simulated player, strums moved by 76 ms in Edge and 80 ms in Firefox, where 80 was expected.
+
+## Second follow-up: which jump of the clock means a changed device
+
+Written before the first run. It changes no hypothesis of the spike, and checks the one in [ADR-0011](../../docs/decisions/0011-song-clock.md): a limit between 9 and 18 ms separates a changed device from everything else.
+
+- **Must not count as a change,** for 8 seconds each: nothing special; every 30th frame blocked for 35 ms; every frame busy for 10 ms; one block of 150 ms per second; all processor cores busy; much memory thrown away.
+- **Must be noticed:** real losses of audio clock time, made by suspending the audio output six times and resuming it 10 to 90 ms later. No device is unplugged, because that needs a person. The measured losses with real
+  headphones were 18 to 70 ms.
+- **Two detectors** are compared on the same recording. **Mean:** the average error over 200 ms, as the song clock of SPK-008 uses it. **Newest:** a late reading can only be too old, never too new, so
+  the largest reading in 300 ms stands for the truth, compared with that of the 300 ms before.
+- **Confirmed for a detector** if some limit from 9 to 18 ms gives no false alarm and misses no loss, in both browsers.
 
 ## Test procedure
 
@@ -159,6 +171,23 @@ presses exist, they are rarer than about 1.2% of presses (95% limit).
 | Other signs | The reported delay went from 40 to 10 and back within 30 ms | None |
 | Afterwards | The clock ran on, and the song came back by itself | The same |
 
+### Which jump means a changed device
+
+2026-12-26, Edge 159 and Firefox 162 on the Windows PC, two runs each, with `node prototypes/SPK-020-playable-timing/run-jumps.mjs edge` or `firefox`. The table joins both runs.
+
+| | Edge | Firefox |
+| --- | --- | --- |
+| Clock lost by the simulated changes | 10 to 20 ms, then 19 to 100 ms | 51 to 60 ms, then 50 to 120 ms |
+| Lasting change after 8 s of trouble, at most | 0.7 ms | **7.2 ms**, with busy frames |
+| **Mean:** limits without a false alarm or a miss | 9 and 12 | 9, 12, 15, and 18 |
+| **Newest:** limits without a false alarm or a miss | 9, 12, 15, and 18 | 12, 15, and 18 |
+
+- **Confirmed for both detectors.** The limit of 12 ms works for both, in both browsers and all four runs. "Newest" has more room: it works from 12 to 18 ms.
+- **"Mean" misses small changes** in Edge from 15 ms up. **"Newest" gives false alarms** in Firefox at 9 ms.
+- **The criteria changed once.** In Edge's first run, the pauses of the audio output cost only 10 to 20 ms, less than real headphones do. They were made longer for the second run. The limits and the detectors stayed the same, and the
+  first run is included above. Only losses above 18 ms had to be noticed.
+- **Not tested:** the MacBook, the minimum tested PC, and real devices with these detectors. Firefox really lost up to 7 ms with busy frames, so a slower computer may lose more.
+
 ### The check itself
 
 On 2026-12-26, before any person played, in headless Edge 159 and Firefox 162.0.2. The simulated player has known delays that the
@@ -206,7 +235,8 @@ What this means for [ADR-0011](../../docs/decisions/0011-song-clock.md):
 
 - **The audio clock as the source of song time is not in doubt.** The parts that fail are the calibration and noticing a changed device.
 - **The game can notice a changed device by the clock itself.** Every change cost at least 18 ms at once, while the largest jump seen without one was about 9 ms
-  ([SPK-014](../SPK-014-interruptions/README.md)). **Hypothesis:** a limit between the two separates them. It needs a test.
+  ([SPK-014](../SPK-014-interruptions/README.md)). The [second follow-up](#which-jump-means-a-changed-device) confirms that a limit
+  of 12 ms separates them on the Windows PC.
 - **One calibration of 24 strums is too uncertain.** The player's lead varies by 15 to 20 ms or more between songs, so several short tests are needed, with a visible spread.
 - **The value for pictures should not be applied as planned.** P minus S was negative in all four setups (-11 to -44 ms), so notes would be drawn later. A display cannot have a negative delay. Either the browsers
   report too much sound delay, or this player leads more with pictures than with sound, which contradicts the assumption in the ADR. One player cannot settle which.

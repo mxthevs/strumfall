@@ -82,11 +82,12 @@ RES-005, RES-008, [SPK-005](../../prototypes/SPK-005-audio-timing/README.md), an
 - **Against P minus S:** it was negative in all four setups, from -11 to -44 ms, so notes would be drawn later. A display cannot have a negative delay. This contradicts the assumption that people play equally early
   in both tests.
 - **Unplugged headphones** cost the audio clock 49 to 70 ms, and no event reported it.
+- **A limit on jumps works** on the Windows PC. With 12 ms, blocked frames, busy frames, and busy processors never looked like a changed device in Edge or Firefox, and every simulated loss above 18 ms was noticed. Earlier, blocked
+  frames in Firefox had made the song clock follow 11 jumps in 8 seconds ([SPK-018](../../prototypes/SPK-018-minimum-pc/README.md)). That clock used a lower limit.
 
 **Unverified:**
 
-- **Which jump means a changed device.** It is a **hypothesis** that a limit between 9 ms, the largest jump seen without a change, and 18 ms, the smallest with one, separates them. In Firefox, blocked frames alone
-  made the song clock follow 11 jumps in 8 seconds ([SPK-018](../../prototypes/SPK-018-minimum-pc/README.md)), so a slow computer could trigger it.
+- Whether the limit for a changed device also holds on the MacBook and the minimum tested PC. On a slow computer, a false alarm would pause the game without need.
 - That several short songs give a repeatable result.
 - Other players, wireless headphones, televisions, and the minimum tested PC.
 - Whether the negative value comes from the player or from a wrong reported delay.

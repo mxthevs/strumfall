@@ -61,6 +61,7 @@ From [SPK-005](../../../prototypes/SPK-005-audio-timing/README.md):
   [SPK-020](../../../prototypes/SPK-020-playable-timing/README.md)). The audio clock lost 57 and 49 ms, then ran on in silence. Plugging them in again cost another 32 and 63 ms, and the
   sound came back by itself.
 - **With speakers, the song goes on through them** (Verified in Chrome and Safari on the MacBook, SPK-020). The clock was off by up to 70 ms, no event came, and the reported delay changed for good.
+- **A sudden loss of 12 ms or more means a changed device** (Verified in Edge and Firefox on the Windows PC with simulated changes, SPK-020). Blocked frames, busy frames, and busy processors stayed below it.
 
 ### Calibration
 
@@ -157,7 +158,7 @@ it matters for FR-020.
 ## Unanswered questions
 
 - How far is reported latency from what the player hears and sees? (RQ-015, RQ-017)
-- Does a limit on clock jumps separate a changed device from normal jitter? (RQ-017)
+- Does the limit of 12 ms on clock jumps also hold on the MacBook and the minimum tested PC? (RQ-017)
 
 ## Recommendation
 
