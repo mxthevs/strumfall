@@ -62,10 +62,34 @@ and open the same address with `?again`. On Windows use Edge and Firefox, on the
 
 ## Results
 
-**The guitar has not been read yet.** On 2026-12-26, only the check itself was tested, in headless Edge 159 and Firefox 162.0.2:
+### The real guitar in Chrome 159 on the MacBook, through WebUSB
+
+2026-12-26, one run by the owner, under our security headers. Edge and Firefox on Windows are still to be tested.
+
+**Part 1 passed:** 14 of 15 movements gave exactly the prompted actions on the first try, and the chord green + red on the second. Its first try recorded green down twice,
+green up once, red down once, and no release of red. That fits a green fret that was let go and pressed again, with the chord still held when the check stopped waiting, but the
+report cannot prove it. Ten quick strums and ten quick taps each counted exactly ten times. The whammy bar went from 0 to 1 and back in 110 steps.
+
+**Part 2 is refuted for reading on the page.** This is how long a press at a random moment waits until it is read, over 15 seconds each:
+
+| Reader | Readings per second | Median | 99th percentile | Longest gap |
+| --- | --- | --- | --- | --- |
+| Page, idle | 518 | 0.97 ms | 1.99 ms | 8.99 ms |
+| Page, busy for 10 ms in every frame | 270 | 2.67 ms | **11.17 ms** | 11.96 ms |
+| Worker, page busy for 10 ms in every frame | 519 | 0.96 ms | 1.98 ms | 3.83 ms |
+
+The busy page is 9.19 ms above the worker, and the limit is 4 ms. It also gets only about half of the readings. So the consequence in the hypothesis applies: the
+WebUSB reader moves to a worker, where the busy page made no difference. The same press could not be compared directly, because the worker cannot claim the guitar while the page
+uses it (`NetworkError: Unable to claim interface`).
+
+**Part 4 passed:** after the restart, Chrome remembered the guitar and read it without choosing it again.
+
+### The check itself, with a simulated guitar
+
+On 2026-12-26, in headless Edge 159 and Firefox 162.0.2:
 
 - All 15 movements of the simulated guitar passed through each reader. In Firefox the first one needed its second try, because the simulated fret was still held at the
   start.
 - With every press reported twice, 28 tries failed. The only movement that passed was the whammy bar, which has no presses to count.
-- **Edge offers WebHID and WebUSB in a worker** on a page with our security headers. Whether a worker can also use the guitar there is not shown. Firefox has neither.
+- **Edge offers WebHID and WebUSB in a worker** on a page with our security headers. Whether a worker can also use the guitar in Edge is not shown. Firefox has neither.
 - The delays of the simulated guitar say nothing about the real one, because its timer runs on the busy page itself.
