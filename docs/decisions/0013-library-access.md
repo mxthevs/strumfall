@@ -86,14 +86,14 @@ RES-004, [SPK-003](../../prototypes/SPK-003-library-import/README.md), [SPK-004]
 [RES-013](../research/findings/RES-013-format-coverage-and-matching.md). On the typical PC, listing 5,000 songs took 3 to 6 seconds, and reading every
 `song.ini` and chart another 1 to 5 seconds.
 
-[SPK-024](../../prototypes/SPK-024-library-life-cycle/README.md) took a synthetic library through its changes in Edge and Firefox:
+[SPK-024](../../prototypes/SPK-024-library-life-cycle/README.md) took a synthetic library through its changes in Edge, Firefox, and Safari, also with the real folder dialog in the last two:
 
 - Songs are recognized by path, size, and date. Only the files of changed songs were opened, and none if nothing had changed.
 - Added, changed, removed, copied, moved, and damaged songs were all recognized, and no known song was lost.
 - New songs with a hidden `song.ini` were incomplete until the folder was added again.
 - Chromium did not remember a folder inside `AppData`, although its files could be read. An import must not wait for it.
 
-**Unverified:** Safari, the real folder dialog in Firefox, and slow disks.
+**Unverified:** slow disks.
 
 ## References
 

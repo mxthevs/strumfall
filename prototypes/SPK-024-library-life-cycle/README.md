@@ -1,6 +1,6 @@
 # SPK-024: Library life cycle
 
-- **Status:** Running. Part 1 is refuted in Firefox; Firefox's folder dialog and Safari wait for the owner
+- **Status:** Running. Part 1 is refuted in Firefox. Only the list after a restart in Safari is missing
 - **Questions:** RQ-010, RQ-011, RQ-041
 - **Informs:** checks [ADR-0013](../../docs/decisions/0013-library-access.md) and [ADR-0014](../../docs/decisions/0014-local-storage.md)
 
@@ -77,6 +77,18 @@ The same with `firefox`. For the owner: `make-library.mjs results/library`, the 
 - **First import of 5,000 songs:** 11 to 13 s in Edge (6 to 8 s to list the files of a drop, 5 s to read) and about 4 s in Firefox after the files had arrived. Selecting them again took about 1 s or less in the worker.
 - **The tests notice mistakes:** seven rules were broken on purpose, one at a time, such as recognizing moves, dates, and hidden settings. All were noticed.
 
+**The real folder dialog,** one run by the owner in Firefox 162 on Windows and in Safari 26.2 on the MacBook, with 203 songs:
+
+| Step | Firefox | Safari |
+| --- | --- | --- |
+| First import | 203 songs, 0.5 s | 203 songs, 0.3 s |
+| Same folder again | No file opened | No file opened |
+| Changed folder | Every change as expected, 37 files opened | The same |
+| 5,000 stored songs after a restart | 132 ms | **Not measured** |
+
+In Safari, the report after the restart shows an empty library. The page emptied it by itself whenever it was opened without `?again`, which also happens when a browser restores its windows. So this most likely says nothing about Safari, but it does not rule out a loss either. The page
+no longer does this.
+
 Found on the way:
 
 - **Chromium does not remember every folder.** For a folder inside `AppData`, reading the dropped files works, but the request for the remembered folder got no answer in headless Edge. The same folder in the player's own folder worked. So an
@@ -89,7 +101,7 @@ library of 5,000 was identical to another song's.
 
 ## Limitations
 
-- Not yet tested: Firefox's folder dialog, all of Safari, a slow disk, and the minimum tested PC.
+- Not yet tested: the list after a restart in Safari, a slow disk, and the minimum tested PC. The times above do not include the browsers' own dialogs.
 - Files had just been written, so Windows probably held them in memory.
 - A file that changes but keeps its size and date is not noticed.
 - Grouping several charts of one song (RQ-041) was not part of the hypothesis.
@@ -97,11 +109,11 @@ library of 5,000 was identical to another song's.
 ## Conclusion so far
 
 1. **Confirmed** in Edge, **refuted** in Firefox, where 3 of 30 restarts took 1.2 to 1.7 s. A list that sometimes needs 1.7 s does not call the storage design into question, but the game must show that it is loading.
-2. **Confirmed** in Edge and Firefox.
-3. **Confirmed** in Edge and Firefox.
+2. **Confirmed** in Edge, Firefox, and Safari.
+3. **Confirmed** in Edge, Firefox, and Safari.
 4. **Confirmed** in Edge, the only tested browser on Windows that can remember a folder.
 
-Safari and the real dialog in Firefox can still refute more.
+Only part 1 in Safari is open.
 
 ## Follow-up work
 

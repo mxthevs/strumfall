@@ -4,8 +4,9 @@ const $ = (id) => document.getElementById(id);
 const agent = navigator.userAgent, browser = /Firefox/.test(agent) ? "firefox" : /Edg/.test(agent) ? "edge" : /Chrome/.test(agent) ? "chrome" : "safari";
 const save = (name, value) => fetch(`/report/SPK-024-library-life-cycle/${browser}-${name}`, { method: "PUT", body: JSON.stringify({ agent, ...value }) });
 const store = await openStore();
-if (new URLSearchParams(location.search).has("again")) {
-  const songs = await store.songs();
+// Known by its contents, not by the address: a browser that restores its windows opens the page as it was
+const songs = await store.songs();
+if (songs.some((song) => song.id === "synthetic-0") || new URLSearchParams(location.search).has("again")) {
   songs.sort((a, b) => a.title.localeCompare(b.title));
   $("done").replaceChildren(...songs.slice(0, 30).map((song) => { const row = document.createElement("li"); row.textContent = song.title; return row; }));
   const ms = Math.round(performance.now());
@@ -14,7 +15,6 @@ if (new URLSearchParams(location.search).has("again")) {
   $("now").textContent = "Finished. You can close this page.";
   $("status").textContent = `${songs.length} songs listed in ${ms} ms`;
 } else {
-  await store.replace([]);
   const expected = await (await fetch("results/library/expected.json")).json();
   const same = (a, b) => JSON.stringify(a).normalize("NFC") === JSON.stringify(b).normalize("NFC");
   const entries = (object) => Object.entries(object).sort(([a], [b]) => a.localeCompare(b));
@@ -30,6 +30,7 @@ if (new URLSearchParams(location.search).has("again")) {
   $("folder").addEventListener("change", async () => {
     const files = [...$("folder").files], arrived = performance.now();
     if (!files.some((file) => file.webkitRelativePath.startsWith("Synthetic Library/"))) { $("status").textContent = "That is another folder. Please choose the one named Synthetic Library."; show(); return; }
+    if (step === 0) await store.replace([]);
     $("status").textContent = "Reading...";
     const answer = await new Promise((done) => {
       const worker = new Worker(new URL("import.worker.mjs", import.meta.url), { type: "module" });
@@ -48,7 +49,7 @@ if (new URLSearchParams(location.search).has("again")) {
     const [song] = (await store.songs()).filter((one) => one.status === "ready");
     await store.replace(Array.from({ length: 5000 }, (_, i) => ({ ...song, id: `synthetic-${i}`, path: `Pack/${i}`, title: `Synthetic Song ${i}` })));
     $("fill").hidden = true;
-    $("now").textContent = "Now close the whole browser, open it again, and open this page with ?again at the end of its address.";
+    $("now").textContent = "Now close the whole browser, open it again, and open this page once more.";
   });
   show();
 }

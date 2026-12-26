@@ -59,7 +59,7 @@ Sharing memory between threads needs a page served with isolation headers [S3]. 
 
 ## Unanswered questions
 
-- Does Safari behave as documented on the owner's MacBook?
+- Does Safari keep and list the library after a restart, as documented?
 
 ## Recommendation
 

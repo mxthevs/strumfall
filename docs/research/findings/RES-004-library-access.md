@@ -84,13 +84,11 @@ sessions, and the older interface to read `song.ini` now.
 | C. Copy the library into browser storage | Works offline from the original folder in every engine | Doubles the disk use, 5 GB or more; subject to storage limits (RQ-023) |
 
 **Added 2026-12-26** ([SPK-024](../../../prototypes/SPK-024-library-life-cycle/README.md)): Chromium did not remember a folder inside `AppData` on Windows, although its files could be read. macOS writes files such as `.DS_Store` into folders, so they
-must not count as a change of a song.
+must not count as a change of a song. The real folder dialogs of Firefox and Safari delivered 803 files with their paths, and all changes were recognized.
 
 ## Unanswered questions
 
 - How long does a scan take on a slow disk, or with files not recently used?
-- Does Firefox's folder picker perform like the file selection measured here? It cannot be automated.
-- How does Safari behave? The owner can test once a version is published.
 
 ## Recommendation
 
