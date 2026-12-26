@@ -1,8 +1,8 @@
 # ADR-0004: Name files in kebab-case
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date proposed:** 2026-12-26
-- **Decided:** pending
+- **Decided:** 2026-12-26, accepted by the owner, who widened the exception to every expected convention
 - **Supersedes / superseded by:** None
 
 ## Context
@@ -33,8 +33,8 @@ One rule, but still with capitals.
 
 ## Decision
 
-Name source, test, style, and asset files and their folders in `kebab-case`. Test files add a suffix: `tempo-map.test.ts`. Exceptions are
-names that a tool or convention sets, such as `README.md`, `SKILL.md`, and GitHub templates, and the ID prefixes of findings and spikes.
+Name all files and folders in `kebab-case`. Test files add a suffix: `tempo-map.test.ts`. **Where another convention is expected, that
+convention wins,** for example `README.md`, `SKILL.md`, GitHub templates, and the ID prefixes of findings and spikes.
 Identifiers inside the code keep the usual TypeScript style.
 
 ## Rationale
@@ -54,4 +54,4 @@ ADR-0009, which is planned.
 
 ## References
 
-After approval, the rule goes into `.claude/rules/general.md`.
+The rule for daily work is in [general.md](../../.claude/rules/general.md).

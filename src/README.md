@@ -1,7 +1,7 @@
 # Source
 
-Production code will live here from Phase 5. It is intentionally empty: the stack and module
-layout have not been decided.
+Production code will live here from Phase 5. It is intentionally empty until then. Decisions so far are in the
+[ADR index](../docs/decisions/README.md).
 
 Do not add code here before then. Experiments belong in
 [prototypes/](../prototypes/README.md). The conceptual domains that will inform the layout are

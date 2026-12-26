@@ -1,8 +1,8 @@
 # ADR-0003: Build menus and settings with Preact
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date proposed:** 2026-12-26
-- **Decided:** pending
+- **Decided:** 2026-12-26, accepted by the owner, for menus and settings
 - **Supersedes / superseded by:** None
 
 ## Context

@@ -14,6 +14,8 @@
 ## Code
 
 - Name things with the terms in `docs/vision/glossary.md`. Add missing domain terms there.
+- Name files and folders in `kebab-case`, unless another convention is expected there, such as `README.md`
+  (ADR-0004).
 - Comments explain why, not what. Link the spec, ADR, or finding behind non-obvious
   behavior.
 - Handle malformed user content as an expected case with a useful error. Never swallow

@@ -118,7 +118,8 @@ deviations disclosed, and required approvals recorded.
 
 **Use pnpm for npm packages, never npm, npx, or Yarn** (owner's decision, 2026-12-25). Run package tools with
 `pnpm exec` or `pnpm <script>`. The repository is one pnpm workspace with one lockfile, `pnpm-lock.yaml`. Install scripts
-stay off unless they are approved in `pnpm-workspace.yaml`. This does not select the rest of the stack.
+stay off unless they are approved in `pnpm-workspace.yaml`.
 
-There is no build, lint, or test command yet, because no stack has been selected. Add
+There is no build, lint, or test command yet, because the project is set up in Phase 5. Chosen so far: TypeScript, Vite, and
+Preact for menus ([decisions](docs/decisions/README.md)). Add
 commands here when they exist.
