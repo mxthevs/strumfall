@@ -28,3 +28,4 @@ One file per investigation, named `RES-NNN-short-slug.md`, created from the
 | [RES-011](RES-011-reference-projects-and-licensing.md) | Reference projects, licensing, and the name | RQ-028 to RQ-030 | High for licenses; medium for the name | Complete |
 | [RES-012](RES-012-serving-and-security-headers.md) | Serving the game and enforcing privacy | RQ-034, RQ-042 | High for headers; medium for hosts | Complete |
 | [RES-013](RES-013-format-coverage-and-matching.md) | Covering whole formats, and matching songs | RQ-040, RQ-041 | High for coverage; low for matching | Complete |
+| [RES-014](RES-014-code-checks-and-safari-audio.md) | Lint and format tools, and audio decoding in Safari | RQ-013, RQ-027 | High for the tools; medium for Safari | Complete |

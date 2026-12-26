@@ -62,7 +62,7 @@ PC market share, and approved the browsers and versions the finding recommends.
 
 | ID | Question | Priority | Status |
 | --- | --- | --- | --- |
-| RQ-013 | Which audio formats appear in target libraries, which can browsers decode, and what does decoding cost in time and memory? | P2 | Answered: [RES-008](findings/RES-008-whole-game-load.md) |
+| RQ-013 | Which audio formats appear in target libraries, which can browsers decode, and what does decoding cost in time and memory? | P2 | Answered: [RES-008](findings/RES-008-whole-game-load.md); Safari from source only: [RES-014](findings/RES-014-code-checks-and-safari-audio.md) |
 | RQ-014 | How should playback be scheduled, and how does the audio clock relate to the animation clock? | P1 | Answered: [RES-005](findings/RES-005-audio-and-input-timing.md) |
 | RQ-015 | How accurately can we synchronize and measure audio against visuals, including drift over long sessions? | P1 | Needs spike, for what the player perceives: [hypothesis](risk-assessment.md#hypotheses-for-later-spikes). Clocks: [RES-008](findings/RES-008-whole-game-load.md) |
 | RQ-016 | What input latency and timestamp precision do keyboard and gamepad APIs provide? | P1 | Answered: [RES-005](findings/RES-005-audio-and-input-timing.md) |
@@ -88,7 +88,7 @@ PC market share, and approved the browsers and versions the finding recommends.
 | RQ-024 | Which work can run in workers, and at what cost for data transfer? | P2 | Answered: [RES-009](findings/RES-009-storage-and-workers.md) |
 | RQ-025 | How can application UI and real-time rendering share a page without hurting frame times? | P2 | Answered for the typical PC: [RES-010](findings/RES-010-application-stack.md) |
 | RQ-026 | Which language, UI framework (if any), and build tooling fit the requirements? Include TypeScript. | P2 | Answered; the choice belongs to Phase 2: [RES-010](findings/RES-010-application-stack.md) |
-| RQ-027 | Which test tools support our strategy, including real-browser tests? | P2 | Answered, except for Firefox smoke tests: [RES-010](findings/RES-010-application-stack.md) |
+| RQ-027 | Which test tools support our strategy, including real-browser tests? | P2 | Answered, except for Firefox smoke tests: [RES-010](findings/RES-010-application-stack.md), [RES-014](findings/RES-014-code-checks-and-safari-audio.md) |
 | RQ-034 | How should the application be served, and do any needed APIs require specific security headers? | P3 | Answered: [RES-012](findings/RES-012-serving-and-security-headers.md) |
 | RQ-042 | Does it make sense to let players install the game as an app? | P3 | Answered: [RES-012](findings/RES-012-serving-and-security-headers.md#installing-the-game-as-an-app) |
 
