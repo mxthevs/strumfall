@@ -37,6 +37,8 @@ Measurements are from [SPK-009](../../../prototypes/SPK-009-storage-and-workers/
   names use as an installed web app as one of its reasons to agree [S2].
 - `localStorage` holds only 5 MiB of text [S1] and blocks the page, so it suits small settings at most.
 
+- **After a browser restart,** 5,000 songs were listed in under 0.3 s in Edge, and in 0.2 to 1.7 s in Firefox ([SPK-024](../../../prototypes/SPK-024-library-life-cycle/README.md)).
+
 ### Workers
 
 | Work | On the page | In a worker |
@@ -57,7 +59,6 @@ Sharing memory between threads needs a page served with isolation headers [S3]. 
 
 ## Unanswered questions
 
-- How long does reading take after a browser restart?
 - Does Safari behave as documented on the owner's MacBook?
 
 ## Recommendation

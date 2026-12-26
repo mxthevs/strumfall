@@ -83,6 +83,9 @@ sessions, and the older interface to read `song.ini` now.
 | B. Remember the folder in Chromium, keep an index everywhere | Best experience each browser allows | Two paths; finding new songs on Windows needs the folder added again |
 | C. Copy the library into browser storage | Works offline from the original folder in every engine | Doubles the disk use, 5 GB or more; subject to storage limits (RQ-023) |
 
+**Added 2026-12-26** ([SPK-024](../../../prototypes/SPK-024-library-life-cycle/README.md)): Chromium did not remember a folder inside `AppData` on Windows, although its files could be read. macOS writes files such as `.DS_Store` into folders, so they
+must not count as a change of a song.
+
 ## Unanswered questions
 
 - How long does a scan take on a slow disk, or with files not recently used?
