@@ -36,3 +36,36 @@ compared through the same prompted movements, not through the same press.
 - **Waiting time,** in any case. The guitar sends updates all the time, so the gaps between them show how long a press at a random moment waits until it is read.
   Its 99th percentile on the busy page must be less than 4 ms above that in a worker. The Gamepad API does not exist in workers, so it is
   compared with its own waiting time on an idle page.
+
+## Implementation
+
+| File | Contents |
+| --- | --- |
+| `readers.mjs` | The three readers, and the comparison that turns readings into actions |
+| `reader.worker.mjs` | WebHID and WebUSB in a worker |
+| `analysis.mjs` | The prompted movements, waiting time, and pairing of presses |
+| `page.mjs`, `index.html` | The guided check |
+| `simulate.mjs`, `simulate.html`, `run.mjs` | A made-up guitar that tests the check itself |
+
+Start, select, star power, and tilt are left out, because the hypothesis names frets, chords, strums, and the whammy bar.
+
+## Test procedure
+
+**The page itself,** with the simulated guitar. `double` reports every press twice and must fail:
+
+```bash
+node prototypes/SPK-021-guitar-readers/run.mjs edge hid usb double
+```
+
+**With the guitar:** run `node shared/serve.mjs` in `prototypes`, open `http://localhost:4190/SPK-021-guitar-readers/`, and follow the page. Then close the browser completely
+and open the same address with `?again`. On Windows use Edge and Firefox, on the MacBook Chrome.
+
+## Results
+
+**The guitar has not been read yet.** On 2026-12-26, only the check itself was tested, in headless Edge 159 and Firefox 162.0.2:
+
+- All 15 movements of the simulated guitar passed through each reader. In Firefox the first one needed its second try, because the simulated fret was still held at the
+  start.
+- With every press reported twice, 28 tries failed. The only movement that passed was the whammy bar, which has no presses to count.
+- **Edge offers WebHID and WebUSB in a worker** on a page with our security headers. Whether a worker can also use the guitar there is not shown. Firefox has neither.
+- The delays of the simulated guitar say nothing about the real one, because its timer runs on the busy page itself.
