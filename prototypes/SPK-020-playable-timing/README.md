@@ -1,6 +1,6 @@
 # SPK-020: Playable timing
 
-- **Status:** Running
+- **Status:** Complete
 - **Questions:** RQ-015, RQ-017
 - **Informs:** [ADR-0011](../../docs/decisions/0011-song-clock.md), and part 3 of [SPK-021](../SPK-021-guitar-readers/README.md)
 
@@ -102,6 +102,32 @@ node prototypes/SPK-020-playable-timing/run.mjs edge "sound=70&display=25&input=
 - **Headphones, Edge only:** the audio clock stayed within 0.6 ms of real time, no event was reported, and the song paused and continued from the same position. But the watch ended less
   than four seconds after the song began, because the button was pressed early. **Firefox was skipped,** because without speakers there was nothing to hear.
 
+### The owner on the MacBook
+
+2026-12-26, one run per browser, MacBook Air M1 with wired headphones. All values are in milliseconds.
+
+| | Chrome 159, guitar through WebUSB in a worker | Safari 26.2, keyboard |
+| --- | --- | --- |
+| S in three calibrations | -41.5, -21.2, -28.8 | -20.9, -41.5, -23.5 |
+| P in three calibrations | -72.5, -72.5, -79.7 | -35.9, -34.9, 8.2 |
+| **Part 3:** difference of S, and of P | **20.3**, 7.3 | **20.5**, **44.1** |
+| **Part 1:** mean with sound and pictures | 24.2, then 7.6 | **11.3, then 12.5** |
+| **Part 2:** mean with sound only | -36.8, then -2.9 | **14.2, then 19.5** |
+| **Part 2:** mean with pictures only | 18.7, then -1.6 | 6.6 |
+| P minus S, the correction of the pictures | -43.7 | -11.4 |
+
+- **Chrome passes every check song, but only on the second try.** Two songs in a row differed by 17 to 34 ms with the same calibration.
+- **Safari misses the limit by 1 to 10 ms.** The player strummed less early in the check songs than in the calibration.
+- **Unplugging the headphones,** which here moves the sound to the speakers:
+
+| | Chrome | Safari |
+| --- | --- | --- |
+| Largest deviation of the clock (limit 20) | 70 ms | 66 ms |
+| `devicechange` or state change | None | None |
+| Reported delay | 16, then 5, then 32 ms, and stays | 2, then 21 ms, and stays |
+| What the owner heard | The song went on through the speakers | The same |
+| Pausing and continuing | From the same position | The same |
+
 ### The follow-up on Windows
 
 2026-12-26, one run by the owner per browser.
@@ -165,19 +191,22 @@ Calculated on 2026-12-26, before any person played, from 20,000 simulated player
 So part 3 can fail although nothing is wrong with the method, if the player scatters by 15 ms or more. The hypothesis and its limit stay as approved. The report gives each test's
 scatter, so that such a failure can be recognized.
 
-## Interim conclusion
+## Conclusion
 
-The MacBook is missing. On the Windows PC:
+Four setups were tested: Edge and Firefox on the Windows PC, Chrome and Safari on the MacBook. The minimum tested PC was not.
 
-1. **Confirmed** in both browsers, for sound and pictures together, which is how the game is played.
-2. **Refuted in Edge** for pictures only, in two attempts in a row. Confirmed in Firefox, and with sound only in both.
-3. **Refuted** in both browsers.
-4. **Refuted** in both browsers. The clock lost more than 20 ms and no event told the page. In Edge, only the reported delay flickered. Pausing and continuing from the same position works.
+1. **Refuted,** because of one setup. With sound and pictures together, which is how the game is played, the owner was within 10 ms of zero in Edge, Firefox, and Chrome, in Chrome on the second try. In
+   Safari the mean was 11.3 and 12.5 ms.
+2. **Refuted.** Pictures only failed in Edge, and sound only in Safari. The other six cases passed.
+3. **Refuted** in all four setups, by 20 to 44 ms. The [calculation](#what-scatter-alone-does-to-the-limits) made before any person played shows that this limit often fails by chance.
+4. **Refuted.** The clock lost 49 to 70 ms everywhere, and no event told the page. On the MacBook, the reported delay changed for good, and a page that keeps reading it could notice. On Windows it only flickered in Edge, and
+   did not change in Firefox. Pausing and continuing from the same position works everywhere.
 
-What this means for [ADR-0011](../../docs/decisions/0011-song-clock.md), which is not ready for a decision:
+What this means for [ADR-0011](../../docs/decisions/0011-song-clock.md):
 
+- **The audio clock as the source of song time is not in doubt.** The parts that fail are the calibration and noticing a changed device.
 - **The game can notice a changed device by the clock itself.** Every change cost at least 18 ms at once, while the largest jump seen without one was about 9 ms
   ([SPK-014](../SPK-014-interruptions/README.md)). **Hypothesis:** a limit between the two separates them. It needs a test.
-- **One calibration of 24 strums is too uncertain.** The player's lead varies by 15 to 20 ms between songs, so several short tests are needed, with a visible spread.
-- **The value for pictures is doubtful.** Its result, P minus S, was -25 and -23 ms, so notes would be drawn later. A display cannot have a negative delay. So either the browsers
-  report too much sound delay, or people lead more with pictures than with sound, which contradicts the assumption in the ADR.
+- **One calibration of 24 strums is too uncertain.** The player's lead varies by 15 to 20 ms or more between songs, so several short tests are needed, with a visible spread.
+- **The value for pictures should not be applied as planned.** P minus S was negative in all four setups (-11 to -44 ms), so notes would be drawn later. A display cannot have a negative delay. Either the browsers
+  report too much sound delay, or this player leads more with pictures than with sound, which contradicts the assumption in the ADR. One player cannot settle which.

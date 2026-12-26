@@ -73,16 +73,27 @@ never get right. RES-005 describes the second value as "display and input"; the 
 RES-005, RES-008, [SPK-005](../../prototypes/SPK-005-audio-timing/README.md), and
 [SPK-014](../../prototypes/SPK-014-interruptions/README.md).
 
-[SPK-020](../../prototypes/SPK-020-playable-timing/README.md) is under way. On the Windows PC, the owner was judged within 7 ms of zero on average with sound and pictures.
-**Against this decision:** with pictures only it failed in Edge (-23 and -26 ms), and three calibrations differed by up to 37 ms, where 10 was the limit.
-Unplugging the only headphones cost the audio clock 49 to 57 ms, and no event reported it, so the game must notice it by the clock. P minus S was negative in both browsers, which
-contradicts the assumption that people play equally early in both tests.
+[SPK-020](../../prototypes/SPK-020-playable-timing/README.md) tested it with the owner in four setups: Edge and Firefox on the Windows PC, Chrome and Safari on the MacBook.
 
-**Unverified,** all tested by [SPK-020](../../prototypes/README.md#planned-for-phase-3) with a person:
+- **For this decision:** with sound and pictures together, the owner was judged within 10 ms of zero on average in three setups, in Chrome on the second try. Safari missed the limit narrowly, with 11 and 12 ms.
+- **Against the calibration as described:** three calibrations in a row differed by 20 to 44 ms, where 10 was the limit. With pictures only it failed in Edge, and with sound only in Safari.
+- **Against P minus S:** it was negative in all four setups, from -11 to -44 ms, so notes would be drawn later. A display cannot have a negative delay. This contradicts the assumption that people play equally early
+  in both tests.
+- **Unplugged headphones** cost the audio clock 49 to 70 ms, and no event reported it.
 
-- What the player hears and sees agrees with these clocks (RQ-015).
-- People play equally early or late in both tests. This is an **assumption** behind the table.
-- What happens when headphones are unplugged (RQ-017).
+## Changes proposed after SPK-020
+
+Not part of the decision above until the owner agrees:
+
+1. **Each calibration is several short tests,** not one, and shows how much they differ.
+2. **The value for pictures starts at zero.** P minus S is used only when it is positive, which means a display that is late. The player can still set it by hand.
+3. **The game notices a changed device by a sudden jump of the audio clock,** besides events and the reported delay, and then pauses. The limit lies between 9 ms, the largest jump seen without a change, and 18 ms, the smallest with
+   one. This is a **hypothesis** and needs a test.
+
+**Unverified:**
+
+- Other players, wireless headphones, televisions, and the minimum tested PC.
+- Whether the negative value comes from the player or from a wrong reported delay.
 
 ## References
 

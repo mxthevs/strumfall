@@ -60,9 +60,13 @@ From [SPK-005](../../../prototypes/SPK-005-audio-timing/README.md):
 - **Unplugging the only headphones is not reported** (Verified in Edge and Firefox on Windows,
   [SPK-020](../../../prototypes/SPK-020-playable-timing/README.md)). The audio clock lost 57 and 49 ms, then ran on in silence. Plugging them in again cost another 32 and 63 ms, and the
   sound came back by itself.
+- **With speakers, the song goes on through them** (Verified in Chrome and Safari on the MacBook, SPK-020). The clock was off by up to 70 ms, no event came, and the reported delay changed for good.
 
 ### Calibration
 
+- **One test of 24 strums is not repeatable enough** (Verified with one player in four setups, SPK-020). Three in a row differed by 20 to 44 ms. With sound and pictures together, the player was still judged
+  within 10 ms of zero on average in three setups, and within 13 ms in Safari.
+- **The result with pictures was always earlier than with sound,** by 11 to 44 ms, so the difference is not simply the delay of the display.
 - `outputLatency` is only an estimate, and the display and the controller add delays that no browser reports.
 - Clone Hero has two values. The audio offset shifts notes against the sound, and the video offset shifts the hit window. Its
   tool averages the player's strums to sounds and pictures, and its guide warns against trusting the reported hardware
@@ -153,7 +157,7 @@ it matters for FR-020.
 ## Unanswered questions
 
 - How far is reported latency from what the player hears and sees? (RQ-015, RQ-017)
-- What happens on a computer with speakers when headphones are unplugged during a song? (RQ-017)
+- Does a limit on clock jumps separate a changed device from normal jitter? (RQ-017)
 
 ## Recommendation
 
