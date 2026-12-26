@@ -9,7 +9,7 @@ This is the canonical record of project status. Only the owner can mark a milest
 | M1 Research sufficient for decisions | 1 | **In progress** since 2026-12-25 | |
 | M2 Candidate architecture agreed | 2 | **In progress** since 2026-12-26, by the owner's [exception](#m1-research-sufficient-for-decisions) | |
 | M3 Key risks tested | 3 | **In progress** since 2026-12-26, by the owner's [exception](#m2-candidate-architecture-agreed) | |
-| M4 Feasibility proven | 4 | Not started | |
+| M4 Feasibility proven | 4 | **Specification only** since 2026-12-26, by the owner's [early start](#m4-feasibility-proven) | |
 | M5 Production foundation ready | 5 | Not started | |
 | M6 Feature complete | 6 | Not started | |
 | M7 Release quality | 7 | Not started | |
@@ -92,7 +92,8 @@ complete. The branch `phase-2-architecture` stays open for the results and the r
   [visual direction](../vision/visual-direction.md).
 - No known risk without a mitigation would prevent the Phase 4 application.
 
-**Status on 2026-12-26: not complete.** The owner approved merging Phase 3 into `main` while M1, M2, and M3 are still open. This does not start Phase 4.
+**Status on 2026-12-26: not complete.** The owner approved merging Phase 3 into `main` while M1, M2, and M3 are still open. That merge did not start Phase 4, which has its
+own [early start](#m4-feasibility-proven).
 
 - **Finished:** SPK-019, 020, 021, 023, 024, and 025, including the parts that were refuted ([reports](../../prototypes/README.md)).
 - **Open:** SPK-018 and SPK-022 on the minimum tested PC, which the owner runs later. ADR-0010 and ADR-0017 wait for them.
@@ -109,6 +110,11 @@ The branch `phase-3-spikes` stays open for these results and is merged again aft
   thresholds.
 - The owner has playtested it and judged the timing and feel acceptable.
 - A successful build alone satisfies none of these.
+
+**Early start of Phase 4 (2026-12-26).** The owner approved starting Phase 4 while M1, M2, and M3 are still open, **limited to writing the specification of the
+feasibility application.** Writing code needs the owner's separate approval of that specification (G7). If it comes before the results from the minimum tested PC,
+only the increments that the specification marks as independent of that computer may start. The work is on the branch `phase-4-feasibility`. This completes none of the
+earlier milestones.
 
 ## M5: Production foundation ready
 
