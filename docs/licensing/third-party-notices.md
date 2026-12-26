@@ -1,6 +1,7 @@
 # Third-party notices
 
-**The project ships no third-party code, assets, or dependencies.** Packages used only by spikes are listed in their own
+**No build has been published yet.** The [feasibility application](../../feasibility/README.md) contains Preact. Before a build is published, it must also carry
+Preact's license text. Packages used only by spikes are listed in their own
 `package.json` and are not adopted.
 
 Add an entry in the same change that introduces a component, after the
@@ -9,6 +10,13 @@ Add an entry in the same change that introduces a component, after the
 | Component | Type | Version or commit | Source | License | Copyright | Modified | Where used | Approved |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | pnpm | Development tool | 12.30.1 | [pnpm/pnpm](https://github.com/pnpm/pnpm) | MIT | See its license file | No | Installing packages; not shipped | 2026-12-25, by the owner |
+| Preact | Library | 11.3.0 | [preactjs/preact](https://github.com/preactjs/preact) | MIT | 2015-present Jason Miller | No | Menus of the feasibility application | 2026-12-26, [ADR-0003](../decisions/0003-preact-for-menus.md) |
+| TypeScript | Development tool | 7.1.2 | [microsoft/TypeScript](https://github.com/microsoft/TypeScript) | Apache-2.0 | See its license file | No | Type checking; not shipped | 2026-12-26, [ADR-0001](../decisions/0001-typescript.md) |
+| Vite | Development tool | 8.4.6 | [vitejs/vite](https://github.com/vitejs/vite) | MIT | See its license file | No | Build; a little of its helper code may be shipped | 2026-12-26, [ADR-0002](../decisions/0002-vite.md) |
+| Vitest and `@vitest/browser-playwright` | Development tool | 5.1.2 | [vitest-dev/vitest](https://github.com/vitest-dev/vitest) | MIT | See its license file | No | Tests; not shipped | 2026-12-26, [ADR-0008](../decisions/0008-test-tools.md) |
+| Playwright | Development tool | 1.66.1 | [microsoft/playwright](https://github.com/microsoft/playwright) | Apache-2.0 | See its license file | No | Tests; not shipped | 2026-12-26, [ADR-0008](../decisions/0008-test-tools.md) |
+| Biome | Development tool | 2.6.12 | [biomejs/biome](https://github.com/biomejs/biome) | MIT or Apache-2.0 | See its license file | No | Checks; not shipped | 2026-12-26, [ADR-0009](../decisions/0009-biome.md) |
+| `@types/node` | Development tool | 26.6.12 | [DefinitelyTyped](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT | See its license file | No | Type definitions; not shipped | 2026-12-26, [SPEC-001](../specifications/features/SPEC-001-feasibility-application.md#dependencies) |
 
 - **Type:** source code, library, asset, or development tool.
 - **Modified:** whether we changed it, and how.

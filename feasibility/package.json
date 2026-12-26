@@ -1,0 +1,34 @@
+{
+  "name": "strumfall-feasibility",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "check": "node scripts/checks.mjs",
+    "test": "vitest run",
+    "build": "vite build && node scripts/check-build.mjs",
+    "smoke": "playwright test",
+    "serve": "node scripts/serve.mjs",
+    "verify": "pnpm run \"/^verify:/\"",
+    "verify:check": "pnpm run check",
+    "verify:test": "pnpm run test",
+    "verify:smoke": "pnpm run build && pnpm run smoke",
+    "prove": "pnpm run \"/^prove:/\"",
+    "prove:checks": "node scripts/violations.mjs",
+    "prove:privacy": "node scripts/protections.mjs"
+  },
+  "dependencies": {
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@vitest/browser-playwright": "5.1.2",
+    "playwright": "1.66.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

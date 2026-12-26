@@ -1,0 +1,33 @@
+# Feasibility application
+
+The minimal application of Phase 4, described in [SPEC-001](../docs/specifications/features/SPEC-001-feasibility-application.md). It is a proof, not the game: nothing here moves to
+`src/` without the owner's decision. The folders in `src/` follow [ADR-0005](../docs/decisions/0005-component-boundaries.md).
+
+**So far:** a start page with the diagnostic report, the checks, and the privacy protections (increment 1).
+
+## Commands
+
+Run them in this folder, after `pnpm install`.
+
+| Command | Does |
+| --- | --- |
+| `pnpm run verify` | Everything below that must pass before a commit, side by side: `check`, `test`, `build`, and `smoke` |
+| `pnpm run check` | Format, lint, file names, borders between folders, and types |
+| `pnpm run test` | Tests in Node.js and in Chromium, with Vitest |
+| `pnpm run build` | Builds into `dist/`, and refuses a build that mentions WebRTC |
+| `pnpm run smoke` | Tests the build in Playwright's Chromium and Firefox. Needs a build |
+| `pnpm run prove` | Makes deliberate mistakes in a copy, to prove that the checks and protections notice them. For changes to the checks |
+| `pnpm run dev` | Development server. It has the isolation headers, but not the security policy |
+| `pnpm run serve` | Serves the build at `http://localhost:4300/` with all headers. `/check` also tries every way to send data out |
+
+Playwright needs its browsers once: `pnpm exec playwright install chromium firefox`.
+
+## Where things are
+
+| Path | Holds |
+| --- | --- |
+| `src/app/report.ts` | The text of the diagnostic report. It takes only numbers and fixed words, never a browser's error message |
+| `src/app/no-direct-connections.ts` | Removes WebRTC. It must stay the first import of `main.ts` |
+| `scripts/borders.mjs` | The import table of ADR-0005. It writes `biome.json`: change the script, not the file |
+| `headers.json` | The one copy of the security headers ([ADR-0015](../docs/decisions/0015-serving-and-privacy.md)) |
+| `scripts/attempts.mjs` | The seven ways to send data out. Only the test server offers it; the build never contains it |

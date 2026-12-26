@@ -2,7 +2,7 @@
 
 Prefer one reproducible command over a manual procedure. Tools are chosen with the stack in
 Phase 2 and set up in Phase 5, unless spikes need them sooner. Nothing below is installed
-unless its status says so.
+unless its status says so. The [feasibility application](../../feasibility/README.md) of Phase 4 already uses several of them. That does not set them up for `src/`.
 
 | Check | Purpose | Choose | Introduce | Status |
 | --- | --- | --- | --- | --- |
@@ -11,7 +11,7 @@ unless its status says so.
 | Linting | Likely defects; import rules between domains; file name casing | Phase 2 | Phase 5 | Planned, with Biome ([ADR-0009](../decisions/0009-biome.md)) |
 | Type checking | Contract errors | Phase 2 | Phase 5 | Planned, with TypeScript ([ADR-0001](../decisions/0001-typescript.md)) |
 | Unit and integration tests | Logic and component behavior | Phase 2 | Phase 5 | Planned, with Vitest ([ADR-0008](../decisions/0008-test-tools.md)) |
-| Browser and smoke tests | The real application works | Phase 2 | Phase 4 | Planned, with Vitest and Playwright ([ADR-0008](../decisions/0008-test-tools.md)) |
+| Browser and smoke tests | The real application works | Phase 2 | Phase 4 | **Available** for the feasibility application, with Vitest and Playwright ([ADR-0008](../decisions/0008-test-tools.md)) |
 | Build verification | The production build succeeds | Phase 2 | Phase 5 | Planned, with Vite ([ADR-0002](../decisions/0002-vite.md)) |
 | Dependency auditing | Known vulnerabilities | Phase 2 | Phase 5 | Planned, with `pnpm audit` ([ADR-0009](../decisions/0009-biome.md)) |
 | License auditing | Incompatible or missing licenses | Phase 2 | Phase 5 | Planned, with `pnpm licenses` ([ADR-0009](../decisions/0009-biome.md)) |

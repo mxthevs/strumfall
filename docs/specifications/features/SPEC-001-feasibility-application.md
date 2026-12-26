@@ -362,6 +362,12 @@ Each increment adds its own topics to the report. Increments 2, 3, 4, and 5 need
 **Why increment 6 does not wait.** ADR-0010 decodes in pieces and falls back to whole files. The fallback is needed whatever the minimum tested PC shows: beside the pieces if they work, or instead of them if not. Song clock, delays, pauses, and calibration
 do not depend on which one feeds the output.
 
+### Progress
+
+| # | State | Evidence |
+| --- | --- | --- |
+| 1 | Built on 2026-12-26 | **AC-19** in Playwright's Chromium and Firefox: without headers and game all seven ways arrive, with the headers alone only WebRTC, with the game nothing. Without the removal, or with headers that allow other servers, the test fails, and a build that mentions the feature is refused. **AC-20:** 108 of 108 deliberate mistakes noticed for the expected reason. The report holds environment and errors, and can be copied and saved. **Not done:** Safari, planned for the end of increment 8 |
+
 ### If the minimum tested PC results are bad
 
 | Result | What changes | What stays |

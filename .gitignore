@@ -63,3 +63,6 @@ coverage/
 # Builds and test output of SPK-025
 /prototypes/SPK-025-tool-skeleton/dist-two/
 /prototypes/SPK-025-tool-skeleton/test-results/
+
+# Test output of the feasibility application
+/feasibility/test-results/
