@@ -21,9 +21,11 @@ registerProcessor("player", class extends AudioWorkletProcessor {
       if (data.from + data.piece[0].length <= currentFrame - this.start) { this.late += 1; this.port.postMessage({ late: this.late }); }
       this.queues[data.stem].push({ from: data.from, piece: data.piece });
     }
+    if (data.stop) this.stopped = true;
     if (data.status) this.port.postMessage({ missing: this.missing, late: this.late });
   }
   process(inputs, [output]) {
+    if (this.stopped) return false;
     const at = currentFrame - this.start; // Position in the song of the first frame of this block
     if (at + 128 <= 0) return true;
     this.queues.forEach((queue, stem) => {

@@ -10,6 +10,28 @@ function summary(errors) {
   return { pulses: errors.length, missing: errors.length - found.length, worstMs: found.length ? round(found.reduce((worst, value) => (Math.abs(value) > Math.abs(worst) ? value : worst), 0)) : null };
 }
 
+// Rejects instead of waiting forever, so that a report always appears
+const within = (seconds, what, promise) => { let timer; return Promise.race([promise, new Promise((_, fail) => { timer = setTimeout(() => fail(new Error(`Gave up after ${seconds} s: ${what}`)), seconds * 1000); })]).finally(() => clearTimeout(timer)); };
+
+// Safari starts sound only shortly after a click, and otherwise resume() stays pending without an error. So both outputs
+// start during the click, before anything is awaited, and every song uses them again.
+let outputs = null;
+function openOutputs() {
+  outputs ??= new Map([44100, 48000].map((rate) => { const audio = new AudioContext({ sampleRate: rate }); return [rate, { audio, running: audio.resume() }]; }));
+}
+async function output(rate) {
+  const entry = outputs.get(rate);
+  await within(5, "the sound output did not start", entry.running);
+  entry.module ??= entry.audio.audioWorklet.addModule("player.worklet.mjs");
+  await within(5, "the audio worklet did not load", entry.module);
+  return entry.audio;
+}
+// Whether a new output starts long after the click, which is what the first version of this page relied on
+async function soundLongAfterClick() {
+  const audio = new AudioContext();
+  try { await within(3, "resume() stayed pending", audio.resume()); return audio.state; } catch (error) { return `${error.message} (${audio.state})`; } finally { audio.close().catch(() => {}); }
+}
+
 // Part 1: each file decoded in pieces, against the browser's own decoding of the whole file
 export async function compareFiles({ cut = true } = {}) {
   const results = [];
@@ -45,9 +67,7 @@ export async function playSong(title, { fallback = false, cutFallback = true, cu
   for (const name of songs[title]) stems.push({ ...variants.find(({ file }) => file === name), blob: await load(name) });
   const present = stems.filter(({ blob }) => blob);
   const rate = present[0].rate;
-  const audio = new AudioContext({ sampleRate: rate });
-  await audio.resume();
-  await audio.audioWorklet.addModule("player.worklet.mjs");
+  const audio = await output(rate);
   const player = new AudioWorkletNode(audio, "player", { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { stems: present.length, record: true } });
   const gain = new GainNode(audio, { gain: volume });
   player.connect(gain).connect(audio.destination);
@@ -73,21 +93,27 @@ export async function playSong(title, { fallback = false, cutFallback = true, cu
     worker = new Worker("decoder.worker.mjs", { type: "module" });
     const { port1, port2 } = new MessageChannel();
     player.port.postMessage({ port: port1 }, [port1]);
-    await new Promise((done, fail) => {
+    await within(20, "the worker did not decode the first seconds", new Promise((done, fail) => {
       worker.onerror = (event) => fail(new Error(`The worker failed: ${event.message} ${event.filename ?? ""}:${event.lineno ?? ""}`));
       worker.onmessage = ({ data }) => { if (data.ready) done(); else failures.push(data); };
       worker.postMessage({ files: present.map(({ blob }) => blob), rate, port: port2, cut }, [port2]);
-    });
+    }));
   }
   const readyMs = performance.now() - startLoading;
   // Not on a block border, so that starting inside a block is tested too
   const start = Math.ceil((audio.currentTime + 0.3) * rate) + 37;
   player.port.postMessage({ start });
-  while (audio.currentTime < start / rate + listen + 0.2) await new Promise((done) => setTimeout(done, 50));
+  const until = async (ready, step) => { while (!ready()) await new Promise((done) => setTimeout(done, step)); };
+  const deadline = performance.now() + (listen + 10) * 1000;
+  await until(() => audio.currentTime >= start / rate + listen + 0.2 || performance.now() > deadline, 50);
+  const played = audio.currentTime - start / rate;
   player.port.postMessage({ status: true });
-  while (!status) await new Promise((done) => setTimeout(done, 10));
+  const answered = performance.now() + 3000;
+  await until(() => status || performance.now() > answered, 10);
+  player.port.postMessage({ stop: true });
+  player.disconnect();
   worker?.terminate();
-  await audio.close();
+  if (!status || played < listen) throw new Error(`The output stopped after ${played.toFixed(1)} s (${audio.state})`);
   return {
     title, fallback, contextRate: rate, readyMs: Math.round(readyMs), missingSamples: status.missing, latePieces: status.late, failures,
     stems: present.map(({ file, slot, channels }) => ({ file, ...summary([0, 1].flatMap((channel) => findPulses(mix[channel], rate, slot, channels === 1 ? 0 : channel, { until: listen }))) })),
@@ -95,19 +121,23 @@ export async function playSong(title, { fallback = false, cutFallback = true, cu
 }
 
 const passed = (song) => song.missingSamples === 0 && song.failures.length === 0 && song.stems.every(({ missing, worstMs, pulses }) => pulses > 0 && missing === 0 && Math.abs(worstMs) <= 1);
-export async function runAll(options = {}, tell = () => {}) {
+export async function runAll(options = {}, tell = () => {}, save = () => {}) {
+  openOutputs();
   const report = { userAgent: navigator.userAgent, isolated: crossOriginIsolated, date: new Date().toISOString() };
   tell("Decoding the files...");
   report.files = await compareFiles(options);
+  await save(report);
   report.songs = [];
   const play = async (title, fallback) => {
     tell(`Playing "${title}"${fallback ? " without decoding in pieces" : ""}...`);
     try { const song = await playSong(title, { ...options, fallback }); report.songs.push({ passed: passed(song), ...song }); } catch (error) { report.songs.push({ passed: false, title, fallback, error: `${error.name}: ${error.message}` }); }
+    await save(report);
   };
   const runs = [false, true].flatMap((fallback) => Object.keys(songs).map((title) => [title, fallback]));
   if (options.together) await Promise.all(runs.map((run) => play(...run)));
   else for (const run of runs) await play(...run);
   report.songs.sort((a, b) => a.fallback - b.fallback || a.title.localeCompare(b.title));
+  report.laterSound = await soundLongAfterClick();
   return report;
 }
 window.runAll = runAll;
@@ -115,9 +145,14 @@ window.runAll = runAll;
 const status = document.getElementById("status");
 document.getElementById("start").onclick = async ({ target }) => {
   target.disabled = true;
-  const report = await runAll({ volume: 0.3 }, (message) => { status.textContent = message; });
-  document.getElementById("report").textContent = JSON.stringify(report, null, 1);
-  const name = /Edg/.test(report.userAgent) ? "edge" : /Chrome/.test(report.userAgent) ? "chrome" : /Firefox/.test(report.userAgent) ? "firefox" : "safari";
-  const saved = await fetch(`/report/SPK-019-audio-variants/${name}`, { method: "PUT", body: JSON.stringify(report) }).then(({ ok }) => ok, () => false);
+  const agent = navigator.userAgent;
+  const name = /Edg/.test(agent) ? "edge" : /Chrome/.test(agent) ? "chrome" : /Firefox/.test(agent) ? "firefox" : "safari";
+  let saved = false;
+  const save = async (report) => {
+    document.getElementById("report").textContent = JSON.stringify(report, null, 1);
+    saved = await fetch(`/report/SPK-019-audio-variants/${name}`, { method: "PUT", body: JSON.stringify(report) }).then(({ ok }) => ok, () => false);
+  };
+  const report = await runAll({ volume: 0.3 }, (message) => { status.textContent = message; }, save);
+  await save(report);
   status.textContent = saved ? "Finished. The report is saved." : "Finished, but the report was not saved. Copy the text below.";
 };

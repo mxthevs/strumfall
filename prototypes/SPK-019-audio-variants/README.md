@@ -29,7 +29,7 @@ that the usual value fits these encoders.
 ## Environment
 
 2026-12-26: Windows 11, Ryzen 5 5600X. Edge 159 and Firefox 162.0.2, headless. Node.js 26.15.1 on WSL2. Files encoded with ffmpeg 8.0.1
-from Ubuntu's packages, with its encoders libvorbis, libopus, LAME, and Shine. Safari: not run yet.
+from Ubuntu's packages, with its encoders libvorbis, libopus, LAME, and Shine. Safari on the owner's MacBook: one run that did not finish, see Results.
 
 ## Implementation
 
@@ -40,6 +40,7 @@ from Ubuntu's packages, with its encoders libvorbis, libopus, LAME, and Shine. S
 | `make-audio.mjs` | Encodes the files into `audio/`, which Git ignores |
 | `stems.mjs` | Reads Ogg Vorbis, Ogg Opus, MP3, and WAV in pieces, cuts known delays, and converts the sample rate |
 | `decoder.worker.mjs`, `player.worklet.mjs` | Decode in a worker, three seconds ahead, and mix in the audio worklet |
+| `safari-rule.mjs`, `run-click.mjs` | Run the page in Edge with Safari's rule for starting sound imitated |
 
 Pages are served with the headers of [ADR-0015](../../docs/decisions/0015-serving-and-privacy.md). The audio runs at the rate of the first stem. The fallback
 decodes each file as a whole with `decodeAudioData`.
@@ -54,7 +55,11 @@ node prototypes/SPK-019-audio-variants/make-audio.mjs
 node prototypes/SPK-019-audio-variants/run.mjs edge
 ```
 
-Use `firefox` for the other browser. `--keep-delay` leaves the decoder delay in, to prove that the checks notice it. For the MacBook, `shared/pack.mjs` packs the page with
+```bash
+node prototypes/SPK-019-audio-variants/run-click.mjs edge
+```
+
+The last one clicks **Start** once and imitates Safari's rule for starting sound. For `run.mjs`, use `firefox` for the other browser. `--keep-delay` leaves the decoder delay in, to prove that the checks notice it. For the MacBook, `shared/pack.mjs` packs the page with
 its server.
 
 ## Results
@@ -77,6 +82,17 @@ its server.
 | With the Shine file (2 stems) | **1.09 ms** | **1.09 ms** |
 
 No sample was missing and no piece was late. With the delay left in, every song in pieces failed, as it should.
+
+**Safari, first run (2026-12-26): no result.** The owner reports that the files were decoded and the first song played with sound. The page then stopped at the second song,
+silent, and saved no report. So nothing is known yet about the decoded sound in Safari.
+
+- **Likely cause:** the page made a new audio output for each song. WebKit starts one only shortly after a click, and otherwise leaves `resume()` pending without an error
+  ([WebKit 30370f3](https://github.com/WebKit/WebKit/blob/30370f3abfe9faf2952414650fc10b2dea1c7795/Source/WebCore/Modules/webaudio/AudioContext.cpp), lines 98 to 106 and 337 to 340).
+- **Verified in Edge with that rule imitated:** the old page stopped at the same song, and the corrected page finishes. Whether this was the cause in Safari itself is open.
+  The page now ends with a check that shows it.
+- **The correction:** the outputs start during the click and are used for all songs. Every wait has a time limit, and the report is saved after each song. The results in Edge
+  and Firefox stayed the same.
+- **For the game:** create and start the audio output directly in the click or key press, before loading anything, and never wait for `resume()` without a time limit.
 
 What went wrong first:
 

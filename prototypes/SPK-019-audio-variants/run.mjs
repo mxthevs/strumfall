@@ -12,6 +12,7 @@ const browser = await openBrowser(name, { headless: true, timeoutMs: 120000 });
 try {
   await browser.navigate(`http://localhost:${web.address().port}/SPK-019-audio-variants/`);
   const report = await browser.evaluate(`runAll({ cut: ${cut}, cutFallback: ${cut}, together: ${!process.argv.includes("--one-by-one")} })`, { gesture: true });
+  console.log(name, "sound long after the click:", report.laterSound);
   for (const file of report.files) console.log(name, JSON.stringify(file));
   for (const { stems, ...song } of report.songs) { console.log(name, JSON.stringify(song)); for (const stem of stems ?? []) console.log(name, "   ", JSON.stringify(stem)); }
   const folder = new URL("results/", import.meta.url);
