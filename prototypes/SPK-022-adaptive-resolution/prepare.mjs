@@ -34,6 +34,22 @@ highway = change(highway, "export function createHighway(canvas) {", "export fun
 highway = change(highway, "composer.setSize(64, 36); composer.render(0);", "composer.setSize(64, 36); if (early) composer.render(0);");
 // Handles for measuring what each part costs
 highway = change(highway, "    renderer, burst:", "    renderer, composer, bloom, smooth, scene, back, neck, wall, dots, fires, burst:");
+// The follow-up keeps a set of buffers for each size, and leaves the canvas at its largest size
+for (const name of ["composer", "smooth", "bloom"]) highway = change(highway, `  const ${name} = new `, `  let ${name} = new `);
+highway = change(highway, "    // Screen position of a point on the neck", `    keep(width, height) {
+      kept ??= new Map();
+      const key = width + "x" + height;
+      if (!kept.has(key)) {
+        const set = { composer: new EffectComposer(renderer, new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType })), smooth: new THREE.WebGLRenderTarget(width, height, { samples: 4, type: THREE.HalfFloatType, resolveDepthBuffer: false }), bloom: new UnrealBloomPass(new THREE.Vector2(width, height), 0.2, 0.3, 1.5) };
+        const scenePass = new Pass(); scenePass.needsSwap = false; scenePass.render = first.render;
+        for (const pass of [scenePass, set.bloom, new OutputPass(), new FXAAPass()]) set.composer.addPass(pass);
+        kept.set(key, set);
+      }
+      ({ composer, smooth, bloom } = kept.get(key));
+      copy.material.uniforms.tDiffuse.value = smooth.texture;
+    },
+    // Screen position of a point on the neck`);
+highway = change(highway, "  let spark = 0;", "  let spark = 0, kept = null;");
 writeFileSync(join(built, "highway.mjs"), highway);
 let game = readFileSync(join(look, "game.mjs"), "utf8");
 game = change(game, "export function createGame(stage) {", "export function createGame(stage, options) {");

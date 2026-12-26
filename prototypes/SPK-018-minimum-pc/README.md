@@ -112,6 +112,27 @@ visible window that was not full screen, drawn at 1920×1080, the largest size f
   but one run cannot rule it out.
 - All 2,070 simulated strums of each song were matched to their notes.
 
+**Full songs on the MacBook: the frame rate fails, sound and clock hold.** 2026-12-26, MacBook Air M1, 60 Hz, plugged in, full screen, one run by the owner per browser. The page chose 1920×1080, after measuring 10.8 ms
+per frame in Chrome and 10.3 ms in Safari, of 12.5 ms allowed.
+
+| | Chrome 159, Vorbis | Chrome, Opus | Safari 26.2, Vorbis | Safari, Opus |
+| --- | --- | --- | --- | --- |
+| **Part 1:** frames per second | **42.1** | **42.0** | **49.5** | **41.5** |
+| Late frames | **40.8%** | **42.8%** | **8.8%** | **17.1%** |
+| Longest gap | 67.7 ms | 51.9 ms | 34 ms | 34 ms |
+| **Part 2:** late pieces, missing samples | 0, 0 | 0, 0 | 0, 0 | 0, 0 |
+| **Part 3:** readings within 2 ms | 100% | 100% | 100% | 100% |
+| Clock error: 99th percentile, maximum | 1.30, 1.64 ms | 0.45, 0.76 ms | 0.29, 0.59 ms | 0.31, 0.42 ms |
+| **Part 4:** rise of script memory only | −3 MB | 0 MB | Not offered | Not offered |
+| Script time per frame: median, 99th percentile | 2.1, 3.1 ms | 2.2, 3.1 ms | 2.4, 3.4 ms | 2.6, 3.6 ms |
+
+- **The graphics chip is the limit, not the script,** which needs about 2 ms of each frame.
+- **The resolution was chosen too high.** Right before, [SPK-022](../SPK-022-adaptive-resolution/README.md) had kept the computer busy for 40 minutes, and it shows the same: a size that measures within the
+  limit for a second does not hold for a song. Here every song failed, not only some. Whether the sound, the denser chart, or only the warm computer explains the difference is open.
+- **Late frames did not disturb the song clock** in Chrome or Safari, unlike in Firefox on the PC. Firefox was not run on the MacBook.
+- The owner heard no fault in the sound.
+- Part 4 cannot be judged: no browser here shows its whole memory to a page.
+
 **Short runs before that,** which checked the test itself. Same PC, **headless**, 12 seconds for each format:
 
 | | Edge 159, Vorbis | Edge, Opus | Firefox 162, Vorbis | Firefox, Opus |
@@ -134,4 +155,4 @@ visible window that was not full screen, drawn at 1920×1080, the largest size f
 - **Blocked frames also disturbed the song clock in Firefox:** only 62.7% of readings were within 2 ms, and the clock followed 11 jumps in 8 seconds. In Edge, all stayed within 0.5 ms.
   **Hypothesis:** if the minimum tested PC misses frames in Firefox, part 3 may fail there because of part 1.
 
-**Not done:** the five minute runs on the MacBook, everything on the minimum tested PC, and a hosted copy of the game test.
+**Not done:** a run on the MacBook at a lower resolution, everything on the minimum tested PC, and a hosted copy of the game test.

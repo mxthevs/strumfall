@@ -45,9 +45,23 @@ No threshold for the product is set here. On the minimum tested PC, this waits f
 | `adapt.mjs`, `adapt.test.mjs` | The steps and the choice, without a browser, and their tests |
 | `page.mjs`, `index.html`, `stage.css` | The test: the choice, visible changes, 20 changes, the cost of each part, and eight songs |
 | `run.mjs` | Runs a short version in Edge or Firefox on Windows |
+| `seamless.mjs`, `run-seamless.mjs` | The follow-up, and its headless run |
 
 **The choice:** the smallest and a middle size are measured at full speed for 0.3 seconds each. The time grows evenly with the number of pixels, so these two predict all sizes. The largest one within
 the reserve is measured again, and if it is too slow, the next smaller one is taken.
+
+## Follow-up: changing without a blink
+
+Added on 2026-12-26, after the owner saw the picture blink for about a frame at each change. It changes no hypothesis or limit. `index.html?seamless` compares three ways:
+
+| Way | What happens in the frame of the change |
+| --- | --- |
+| After | Draw, then resize. The test above did this. Resizing empties a canvas, so **an empty frame is expected** |
+| Before | Resize, then draw at the new size. No empty frame is expected, but the new buffers still take time |
+| Kept | The canvas keeps its size, and each step has its own buffers, made before the song. The last pass enlarges the picture. Neither is expected |
+
+Each way runs twice, in a random order that is not shown, with eight changes each. After each round, the person says whether the picture blinked. `run-seamless.mjs` also reads
+the picture back after every change to count empty frames. That slows drawing down, so the owner's run leaves it out.
 
 ## Test procedure
 
@@ -64,7 +78,77 @@ minute needs a person.
 
 ## Results
 
-2026-12-26, typical PC (Ryzen 5 5600X, RTX 5060, 180 Hz), short version, **headless**, as if the display were 2560 pixels wide. The MacBook and the minimum tested PC have not been measured, so parts 2 and 3 are open.
+### The MacBook
+
+2026-12-26, one run by the owner per browser: MacBook Air M1, 60 Hz, plugged in, full screen. The display allows a drawing up to 2,880 pixels wide, so all steps up to 1440 were available. Chrome ran first,
+then Safari.
+
+| | Chrome 159 | Safari 26.2 |
+| --- | --- | --- |
+| Chosen height at the start, and time for the choice | 1080, 1.0 s | 1080, 1.1 s |
+| **Part 1:** longest gap in 20 changes (limit 34 ms) | **84.3 ms** | **56 ms** |
+| **Part 2:** prepared songs that pass | **4 of 5** | **3 of 5** |
+| **Part 3:** first-frame gap without preparation | 133 ms in 3 of 3 | 223 to 235 ms in 3 of 3 |
+| Prepared songs with a gap above 50 ms | 0 of 5 | **2 of 5** |
+
+**The five prepared songs,** three minutes each, in the order they ran, with three unprepared one-minute songs between them:
+
+| Browser | Height chosen | Measured before, of 12.5 ms allowed | Frames per second | Late frames |
+| --- | --- | --- | --- | --- |
+| Chrome | 1080, 1080, 1080 | 10.7 ms each | 60 each | 0% |
+| | 1080 | 12.0 ms | **56.3** | **6.5%** |
+| | 900 | 10.3 ms | 60 | 0% |
+| Safari | 900 | 9.6 ms | 60 | 0% |
+| | 1080 | 11.2 ms | **48.0** | **5.8%** |
+| | 900 | 12.0 ms | 59.7 | 0.03% |
+| | 1080 | 11.7 ms | **45.6** | **8.3%** |
+| | 720 | 8.1 ms | 60 | 0.01% |
+
+- **A short measurement cannot promise a whole song on this computer.** The same size took 10.4 ms to draw at the start and 14.8 to 17.6 ms later. The MacBook Air has no fan, so heat is the
+  likely cause (**hypothesis**, no temperature was read). A song starts within the limit and then slows down. The game needs to lower the resolution during a song as well.
+- **Preparing removes the gap at the start of a song** in both browsers. The gaps above 50 ms in Safari are something else: about 40 frames in a row of 55 to 63 ms, between seconds 2.6 and 5.1, only in the
+  two songs that were too slow anyway. Their cause is open.
+- **A change takes longest in Chrome when it goes from 1080 to 900,** 67 to 84 ms in all five cases, of which 75 ms are the resize call itself. The other steps down took at most 18 ms, and going up
+  took 34 ms. In Safari the gap grew with the new size: 18, 28, 42, and 56 ms for 540, 720, 900, and 1080. **Hypothesis:** creating the new buffers costs that time.
+- **The owner noticed all four changes** within 0.9 to 1.2 seconds in both browsers, and saw the picture blink for about a frame. They call that a fair compromise if it cannot be avoided. It can:
+  the blink was a fault of this test, see the follow-up below.
+
+**What each part costs** at 1920×1080, in milliseconds per frame at full speed, as the median of nine rounds:
+
+| Left out | Chrome | Saves | Safari | Saves |
+| --- | --- | --- | --- | --- |
+| Nothing | 11.15 | | 11.02 | |
+| Multisampling | 4.93 | **6.22** | 5.02 | **6.00** |
+| Bloom | 9.36 | 1.79 | 9.44 | 1.58 |
+| FXAA | 10.24 | 0.91 | 10.20 | 0.82 |
+| The neck | 10.70 | 0.45 | 10.58 | 0.44 |
+| Only the neck's pattern | 10.82 | 0.33 | 10.70 | 0.32 |
+| Stage lights | 11.08 | 0.07 | 10.78 | 0.24 |
+| Sparks | 11.12 | 0.03 | 10.84 | 0.18 |
+| Bloom, FXAA, and multisampling | 2.44 | **8.71** | 2.54 | **8.48** |
+
+**Multisampling alone is more than half of the frame on this computer,** while it is a fifth on the typical PC. So the first quality level to offer is one without it. How that looks has not
+been judged.
+
+### The follow-up: changing without a blink
+
+2026-12-26, typical PC, **headless**, steps up to 1440. The MacBook has not run it.
+
+| Way | Empty frames, Edge | Empty frames, Firefox | Longest gap in two rounds, Edge | Firefox |
+| --- | --- | --- | --- | --- |
+| After (as in the main test) | **16 of 16** | **16 of 16** | 5.9 ms | 27.8 ms |
+| Before | 0 of 16 | 0 of 16 | 20.6 ms | 20.6 ms |
+| Kept | 0 of 16 | 0 of 16 | 5.9 ms | 26.1 ms |
+
+- **The blink is explained:** the main test resized after drawing. Resizing first and drawing in the same frame avoids it at no cost.
+- Whether kept buffers also shorten the gap of 56 to 84 ms on the MacBook is open. They cost graphics memory: by calculation about 400 MB for four steps up to 1080, so a game would keep only the
+  current and the next lower step.
+- A picture of each way at 960×540 looks the same, except that sparks are larger with kept buffers, because their size follows the canvas. A game would have to correct that.
+- Both browsers ran at the same time here, so these gaps are not a measurement of either.
+
+### The typical PC
+
+2026-12-26, typical PC (Ryzen 5 5600X, RTX 5060, 180 Hz), short version, **headless**, as if the display were 2560 pixels wide. This checked the test itself.
 
 | | Edge 159 | Firefox 162 |
 | --- | --- | --- |
@@ -93,3 +177,16 @@ minute needs a person.
 So on this card, edge smoothing and glow are half of the time in Edge and over a third in Firefox, and sparks cost nothing measurable. Other graphics chips may differ.
 
 What went wrong first: "nothing left out" always ran first, after a pause, and was up to 0.2 ms too slow, which exaggerated every saving. The order now changes in each round.
+
+## Interim conclusion
+
+The minimum tested PC is missing. On the MacBook:
+
+1. **Refuted.** Both runs, one per browser, have gaps above 34 ms.
+2. **Refuted** in both browsers. The choice takes one second, but does not hold for whole songs once the computer has been busy for some minutes.
+3. **Refuted as written,** because two prepared songs in Safari had gaps above 50 ms. What it was meant to show holds: preparing removes the long gap of the first frame, 223 to 235 ms.
+
+For ADR-0017: the measurement at the start needs a larger reserve or the step down during a song, which the ADR already plans. The step itself must happen before drawing, and its cost should be
+known in advance. The values stay TBD until the minimum tested PC is measured.
+
+**Not done:** the follow-up on the MacBook, and everything on the minimum tested PC.

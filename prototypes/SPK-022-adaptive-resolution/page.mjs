@@ -9,15 +9,15 @@ const nextFrame = () => new Promise(requestAnimationFrame);
 const digits = (value, count = 2) => Number(value.toFixed(count));
 const at = (values, share) => { const sorted = [...values].sort((a, b) => a - b); return sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))]; };
 const browser = /Edg/.test(navigator.userAgent) ? "edge" : /Chrome/.test(navigator.userAgent) ? "chrome" : /Firefox/.test(navigator.userAgent) ? "firefox" : "safari";
-const report = { browser, userAgent: navigator.userAgent, isolated: crossOriginIsolated, date: new Date().toISOString(), short, screen: [screen.width, screen.height, devicePixelRatio] };
-const save = async () => {
+export const report = { browser, userAgent: navigator.userAgent, isolated: crossOriginIsolated, date: new Date().toISOString(), short, screen: [screen.width, screen.height, devicePixelRatio] };
+export const save = async () => {
   $("report").textContent = JSON.stringify(report, null, 1);
-  report.saved = await fetch(`/report/SPK-022-adaptive-resolution/${short ? "short-" : ""}${browser}`, { method: "PUT", body: JSON.stringify(report) }).then(({ ok }) => ok, () => false);
+  report.saved = await fetch(`/report/SPK-022-adaptive-resolution/${short ? "short-" : ""}${browser}${query.has("seamless") ? "-seamless" : ""}`, { method: "PUT", body: JSON.stringify(report) }).then(({ ok }) => ok, () => false);
 };
 
 // Every song gets a new canvas and graphics context, so that no shader is left from the one before
 let current = null;
-function newGame({ early }) {
+export function newGame({ early }) {
   current?.stop();
   current?.highway.renderer.dispose();
   current?.highway.renderer.forceContextLoss();
@@ -25,16 +25,16 @@ function newGame({ early }) {
   current = createGame($("stage"), { early });
   return current;
 }
-const longest = () => Number(query.get("width")) || Math.round($("stage").clientWidth * devicePixelRatio);
+export const longest = () => Number(query.get("width")) || Math.round($("stage").clientWidth * devicePixelRatio);
 // Draws every effect once, at the resolution of the song, and waits until the graphics chip is done
-function prepare(game, size) {
+export function prepare(game, size) {
   game.highway.resize(...size);
   for (const moment of ["well", "star", "fail", "open", "combo"]) { game.moment(moment); for (let i = 0; i < 40; i += 1) { game.step(1 / 30); if (i % 4 === 0) game.render(); } }
   finish(game);
 }
 function finish(game) { const gl = game.highway.renderer.getContext(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }
 // Milliseconds per frame without waiting for the display
-async function fullSpeed(game, ms) {
+export async function fullSpeed(game, ms) {
   const times = [];
   const begin = performance.now();
   let batch = 4;
@@ -72,7 +72,7 @@ const summary = ({ gaps, hidden }) => {
   return { fps: digits((1000 * only.length) / total), latePercent: digits((100 * only.filter((gap) => gap > 25).length) / only.length, 3), longestMs: digits(Math.max(...only), 1), over50: gaps.filter(([, gap]) => gap > 50).map(([time, gap]) => ({ atSecond: digits(time / 1000, 1), ms: digits(gap, 1) })), hidden };
 };
 
-async function chooseSize(game) {
+export async function chooseSize(game) {
   const choices = available(longest());
   const result = await choose({ choices, measure: async (size, ms) => { game.highway.resize(...size); return fullSpeed(game, ms); } });
   game.highway.resize(...result.size);
@@ -187,11 +187,12 @@ export async function run() {
   return report;
 }
 globalThis.run = run;
+if (query.has("seamless")) import("./seamless.mjs"); // Not awaited, because it imports this file
 $("start").onclick = async ({ target }) => {
   target.disabled = true;
   try { await ($("frame").requestFullscreen?.() ?? $("frame").webkitRequestFullscreen?.()); report.fullscreen = true; } catch { report.fullscreen = false; }
   await wait(1500);
-  try { await run(); $("task").textContent = "Finished. Thank you."; } catch (error) { report.error = `${error.name}: ${error.message}`; await save(); $("task").textContent = `Stopped: ${error.message}`; }
+  try { await (query.has("seamless") ? globalThis.seamless : run)(); $("task").textContent = "Finished. Thank you."; } catch (error) { report.error = `${error.name}: ${error.message}`; await save(); $("task").textContent = `Stopped: ${error.message}`; }
   document.exitFullscreen?.().catch(() => {});
   $("status").textContent = report.saved ? "The report is saved." : "The report was not saved. Copy the text below.";
 };

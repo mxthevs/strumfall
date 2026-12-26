@@ -52,6 +52,11 @@ From [SPK-006](../../../prototypes/SPK-006-note-highway/README.md):
 - **MacBook Air M1:** all options held 60 FPS in Safari and Chrome, at 2.7 to 7.7 ms per frame of the 16.7 ms
   available. Both browsers had a few single long gaps, one of them 1.15 seconds.
 
+- **Under a long load, the MacBook Air slows down** (Verified, [SPK-022](../../../prototypes/SPK-022-adaptive-resolution/README.md) and
+  [SPK-018](../../../prototypes/SPK-018-minimum-pc/README.md)). The chosen look at 1080p took 10 to 11 ms per frame at first and up to 17.6 ms later. The whole game ran at 42 to 49 FPS there. Heat is the
+  likely cause (**hypothesis**).
+- **Multisampling is more than half of a frame on the MacBook,** 6 of 11 ms at 1080p, and a fifth on the typical PC (Verified, SPK-022).
+
 ## Alternatives
 
 | Option | For | Against |
@@ -66,7 +71,7 @@ The differences between A, B, and C are at most 0.35 ms per frame on the owner's
 ## Unanswered questions
 
 - **Can the minimum tested PC hold 60 FPS?** (RQ-018)
-- What causes the single long gaps on the MacBook? Preparing shaders in advance may remove them. (RQ-031)
+- What causes the runs of long gaps in Safari? Preparing shaders in advance removes the one at the start of a song, but not those (SPK-022). (RQ-031)
 - Do long sessions cause garbage collection pauses? Answered for one song in [RES-008](RES-008-whole-game-load.md). (RQ-021)
 - How much of each library reaches the player after bundling? This depends on the build tool. (RQ-026)
 - What should "visually sophisticated" look like? Answered by the owner: [visual direction](../../vision/visual-direction.md). (RQ-022)
