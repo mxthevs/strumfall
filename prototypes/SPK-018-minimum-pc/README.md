@@ -94,7 +94,25 @@ yet.
 
 ### Game test
 
-**Only short runs on the typical PC so far,** which check the test itself and decide nothing. 2026-12-26, Ryzen 5 5600X, RTX 5060, 180 Hz, **headless**, 12 seconds for each format, drawn at 1920×1080:
+**Full songs on the typical PC: every part holds.** It is not the minimum tested PC, so this does not decide the spike. 2026-12-26, Ryzen 5 5600X, RTX 5060, 180 Hz, one run of five minutes for each case, in a
+visible window that was not full screen, drawn at 1920×1080, the largest size for the 1920 pixels that the script sets:
+
+| | Edge 159, Vorbis | Edge, Opus | Firefox 162, Vorbis | Firefox, Opus |
+| --- | --- | --- | --- | --- |
+| **Part 1:** frames per second | 180 | 180 | 180 | 180 |
+| Late frames, longest gap | 0, 6.1 ms | 0, 11.1 ms | 0, 5.6 ms | 0, 5.6 ms |
+| **Part 2:** late pieces, missing samples | 0, 0 | 0, 0 | 0, 0 | 0, 0 |
+| **Part 3:** readings within 2 ms | 100% | 100% | 100% | 100% |
+| Clock error: 99th percentile, maximum | 0.20, 0.50 ms | 0.28, 0.58 ms | 0.21, 0.43 ms | 0.22, 0.61 ms |
+| **Part 4:** memory in the second minute, in the last | 775, 741 MB | 778, 802 MB | 1,463, 1,504 MB | 1,475, 1,463 MB |
+| Rise (limit 50 MB) | −34 MB | 24 MB | **41 MB** | −12 MB |
+| Script time per frame: median, 99th percentile | 0.5, 0.8 ms | 0.5, 0.9 ms | 0.9, 1.6 ms | 0.9, 1.5 ms |
+
+- **Memory** covers all processes of the browser, including the browser itself. Firefox with Vorbis came close to the limit. The next song, in the same page, did not rise, so nothing suggests a leak,
+  but one run cannot rule it out.
+- All 2,070 simulated strums of each song were matched to their notes.
+
+**Short runs before that,** which checked the test itself. Same PC, **headless**, 12 seconds for each format:
 
 | | Edge 159, Vorbis | Edge, Opus | Firefox 162, Vorbis | Firefox, Opus |
 | --- | --- | --- | --- | --- |
@@ -105,7 +123,6 @@ yet.
 | Ready after loading | 0.15 s | 0.14 s | 0.26 s | 0.18 s |
 | Script time per frame: median, 99th percentile | 1.6, 2.5 ms | 1.7, 2.6 ms | 2.2, 3.4 ms | 2.0, 3.2 ms |
 
-- **Memory was not judged,** because that takes at least three minutes. The highest reading over all processes was 939 MB in Edge and 1,485 MB in Firefox, including the browser itself.
 - **The test notices faults** (8 seconds each):
 
 | Fault | Noticed as |
@@ -117,4 +134,4 @@ yet.
 - **Blocked frames also disturbed the song clock in Firefox:** only 62.7% of readings were within 2 ms, and the clock followed 11 jumps in 8 seconds. In Edge, all stayed within 0.5 ms.
   **Hypothesis:** if the minimum tested PC misses frames in Firefox, part 3 may fail there because of part 1.
 
-**Not done:** the five minute runs on this PC and the MacBook, everything on the minimum tested PC, and a hosted copy of the game test.
+**Not done:** the five minute runs on the MacBook, everything on the minimum tested PC, and a hosted copy of the game test.
