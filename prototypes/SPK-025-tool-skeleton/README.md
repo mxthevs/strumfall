@@ -1,6 +1,6 @@
 # SPK-025: Tool skeleton
 
-- **Status:** Running. Part 3 is refuted; Safari and the real guitar wait for the owner
+- **Status:** Complete. Part 3 is refuted, and the owner approved a change that closes the gap
 - **Questions:** RQ-026, RQ-027, RQ-034
 - **Informs:** checks [ADR-0002](../../docs/decisions/0002-vite.md), [ADR-0003](../../docs/decisions/0003-preact-for-menus.md), [ADR-0005](../../docs/decisions/0005-component-boundaries.md),
   [ADR-0008](../../docs/decisions/0008-test-tools.md), [ADR-0009](../../docs/decisions/0009-biome.md), and [ADR-0015](../../docs/decisions/0015-serving-and-privacy.md)
@@ -36,7 +36,7 @@ Written before the first run.
 
 ## Environment
 
-2026-12-26: Edge 159 and Firefox 162 on the Windows PC, headless. Playwright 1.66.1 with its own Chromium and Firefox 162.0.1 on WSL2, without a graphics card. Node.js 26.15.1, and the versions in `package.json`.
+2026-12-26: Edge 159 and Firefox 162 on the Windows PC, headless. Playwright 1.66.1 with its own Chromium and Firefox 162.0.1 on WSL2, without a graphics card. Node.js 26.15.1, and the versions in `package.json`. The owner ran the check in Safari 26.2 on the MacBook Air M1, and used the song list with the real guitar in Edge and Firefox.
 
 ## Implementation
 
@@ -49,6 +49,7 @@ Written before the first run.
 | `headers.json`, `serve.mjs` | The one copy of the headers, and a server that also listens for data that should not arrive |
 | `tests/` | Tests in Node.js, in Vitest's browser, and smoke tests |
 | `run.mjs` | Parts 1 to 3 in the installed browsers |
+| `attempts.mjs`, `src/app/no-direct-connections.ts`, `protections.mjs` | The seven ways to send data, the removal of WebRTC, and proof that each protection is needed |
 
 ## Test procedure
 
@@ -84,35 +85,41 @@ pnpm exec playwright test -g "starts, chooses" --repeat-each=20
 | 3. Control without headers | All seven arrive | All seven arrive |
 
 - **WebRTC gets around the headers.** A few lines of code can contact any address over UDP. The policy has a rule for it, `webrtc 'block'`, but adding it changed nothing in either browser. Playwright's two browsers behave the same.
+- **With the protections that the owner approved,** nothing arrives in Edge, Firefox, and Playwright's browsers: the game removes the feature first, a build that mentions it fails, and the smoke test tries it every time. `node protections.mjs` takes each away: without the
+  removal the test fails, and code that uses the feature is refused by the build.
 - **Removing the feature when the game starts works, but not completely.** Without `RTCPeerConnection`, the attempt fails. An empty frame still offers it. So this stops a mistake or a careless dependency, not an attack.
 - **Part 4:** 107 of 107 mistakes noticed, each with its file named: 89 forbidden imports between folders and 18 others. Without a mistake, all checks pass.
 - **Part 5:** 20 of 20 runs passed in Playwright's Chromium and 20 of 20 in its Firefox, 40 runs in 21 s, without a repeated attempt.
-- **Part 6, simulated:** every one of 60 songs can be reached and chosen with the controls of a guitar alone. In the smoke test, a simulated controller moves, jumps to the next letter, chooses, and goes back. The owner still has to judge it with the real guitar.
+- **Part 6, simulated:** every one of 60 songs can be reached and chosen with the controls of a guitar alone. In the smoke test, a simulated controller moves, jumps to the next letter, chooses, and goes back.
+- **Part 6, the owner:** used the list with the guitar alone in Edge and Firefox, and called it "completely fine in both browsers", with choosing and going back "pretty instant and responsive". In Edge, the guitar had to be connected with the mouse first, as SPK-021 found.
 - **A reload shows the old version** while a new one waits. In Firefox, even leaving for an empty page and returning did; only closing the page was enough. This fits ADR-0015, but the game should say that a new version is ready.
 
 Failures along the way: the first control runs did not let every way through, because a frame was named too late, and because Firefox sends nothing to the network address of WSL. Only the runs after both fixes are reported.
 
+**Safari 26.2,** one run by the owner, before the protections existed:
+
+- The build ran under the headers without a violation or an error, with isolation, worker, and worklet.
+- Of the seven ways, only WebRTC arrived. Without the headers, six arrived. The WebSocket did not, so its attempt proves nothing there, although Safari reported it as blocked by the policy.
+- After the owner stopped the server with Ctrl+C, the page still opened and showed the song list. That the server had really ended was not checked separately.
+
 ## Limitations
 
-- Not yet tested: Safari, and the real guitar.
+- **Not tested in Safari:** the WebRTC protections, how a new version arrives, and the song list with a guitar, which Safari cannot read.
 - The development server of Vite was not tested under the headers.
 - One build is about 141 KB of compressed code, almost all of it Three.js. It is not a size estimate for the game.
 - The song list has the controls and colors of the chosen design, but not its moving list ([SPK-017](../SPK-017-moving-interface/README.md)). Larger screens were not tested.
 - Biome's rule for forgotten promises is still in its trial group.
 
-## Conclusion so far
+## Conclusion
 
-1. **Confirmed** in Edge and Firefox.
-2. **Confirmed** in Edge and Firefox.
-3. **Refuted,** because of WebRTC. The six earlier ways are blocked. ADR-0015 needs a change.
+1. **Confirmed** in Edge, Firefox, and Safari.
+2. **Confirmed** in Edge and Firefox. Safari starts offline; a new version was not tried there.
+3. **Refuted,** because of WebRTC. The six earlier ways are blocked. With the change to ADR-0015, nothing arrives in Edge and Firefox.
 4. **Confirmed.**
 5. **Confirmed.**
-6. Open. The simulation passes.
+6. **Confirmed** in Edge and Firefox, by simulation and by the owner.
 
 ## Follow-up work
 
-For [ADR-0015](../../docs/decisions/0015-serving-and-privacy.md), as a **recommendation** to the owner:
-
-1. Remove `RTCPeerConnection` before any other code runs.
-2. Let every build fail if the shipped code mentions it.
-3. Repeat the WebRTC attempt in the smoke tests, beside the other six.
+- Repeat the check in Safari with the protections, at the next sitting on the MacBook.
+- The game should say that a new version is ready.

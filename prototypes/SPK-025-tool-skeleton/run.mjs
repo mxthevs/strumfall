@@ -20,35 +20,31 @@ const state = async (address) => {
   return browser.evaluate("(async () => { for (let i = 0; i < 200 && !window.skeleton; i += 1) await new Promise((r) => setTimeout(r, 50)); return window.skeleton ? { ...skeleton.state, problems: skeleton.problems } : { failed: document.body.innerText.slice(0, 200) }; })()");
 };
 const works = (s, version, more = {}) => s.version === version && s.songs === 3000 && s.seconds === 70 && s.calls === 1 && s.worklet && s.isolated && !s.problems.length && Object.entries(more).every(([key, value]) => s[key] === value);
-const send = async (server) => {
+const send = async (server, path) => {
   packets = 0;
-  await browser.navigate(`${server.url}/?check`);
+  await browser.navigate(`${server.url}${path}`);
   const report = await browser.evaluate("(async () => { for (let i = 0; i < 300 && !window.report; i += 1) await new Promise((r) => setTimeout(r, 50)); return window.report; })()");
   await sleep(500);
   if (packets) report.arrived.push("webrtc");
   return report;
 };
 try {
+  // The bare page comes first: after a visit to the game, its service worker answers for every page
+  const all = ["beacon", "fetch", "form", "picture", "socket", "webrtc", "xhr"], arrives = (report, ways) => JSON.stringify([...report.arrived].sort()) === JSON.stringify(ways);
+  const open = await send(control, "/bare");
+  check("3. control, no headers and no game: all seven arrive", arrives(open, all), open.arrived);
+  const bare = await send(strict, "/bare");
+  check("3. headers alone: only WebRTC arrives", arrives(bare, ["webrtc"]), { arrived: bare.arrived, blocked: bare.blocked });
+  const rule = await send(blockAll, "/bare");
+  console.log(`info ${name}: headers with webrtc 'block', arrived: ${JSON.stringify(rule.arrived)}`);
   const first = await state(`${strict.url}/`);
   check("1. runs under the headers, no violation", works(first, "one"), first);
-  const open = await send(control);
-  check("3. control without headers: all seven arrive", open.arrived.length === 7, open.arrived);
-  const closed = await send(strict);
-  check("3. with the headers: the six earlier ways do not arrive", !closed.arrived.some((way) => way !== "webrtc"), { arrived: closed.arrived, blocked: closed.blocked });
-  check("3. with the headers: WebRTC does not arrive", !closed.arrived.includes("webrtc"), closed.results.webrtc);
-  const extra = await send(blockAll);
-  console.log(`info ${name}: with webrtc 'block' added, arrived: ${JSON.stringify(extra.arrived)}, WebRTC: ${extra.results.webrtc}`);
-
-  // Two ways around the missing rule: removing the feature, and what an empty frame still offers
-  const peer = (from) => `(async () => { const Peer = ${from}; if (!Peer) return "no such feature"; const p = new Peer({ iceServers: [{ urls: "stun:${udpAddress}" }] }); p.createDataChannel("x"); await p.setLocalDescription(await p.createOffer()); await new Promise((r) => setTimeout(r, 2000)); p.close(); return "tried"; })()`;
-  await state(`${strict.url}/`);
-  await browser.evaluate("(delete window.RTCPeerConnection, delete window.webkitRTCPeerConnection, delete window.mozRTCPeerConnection, null)");
+  const closed = await send(strict, "/?check");
+  check("3. the game with its protection: nothing arrives", arrives(closed, []), { arrived: closed.arrived, webrtc: closed.results.webrtc });
   packets = 0;
-  const removed = await browser.evaluate(peer("window.RTCPeerConnection"));
-  console.log(`info ${name}: after removing the feature: ${removed}, packets ${packets}`);
-  const frame = await browser.evaluate(peer("document.body.appendChild(document.createElement('iframe')).contentWindow.RTCPeerConnection")).catch((error) => error.message);
+  await browser.evaluate(`(async () => { const Peer = document.body.appendChild(document.createElement("iframe")).contentWindow.RTCPeerConnection; const p = new Peer({ iceServers: [{ urls: "stun:${udpAddress}" }] }); p.createDataChannel("x"); await p.setLocalDescription(await p.createOffer()); await new Promise((r) => setTimeout(r, 2000)); p.close(); })()`).catch(() => {});
   await sleep(500);
-  console.log(`info ${name}: through an empty frame: ${frame}, packets ${packets}`);
+  console.log(`info ${name}: known gap, through an empty frame: ${packets} packets`);
 
   await strict.stop();
   const offline = await state(`${strict.url}/`);

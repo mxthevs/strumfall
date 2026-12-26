@@ -27,6 +27,10 @@ export async function serve({ udpAddress = null, port = 0, folder = "dist", extr
     const answer = (value) => response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }).end(JSON.stringify(value));
     if (path === "/check.json") { answer({ other: `http://localhost:${otherPort}`, udp: udpAddress ?? `${address}:${udp.address().port}`, headers: withHeaders ? "strict" : "control", next }); return; }
     if (path === "/arrived") { answer([...new Set(arrived)].sort()); return; }
+    // Kept out of the build. The bare page tries everything without the game, to show what the headers alone do
+    if (path === "/attempts.mjs") { response.writeHead(200, { "content-type": "text/javascript", ...sent }).end(readFileSync(join(here, "attempts.mjs"))); return; }
+    if (path === "/bare.mjs") { response.writeHead(200, { "content-type": "text/javascript", ...sent }).end('import { check } from "/attempts.mjs"; const problems = []; document.addEventListener("securitypolicyviolation", (event) => problems.push(`policy: ${event.effectiveDirective}`)); await check({ bare: true }, problems);'); return; }
+    if (path === "/bare") { response.writeHead(200, { "content-type": types[".html"], "cache-control": "no-store", ...sent }).end('<!doctype html><title>Without the game</title><p id="state">Trying...</p><script type="module" src="/bare.mjs"></script>'); return; }
     const report = path.match(/^\/report\/([\w-]{1,40})$/);
     if (request.method === "PUT" && report) {
       let body = "";
@@ -45,6 +49,6 @@ export async function serve({ udpAddress = null, port = 0, folder = "dist", extr
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const control = await serve({ port: 4291, withHeaders: false });
-  const { url } = await serve({ port: 4290, next: `${control.url}/?check` });
+  const { url } = await serve({ port: 4290, next: `${control.url}/bare` });
   console.log(`Ready on ${url}/ for the song list, and ${url}/?check for the check - press Ctrl+C to stop`);
 }

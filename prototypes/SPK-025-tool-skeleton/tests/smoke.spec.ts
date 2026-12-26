@@ -87,26 +87,19 @@ test("a new version waits until the page is closed", async ({ context }) => {
 		server.close();
 	}
 });
-test("sends nothing out", async ({ page }, info) => {
-	const sent: Record<string, string[]> = {};
-	for (const withHeaders of [false, true]) {
+test("sends nothing out", async ({ page }) => {
+	const arrivals = async (withHeaders: boolean, path: string) => {
 		const server = await serve({ withHeaders });
 		try {
-			await page.goto(`${server.url}/?check`);
+			await page.goto(`${server.url}${path}`);
 			await page.waitForFunction(() => window.report);
-			sent[withHeaders ? "strict" : "control"] = (await page.evaluate(() => window.report?.arrived)) ?? [];
+			return await page.evaluate(() => window.report?.arrived);
 		} finally {
 			server.close();
 		}
-	}
-	console.log(info.project.name, JSON.stringify(sent));
-	expect(sent.control?.filter((way) => way !== "webrtc")).toEqual([
-		"beacon",
-		"fetch",
-		"form",
-		"picture",
-		"socket",
-		"xhr",
-	]);
-	expect(sent.strict?.filter((way) => way !== "webrtc")).toEqual([]);
+	};
+	// The control shows that the test would notice, and the second line why the headers are not enough
+	expect(await arrivals(false, "/bare")).toEqual(["beacon", "fetch", "form", "picture", "socket", "webrtc", "xhr"]);
+	expect(await arrivals(true, "/bare")).toEqual(["webrtc"]);
+	expect(await arrivals(true, "/?check")).toEqual([]);
 });

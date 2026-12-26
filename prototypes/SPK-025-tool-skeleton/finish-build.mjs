@@ -4,6 +4,9 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 const out = process.env.OUT ?? "dist";
 const names = readdirSync(out, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name).slice(out.length + 1)).filter((name) => name !== "sw.js").sort();
+// The security headers do not stop WebRTC, so no shipped file may use it (ADR-0015)
+const found = [...names, "sw.js"].filter((name) => /RTC(PeerConnection|DataChannel)/.test(readFileSync(join(out, name), "latin1")));
+if (found.length) { console.error(`WebRTC is not allowed in the build: ${found.join(", ")}`); process.exit(1); }
 const hash = createHash("sha256");
 for (const name of names) hash.update(name).update(readFileSync(join(out, name)));
 const files = names.map((name) => (name === "index.html" ? "/" : `/${name}`));

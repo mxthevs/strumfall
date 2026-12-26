@@ -1,3 +1,4 @@
+import "./no-direct-connections"; // First, so that nothing can keep the feature
 import "./style.css";
 import { testTone } from "../audio/tone";
 import { chooseGuitar, createRepeater, needsChoosing, readControllers } from "../input/devices";
@@ -66,7 +67,10 @@ async function start() {
 		skeleton: { state, problems, list: list.state, later: async () => (await import("./version")).later },
 	});
 	find("state").textContent = "Ready";
-	if (new URLSearchParams(location.search).has("check")) await (await import("./check")).check(state, problems);
+	if (new URLSearchParams(location.search).has("check")) {
+		const address = "/attempts.mjs"; // Offered by the test server only
+		await (await import(/* @vite-ignore */ address)).check(state, problems);
+	}
 }
 start().catch((error: unknown) => {
 	problems.push(String(error));
