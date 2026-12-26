@@ -101,7 +101,7 @@ Ways around it:
 | --- | --- |
 | Use Firefox | Nothing else; verified |
 | WebHID, a separate Chromium API for USB controls | Choose the guitar in a browser list, where it can take about five seconds to appear. **Verified** in Edge for frets, strum, and whammy: [SPK-004](../../../prototypes/SPK-004-owner-checks/README.md#guitar-through-webhid) |
-| WebUSB, on macOS in Chrome | Choose the guitar in a browser list; not tested |
+| WebUSB, on macOS in Chrome | Choose the guitar in a browser list. **Verified** in Chrome |
 | Change the firmware mode to a keyboard or plain controller | Reconfigure the guitar, which affects other games; not tested |
 | Present it as a virtual gamepad, for example through Steam | Run another program; not tested |
 
@@ -117,8 +117,12 @@ Safari 26.2 reported a controller, and Chrome listed the guitar for WebHID but g
 - On Windows, WebHID works because Windows itself presents the Xbox interface as a gamepad. **Hypothesis:** macOS has no driver that does so.
 - Chromium reads Xbox-type devices on macOS through Apple's controller framework and only accepts full gamepads [S14].
 
-Two ways remain there. **WebUSB** in Chrome may read the Xbox interface directly: Chromium does not protect vendor-specific interfaces [S17].
-This is a hypothesis until the owner tries it. The firmware's **PlayStation 3 mode** presents a standard gamepad [S16], which should work in
+**WebUSB in Chrome closes the gap.** Chromium does not protect vendor-specific interfaces [S17], so a page can read the Xbox interface directly.
+**Verified** by the owner in Chrome 159: all five frets, alone and together, strum up and down, start, select, and the whammy bar. Tilt did nothing,
+as in Edge. The player must choose the guitar in a browser list once. The guitar sent at least 340 updates per second; the delay was not measured. The report:
+[SPK-004](../../../prototypes/SPK-004-owner-checks/README.md#guitar-on-the-macbook).
+
+For Safari, one way remains. The firmware's **PlayStation 3 mode** presents a standard gamepad [S16], which should work in
 Safari too, but it needs reconfiguring and is not tested. Safari has neither WebHID nor WebUSB, so without such a mode it cannot read this guitar.
 
 WebHID exists only in Chromium, and Firefox does not need it here. Each guitar model may send its data in its own
@@ -143,7 +147,7 @@ it matters for FR-020.
 ## Unanswered questions
 
 - How far is reported latency from what the player hears and sees? (RQ-015, RQ-017)
-- Does the guitar work on the MacBook and on the minimum tested PC, and how quick is WebHID? (RQ-039)
+- Does the guitar work on the minimum tested PC, and how quick are WebHID and WebUSB? (RQ-039)
 - What happens when headphones are unplugged during a song? (RQ-017)
 
 ## Recommendation
@@ -159,7 +163,7 @@ As input for Phase 2:
    Firefox reports the guitar with the same name and layout as the PS3 controller. Let the player assign
    controls (supports FR-023).
 5. Prefer option B. Real multitrack songs were measured in [RES-008](RES-008-whole-game-load.md).
-6. Read guitars through WebHID in Chromium when the Gamepad API does not show them, and tell the player to
+6. Read guitars through WebHID on Windows and WebUSB on macOS, in Chromium, when the Gamepad API does not show them, and tell the player to
    wait a few seconds for the guitar to appear in the list.
 7. Serve the game with isolation headers, because they sharpen timing. Nothing we need prevents it
    ([RES-012](RES-012-serving-and-security-headers.md)).

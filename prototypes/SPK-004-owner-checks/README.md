@@ -49,9 +49,8 @@ node prototypes/SPK-004-owner-checks/serve.mjs
 `guitar-check.html` needs no server: it opens as a local file and reads the guitar as a controller, through WebHID,
 as a keyboard, or through WebUSB. `hosted/index.html` is a private page of the owner that offers this file, gives the steps, and
 stores the pasted reports. The check does not run on that page itself, because hosted pages may not be allowed to
-read controllers. On 2026-12-26 the file was tested with a simulated guitar in headless Edge and Firefox. It has not
-been tested in Safari or with a real guitar.
-The owner then ran it on the MacBook in both browsers; see below. WebUSB was added after that run.
+read controllers. On 2026-12-26 the file was tested with a simulated guitar in headless Edge and Firefox. The
+owner then ran it on the MacBook: first in both browsers, then again in Chrome after WebUSB was added.
 
 ## Results
 
@@ -96,7 +95,17 @@ Run by the owner on 2026-12-26 on the MacBook Air M1.
 | Chrome 159 | Not seen | Listed as Ardwiino, but selecting it gave the page no device, three times |
 | Safari 26.2 | Not seen | Not available in Safari |
 
-The reasons are in [RES-005](../../docs/research/findings/RES-005-audio-and-input-timing.md#guitars-in-chromium). Reading it through WebUSB is not tested yet.
+The reasons are in [RES-005](../../docs/research/findings/RES-005-audio-and-input-timing.md#guitars-in-chromium).
+
+**WebUSB in Chrome read every control tried,** except tilt, which did nothing. The guitar sends the usual Xbox 360 layout on interface 1:
+
+| Control | Signal |
+| --- | --- |
+| Green, red, blue, yellow, orange | Byte 3: 16, 32, 64, 128, 1. All five together: 241, their sum |
+| Strum up, strum down, start, select | Byte 2: 1, 2, 16, 32 |
+| Whammy bar | Bytes 10 and 11, a signed 16-bit value from -32,768 to 32,767 |
+
+It sent 25,164 updates within 74 seconds or less, so at least 340 per second. The delay was not measured.
 
 ### Guitar through WebHID
 
