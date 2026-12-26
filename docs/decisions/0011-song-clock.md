@@ -1,9 +1,9 @@
 # ADR-0011: Let the audio clock decide song time, smoothed and calibrated by the player
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date proposed:** 2026-12-26
-- **Decided:** pending. Reviewed by the owner on 2026-12-26, who agrees with the direction and keeps it Proposed until Phase 3 proves it.
-  On the same day, the owner approved three changes that followed from SPK-020: repeated calibration, the picture value, and noticing a changed device by the clock
+- **Decided:** 2026-12-26, accepted by the owner after SPK-020, with three changes that followed from it: repeated calibration, the picture value, and noticing a changed device by the clock.
+  Repeated calibration, and the limit for a changed device outside the Windows PC, were untested at that point
 - **Supersedes / superseded by:** None
 
 ## Context
