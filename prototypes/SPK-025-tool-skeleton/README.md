@@ -102,9 +102,15 @@ Failures along the way: the first control runs did not let every way through, be
 - Of the seven ways, only WebRTC arrived. Without the headers, six arrived. The WebSocket did not, so its attempt proves nothing there, although Safari reported it as blocked by the policy.
 - After the owner stopped the server with Ctrl+C, the page still opened and showed the song list. That the server had really ended was not checked separately.
 
+**Safari 26.2 again,** one run by the owner with the protections:
+
+- Nothing arrived. WebRTC no longer existed on the page, and the headers blocked the other ways.
+- The new build had replaced the one of the first run, and came from the service worker. When exactly it took over was not recorded.
+- The control without headers, which should follow by itself, left no report this time. That the server notices WebRTC from Safari rests on the first run.
+
 ## Limitations
 
-- **Not tested in Safari:** the WebRTC protections, how a new version arrives, and the song list with a guitar, which Safari cannot read.
+- **Not tested in Safari:** that a new version waits while a page is open, and the song list with a guitar, which Safari cannot read.
 - The development server of Vite was not tested under the headers.
 - One build is about 141 KB of compressed code, almost all of it Three.js. It is not a size estimate for the game.
 - The song list has the controls and colors of the chosen design, but not its moving list ([SPK-017](../SPK-017-moving-interface/README.md)). Larger screens were not tested.
@@ -113,13 +119,12 @@ Failures along the way: the first control runs did not let every way through, be
 ## Conclusion
 
 1. **Confirmed** in Edge, Firefox, and Safari.
-2. **Confirmed** in Edge and Firefox. Safari starts offline; a new version was not tried there.
-3. **Refuted,** because of WebRTC. The six earlier ways are blocked. With the change to ADR-0015, nothing arrives in Edge and Firefox.
+2. **Confirmed** in Edge and Firefox. Safari starts offline and received a new version, but its waiting was not checked there.
+3. **Refuted,** because of WebRTC. The six earlier ways are blocked. With the change to ADR-0015, nothing arrives in Edge, Firefox, and Safari.
 4. **Confirmed.**
 5. **Confirmed.**
 6. **Confirmed** in Edge and Firefox, by simulation and by the owner.
 
 ## Follow-up work
 
-- Repeat the check in Safari with the protections, at the next sitting on the MacBook.
 - The game should say that a new version is ready.

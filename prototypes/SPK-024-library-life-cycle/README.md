@@ -1,6 +1,6 @@
 # SPK-024: Library life cycle
 
-- **Status:** Running. Part 1 is refuted in Firefox. Only the list after a restart in Safari is missing
+- **Status:** Complete. Part 1 is refuted in Firefox; the rest is confirmed
 - **Questions:** RQ-010, RQ-011, RQ-041
 - **Informs:** checks [ADR-0013](../../docs/decisions/0013-library-access.md) and [ADR-0014](../../docs/decisions/0014-local-storage.md)
 
@@ -84,10 +84,10 @@ The same with `firefox`. For the owner: `make-library.mjs results/library`, the 
 | First import | 203 songs, 0.5 s | 203 songs, 0.3 s |
 | Same folder again | No file opened | No file opened |
 | Changed folder | Every change as expected, 37 files opened | The same |
-| 5,000 stored songs after a restart | 132 ms | **Not measured** |
+| 5,000 stored songs after a restart | 132 ms | 54 ms |
 
-In Safari, the report after the restart shows an empty library. The page emptied it by itself whenever it was opened without `?again`, which also happens when a browser restores its windows. So this most likely says nothing about Safari, but it does not rule out a loss either. The page
-no longer does this.
+The first run in Safari listed no songs after the restart. The page emptied the library by itself whenever it was opened without `?again`, which also happens when a browser restores its windows. After that was fixed, the owner repeated the whole check in Safari: the three imports
+gave the same results, and after quitting Safari all 5,000 songs were there. The time comes from that one restart.
 
 Found on the way:
 
@@ -101,19 +101,18 @@ library of 5,000 was identical to another song's.
 
 ## Limitations
 
-- Not yet tested: the list after a restart in Safari, a slow disk, and the minimum tested PC. The times above do not include the browsers' own dialogs.
+- Safari was restarted only once with 5,000 songs, not the five times that part 1 asks for.
+- Not tested: a slow disk, and the minimum tested PC. The times above do not include the browsers' own dialogs.
 - Files had just been written, so Windows probably held them in memory.
 - A file that changes but keeps its size and date is not noticed.
 - Grouping several charts of one song (RQ-041) was not part of the hypothesis.
 
-## Conclusion so far
+## Conclusion
 
-1. **Confirmed** in Edge, **refuted** in Firefox, where 3 of 30 restarts took 1.2 to 1.7 s. A list that sometimes needs 1.7 s does not call the storage design into question, but the game must show that it is loading.
+1. **Confirmed** in Edge, **refuted** in Firefox, where 3 of 30 restarts took 1.2 to 1.7 s. A list that sometimes needs 1.7 s does not call the storage design into question, but the game must show that it is loading. In Safari, the only restart passed, which is too few to confirm it.
 2. **Confirmed** in Edge, Firefox, and Safari.
 3. **Confirmed** in Edge, Firefox, and Safari.
 4. **Confirmed** in Edge, the only tested browser on Windows that can remember a folder.
-
-Only part 1 in Safari is open.
 
 ## Follow-up work
 

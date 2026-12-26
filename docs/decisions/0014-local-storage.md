@@ -70,9 +70,9 @@ anyway.
 
 RES-009 and [SPK-009](../../prototypes/SPK-009-storage-and-workers/README.md).
 
-[SPK-024](../../prototypes/SPK-024-library-life-cycle/README.md): after a browser restart, 5,000 songs were listed in under 0.3 s in Edge. In Firefox it took 0.2 to 0.7 s in 27 of 30 restarts, and 1.2 to 1.7 s in three. An import that was stopped left the old library whole.
+[SPK-024](../../prototypes/SPK-024-library-life-cycle/README.md): after a browser restart, 5,000 songs were listed in under 0.3 s in Edge. In Firefox it took 0.2 to 0.7 s in 27 of 30 restarts, and 1.2 to 1.7 s in three. In Safari, the only restart took 0.05 s. An import that was stopped left the old library whole.
 
-**Unverified:** Safari after a restart. By its documentation,
+**Unverified:** how long Safari keeps the library. By its documentation,
 Safari can delete a site's data after seven days of use without a visit, which makes the saved file and protected storage important there.
 
 ## References

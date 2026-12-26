@@ -68,15 +68,15 @@ that. The same is true of WebRTC through an empty frame, which offers the featur
 
 [SPK-025](../../prototypes/SPK-025-tool-skeleton/README.md) tested a real build in Edge, Firefox, and Safari 26.2:
 
-- It runs under this policy and starts offline, and a new version waits until every page is closed.
+- It runs under this policy and starts offline. In Edge and Firefox, a new version waits until every page is closed.
 - **WebRTC gets around the headers.** It reached another address in all three. The policy's own rule for it, `webrtc 'block'`, changed nothing in Edge and Firefox.
-- **With the protections above, nothing arrived** in Edge, Firefox, and Playwright's Chromium and Firefox. Without the removal, the test fails, and code that uses the feature does not get through the build.
+- **With the protections above, nothing arrived** in Edge, Firefox, Safari, and Playwright's Chromium and Firefox. Without the removal, the test fails, and code that uses the feature does not get through the build.
 
 WebHID and WebUSB work under these headers ([SPK-021](../../prototypes/SPK-021-guitar-readers/README.md)).
 
 **Unverified:**
 
-- The WebRTC protections in Safari, and how a new version arrives there.
+- That a new version waits in Safari while a page is open. It did arrive there.
 
 ## References
 

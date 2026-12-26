@@ -4,7 +4,7 @@
 - **Questions:** RQ-034, RQ-042
 - **Date:** 2026-12-25
 - **Confidence:** High for the headers in Edge and Firefox. Medium for hosting limits, which come from documentation and can
-  change. Safari was not tested.
+  change. In Safari, one build ran under them (SPK-025).
 
 ## Summary
 
@@ -72,7 +72,7 @@ required anyway (NFR-307). The main gain is for Chrome and Edge players, who no 
 
 ## Unanswered questions
 
-- Do the WebRTC protections of ADR-0015 work in Safari? (The policy itself does, SPK-025.)
+None. The WebRTC protections of ADR-0015 also work in Safari (SPK-025).
 
 ## Recommendation
 

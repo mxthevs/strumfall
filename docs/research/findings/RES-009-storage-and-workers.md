@@ -59,7 +59,7 @@ Sharing memory between threads needs a page served with isolation headers [S3]. 
 
 ## Unanswered questions
 
-- Does Safari keep and list the library after a restart, as documented?
+- Does Safari delete the library after seven days without a visit, as documented? It keeps it over a restart (SPK-024).
 
 ## Recommendation
 
