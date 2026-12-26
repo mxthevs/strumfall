@@ -36,3 +36,65 @@ in between.
 
 **Known limits:** the minimum tested PC is not tested here. One player shows whether the method can work, not how well others do. If single strums
 scatter by 20 ms, which is an assumption, the mean of 24 is itself uncertain by about 4 ms. Wireless headphones are not available.
+
+## Implementation
+
+| File | Contents |
+| --- | --- |
+| `calibration.mjs`, `calibration.test.mjs` | The arithmetic of ADR-0011 without a browser, and its tests |
+| `page.mjs`, `index.html` | The guided check: three calibrations, three check songs, and the headphones |
+| `player.worklet.mjs` | Plays a generated song: a click per beat over a tone that is never silent |
+| `reader.worker.mjs` | Reads the guitar through WebHID or WebUSB in a worker, as SPK-021 found necessary. If the worker fails, the page reads it, and the report says so |
+| `readers.mjs`, `clock.mjs` | Copies from SPK-021 and SPK-008, so that the folder can be packed for the MacBook |
+| `simulate.mjs`, `simulate.html`, `run.mjs` | A made-up player with known delays |
+| `run-page.mjs` | Opens the real page and presses the space bar in the first song |
+
+Notes are drawn as plain bars on a 2D canvas, not with the game's highway. A heavier picture could reach the display later.
+
+## Test procedure
+
+**The check itself:**
+
+```bash
+node --test prototypes/SPK-020-playable-timing/calibration.test.mjs
+```
+
+```bash
+node prototypes/SPK-020-playable-timing/run.mjs edge "sound=70&display=25&input=12&unplug"
+```
+
+`fault=none` skips the calibration, and `fault=wrong-way` moves the notes in the wrong direction. Both must fail.
+
+**With the owner:** run `node prototypes/shared/serve.mjs`, open `http://localhost:4280/SPK-020-playable-timing/`, and follow the page.
+
+## Results
+
+**No person has played yet.** On 2026-12-26, only the check itself was tested, in headless Edge 159 and Firefox 162.0.2. The simulated player has known delays that the
+page does not know, and scatters by 8 ms.
+
+| Browser | Hidden delays: sound, display, input | Expected S and P | Found S and P | Mean in the check songs: both, sound, pictures |
+| --- | --- | --- | --- | --- |
+| Edge | 70, 25, 12 ms | 82, 37 | 82.7, 35.3 | 0.6, 1.3, 0.1 ms |
+| Firefox | 70, 25, 12 ms | 82, 37 | 82.7, 35.3 | 0.5, 1.3, 0.2 ms |
+| Edge, without calibration | 70, 25, 12 ms | | | **83, 80, 39 ms: fails, as intended** |
+| Firefox, notes moved the wrong way | 70, 25, 12 ms | | | 0.5, 1.2, **-95 ms: fails, as intended** |
+| Firefox, player follows the pictures | 5, 90, 12 ms | 17, 102 | 17.8, 100.4 | 2.9, 1.2, 0.1 ms |
+| Edge | 150, 40, 15 ms | 165, 55 | 165.8, 53.4 | 0.5, 1.2, 0.1 ms |
+
+- **A wrong picture correction can stay unnoticed with sound on,** because the player can follow the sound. Only the song with pictures alone showed it.
+- Pausing and resuming kept the position in both browsers. No headphones were unplugged.
+
+### What scatter alone does to the limits
+
+Calculated on 2026-12-26, before any person played, from 20,000 simulated players per row whose strums scatter normally and who are otherwise perfect:
+
+| Scatter of single strums | Part 3 passes for S and P together | One check song is within 10 ms |
+| --- | --- | --- |
+| 8 ms | 100% | 100% |
+| 10 ms | 97% | 100% |
+| 15 ms | 74% | 99% |
+| 20 ms | 45% | 94% |
+| 25 ms | 26% | 87% |
+
+So part 3 can fail although nothing is wrong with the method, if the player scatters by 15 ms or more. The hypothesis and its limit stay as approved. The report gives each test's
+scatter, so that such a failure can be recognized.
