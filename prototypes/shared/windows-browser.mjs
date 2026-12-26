@@ -55,11 +55,15 @@ async function retry(action, attempts = 20) {
   }
 }
 
-export async function openBrowser(name, { headless = false, timeoutMs = 45000, onEvent } = {}) {
+// profile: a Linux path below the Windows temporary folder from an earlier run, to test what survives a browser restart.
+// keepProfile: leave the profile for such a run. Whoever keeps one must remove it.
+export async function openBrowser(name, { headless = false, timeoutMs = 45000, onEvent, profile: oldProfile, keepProfile = false } = {}) {
   const browser = browsers[name];
   if (!browser) throw new Error("The browser must be edge or firefox");
+  // Several sessions use the same port. A second browser there would be controlled, and closed, by the wrong one
+  if (powershell(`@(Get-NetTCPConnection -State Listen -LocalPort ${browser.port} -ErrorAction SilentlyContinue).Count`) !== "0") throw new Error(`Port ${browser.port} is in use: another test already controls ${name}`);
   const tempRoot = execFileSync("wslpath", ["-u", powershell("[IO.Path]::GetTempPath()")]).toString().trim();
-  const profile = mkdtempSync(`${tempRoot}/strumfall-profile-`);
+  const profile = oldProfile ?? mkdtempSync(`${tempRoot}/strumfall-profile-`);
   if (name === "firefox") {
     writeFileSync(`${profile}/user.js`, [
       'user_pref("datareporting.policy.dataSubmissionEnabled", false);',
@@ -104,7 +108,7 @@ export async function openBrowser(name, { headless = false, timeoutMs = 45000, o
     child.kill();
     for (const connection of connections) connection.kill();
     relay.close();
-    try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); } catch (error) { console.error(`Profile not removed: ${error.code}`); }
+    if (!keepProfile) try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); } catch (error) { console.error(`Profile not removed: ${error.code}`); }
   }
   try {
     const base = `127.0.0.1:${relay.address().port}`;
@@ -176,5 +180,5 @@ export async function openBrowser(name, { headless = false, timeoutMs = 45000, o
   const restore = () => powershell(`${findWindow} [void][Win]::ShowWindow($w, 9)`);
   // Address for other tools that speak the Chrome DevTools Protocol, such as Playwright
   const cdpAddress = async () => (await (await fetch(`http://127.0.0.1:${relay.address().port}/json/version`)).json()).webSocketDebuggerUrl.replace(/:\d+\//, `:${relay.address().port}/`);
-  return { name, cdpAddress, profileName, send, context, evaluate, navigate, focus, isInFront, minimize, restore, processTotals, close };
+  return { name, profile, cdpAddress, profileName, send, context, evaluate, navigate, focus, isInFront, minimize, restore, processTotals, close };
 }

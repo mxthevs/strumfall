@@ -8,8 +8,8 @@ or earlier if a research question needs a small experiment.
 - One directory per spike: `prototypes/SPK-NNN-short-slug/`, with a `README.md` report.
 - Write the hypothesis and success criteria before the code.
 - Keep spikes isolated. They do not import from each other or from `src/`, and `src/` never
-  imports from here. The exceptions are `shared/`, which controls the Windows browsers for all
-  spikes, SPK-008, whose purpose is to combine earlier ones, and SPK-010, SPK-011, and
+  imports from here. The exceptions are `shared/`, which controls the Windows browsers, serves pages, and packs them
+  for the MacBook, for all spikes, SPK-008, whose purpose is to combine earlier ones, and SPK-010, SPK-011, and
   SPK-013, which need the highway from SPK-006.
 - Spike-only dependencies are listed in the spike's own `package.json` and installed with `pnpm install`. The licensing
   rules still apply.
