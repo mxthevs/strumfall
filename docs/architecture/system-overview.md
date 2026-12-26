@@ -43,5 +43,4 @@ These are hypotheses to test, except where a Confirmed requirement is cited.
 
 - Can the [chart model](../decisions/0006-chart-model.md), agreed for five-fret tracks, also hold other instruments?
   ([RES-007](../research/findings/RES-007-chart-model.md))
-- Does the library store complete charts, or metadata plus file references? (RQ-011, RQ-023)
 - How do the UI and the renderer share the page and the frame budget? (RQ-025)

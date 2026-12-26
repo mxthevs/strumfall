@@ -1,13 +1,13 @@
 # ADR-0014: Keep all saved data in IndexedDB, one record per song
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date proposed:** 2026-12-26
-- **Decided:** pending
+- **Decided:** 2026-12-26, accepted by the owner, who asked for a storage adapter
 - **Supersedes / superseded by:** None
 
 ## Context
 
-The game saves the song index, remembered folders, settings, calibration, and key assignments, and best scores if the owner confirms FR-029. Browser
+The game saves the song index, remembered folders, settings, calibration, and key assignments and best scores (FR-029). Browser
 storage is private to the site, but it is not guaranteed to last.
 
 ## Decision drivers
@@ -40,8 +40,10 @@ Simple and immediate. A second place to read, delete, and export, and it pauses 
 
 ## Decision
 
-Use option A for everything:
+Use option A for everything, **behind a storage adapter:**
 
+- **The rest of the game uses one interface** that speaks of songs, folders, settings, and scores, never of IndexedDB. Another implementation can
+  replace it (owner's decision). A second one exists from the start: tests use a version that keeps everything in memory.
 - **Separate stores** for songs, folders, settings, and scores.
 - **Songs hold** metadata, every `song.ini` value that affects play, the chart's hash, and file positions. They hold no chart and no audio.
 - **Updates keep the data.** A new version converts existing records. The index is not simply thrown away, because on Windows a remembered folder cannot
@@ -61,8 +63,8 @@ anyway.
 ## Consequences
 
 - **Positive:** one place to read, export, and delete.
-- **Negative:** we write our own small layer over IndexedDB, and conversions between versions.
-- **Revisit if:** that layer grows complicated. A helper library is then the first alternative (G3).
+- **Negative:** we write the adapter ourselves, and conversions between versions.
+- **Revisit if:** the IndexedDB part grows complicated. A helper library is then the first alternative (G3).
 
 ## Supporting evidence
 

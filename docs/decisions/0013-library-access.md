@@ -1,8 +1,8 @@
 # ADR-0013: Remember the music folder in Chromium, and select it again elsewhere
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date proposed:** 2026-12-26
-- **Decided:** pending
+- **Decided:** 2026-12-26, accepted by the owner on the condition that steps are automated wherever the browser allows it
 - **Supersedes / superseded by:** None
 
 ## Context
@@ -56,6 +56,17 @@ Use option A:
   a request to add the folder again. They are not imported with guessed rules.
 - **Missing or moved files** leave the song in the list, marked as unavailable. A folder that cannot be found is reported as moved.
 - **Only read access is requested.**
+
+**The owner's condition: the player is asked only when the browser leaves no other way.** Everything else happens by itself. A remembered folder is
+opened and rescanned when the game starts, and import, duplicates, and regrouping run without questions, except for the one FR-015 asks for. The
+moments that remain are:
+
+| Moment | Browser | Why it cannot be automated |
+| --- | --- | --- |
+| Adding a folder for the first time | All | Browsers give access only after the player chooses |
+| Confirming access again | Chromium, if permission was not kept | The browser requires a click. Installing the game avoids it ([RES-012](../research/findings/RES-012-serving-and-security-headers.md#installing-the-game-as-an-app)) |
+| Selecting the folder once per session, when the first song is played | Firefox, Safari | They cannot remember folders |
+| Adding the folder again after `song.ini` changed | Chromium on Windows | The file is hidden. The owner accepts this, because the file rarely changes |
 
 ## Rationale
 
