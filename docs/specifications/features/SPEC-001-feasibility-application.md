@@ -258,7 +258,7 @@ Requested by the owner on 2026-12-26. Agents cannot reach the MacBook or the min
 - **AC-29:** Given the keyboard and Optional Strumming, then each row of F-39 holds, and with it turned off every strummed note needs its strum. The choice is there again after a reload.
 - **AC-30:** Given a song that plays, when the slider moves, then the volume of the song follows at once, and it is there again after a reload.
 
-**After the minimum tested PC results**
+**After the results of the minimum tested PC**
 
 - **AC-22:** Given ADR-0010 accepted, then AC-8 and AC-9 also hold when audio is decoded in pieces, and with one file that can only be decoded whole.
 - **AC-23:** Given the highway, then AC-18 passes with it, and notes, open notes, sustains, and hits are drawn from the same state as in the plain view.
@@ -528,7 +528,7 @@ On 2026-12-27, build `fd894e8`, the same browsers.
 - **The late average that is left cannot be blamed on the game or the player.** It is far smaller than the 61 ms between the five calibration songs.
 - **The pause with busy frames did not come back,** so its cause stays unknown.
 
-### If the minimum tested PC results are bad
+### If the results of the minimum tested PC are bad
 
 | Result | What changes | What stays |
 | --- | --- | --- |
