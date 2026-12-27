@@ -75,5 +75,6 @@ and from community documentation.
 
 Names such as Guitar Hero, Rock Band, and Clone Hero are used only to describe compatibility.
 Do not use their logos, artwork, or branding, or imply endorsement. The project's own name,
-Strumfall, had no exact match in the US and EU trademark registers on 2026-12-25. That is a first screening, not
+Strumfall, had no exact match in the US and EU trademark registers on 2026-12-25, nor in the UK one on 2026-12-27, which lists
+similar names of games. That is a first screening, not
 legal clearance ([RES-011](../research/findings/RES-011-reference-projects-and-licensing.md#the-name)).

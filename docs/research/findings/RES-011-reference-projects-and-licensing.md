@@ -4,7 +4,7 @@
 - **Questions:** RQ-028, RQ-029, RQ-030
 - **Date:** 2026-12-25
 - **Confidence:** High for the license files read. Medium for how licenses combine, and for the name
-  Strumfall: only exact matches were searched.
+  Strumfall: only the UK search also showed similar names.
 
 This is engineering research, not legal advice.
 
@@ -86,9 +86,22 @@ owner then searched the trademark registers for Strumfall only.
 **Decision (2026-12-25, by the owner): Strumfall.** The owner searched for the exact word in two registers and found no
 results, live or dead: USPTO for the US [S6] and EUIPO for the EU [S7].
 
-This screening has limits. It does not find similar names, which can also conflict; one to know is SOUNDFALL, used for a
-music game. The UK has its own register, which was not searched. An empty search does not mean that a name
-can be registered.
+**UK register (2026-12-27).** The owner searched for Strumfall there too [S8]. No mark is identical. The search returned six similar
+ones, four of them registered:
+
+| Mark | Status | Classes |
+| --- | --- | --- |
+| STORMFALL AGE OF WAR | Registered | 41 |
+| STORMFALL: RISE OF BALUR | Registered | 9 |
+| Stormfall: Saga of Survival | Registered | 9, 41 |
+| STREAMFUL | Registered; a second entry is dead | 9, 35, 38 |
+| Streamfill | Dead | 35 |
+
+**The closest is Stormfall,** a series of games that differs by two letters. Whether that is too close is a legal question, which this
+research does not answer. The owner saw the result and kept the name.
+
+This screening has limits. The US and EU searches do not find similar names, which can also conflict; one to know is SOUNDFALL,
+used for a music game. An empty search does not mean that a name can be registered.
 
 ## Alternatives
 
@@ -96,7 +109,7 @@ See the license table, and the table of names.
 
 ## Unanswered questions
 
-- Do similar names, or the UK register, stand in the way of Strumfall? Check again before publishing. (RQ-030)
+- Do similar names, such as Stormfall and Soundfall, stand in the way of Strumfall? Check again before publishing the game. (RQ-030)
 - What does the GPL ask of a game delivered by a web page? Answered on 2026-12-26 from GNU's FAQ, in
   [ADR-0016](../../decisions/0016-project-license.md): its source must be offered to the visitors.
 
@@ -104,7 +117,7 @@ See the license table, and the table of names.
 
 - **Keep writing our own code** and reuse nothing from these projects.
 - **Decide the license in Phase 2,** by what the owner wants others to be able to do. No technical reason forces the GPL.
-- **Before publishing,** search for similar names and the UK register. Consider professional advice if the game will earn
+- **Before publishing the game,** search for similar names in the US and EU registers. Consider professional advice if the game will earn
   money or the name will be registered.
 
 ## Sources
@@ -118,3 +131,4 @@ See the license table, and the table of names.
 | S5 | [Apache License and GPL compatibility](https://www.apache.org/licenses/GPL-compatibility.html) | Primary for Apache | Current page | 2026-12-25 | Combining licenses |
 | S6 | [USPTO trademark search](https://tmsearch.uspto.gov/search/search-results) | Primary | Search run by the owner | 2026-12-25 | Strumfall, US |
 | S7 | [EUIPO eSearch plus](https://euipo.europa.eu/eSearch/#basic/1+1+1+1/100+100+100+100/strumfall) | Primary | Search run by the owner | 2026-12-25 | Strumfall, EU |
+| S8 | [UK trade mark search](https://trademarks.ipo.gov.uk) | Primary | Search run by the owner | 2026-12-27 | Strumfall, UK |
