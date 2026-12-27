@@ -18,7 +18,7 @@ unless its status says so. The [feasibility application](../../feasibility/READM
 | Network isolation test | No unexpected requests during import and play | Phase 2 | Phase 5 | **Available** for the feasibility application, with Playwright ([ADR-0008](../decisions/0008-test-tools.md)) |
 | Performance regression | Budget violations | Phase 2 | Phase 6 | Planned, with our own tool ([ADR-0008](../decisions/0008-test-tools.md)); see RQ-033 |
 | Graphics regression | Unintended visual changes | Phase 2 | Phase 6 | Planned; see RQ-032 |
-| CI | Run all of the above on every change | Phase 2 | Phase 5 | Runs, and notices a mistake. **It has not passed yet:** [first runs](#first-runs) |
+| CI | Run all of the above on every change | Phase 2 | Phase 5 | **Proven** on 2026-12-27: it passes, and notices a mistake ([first runs](#first-runs)) |
 
 ## All checks
 
@@ -53,7 +53,7 @@ check external links or whether the content is correct.
 
 ## CI
 
-**Status: approved by the owner on 2026-12-27 (G3). It runs and notices a mistake, but has not passed yet:** see [first runs](#first-runs).
+**Status: approved by the owner on 2026-12-27 (G3). Proven on the same day:** it passes, and notices a mistake ([first runs](#first-runs)). The option for `prove` has not run on GitHub yet.
 
 [`verify.yml`](../../.github/workflows/verify.yml) runs `pnpm run verify` on GitHub Actions for every push to any branch, and on demand. On demand, it can also run `pnpm run prove` of the feasibility application, which makes deliberate mistakes.
 
@@ -74,9 +74,10 @@ The repository is public, and standard runners are free for public repositories.
 | --- | --- | --- |
 | [Build `2c326cf`](https://github.com/mxthevs/strumfall/actions/runs/52166632591) | **Failed.** 443 tests passed. Smoke tests: 90 passed, 1 failed, 17 skipped | 198 s, of which 154 s for `pnpm run verify` |
 | [A deliberate mistake](https://github.com/mxthevs/strumfall/actions/runs/52167547060), a wrong unit test on a temporary branch | Failed, as it should, and named the test | 50 s |
+| [Build `e5c8108`](https://github.com/mxthevs/strumfall/actions/runs/52169636269), with the defect corrected | **Passed.** 451 tests passed. Smoke tests: 91 passed, 17 skipped | 179 s, of which 147 s for `pnpm run verify` |
 
-**Why the first one failed.** The test of AC-7 in `player.spec.ts` expects 48000 Hz and got 44100 Hz. The game takes the sample rate of the first audio file that the browser lists, the test song has files of both rates, and the order of the list depends on the disk.
-**Verified:** with the files written in another order, the same test failed 4 of 4 times on the typical PC, and passed 4 of 4 in the usual order. A real song with mixed rates can therefore play at different rates on different computers. It is not corrected yet.
+**Why the first one failed.** It found a real defect. The game took the sample rate of the first audio file that the browser listed, and that order depends on the disk. The test song has files of 44100 Hz and 48000 Hz, so the test of AC-7 passed on the typical PC and failed on GitHub.
+Since `45f8fab`, the rate that most of the readable files have counts, and the higher one in a tie ([SPEC-001](../specifications/features/SPEC-001-feasibility-application.md), F-11).
 
 ### What CI does not prove
 
