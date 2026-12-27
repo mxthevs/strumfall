@@ -37,7 +37,7 @@ type Options = {
   /** Before a song begins, so that nothing else plays. */
   onStart: () => void;
   /**
-   * The sample rate of the songs. Safari reported 2 ms of output delay at 44.1 kHz and 21 ms at 48 kHz, so a
+   * The sample rate of the songs. Safari once reported 2 ms of output delay at 44.1 kHz and 21 ms at 48 kHz, so a
    * calibration may count only for its own rate (SPEC-001, F-26).
    */
   songRate: () => number;

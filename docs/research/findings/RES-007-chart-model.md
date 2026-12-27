@@ -87,6 +87,10 @@ How YARG decides with its default settings (S4, S8, S11, S12), read to learn the
 | Skipping notes | With a combo, a strum hits only the next note. At zero, a strum or tap can hit a later note inside its window, and the notes before it are missed. A HOPO never skips |
 | Wrong fret without a strum | Blocks the next HOPO or tap from being hit without a strum ("ghosting") |
 | Combo | A chord counts once |
+| Sustain | Begins only when its note is hit, so a missed one never begins. When its frets are let go, it ends after 25 ms, and pressing them again later does not bring it back |
+
+The sustain rule was added on 2026-12-27 from S4, S8, and `BaseEngine.Generic.cs` beside S12. The owner expects the same of Strumfall for a missed note: pressing its fret in the middle of the sustain does not resume it. Whether a sustain that was hit and
+then let go should also be lost is for the gameplay specification.
 
 ## Alternatives
 

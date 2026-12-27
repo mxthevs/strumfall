@@ -451,3 +451,14 @@ const alone: [rule: string, notes: Note[], script: Script, result: string][] = [
 test.each(alone)("Optional Strumming: %s", (_, notes, script, result) => {
   expect(play(notes, script, true)).toBe(result);
 });
+
+describe("a missed sustain is lost (F-23)", () => {
+  const sustain: Note = { ...note(1000, "1"), frets: [{ fret: 1, end: { tick: 3000, seconds: 3 } }] };
+
+  test.each<[string, Script[number], boolean, string]>([
+    ["its fret alone, with Optional Strumming", [2000, "+1"], true, "-H wrong 0 combo 1"],
+    ["its fret and a strum", [2000, "+1", "s"], false, "-H wrong 1 combo 1"],
+  ])("%s in the middle does not bring it back", (_, press, needsNoStrum, result) => {
+    expect(play([sustain, note(4000, "2")], [press, [2100, "-1"], [4000, "+2", "s"]], needsNoStrum)).toBe(result);
+  });
+});
