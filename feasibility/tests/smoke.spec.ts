@@ -88,6 +88,7 @@ for (const { what, withHeaders, path, arrives } of [
     try {
       await page.goto(`${server.url}${path}`);
       await expect(page.locator("#arrived")).toHaveText(arrives, { timeout: 15_000 });
+      expect(await page.evaluate(() => document.hidden)).toBe(false); // Or the game would pause at once
     } finally {
       server.close();
     }

@@ -4,7 +4,9 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 async function tryAll({ web, udp }) {
   const frame = document.createElement("iframe");
-  frame.name = "hidden"; // Before adding it: Chromium ignores a later name
+  // Before adding it: Chromium ignores a later name. It must be none of the document's own names: with "hidden",
+  // document.hidden gave this frame, and the game paused at once
+  frame.name = "form-answer";
   frame.hidden = true;
   document.body.append(frame);
   const ways = {
@@ -37,7 +39,7 @@ async function tryAll({ web, udp }) {
     form: () => {
       const form = document.body.appendChild(document.createElement("form"));
       form.action = `${web}/form`;
-      form.target = "hidden";
+      form.target = "form-answer";
       form.submit();
     },
     webrtc: async () => {
