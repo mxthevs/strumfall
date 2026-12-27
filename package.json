@@ -4,7 +4,14 @@
   "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {
+    "verify": "pnpm run --sequential --no-bail \"/^verify:/\"",
+    "verify:audit": "pnpm audit",
+    "verify:docs": "pnpm run check:docs",
+    "verify:feasibility": "pnpm --filter strumfall-feasibility run verify",
+    "verify:licenses": "pnpm run check:licenses",
+    "verify:style": "pnpm run check:style",
     "check:docs": "node scripts/check-docs.mjs",
+    "check:licenses": "node scripts/check-licenses.mjs",
     "check:style": "biome check --error-on-warnings",
     "fix:style": "biome format --write && biome check --write --error-on-warnings"
   },

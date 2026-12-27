@@ -37,7 +37,17 @@ If the license is missing or unclear, do not use it.
 ## Dependencies
 
 Before adding one, check its license and its transitive dependencies' licenses. Substantial
-ones need approval (gate G3). Automated auditing is [planned](../development/automation.md).
+ones need approval (gate G3).
+
+`pnpm run verify` refuses packages under any other license than these, which the owner accepted on 2026-12-27 (G9):
+
+| Packages | Accepted licenses |
+| --- | --- |
+| Shipped to players | MIT, Apache-2.0 |
+| Development tools | The same, ISC, BSD-3-Clause, and MPL-2.0 |
+
+[The check](../../scripts/check-licenses.mjs) reads only what packages state about themselves. It does not replace reading the license of a new dependency, and does not show whether a build tool
+leaves some of its own code in the build.
 
 ## User and test content
 

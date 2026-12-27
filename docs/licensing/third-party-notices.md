@@ -10,6 +10,8 @@ Add an entry in the same change that introduces a component, after the
 | Component | Type | Version or commit | Source | License | Copyright | Modified | Where used | Approved |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | pnpm | Development tool | 12.30.1 | [pnpm/pnpm](https://github.com/pnpm/pnpm) | MIT | See its license file | No | Installing packages; not shipped | 2026-12-25, by the owner |
+| `actions/checkout` | GitHub action | 7.0.1, `3d3c42e` | [actions/checkout](https://github.com/actions/checkout/tree/3d3c42e5aac5ba805825da76410c181273ba90b1) | MIT | 2018 GitHub, Inc. and contributors | No | [CI](../development/automation.md#ci); not shipped | 2026-12-27, by the owner |
+| `pnpm/setup` | GitHub action | 3.2.0, `731dfb6` | [pnpm/setup](https://github.com/pnpm/setup/tree/731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1) | MIT | See its license file | No | [CI](../development/automation.md#ci); not shipped | 2026-12-27, by the owner |
 | Preact | Library | 11.3.0 | [preactjs/preact](https://github.com/preactjs/preact) | MIT | 2015-present Jason Miller | No | Menus of the feasibility application | 2026-12-26, [ADR-0003](../decisions/0003-preact-for-menus.md) |
 | TypeScript | Development tool | 7.1.2 | [microsoft/TypeScript](https://github.com/microsoft/TypeScript) | Apache-2.0 | See its license file | No | Type checking; not shipped | 2026-12-26, [ADR-0001](../decisions/0001-typescript.md) |
 | Vite | Development tool | 8.4.6 | [vitejs/vite](https://github.com/vitejs/vite) | MIT | See its license file | No | Build; a little of its helper code may be shipped | 2026-12-26, [ADR-0002](../decisions/0002-vite.md) |
@@ -18,7 +20,7 @@ Add an entry in the same change that introduces a component, after the
 | Biome | Development tool | 2.6.12 | [biomejs/biome](https://github.com/biomejs/biome) | MIT or Apache-2.0 | See its license file | No | Checks; not shipped | 2026-12-26, [ADR-0009](../decisions/0009-biome.md) |
 | `@types/node` | Development tool | 26.6.12 | [DefinitelyTyped](https://github.com/DefinitelyTyped/DefinitelyTyped) | MIT | See its license file | No | Type definitions; not shipped | 2026-12-26, [SPEC-001](../specifications/features/SPEC-001-feasibility-application.md#dependencies) |
 
-- **Type:** source code, library, asset, or development tool.
+- **Type:** source code, library, asset, development tool, or GitHub action.
 - **Modified:** whether we changed it, and how.
 - **Approved:** date, with a link to the ADR if there is one.
 

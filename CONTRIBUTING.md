@@ -24,11 +24,20 @@ because production code begins in Phase 5.
 
 ## Checks
 
-With Node.js installed, run:
+With Node.js 26 and pnpm installed, run once:
 
 ```bash
-node scripts/check-docs.mjs
+pnpm install
 ```
 
-More checks will arrive with the stack. See the
-[automation plan](docs/development/automation.md).
+```bash
+pnpm --filter strumfall-feasibility exec playwright install chromium firefox
+```
+
+Then run every check with one command:
+
+```bash
+pnpm run verify
+```
+
+What it covers, and what it cannot show, is in the [automation plan](docs/development/automation.md).

@@ -1,0 +1,39 @@
+# Runs the same command as developers: pnpm run verify (docs/development/automation.md).
+name: Verify
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+    inputs:
+      prove:
+        description: Also make deliberate mistakes, to prove that the checks notice them
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      # Pinned to a commit, because a tag can move. docs/licensing/third-party-notices.md lists both actions
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Reads the versions of pnpm and Node.js from package.json and .nvmrc
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          require-lockfile: true
+      - name: Install the browsers of Playwright
+        run: pnpm --filter strumfall-feasibility exec playwright install --with-deps chromium firefox
+      - run: pnpm run verify
+      - if: inputs.prove
+        run: pnpm --filter strumfall-feasibility run prove

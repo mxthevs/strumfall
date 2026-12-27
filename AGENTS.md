@@ -115,6 +115,7 @@ deviations disclosed, and required approvals recorded.
 | Purpose | Command |
 | --- | --- |
 | Install packages, including those of spikes | `pnpm install` |
+| **Run every check,** as [CI](docs/development/automation.md) does | `pnpm run verify` |
 | Validate documentation links and structure | `node scripts/check-docs.mjs` |
 | Check format, style, and likely mistakes in all code except spikes, or fix what can be fixed | `pnpm run check:style`, `pnpm run fix:style` |
 | Check, test, build, and smoke test the [feasibility application](feasibility/README.md) | `pnpm run verify` in `feasibility/` |
@@ -123,5 +124,5 @@ deviations disclosed, and required approvals recorded.
 `pnpm exec` or `pnpm <script>`. The repository is one pnpm workspace with one lockfile, `pnpm-lock.yaml`. Install scripts
 stay off unless they are approved in `pnpm-workspace.yaml`.
 
-There is no build or test command for `src/` yet, because production code is set up in Phase 5. What is chosen so far is in the
+There is no build or test command for `src/` yet, because it holds no code. What is chosen so far is in the
 [decision index](docs/decisions/README.md). Add commands here when they exist.
