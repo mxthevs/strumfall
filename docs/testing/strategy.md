@@ -28,6 +28,31 @@
 Tools, and what each is for, are in [ADR-0008](../decisions/0008-test-tools.md). Fixture rules are in
 [test-fixtures.md](test-fixtures.md).
 
+## Repeatable tests
+
+A test gives the same result on every run, on every computer, alone or beside others. Whatever could change its result is set by the test,
+not left to the environment:
+
+| The result could depend on | So the test |
+| --- | --- |
+| **The order of files.** It differs between disks | Passes the files in a fixed order, and tries more than one order if the code could care. Sorts a listing before comparing it |
+| **Time and speed** | Uses a clock that it controls, below the browser level if possible. With a real clock, it checks a range with a reason, never an exact moment |
+| **A text or state that goes away by itself** | Arranges input so that the state stays, and waits for that. If the passing state is itself the subject, it is recorded or watched inside the page in every frame, because `expect` of Playwright looks only now and then |
+| **Something that finishes later,** such as saving | Waits for a visible sign that it is finished before it goes on, reloads, or closes |
+| **Data of another test or an earlier run** | Creates its own folder, port, and browser profile, and removes them. Passes alone and in any order |
+| **Randomness, date, language, or time zone** | Sets a fixed value |
+| **What the computer offers,** such as sound or cores | Imitates it, or is skipped with the reason. A skipped test has not passed |
+
+A fixed waiting time is right only to show that something does **not** happen, or when nothing on the page tells that it did. A comment then says why.
+
+**Before committing** a test that touches one of these, run it repeatedly, also with other tests beside it and with changed starting
+moments, for example with `--repeat-each` of Playwright. No number of runs proves that a test is stable, so remove the cause first.
+
+**When a test fails only sometimes,** record what really happened, reproduce it, and then correct the cause. Examples from this project:
+
+- The product was wrong: the sample rate of a song depended on the order of its files (SPEC-001, F-11).
+- The test was wrong: it waited for a text that is shown for half a second. In 2 of 80 runs, the page had shown it and the test had missed it.
+
 ## Risks that deserve the most testing
 
 1. Timing: tick-to-time conversion, clock drift, calibration sign errors.

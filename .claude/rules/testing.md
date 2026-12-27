@@ -2,6 +2,7 @@
 paths:
   - "src/**"
   - "tests/**"
+  - "feasibility/**"
   - "prototypes/**"
   - "docs/testing/**"
 ---
@@ -13,8 +14,16 @@ paths:
 - Fix a bug by first writing a test that fails because of it.
 - Test at the lowest level that can catch the failure. Use a real browser only for what
   needs one.
-- Tests must be deterministic: control time, randomness, and input. Do not use sleeps or
-  retries to hide flakiness.
+- **Every test must give the same result on every run and every computer.** If something outside
+  the test can change its result, the test sets that thing itself. Before writing one, check it
+  against the table in `docs/testing/strategy.md#repeatable-tests`: order of files, time, texts
+  that go away, saved data, randomness, and what the computer offers.
+- Wait for a state that stays, not for a moment that passes. Never use a sleep, a retry, or a
+  longer timeout to hide an unstable test.
+- A test that reads the disk, depends on time, or watches a changing page must pass repeated
+  runs before it is committed. Report how many runs, and under which conditions.
+- An unstable test is a defect, in the test or in the product. Find out which, with evidence,
+  before changing either.
 - Never weaken, skip, or delete a test to get a pass. If the test is wrong, say why in the
   change.
 - User-visible flows need a smoke test that runs the application, not only a build.
