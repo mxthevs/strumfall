@@ -48,6 +48,7 @@ test("values set by hand survive a restart of the browser, and can be deleted (A
     await first.page.evaluate(() => dispatchEvent(new KeyboardEvent("keydown", { code: "KeyA" })));
     await expect(picture(first.page)).toHaveValue("-75");
     await picture(first.page).press("Tab");
+    await expect(first.page.getByText("Saved in this browser.")).toBeVisible(); // Or closing may come first
     await sound(first.page).fill("");
     await sound(first.page).press("Tab");
     await expect(sound(first.page)).toHaveValue("-40.5");

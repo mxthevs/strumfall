@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "preact/hooks";
+import { useLayoutEffect, useRef } from "preact/hooks";
 import type { Calibration } from "../settings/calibration";
 
 export type CalibrationView = {
@@ -22,8 +22,9 @@ export type CalibrationActions = {
 
 function ValueField({ label, value, onValue }: { label: string; value: number; onValue: (value: number) => void }) {
   const field = useRef<HTMLInputElement>(null);
-  // Not as a property: that would undo what the player is typing whenever something else on the page changes
-  useEffect(() => {
+  // Not as a property: that would undo what the player is typing whenever something else on the page changes.
+  // And at once, not after the next frame: by then the player may already have typed again
+  useLayoutEffect(() => {
     if (field.current) field.current.value = String(value);
   }, [value]);
   const change = (input: HTMLInputElement) => {
