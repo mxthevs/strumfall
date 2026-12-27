@@ -55,6 +55,12 @@ const bodies = [
   ["if-else", `if (a)\n  b(${long});\nelse b("");\n`, `if (a) {\n  b(${long});\n} else b("");\n`],
   ["loop", `for (const c of "")\n  b(c + ${long});\n`, `for (const c of "") {\n  b(c + ${long});\n}\n`],
   ["while", `while (a)\n  b(${long});\n`, `while (a) {\n  b(${long});\n}\n`],
+  ["do", `do\n  b(${long});\nwhile (a);\n`, `do {\n  b(${long});\n} while (a);\n`],
+  [
+    "nested",
+    `for (const c of "")\n  if (a) {\n    b(c);\n  }\n`,
+    `for (const c of "") {\n  if (a) {\n    b(c);\n  }\n}\n`,
+  ],
   ["arrow", `b((c) =>\n  c + ${long});\n`, `b((c) => {\n  return c + ${long};\n});\n`],
   ["object", `b(() => ({\n  c: ${long},\n}));\n`, `b(() => {\n  return {\n    c: ${long},\n  };\n});\n`],
 ].map(([name, ...texts]) => {
@@ -69,6 +75,8 @@ else if (b("")) b(1);
 else b(2);
 for (const c of "") b(c);
 while (a) b("");
+do b("");
+while (a);
 `;
 
 await withCopy(async (copy) => {

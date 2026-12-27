@@ -29,13 +29,13 @@ or {
   },
   or {
     JsIfStatement(consequent = $body, else_clause = .),
-    JsElseClause(alternate = $body),
+    JsElseClause(alternate = $body) where { $body <: not JsIfStatement() },
     JsForStatement(body = $body),
     JsForInStatement(body = $body),
     JsForOfStatement(body = $body),
     JsWhileStatement(body = $body)
   } as $whole where {
-    $body <: not or { has_braces(), JsIfStatement() },
+    $body <: not has_braces(),
     or { $body <: takes_several_lines(), $whole <: ends_with_own_line($body) },
     register_diagnostic(
       span = $whole,
@@ -44,13 +44,16 @@ or {
     ),
     $body => `{ $body }`
   },
-  JsIfStatement(consequent = $body, else_clause = JsElseClause()) as $whole where {
-    $body <: not has_braces(),
-    or {
-      $body <: takes_several_lines(),
-      // The body is not last here, so the first line must hold all that comes before the else
-      $whole <: not r"(?s)if \([^\n]*\n\s*else\b.*"
+  // The body is not last in these two, so the first line must hold it
+  or {
+    JsIfStatement(consequent = $body, else_clause = JsElseClause()) as $whole where {
+      or { $body <: takes_several_lines(), $whole <: not r"(?s)if \([^\n]*\n\s*else\b.*" }
     },
+    JsDoWhileStatement(body = $body) as $whole where {
+      or { $body <: takes_several_lines(), $whole <: r"(?s)do\s*\n.*" }
+    }
+  } where {
+    $body <: not has_braces(),
     register_diagnostic(
       span = $whole,
       message = "This body takes more than one line, so it needs braces (ADR-0009).",

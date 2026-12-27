@@ -78,14 +78,14 @@ changing later costs a configuration and one reformatting.
 - **Positive:** one command checks style, names, and borders.
 - **Negative:** starting a worker from another folder's file is not detected by any tool tried, so review must catch it.
 - **Negative:** the plugin depends on how Biome formats code and on the names of its syntax parts, so an update of Biome may break it. The deliberate mistakes in
-  [`violations.mjs`](../../feasibility/scripts/violations.mjs) check the rule and its fix. It does not cover `do ... while`.
+  [`violations.mjs`](../../feasibility/scripts/violations.mjs) check the rule and its fix.
 - **Revisit if:** Biome misses mistakes that rules with full type information would catch, or falls behind TypeScript.
 
 ## Supporting evidence
 
 RES-014. [SPK-025](../../prototypes/SPK-025-tool-skeleton/README.md): with all checks together, 107 of 107 deliberate mistakes were noticed, and correct code passed.
 
-**Verified** on 2026-12-26 with Biome 2.6.12: the plugin noticed seven kinds of bodies that take more than one line, fixed each as expected, and accepted one-line bodies. The same run showed that a
+**Verified** on 2026-12-26 with Biome 2.6.12: the plugin noticed nine kinds of bodies that take more than one line, fixed each as expected, and accepted one-line bodies. The same run showed that a
 package is only checked for import cycles and forgotten promises if the root configuration includes its files too.
 
 ## References
