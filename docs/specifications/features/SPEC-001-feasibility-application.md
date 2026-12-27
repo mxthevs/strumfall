@@ -367,6 +367,7 @@ do not depend on which one feeds the output.
 | # | State | Evidence |
 | --- | --- | --- |
 | 1 | Built on 2026-12-26 | **AC-19** in Playwright's Chromium and Firefox: without headers and game all seven ways arrive, with the headers alone only WebRTC, with the game nothing. Without the removal, or with headers that allow other servers, the test fails, and a build that mentions the feature is refused. **AC-20:** 108 of 108 deliberate mistakes noticed for the expected reason. The report holds environment and errors, and can be copied and saved. **Not done:** Safari, planned for the end of increment 8 |
+| 2 | Built on 2026-12-26 | **AC-3:** every synthetic chart gives the result written by hand, for `.chart`, MIDI, and `song.ini`. Charts that are cut off or changed at random give a chart or a message, never another error. 35 rules were broken on purpose, one at a time, and each was noticed. **Real songs,** totals only: 135 of 138 are read, and the other 3 have no guitar or bass. All 341,489 notes equal those of the reader of SPK-023, with their types and lengths, and so do the star power and solo phrases. **Added to F-8:** a `.chart` that ends inside a section is refused like a MIDI file that is cut off, a section written twice counts as one, and a resolution that is there but cannot be read is refused. The sources do not cover these. **Not visible yet:** the page offers no songs before increment 5 |
 
 ### If the minimum tested PC results are bad
 

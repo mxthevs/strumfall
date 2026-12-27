@@ -3,7 +3,7 @@
 The minimal application of Phase 4, described in [SPEC-001](../docs/specifications/features/SPEC-001-feasibility-application.md). It is a proof, not the game: nothing here moves to
 `src/` without the owner's decision. The folders in `src/` follow [ADR-0005](../docs/decisions/0005-component-boundaries.md).
 
-**So far:** a start page with the diagnostic report, the checks, and the privacy protections (increment 1).
+**So far:** a start page with the diagnostic report, the checks, and the privacy protections (increment 1), and the readers for `.chart` and MIDI (increment 2). The page does not use the readers yet.
 
 ## Commands
 
@@ -26,6 +26,9 @@ Playwright needs its browsers once: `pnpm exec playwright install chromium firef
 
 | Path | Holds |
 | --- | --- |
+| `src/chart/` | The chart model of [ADR-0006](../docs/decisions/0006-chart-model.md), and the conversion of ticks to seconds |
+| `src/formats/read-chart.ts` | Finds the chart of a song and reads it. `chart-file.ts` and `midi-file.ts` hold the rules of each format, and `build-chart.ts` what they share |
+| `tests/formats/cases.ts` | One synthetic chart per documented feature, with the expected result written by hand |
 | `src/app/report.ts` | The text of the diagnostic report. It takes only numbers and fixed words, never a browser's error message |
 | `src/app/no-direct-connections.ts` | Removes WebRTC. It must stay the first import of `main.ts` |
 | `scripts/borders.mjs` | The import table of ADR-0005. It writes `biome.json`: change the script, not the file |
