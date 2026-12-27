@@ -5,6 +5,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { serve } from "../scripts/serve.mjs";
 import { chart } from "./formats/build-files";
 import { marker, writeFolders } from "./library/song-folders";
+import { seePassingText } from "./passing-text";
 import { skipWithoutSound } from "./sound";
 
 skipWithoutSound();
@@ -73,12 +74,12 @@ test("plays, pauses with Escape, continues, and ends, with Safari's rule for sou
   await button(page, "Play").click();
   await page.getByRole("button", { name: "Good", exact: true }).click(); // Already open, so nothing changes
   await expect(text(page)).toHaveText("Starts in 3... of 0:03. 2 damaged audio files are silent.");
-  await expect(text(page)).toContainText("0:01 of 0:03.");
+  await seePassingText(page, "0:01 of 0:03.");
   await page.keyboard.press("Escape");
   await expect(text(page)).toHaveText("Paused. At 0:01.");
   await button(page, "Continue").click();
   await expect(text(page)).toContainText("Starts in");
-  await expect(text(page)).toContainText("0:01 of 0:03.");
+  await seePassingText(page, "0:01 of 0:03.");
   await expect(text(page)).toHaveText("The song is over.");
   const shown = await report(page);
   expect(shown).toMatch(/Decoder delays: -?\d+ samples for MP3 without a tag, -?\d+ for Vorbis/);
@@ -113,7 +114,7 @@ test("says within 3 seconds that the sound does not start, and tries again (AC-7
 test("a hidden page pauses, and the song continues from its place (AC-12)", async ({ page }) => {
   await open(page);
   await button(page, "Play").click();
-  await expect(text(page)).toContainText("0:01 of 0:03.");
+  await seePassingText(page, "0:01 of 0:03.");
   const setHidden = (hidden: boolean) => {
     return page.evaluate((value) => {
       Object.defineProperty(document, "hidden", { value, configurable: true });
@@ -152,7 +153,7 @@ test("a stopped output and a changed device pause the song", async ({ page }) =>
   });
   await open(page);
   await button(page, "Play").click();
-  await expect(text(page)).toContainText("0:00 of");
+  await seePassingText(page, "0:00 of");
   await page.evaluate(() => (globalThis as unknown as { output: AudioContext }).output.suspend());
   await expect(text(page)).toContainText("because the browser stopped the sound");
   await button(page, "Continue").click();

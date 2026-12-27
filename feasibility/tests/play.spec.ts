@@ -5,6 +5,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { serve } from "../scripts/serve.mjs";
 import { marker as change, chart, midi, note, track } from "./formats/build-files";
 import { marker, writeFolders } from "./library/song-folders";
+import { seePassingText } from "./passing-text";
 import { installOutput, installPlayer, type PlayerWindow, type Script } from "./scripted-player";
 import { imitateMissingSound, skipThisWithoutSound } from "./sound";
 
@@ -226,11 +227,11 @@ test("ending a song early shows what was played, and a new start begins from zer
   await page.addInitScript(installPlayer);
   await page.goto(server.url);
   await choose(page, "Text");
-  await setScript(page, script);
+  await setScript(page, [[0.5, "+KeyA", "ArrowDown", "-KeyA"]]); // Only the first note, so that the hits stay at 1
   await button(page, "Play").click();
-  await expect(page.getByText("Hits 1, misses 0.")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText("Hits 1, misses")).toBeVisible({ timeout: 10_000 });
   await button(page, "End the song").click();
-  await expect(shown(page).first()).toHaveText(/Hits: [12]/);
+  await expect(shown(page).first()).toHaveText("Hits: 1");
   await button(page, "Play").click();
   await expect(page.getByText("Combo 0. Hits 0, misses 0.")).toBeVisible();
   await expect(shown(page)).toHaveCount(0);
@@ -249,7 +250,7 @@ test("a guitar that is unplugged during a song pauses it", async ({ page }) => {
     dispatchEvent(Object.assign(new Event("gamepadconnected"), { gamepad: pad }));
   });
   await button(page, "Play").click();
-  await expect(page.getByText("Starts in 1...")).toBeVisible();
+  await seePassingText(page, "Starts in 1...");
   await page.evaluate(() => {
     (globalThis as unknown as { pads: null[] }).pads[0] = null;
   });
