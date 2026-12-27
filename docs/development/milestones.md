@@ -10,7 +10,7 @@ This is the canonical record of project status. Only the owner can mark a milest
 | M2 Candidate architecture agreed | 2 | **In progress** since 2026-12-26, by the owner's [exception](#m1-research-sufficient-for-decisions) | |
 | M3 Key risks tested | 3 | **In progress** since 2026-12-26, by the owner's [exception](#m2-candidate-architecture-agreed) | |
 | M4 Feasibility proven | 4 | **In progress** since 2026-12-26, by the owner's [early start](#m4-feasibility-proven) | |
-| M5 Production foundation ready | 5 | Not started | |
+| M5 Production foundation ready | 5 | **Limited early start** on 2026-12-27, for [three items](#m5-production-foundation-ready). The phase itself has not started | |
 | M6 Feature complete | 6 | Not started | |
 | M7 Release quality | 7 | Not started | |
 
@@ -132,6 +132,16 @@ increments 9 to 11 and is merged again afterwards.
 - Unit, integration, and browser tests each run at least one meaningful test.
 - Error handling and logging are in place, with a test showing that logs exclude user content.
 - Initial persistence, rendering, and audio subsystems meet their specs.
+
+**Early start of Phase 5 (2026-12-27).** The owner approved starting Phase 5 while M1 to M4 are still open, **limited to three items:**
+
+1. Checks on GitHub for every change, with one command that runs them all
+2. The missing sections of the finished spike reports (SPK-019, SPK-020, and SPK-021)
+3. The specification of the production foundation
+
+This is **not** the go decision for production (G8), and it approves no production code: `src/` stays empty, and nothing is moved or removed from `prototypes/` or `feasibility/`.
+Building what the specification describes needs its approval (G7) and, unless the owner says otherwise, also the go decision. Results from the minimum tested PC take priority over this work.
+It is on the branch `phase-5-foundation`, and completes no milestone.
 
 ## M6: Feature complete
 
