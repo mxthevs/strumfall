@@ -38,6 +38,18 @@ compared through the same prompted movements, not through the same press.
   Its 99th percentile on the busy page must be less than 4 ms above that in a worker. The Gamepad API does not exist in workers, so it is
   compared with its own waiting time on an idle page.
 
+## Environment
+
+2026-12-26, with the owner's guitar and under our security headers. The computers are described in the [reference environment](../../docs/testing/performance-budgets.md#reference-environment).
+
+| Computer | Browser | Reader |
+| --- | --- | --- |
+| The owner's Windows PC, with a display of about 180 frames per second | Edge 159 | WebHID |
+| The same | Firefox 162 | Gamepad API |
+| The owner's MacBook | Chrome 159 | WebUSB |
+
+The simulated guitar ran in headless Edge 159 and Firefox 162.0.2 on the Windows PC. **Not recorded:** the versions of Windows, macOS, and Node.js, and the refresh rate of the MacBook's display.
+
 ## Implementation
 
 | File | Contents |
@@ -143,3 +155,10 @@ On 2026-12-26, in headless Edge 159 and Firefox 162.0.2:
 2. **Refuted,** so WebHID and WebUSB are read in a worker. That works in Edge and Chrome under our security headers.
 3. **Inconclusive.**
 4. **Partly refuted.** Everything works under our security headers, but Edge does not remember the guitar after a restart.
+
+## Follow-up work
+
+- **[ADR-0012](../../docs/decisions/0012-input.md)** was accepted after this spike, with two changes that follow from it: WebHID and WebUSB are read in a worker, and WebHID gets its time there.
+- **[SPEC-001](../../docs/specifications/features/SPEC-001-feasibility-application.md)** took over the three readers (F-18 and F-19). Its runs with the real guitar on 2026-12-27 are recorded there and not here.
+- **Open:** the guitar on Linux (RQ-039) and other guitar models, for which there is no hardware. Whether the reader changes the calibration (part 3) stays inconclusive.
+- **The code** is disposable. [SPEC-001](../../docs/specifications/features/SPEC-001-feasibility-application.md#where-the-code-lives) lists the files that were rewritten for the feasibility application. The rest leaves `main` with the [cleanup](../../docs/development/roadmap.md#cleanup-before-production-code).

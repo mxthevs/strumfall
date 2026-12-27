@@ -113,14 +113,11 @@ Agreed with the owner on 2026-12-26. It is the first work of Phase 5, after the 
 
 1. Merge every branch that still holds spike work, so that the history of `main` contains all of it.
 2. Complete the [reports](../../prototypes/README.md): every section of the template, and a correct **Last result**. Take missing content from the code, the history, and
-   recorded results. Write "not recorded" where nothing supports it. On 2026-12-26, these had no section of their own for:
+   recorded results. Write "not recorded" where nothing supports it. SPK-019, 020, and 021 were completed on 2026-12-27. On that date, these still had no section of their own for:
 
    | Report | Missing |
    | --- | --- |
    | [SPK-018](../../prototypes/SPK-018-minimum-pc/README.md), still running | Environment, Limitations, Conclusion, Follow-up work |
-   | [SPK-019](../../prototypes/SPK-019-audio-variants/README.md) | Follow-up work |
-   | [SPK-020](../../prototypes/SPK-020-playable-timing/README.md) | Environment, Limitations, Follow-up work |
-   | [SPK-021](../../prototypes/SPK-021-guitar-readers/README.md) | Environment, Follow-up work |
    | [SPK-022](../../prototypes/SPK-022-adaptive-resolution/README.md), still running | Environment, Limitations, Conclusion (only an interim one), Follow-up work |
 
 3. Mark that commit with the annotated tag `spikes-final`, and push the tag. **The code stays available in the project's history**, and the tag makes it easy to find and run.

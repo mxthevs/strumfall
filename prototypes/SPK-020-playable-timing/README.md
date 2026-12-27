@@ -38,6 +38,20 @@ in between.
 **Known limits:** the minimum tested PC is not tested here. One player shows whether the method can work, not how well others do. If single strums
 scatter by 20 ms, which is an assumption, the mean of 24 is itself uncertain by about 4 ms. Wireless headphones are not available.
 
+## Environment
+
+2026-12-26. The computers are described in the [reference environment](../../docs/testing/performance-budgets.md#reference-environment).
+
+| Computer | Browser | Input | Sound output |
+| --- | --- | --- | --- |
+| The owner's Windows PC, without speakers | Edge 159 | The real guitar, through WebHID in a worker | Wired headphones |
+| The same | Firefox 162 | The real guitar, through the Gamepad API | Wired headphones |
+| MacBook Air M1 | Chrome 159 | The real guitar, through WebUSB in a worker | Wired headphones, and the speakers once these were unplugged |
+| The same | Safari 26.2 | Keyboard | The same |
+
+The simulated player ran in headless Edge 159 and Firefox 162.0.2, and the clock under trouble in Edge 159 and Firefox 162, all on the Windows PC. **Not recorded:** the versions of Windows, macOS, and Node.js, the
+refresh rates of the displays, and the models of the headphones.
+
 ## Implementation
 
 | File | Contents |
@@ -221,6 +235,16 @@ Calculated on 2026-12-26, before any person played, from 20,000 simulated player
 So part 3 can fail although nothing is wrong with the method, if the player scatters by 15 ms or more. The hypothesis and its limit stay as approved. The report gives each test's
 scatter, so that such a failure can be recognized.
 
+## Limitations
+
+- **One player,** with one guitar and one run per browser, and one more on Windows for the follow-up. This shows whether the method can work, not how well others do.
+- **The minimum tested PC and wireless headphones** were not tested.
+- **The sound output on Windows** was tested with headphones only. The first watch over unplugged headphones in Edge ended too early, and Firefox was skipped then. The follow-up repeated both.
+- **The limit on jumps of the clock** was tested on the Windows PC only, with losses made by suspending the output and not with real devices.
+- **24 strums are few.** For a player who scatters by 15 ms or more, part 3 often fails by chance ([calculation](#what-scatter-alone-does-to-the-limits)).
+- **Notes were plain bars on a 2D canvas.** A heavier picture could reach the display later.
+- **The cause of the negative picture value** is not known: the player, or a wrong delay reported by the browser.
+
 ## Conclusion
 
 Four setups were tested: Edge and Firefox on the Windows PC, Chrome and Safari on the MacBook. The minimum tested PC was not.
@@ -241,3 +265,10 @@ What this means for [ADR-0011](../../docs/decisions/0011-song-clock.md):
 - **One calibration of 24 strums is too uncertain.** The player's lead varies by 15 to 20 ms or more between songs, so several short tests are needed, with a visible spread.
 - **The value for pictures should not be applied as planned.** P minus S was negative in all four setups (-11 to -44 ms), so notes would be drawn later. A display cannot have a negative delay. Either the browsers
   report too much sound delay, or this player leads more with pictures than with sound, which contradicts the assumption in the ADR. One player cannot settle which.
+
+## Follow-up work
+
+- **[ADR-0011](../../docs/decisions/0011-song-clock.md)** was accepted after this spike, with three changes that follow from it: several calibration songs, a picture value that starts at zero, and noticing a changed device by the clock.
+- **[SPEC-001](../../docs/specifications/features/SPEC-001-feasibility-application.md)** took these over (F-14, F-15, and F-26 to F-28). Its runs with the owner on 2026-12-27 are recorded there and not here.
+- **Open:** whether the limit of 12 ms holds on the minimum tested PC (RQ-017), how other players and wireless headphones behave, and where the negative picture value comes from.
+- **The code** is disposable. [SPEC-001](../../docs/specifications/features/SPEC-001-feasibility-application.md#where-the-code-lives) lists the files that were rewritten for the feasibility application. The rest leaves `main` with the [cleanup](../../docs/development/roadmap.md#cleanup-before-production-code).
