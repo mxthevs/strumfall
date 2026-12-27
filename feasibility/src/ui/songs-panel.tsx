@@ -29,7 +29,7 @@ function statusText({ import: state, found, songs }: LibraryState) {
   return `${found} ${found === 1 ? "song" : "songs"}${damaged ? `, ${damaged} of them cannot be played` : ""}.`;
 }
 
-export type Choice = { song: Song; title: string };
+export type Choice = { song: Song; part: Part; title: string };
 export type SongsActions = {
   add: (files: readonly File[]) => void;
   /** Null if nothing is chosen any more. */
@@ -96,7 +96,11 @@ function OpenSong({ song, select }: Pick<SongsActions, "select"> & { song: Song 
   const [part, setPart] = useState<Part | null>(null);
   const choose = (next: Part) => {
     setPart(next);
-    select({ song, title: `${nameOf(song)}, ${instruments[next.instrument]}, ${difficulties[next.difficulty]}` });
+    select({
+      song,
+      part: next,
+      title: `${nameOf(song)}, ${instruments[next.instrument]}, ${difficulties[next.difficulty]}`,
+    });
   };
   return (
     <section class="open-song" aria-labelledby="open-song-title">
@@ -125,7 +129,7 @@ function OpenSong({ song, select }: Pick<SongsActions, "select"> & { song: Song 
       })}
       <p>
         {part
-          ? `Chosen: ${instruments[part.instrument]}, ${difficulties[part.difficulty]}, ${part.notes} notes. The notes come with a later step, but the sound plays.`
+          ? `Chosen: ${instruments[part.instrument]}, ${difficulties[part.difficulty]}, ${part.notes} notes.`
           : "Choose a part and its difficulty."}
       </p>
       {song.notices.length > 0 && <p>Found in this song, but not used or only guessed: {song.notices.join(", ")}.</p>}

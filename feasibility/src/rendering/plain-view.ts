@@ -9,6 +9,8 @@ export type PlainScene = {
   notes: readonly Note[];
   /** One for each judged note, from the first. */
   verdicts: readonly ("hit" | "missed")[];
+  /** When each of them was first shown, on the scale of `seconds`. */
+  shownAt: readonly number[];
   /** From green to orange. */
   held: readonly boolean[];
 };
@@ -27,7 +29,7 @@ const noteHeight = 14;
 const lineHeight = 4;
 const flashSeconds = 0.12;
 
-export function drawPlainView(pen: CanvasRenderingContext2D, { seconds, notes, verdicts, held }: PlainScene) {
+export function drawPlainView(pen: CanvasRenderingContext2D, { seconds, notes, verdicts, shownAt, held }: PlainScene) {
   const { width, height } = pen.canvas;
   const lane = width / 5;
   const line = strikeline * height;
@@ -61,7 +63,8 @@ export function drawPlainView(pen: CanvasRenderingContext2D, { seconds, notes, v
       }
       if (verdict === "hit") {
         // It leaves the lane, and its place at the strikeline lights up for a moment
-        if (Math.abs(seconds - note.seconds) < flashSeconds) {
+        const since = seconds - (shownAt[i] ?? Number.NEGATIVE_INFINITY);
+        if (since >= 0 && since < flashSeconds) {
           box(colors.line, x, line - noteHeight, wide, 2 * noteHeight);
         }
         continue;

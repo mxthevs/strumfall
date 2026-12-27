@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { test } from "@playwright/test";
+import { installOutput } from "./scripted-player";
 
 /** Firefox on Linux plays sound only through this library, and Playwright does not bring it along. */
 const hasPulse = () => {
@@ -7,10 +8,16 @@ const hasPulse = () => {
   return known || Boolean(process.env.LD_LIBRARY_PATH?.includes("pulseaudio"));
 };
 
+const isSilent = (browserName: string) => browserName === "firefox" && process.platform === "linux" && !hasPulse();
+
 /** Call this in every file whose tests need a real sound output. */
 export function skipWithoutSound() {
-  test.skip(
-    ({ browserName }) => browserName === "firefox" && process.platform === "linux" && !hasPulse(),
-    "Firefox needs the package libpulse0 for sound",
-  );
+  test.skip(({ browserName }) => isSilent(browserName), "Firefox needs the package libpulse0 for sound");
+}
+
+/** For tests of everything but the sound itself: without a real output, they get an imitated one. */
+export function imitateMissingSound() {
+  test.beforeEach(async ({ page, browserName }) => {
+    if (isSilent(browserName)) await page.addInitScript(installOutput, 1);
+  });
 }

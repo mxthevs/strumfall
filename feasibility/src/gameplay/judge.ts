@@ -5,12 +5,12 @@ import type { Fret, Note } from "../chart/chart";
 export type Press =
   { kind: "fret down" | "fret up"; fret: Exclude<Fret, 0>; seconds: number } | { kind: "strum"; seconds: number };
 
-const windowSeconds = 0.07; // To each side of a note
+export const windowSeconds = 0.07; // To each side of a note
 const strumWait = 0.05; // For the right frets after a strum
 const strumWaitBeforeWindow = 0.025;
 const extraStrumAllowed = 0.08; // After a HOPO or tap that was hit without a strum
 /** Presses may reach the game this late. The longest delay seen was about 20 ms (SPK-021). */
-const latestArrival = 0.05;
+export const latestArrival = 0.05;
 const rounding = 1e-6; // Exactly 70 ms must hit, although 10.07 - 10 is a little more than 0.07
 
 type JudgedNote = Note & { opens: number; closes: number };
@@ -142,6 +142,15 @@ export function createJudge(track: readonly Note[]) {
     get state() {
       return { combo, hits, misses: verdicts.length - hits, wrongStrums };
     },
+
+    /** Whether the window of the next note is open. */
+    canHitAt(seconds: number) {
+      const note = nextNote();
+      return note !== undefined && note.opens <= seconds;
+    },
+
+    /** Between each press that hit and its note, in seconds, negative if early. */
+    errors: errors as readonly number[],
 
     /** One verdict for each judged note, in the order of the notes. */
     get verdicts(): readonly Verdict[] {

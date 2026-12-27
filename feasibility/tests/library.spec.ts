@@ -36,9 +36,7 @@ test("lists the songs of a folder, and opens one (AC-1)", async ({ page }) => {
   await page.getByRole("button", { name: `${marker} One` }).click();
   await expect(page.getByText("audio files with other names or formats")).toBeVisible();
   await page.getByRole("button", { name: "Lead guitar, Expert" }).click();
-  await expect(
-    page.getByText("Chosen: Lead guitar, Expert, 2 notes. The notes come with a later step, but the sound plays."),
-  ).toBeVisible();
+  await expect(page.getByText("Chosen: Lead guitar, Expert, 2 notes.")).toBeVisible();
 
   await expect(page.getByRole("heading", { name: `${marker} One (${marker} Artist)`, exact: true })).toBeVisible();
 

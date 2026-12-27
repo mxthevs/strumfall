@@ -18,7 +18,7 @@ function draw(scene: Partial<PlainScene>) {
   Object.assign(canvas, { width, height });
   const pen = canvas.getContext("2d", { willReadFrequently: true });
   if (!pen) throw new Error("No canvas");
-  drawPlainView(pen, { seconds: 10, notes: [], verdicts: [], held: [], ...scene });
+  drawPlainView(pen, { seconds: 10, notes: [], verdicts: [], shownAt: [], held: [], ...scene });
   return (x: number, y: number) => {
     return `#${[...pen.getImageData(x, y, 1, 1).data.slice(0, 3)].map((value) => value.toString(16).padStart(2, "0")).join("")}`;
   };
@@ -58,9 +58,18 @@ test("sustains, held frets, hits, and misses", () => {
   expect(sustain(middle(1), line * 0.4)).toBe(colors.back);
   const held = draw({ held: [false, true] });
   expect([1, 2].map((fret) => held(middle(fret), line + 17))).toEqual([colors.back, red]);
-  const played = draw({ seconds: 10.05, notes: [note(10, [1]), note(10, [3])], verdicts: ["hit", "missed"] });
+  const played = draw({
+    seconds: 10.05,
+    notes: [note(10, [1]), note(10, [3])],
+    verdicts: ["hit", "missed"],
+    shownAt: [10, 10],
+  });
   expect(played(middle(1), line - 10)).toBe(colors.line);
   expect(played(middle(3), line + (0.05 / travelSeconds) * line)).toBe(colors.missed);
-  const later = draw({ seconds: 10.2, notes: [note(10, [1])], verdicts: ["hit"] });
-  expect(later(middle(1), line - 10)).toBe(colors.back);
+  const flash = (seconds: number, shownAt: number) => {
+    return draw({ seconds, notes: [note(10, [1])], verdicts: ["hit"], shownAt: [shownAt] })(middle(1), line - 10);
+  };
+  expect(flash(10.2, 10)).toBe(colors.back);
+  expect(flash(10.2, 10.15)).toBe(colors.line); // A late hit lights up when it is judged
+  expect(flash(9, 10)).toBe(colors.back); // In the countdown after a pause
 });

@@ -1,4 +1,4 @@
-// Connects the devices with the page and the report. Playing with them comes with a later increment.
+// Connects the devices with the page, the songs, and the report.
 import type { Action, Emit } from "../input/action";
 import { runCheck, type StepResult } from "../input/check";
 import { createGuitar, type GuitarState } from "../input/guitar";
@@ -67,6 +67,7 @@ export function createControls(
   onOpenFailed: () => void,
   onView: (view: ControlsView) => void,
   onAction: (action: Action) => void,
+  onGuitarLost: () => void,
 ) {
   const held = new Set<number>();
   const listeners = new Set<Emit>();
@@ -75,13 +76,15 @@ export function createControls(
   let checkLines: string[] = [];
   let counted = 0;
   let running: AbortController | null = null;
+  let hadGuitar = false;
 
+  const heldFrets = () => [1, 2, 3, 4, 5].map((fret) => held.has(fret));
   const current = (): ControlsView => {
     return {
       guitar: guitarText(guitar.state),
       canChoose: guitar.state.canChoose,
       canCheck: guitar.state.reader !== null && prompt === null,
-      held: [1, 2, 3, 4, 5].map((fret) => held.has(fret)),
+      held: heldFrets(),
       last,
       prompt,
       results: checkLines,
@@ -110,6 +113,8 @@ export function createControls(
     (state) => {
       if (state.problem === "could not open") onOpenFailed();
       if (!state.reader) running?.abort();
+      if (hadGuitar && !state.reader) onGuitarLost();
+      hadGuitar = state.reader !== null;
       view();
     },
   );
@@ -151,6 +156,10 @@ export function createControls(
   return {
     get view() {
       return current();
+    },
+    /** From green to orange. */
+    get held() {
+      return heldFrets();
     },
     /** Shows the controls and reads the devices from now on. */
     start() {

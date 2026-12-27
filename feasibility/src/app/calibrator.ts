@@ -1,5 +1,6 @@
 // Leads through the calibration and keeps its values (SPEC-001, F-26 to F-29).
 import { closeOutput, openOutput } from "../audio/output";
+import type { PauseCause } from "../audio/playback";
 import { drawPlainView } from "../rendering/plain-view";
 import {
   type Calibration,
@@ -186,7 +187,7 @@ export function createCalibrator(options: Options) {
       onFrame(seconds, notes) {
         // The first ones are gray, because they do not count
         const verdicts = Array<"missed">(leadBeats).fill("missed");
-        if (pen) drawPlainView(pen, { seconds, notes, verdicts, held: [] });
+        if (pen) drawPlainView(pen, { seconds, notes, verdicts, shownAt: [], held: [] });
       },
       onPause({ cause, at, jumpMs }) {
         song = null;
@@ -221,7 +222,7 @@ export function createCalibrator(options: Options) {
       if (step?.canFinish) finish();
     },
     cancel,
-    pause: () => song?.pause("the player"),
+    pause: (cause: PauseCause) => song?.pause(cause),
     strum: (time: number) => song?.strum(time),
     /** Sets values by hand. */
     set: (next: Partial<Calibration>) => void save({ ...values, ...next }),

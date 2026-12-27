@@ -1,5 +1,7 @@
+import type { SourceFile } from "./find-songs";
 import type { FromImport, ToImport } from "./import-messages";
-import type { Song } from "./song";
+import { readPart } from "./read-song";
+import type { Part, Song } from "./song";
 
 export type LibraryState = {
   /** "searching" until the number of songs is known. */
@@ -68,6 +70,16 @@ export function createLibrary(onChange: (state: LibraryState) => void) {
     },
     audioOf({ folder, audio }: Song): File[] {
       return audio.flatMap((name) => paths.get(folder ? `${folder}/${name}` : name) ?? []);
+    },
+    /** The notes of a part, or a text for the player that says why there are none. */
+    notesOf({ folder }: Song, part: Part) {
+      const inside = new Map<string, SourceFile>();
+      for (const [path, file] of paths) {
+        const cut = path.lastIndexOf("/");
+        if (path.slice(0, Math.max(0, cut)) !== folder) continue;
+        inside.set(path.slice(cut + 1), { path, bytes: () => file.arrayBuffer() });
+      }
+      return readPart(inside, part);
     },
     /** The lines of the report (F-35): numbers and our own fixed words. */
     lines(): string[] {

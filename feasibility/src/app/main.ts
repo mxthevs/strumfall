@@ -1,5 +1,6 @@
 import "./no-direct-connections"; // First, so that nothing can keep the feature
 import "./style.css";
+import type { PauseCause } from "../audio/playback";
 import { createLibrary } from "../library/library";
 import { openSettings } from "../storage/settings-store";
 import type { Choice } from "../ui/songs-panel";
@@ -38,28 +39,38 @@ const library = createLibrary((state) => {
 const controls = createControls(
   () => report.problem("input", "could not open the guitar"),
   (state) => show({ controls: state }),
-  ({ kind, time }) => {
-    if (kind === "strum") calibrator.strum(time);
-    if (kind !== "pause") return;
-    player.pause();
-    calibrator.pause();
+  (action) => {
+    if (action.kind === "pause") {
+      pauseAll("the player");
+      return;
+    }
+    player.press(action);
+    if (action.kind === "strum") calibrator.strum(action.time);
   },
+  () => pauseAll("the guitar was disconnected"),
 );
-const player = createPlayer(
-  (state) => show({ play: state }),
-  () => report.problem("audio", "could not measure the decoders"),
-);
+const player = createPlayer({
+  onView: (state) => show({ play: state }),
+  onProblem: () => report.problem("audio", "could not measure the decoders"),
+  corrections: () => calibrator.view.values,
+  held: () => controls.held,
+});
+const pauseAll = (cause: PauseCause) => {
+  player.pause(cause);
+  calibrator.pause(cause);
+};
 const calibrator = createCalibrator({
   store: openSettings(),
   onView: (state) => show({ calibration: state }),
   onStoreFailed: () => report.problem("storage", "could not keep the settings"),
-  onStart: player.pause,
+  onStart: () => player.pause("the player"),
 });
 const props = {
   report: {
     makeReport: () => {
-      return report.text(environment(), {
-        ...player.lines(),
+      const now = environment();
+      return report.text(now, {
+        ...player.lines(now.refreshHz),
         Input: controls.lines(),
         Calibration: calibrator.lines(),
         Import: library.lines(),
@@ -71,7 +82,13 @@ const props = {
     songs: {
       add: library.add,
       select: (choice: Choice | null) => {
-        void player.choose(choice && { title: choice.title, files: library.audioOf(choice.song) });
+        void player.choose(
+          choice && {
+            title: choice.title,
+            files: library.audioOf(choice.song),
+            notes: library.notesOf(choice.song, choice.part),
+          },
+        );
       },
     },
     play: {
@@ -79,8 +96,9 @@ const props = {
         calibrator.cancel();
         player.begin();
       },
-      pause: player.pause,
+      pause: () => player.pause("the player"),
       end: player.end,
+      canvas: player.canvas,
     },
     calibration: calibrator,
     controls: { choose: controls.choose, check: controls.check },

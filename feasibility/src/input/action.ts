@@ -1,7 +1,9 @@
 // What every device is turned into (ADR-0012). Times are on the page's performance.now() clock, in milliseconds.
 export type FretNumber = 1 | 2 | 3 | 4 | 5;
 export type Action =
-  { kind: "fret down" | "fret up"; fret: FretNumber; time: number } | { kind: "strum" | "pause"; time: number };
+  | { kind: "fret down" | "fret up"; fret: FretNumber; time: number }
+  | { kind: "strum"; time: number }
+  | { kind: "pause"; time: number };
 export type Emit = (action: Action) => void;
 
 /**

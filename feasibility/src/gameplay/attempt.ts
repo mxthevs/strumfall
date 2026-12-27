@@ -1,0 +1,70 @@
+// One attempt at a song. Turns the place that is heard into the time of the notes, and judges presses there (SPEC-001,
+// F-13, F-22, and F-28). "Heard" is always in seconds of the audio.
+import type { Fret, Note } from "../chart/chart";
+import { createJudge, latestArrival, windowSeconds } from "./judge";
+
+/** In milliseconds, as the calibration gives them. */
+export type Corrections = { sound: number; picture: number };
+export type Move = { kind: "fret down" | "fret up"; fret: Exclude<Fret, 0> } | { kind: "strum" };
+
+export function createAttempt(notes: readonly Note[], offsetMs: number) {
+  const judge = createJudge(notes);
+  const offset = offsetMs / 1000;
+  const lastEnd = notes.reduce((last, { frets }) => Math.max(last, ...frets.map(({ end }) => end.seconds)), 0);
+  /** The time in the picture at which each verdict was first shown. */
+  const shownAt: number[] = [];
+  let from = 0;
+  let sound = 0;
+  let picture = 0;
+  const pressed = (heard: number) => heard - offset - sound; // Where the player meant to press
+  const drawn = (heard: number) => heard - offset + picture;
+
+  return {
+    notes,
+    /** Where the song begins: earlier than its audio if a note comes before that. */
+    begin: Math.min(0, (notes[0]?.seconds ?? 0) + offset),
+
+    /** Before the song starts or continues at this place. The frets may have moved since the pause. */
+    start(place: number, corrections: Corrections, held: readonly boolean[]) {
+      from = place;
+      sound = corrections.sound / 1000;
+      picture = corrections.picture / 1000;
+      for (const fret of [1, 2, 3, 4, 5] as const) {
+        // Before every note, so that it cannot hit one
+        judge.press({ kind: held[fret - 1] ? "fret down" : "fret up", fret, seconds: Number.NEGATIVE_INFINITY });
+      }
+    },
+
+    press(move: Move, heard: number) {
+      const seconds = pressed(heard);
+      // A strum in the countdown is not wrong, but the first notes can already be hit
+      if (move.kind === "strum" && heard < from && !judge.canHitAt(seconds)) return;
+      judge.press({ ...move, seconds });
+    },
+
+    /** Once in every frame. */
+    update(heard: number) {
+      judge.update(pressed(heard));
+      while (shownAt.length < judge.verdicts.length) shownAt.push(drawn(heard));
+    },
+
+    /** From here on, no press can change anything, and the last sustain is over. */
+    get end() {
+      return lastEnd + offset + windowSeconds + latestArrival + Math.max(0, sound);
+    },
+    finish: judge.finish,
+
+    /** The time of the notes that belongs at the strikeline. */
+    drawn,
+    shownAt: shownAt as readonly number[],
+    get verdicts() {
+      return judge.verdicts;
+    },
+    get state() {
+      return judge.state;
+    },
+    timing: judge.timing,
+    errors: judge.errors,
+  };
+}
+export type Attempt = ReturnType<typeof createAttempt>;

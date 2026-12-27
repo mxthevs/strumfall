@@ -9,7 +9,8 @@ export type PauseCause =
   | "the page was hidden"
   | "the audio clock jumped"
   | "the sound output stopped"
-  | "the sound devices changed";
+  | "the sound devices changed"
+  | "the guitar was disconnected";
 export type Pause = {
   cause: PauseCause;
   /** Where the song continues, in seconds. */

@@ -1,4 +1,4 @@
-import { difficulties, type Instrument } from "../chart/chart";
+import { difficulties, type Instrument, type Note } from "../chart/chart";
 import { chooseChart, readChart } from "../formats/read-chart";
 import { ChartError } from "../formats/result";
 import { readIni } from "../formats/song-ini";
@@ -24,6 +24,32 @@ function problemOf(error: unknown): string {
   return "The game failed while it read this song. This is a fault of the game.";
 }
 
+async function readFiles(files: Found["files"]) {
+  const iniFile = songIni(files);
+  const ini = readIni(iniFile ? decodeText(await read(iniFile)) : "");
+  const chartName = chooseChart([...files.keys()]);
+  const chartFile = chartName === null ? undefined : files.get(chartName);
+  return { ini, chart: chartName !== null && chartFile ? { name: chartName, file: chartFile } : null };
+}
+
+export type Playable = { notes: readonly Note[]; offsetMs: number };
+
+/** Reads the notes of one part again, because the list does not keep them. Gives a text for the player if that fails. */
+export async function readPart(
+  files: Found["files"],
+  { instrument, difficulty }: Pick<Part, "instrument" | "difficulty">,
+): Promise<Playable | string> {
+  try {
+    const { ini, chart: found } = await readFiles(files);
+    const chart = found && readChart(found.name, await read(found.file), ini).chart;
+    const track = chart?.tracks.find((each) => each.instrument === instrument && each.difficulty === difficulty);
+    if (!chart || !track) return "The chart of this song has changed. Choose the folder again.";
+    return { notes: track.notes, offsetMs: chart.offsetMs };
+  } catch (error) {
+    return problemOf(error);
+  }
+}
+
 /** Never fails: whatever is wrong with a song becomes its problem, so the others are still read (F-4). */
 export async function readSong({ folder, files }: Found, id: number): Promise<Song> {
   const song: Song = {
@@ -38,17 +64,14 @@ export async function readSong({ folder, files }: Found, id: number): Promise<So
   };
   try {
     if (!files.size) throw new ChartError("The game cannot read .sng files yet.");
-    const iniFile = songIni(files);
-    const ini = readIni(iniFile ? decodeText(await read(iniFile)) : "");
+    const { ini, chart: chartIn } = await readFiles(files);
     song.title = ini.get("name") || song.title;
     song.artist = ini.get("artist") ?? "";
     const names = [...files.keys()];
-    const chartName = chooseChart(names);
-    const chartFile = chartName === null ? undefined : files.get(chartName);
-    if (chartName === null || !chartFile) {
+    if (!chartIn) {
       throw new ChartError("This folder has no chart: no .chart file, and no notes.mid.");
     }
-    const { chart, notices } = readChart(chartName, await read(chartFile), ini);
+    const { chart, notices } = readChart(chartIn.name, await read(chartIn.file), ini);
     const audio = chooseAudio(names);
     if (!audio.play.length) {
       throw new ChartError(

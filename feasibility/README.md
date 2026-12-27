@@ -3,7 +3,7 @@
 The minimal application of Phase 4, described in [SPEC-001](../docs/specifications/features/SPEC-001-feasibility-application.md). It is a proof, not the game: nothing here moves to
 `src/` without the owner's decision. The folders in `src/` follow [ADR-0005](../docs/decisions/0005-component-boundaries.md).
 
-**So far:** a start page with the diagnostic report, the checks, and the privacy protections (increment 1), the readers for `.chart` and MIDI (increment 2), the rules for hits and combo (increment 3), the keyboard and guitar (increment 4), choosing a folder and a song (increment 5), playing whole audio files with the song clock and pauses (increment 6), and calibration with a plain picture and saved values (increment 7). The page plays the sound of a song. It shows no notes yet, and does not use the calibration yet.
+**So far:** a start page with the diagnostic report, the checks, and the privacy protections (increment 1), the readers for `.chart` and MIDI (increment 2), the rules for hits and combo (increment 3), the keyboard and guitar (increment 4), choosing a folder and a song (increment 5), playing whole audio files with the song clock and pauses (increment 6), calibration with a plain picture and saved values (increment 7), and playing whole songs in that picture, with hits, results, and the complete report (increment 8). The highway and audio in pieces wait for the minimum tested PC.
 
 ## Commands
 
@@ -20,11 +20,13 @@ Run them in this folder, after `pnpm install`.
 | `pnpm run dev` | Development server. It has the isolation headers, but not the security policy |
 | `pnpm run serve` | Serves the build at `http://localhost:4300/` with all headers. `/check` also tries every way to send data out |
 
-Playwright needs its browsers once: `pnpm exec playwright install chromium firefox`. On Linux, its Firefox also needs the system package `libpulse0` for sound. Without it, the tests that need sound are skipped in Firefox.
+Playwright needs its browsers once: `pnpm exec playwright install chromium firefox`. On Linux, its Firefox also needs the system package `libpulse0` for sound. Without it, the tests of the sound itself are skipped in Firefox, and those of whole songs get an imitated sound output.
 
 **The audio check:** `/audio-check/` on the same server plays test sounds with the game's own code and judges them: positions, interruptions, a busy page, and a song of five minutes. From WSL2,
 `node scripts/windows-audio-check.mjs edge` (or `firefox`) does this in the installed browsers on Windows and takes about six minutes. A second number, such as `10`, shortens the long song.
 The script ends with `/audio-check/calibration.html`, where a made-up player with known delays calibrates the game. With `0` as the second number, only that runs, in about two minutes.
+
+**The play check:** `node scripts/windows-play-check.mjs edge` (or `firefox`) plays a short synthetic song in the installed browser on Windows, with its real sound output, and prints the report.
 
 ## Where things are
 
@@ -34,12 +36,14 @@ The script ends with `/audio-check/calibration.html`, where a made-up player wit
 | `src/formats/read-chart.ts` | Finds the chart of a song and reads it. `chart-file.ts` and `midi-file.ts` hold the rules of each format, and `build-chart.ts` what they share |
 | `tests/formats/cases.ts` | One synthetic chart per documented feature, with the expected result written by hand |
 | `src/gameplay/judge.ts` | Decides which notes are hit: every rule of F-21 to F-25 |
+| `src/gameplay/attempt.ts` | One attempt at a song: turns what is heard into the time of the notes, with the song's delay and the calibration |
 | `src/input/` | Keyboard and guitar, turned into the same actions. `layout.ts` holds how the owner's guitar sends its controls, and `guitar.worker.ts` reads WebHID and WebUSB |
 | `src/input/check.ts` | The guided check of the guitar, started from the page |
 | `src/library/` | Finds and reads the songs of the chosen folder, in a worker. `read-song.ts` turns every problem into a message for the player |
 | `tests/library/song-folders.ts` | The synthetic folder tree, with the expected list written by hand |
 | `src/audio/` | Decodes whole files, measures the decoder delays with two known sounds, and keeps the song clock. `playback.ts` plays until the song pauses |
-| `src/app/player.ts` | Loads and plays the chosen song, and says why it paused |
+| `src/app/player.ts` | Loads and plays the chosen song with its notes, and says why it paused |
+| `tests/scripted-player.ts` | The scripted player of whole songs, and the imitated sound output |
 | `src/settings/calibration.ts` | The arithmetic of calibration. `src/app/calibrator.ts` leads through the songs |
 | `src/storage/settings-store.ts` | Keeps the values in this browser |
 | `src/rendering/plain-view.ts` | The plain picture of notes, for calibration and until the highway exists |

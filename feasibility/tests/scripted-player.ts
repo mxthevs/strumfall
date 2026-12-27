@@ -1,0 +1,93 @@
+// A player for the real build that runs on the page. It hears by the clock of the audio output and presses real keys.
+// Both functions are passed to the page, so they may use nothing from outside.
+
+/** Presses at seconds of the audio. "+KeyA" goes down, "-KeyA" goes up, "KeyA" does both. */
+export type Script = readonly [seconds: number, ...keys: string[]][];
+export type PlayerWindow = { script: Script; again: boolean };
+
+export function installPlayer() {
+  Object.assign(globalThis, { script: [], again: false });
+  const own = globalThis as unknown as PlayerWindow;
+  let zero = 0; // Of the audio, on the clock of the output
+  let output: AudioContext | null = null;
+  let done = 0;
+  let known: Script = own.script;
+  const { start } = AudioBufferSourceNode.prototype;
+  AudioBufferSourceNode.prototype.start = function (when = 0, offset = 0, ...rest) {
+    if (this.context instanceof AudioContext) {
+      if (own.again && output !== this.context) done = 0;
+      output = this.context;
+      zero = when - offset;
+    }
+    start.call(this, when, offset, ...rest);
+  };
+  const send = (type: string, code: string, time: number) => {
+    const event = new KeyboardEvent(type, { code, bubbles: true, cancelable: true });
+    Object.assign(event, { exactly: time }); // Only the imitated output reads it
+    dispatchEvent(event);
+  };
+  setInterval(() => {
+    if (known !== own.script) {
+      known = own.script;
+      done = 0;
+    }
+    if (output?.state !== "running") return;
+    const ahead = output.currentTime - performance.now() / 1000;
+    for (let next = own.script[done]; next; next = own.script[done]) {
+      const [seconds, ...keys] = next;
+      const at = zero + seconds + (output.outputLatency || 0);
+      if (output.currentTime < at) return;
+      done++;
+      for (const key of keys) {
+        const code = key.replace(/^[+-]/, "");
+        if (!key.startsWith("-")) send("keydown", code, (at - ahead) * 1000);
+        if (!key.startsWith("+")) send("keyup", code, (at - ahead) * 1000);
+      }
+    }
+  }, 2);
+}
+
+/**
+ * Replaces the sound output by an imitation that always runs, and whose clock can run several times as fast, so that a
+ * whole calibration fits into a test. Nothing is heard.
+ */
+export function installOutput(speed: number) {
+  const real = performance.now.bind(performance);
+  let factor = speed;
+  let since = real();
+  let before = 0;
+  let jump = 0;
+  performance.now = () => before + (real() - since) * factor;
+  Object.assign(globalThis, {
+    setSpeed: (next: number) => {
+      before = performance.now();
+      since = real();
+      factor = next;
+    },
+    jumpBy: (ms: number) => {
+      jump += ms;
+    },
+  });
+  const closed = new WeakSet();
+  const { close } = AudioContext.prototype;
+  AudioContext.prototype.close = function () {
+    closed.add(this);
+    return close.call(this);
+  };
+  AudioContext.prototype.resume = async () => {};
+  const imitate = (target: object, name: string, get: (this: AudioContext) => unknown) => {
+    Object.defineProperty(target, name, { get, configurable: true });
+  };
+  imitate(AudioContext.prototype, "state", function () {
+    return closed.has(this) ? "closed" : "running";
+  });
+  imitate(AudioContext.prototype, "currentTime", () => (performance.now() + jump) / 1000);
+  imitate(AudioContext.prototype, "outputLatency", () => 0);
+  Object.defineProperty(Event.prototype, "timeStamp", {
+    get() {
+      return this.exactly ?? performance.now();
+    },
+  });
+  const request = requestAnimationFrame;
+  globalThis.requestAnimationFrame = (frame) => request(() => frame(performance.now()));
+}

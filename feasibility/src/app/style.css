@@ -92,6 +92,10 @@ input[type="number"] {
   font: inherit;
 }
 
+.score {
+  font-size: 1.5rem;
+}
+
 canvas {
   max-width: 100%;
 }
