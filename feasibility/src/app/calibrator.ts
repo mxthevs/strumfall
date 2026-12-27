@@ -50,8 +50,8 @@ type Options = {
 export function createCalibrator(options: Options) {
   const { store, onView, onStoreFailed, onStart, songRate, songs = 5, beats = 24, beatSeconds = 0.6 } = options;
   let values = noCalibration;
-  let isChanged = false; // Since the page was opened, so that what was saved before comes too late
   let message = "";
+  let changes = 0;
   let step: CalibrationView["step"] = null;
   let results: string[] = [];
   let pen: CanvasRenderingContext2D | null = null;
@@ -69,17 +69,19 @@ export function createCalibrator(options: Options) {
   const view = () => onView(current());
 
   async function keep(next: Calibration, work: Promise<void>, text: string) {
+    const mine = ++changes;
     values = next;
-    isChanged = true;
     message = "";
     view();
+    let outcome = text;
     try {
       await work;
-      message = text;
     } catch {
       onStoreFailed();
-      message = "This browser did not save the change. The values are used until the page is closed.";
+      outcome = "This browser did not save the change. The values are used until the page is closed.";
     }
+    if (mine !== changes) return; // The message is about the last change, which holds both values
+    message = outcome;
     view();
   }
   const save = (next: Calibration) => keep(next, store.write(key, next), "Saved in this browser.");
@@ -87,7 +89,7 @@ export function createCalibrator(options: Options) {
   async function load() {
     try {
       const saved = toCalibration(await store.read(key));
-      if (isChanged) return;
+      if (changes > 0) return; // What was saved before comes too late
       values = saved;
       view();
     } catch {
