@@ -338,7 +338,8 @@ brings its own synthetic song. If the page cannot run the game, the minimum test
 | Can the picture test show the delay of a display at all? This owner strums 40 to 69 ms earlier with pictures than with sound, which would hide a delay up to that size | Nothing; such a delay can be set by hand (F-28) | Agent; decide before increment 11 |
 | Is the picture value measured with the plain view right for the heavier highway? | Increment 11; calibrate again with the highway and compare | Agent |
 | Does a hosted page run the game on the minimum tested PC? | AC-26 on the minimum tested PC | Owner, with the check page |
-| Why did the sound go on for about a second when the owner first left the tab in Firefox? See the [second runs](#second-runs-by-the-owner) | Nothing; AC-12 has no limit for it | Agent, with the next report from Firefox |
+| **For the full game:** how can calibration be shorter, such as one test of each kind? See the [third run](#third-run-by-the-owner) | Nothing here; the calibration specification in Phase 5. A single song per kind would also change ADR-0011 | Agent proposes, owner approves |
+| **For the full game:** does choosing another folder add its songs to the list? The proof replaces the list, and no requirement mentions several folders | Nothing here; the library specification in Phase 5 | Owner (G6) |
 | Do the guitar on Linux and other guitar models work? | Nothing; not claimed | Open: no hardware |
 
 ## Implementation plan
@@ -391,7 +392,7 @@ adds its own checks here.
 | 6 | Safari and Chrome on the MacBook | Open `/audio-check/`, press the four buttons one after another, and copy the text. Each line must begin with "pass". The last one takes five minutes | AC-8, AC-9, AC-10 |
 | 6 | Safari | Play a song: the sound starts on the first click on Play, and again on Continue | AC-7 |
 | 6 | One browser on the MacBook | Unplug headphones during a song. It pauses and says why. Copy the report | AC-11 |
-| 6 | Every browser on the MacBook. In Firefox on Windows, once more as the first thing after starting the browser | Switch to another tab during a song, and return. It has paused, and continues from the same place. Copy the report | AC-12 |
+| 6 | Every browser on the MacBook | Switch to another tab during a song, and return. It has paused, and continues from the same place. Copy the report | AC-12 |
 | 6 | The MacBook | Play three whole songs without touching anything, and copy the report. It counts false pauses at the limit of 12 ms | F-14, AC-11 |
 | 7 | Safari | Calibrate once with the keyboard. Close Safari, open the page again: the values are still there. Delete them: both are zero | AC-15, AC-17 |
 | 8 | Chrome on the MacBook | Calibrate, then play a whole song with the guitar. Unplug the guitar once **during a song**: it pauses. Copy the report before closing the page | F-25, [edge cases](#edge-cases) |
@@ -447,8 +448,26 @@ On 2026-12-27, on the same PC with the same guitar, build `7c4e268`, one session
 - **AC-11 is met on this PC:** each browser paused once for a jump of the clock, and the owner confirmed that they had unplugged the headphones. So these were no false pauses.
 - **AC-1 in Firefox:** the owner cancelled the folder dialog, and the songs stayed in the list.
 - **F-15:** without a changed device, the reported delay in Edge rose from 40 to 48 ms for more than a second, twice. A limit must be larger than that.
-- **The late pause in Firefox is not explained.** In the installed Firefox without a window, five switches of the tab by a script were reported after 11 to 32 ms, and the output was closed at most 6 ms later, also the first time. That is one
+- **The late pause in Firefox was not explained by a script** (see the [third run](#third-run-by-the-owner))**.** In the installed Firefox without a window, five switches of the tab by a script were reported after 11 to 32 ms, and the output was closed at most 6 ms later, also the first time. That is one
   run and not a click in a real window. The report now says how long after losing the focus the page was hidden, and how long closing the sound took.
+
+### Third run by the owner
+
+On 2026-12-27, build `d010eff`, in Firefox 162 on the same PC, to explain the late pause.
+
+- **Firefox itself waits 300 ms.** The page was hidden 301 and 300 ms after it had lost the focus, and closing the sound took 10 ms at most. Firefox's tab switcher keeps the old tab active for a time that is
+  [300 ms by default](https://github.com/mozilla-firefox/firefox/blob/3fef6c5aaf74a00c8b1edd81f886eedc4129f61e/browser/components/tabbrowser/AsyncTabSwitcher.sys.mjs#L21) (Fact, read in the main branch and not in version 162). That this causes the wait is an
+  inference from the equal numbers. The second that the owner first noticed was an impression, they say now, and this time it was shorter.
+- **The game does not pause sooner.** Losing the focus would tell it at once, but would also pause a song that is still visible, for example beside another window. The song continues from where the pause came, so nothing is skipped.
+- **How much more than one calibration song helps this player,** calculated from the five calibrations of the first two runs, with 25 songs of each kind. The distance is from the median of all songs of that kind, -37.8 ms with sound and -77.6 ms
+  with pictures:
+
+  | Result of | Sound: typical, longest distance | Sound: more than 15 ms away | Pictures: typical, longest distance | Pictures: more than 15 ms away |
+  | --- | --- | --- | --- | --- |
+  | One song | 9.4 ms, 90.3 ms | 10 of 25 | 9.5 ms, 36.6 ms | 8 of 25 |
+  | Five songs | 2.6 ms, 16.2 ms | 1 of 5 | 3.4 ms, 26.5 ms | 1 of 5 |
+
+  This is one player on one PC, and the songs of all calibrations are assumed to have the same true value. The song at +7.8 ms had a normal scatter, so one song alone does not show that it is wrong. A second one does.
 
 ### If the minimum tested PC results are bad
 
