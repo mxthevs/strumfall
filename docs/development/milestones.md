@@ -119,6 +119,9 @@ earlier milestones.
 **Specification approved (2026-12-26).** The owner approved [SPEC-001](../specifications/features/SPEC-001-feasibility-application.md) and with it increments 1 to 8, which do not
 need the minimum tested PC. Increments 9 to 11 wait for its results and for ADR-0010 and ADR-0017.
 
+**Status on 2026-12-27: not complete.** Increments 1 to 8 are built and checked by the owner on the typical PC and the MacBook. The owner approved merging them into `main` while M1 to M4 are still open. The branch `phase-4-feasibility` stays open for
+increments 9 to 11 and is merged again afterwards.
+
 ## M5: Production foundation ready
 
 **Objective:** features can be added safely and routinely.
