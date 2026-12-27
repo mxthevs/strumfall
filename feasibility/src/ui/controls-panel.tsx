@@ -10,14 +10,29 @@ export type ControlsView = {
   results: string[];
 };
 export type ControlsActions = { choose: () => void; check: () => void };
+type ControlsProps = ControlsActions & {
+  view: ControlsView;
+  optionalStrumming: boolean;
+  onOptionalStrumming: (isOn: boolean) => void;
+};
 
 const names = ["Green", "Red", "Yellow", "Blue", "Orange"];
 
-export function ControlsPanel({ view, choose, check }: ControlsActions & { view: ControlsView }) {
+export function ControlsPanel({ view, choose, check, optionalStrumming, onOptionalStrumming }: ControlsProps) {
   return (
     <section aria-labelledby="controls-title">
       <h2 id="controls-title">Controls</h2>
-      <p>Keyboard: A, S, D, F, and G are the frets, the up and down arrows strum, and Escape pauses.</p>
+      <p>Keyboard: A, S, J, K, and L are the frets, the up and down arrows strum, and Escape pauses.</p>
+      <p>
+        <label>
+          <input
+            type="checkbox"
+            checked={optionalStrumming}
+            onChange={(event) => onOptionalStrumming(event.currentTarget.checked)}
+          />{" "}
+          Optional Strumming: on the keyboard, a fret alone hits a note. Open notes still need a strum.
+        </label>
+      </p>
       <p>{view.guitar}</p>
       <ul class="frets" aria-label="Frets">
         {names.map((name, i) => {

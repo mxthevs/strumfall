@@ -9,6 +9,7 @@ import { createCalibrator } from "./calibrator";
 import { createControls } from "./controls";
 import { measureEnvironment } from "./environment";
 import { createPlayer } from "./player";
+import { createPreferences } from "./preferences";
 import { createReport } from "./report";
 
 const report = createReport();
@@ -39,31 +40,43 @@ const library = createLibrary((state) => {
 const controls = createControls(
   () => report.problem("input", "could not open the guitar"),
   (state) => show({ controls: state }),
-  (action) => {
+  (action, isKeyboard) => {
     if (action.kind === "pause") {
       pauseAll("the player");
       return;
     }
-    player.press(action);
+    player.press(action, isKeyboard);
     if (action.kind === "strum") calibrator.strum(action.time);
   },
   () => pauseAll("the guitar was disconnected"),
 );
+const store = openSettings();
+const onStoreFailed = () => report.problem("storage", "could not keep the settings");
+const preferences = createPreferences({
+  store,
+  onChange(state) {
+    player.changeVolume();
+    show({ preferences: state });
+  },
+  onStoreFailed,
+});
 const player = createPlayer({
   onView: (state) => show({ play: state }),
   onProblem: () => report.problem("audio", "could not measure the decoders"),
   corrections: () => calibrator.view.values,
   held: () => controls.held,
+  preferences: () => preferences.values,
 });
 const pauseAll = (cause: PauseCause) => {
   player.pause(cause);
   calibrator.pause(cause);
 };
 const calibrator = createCalibrator({
-  store: openSettings(),
+  store,
   onView: (state) => show({ calibration: state }),
-  onStoreFailed: () => report.problem("storage", "could not keep the settings"),
+  onStoreFailed,
   onStart: () => player.pause("the player"),
+  songRate: () => player.rate,
 });
 const props = {
   report: {
@@ -72,6 +85,7 @@ const props = {
       return report.text(now, {
         ...player.lines(now.refreshHz),
         Input: controls.lines(),
+        Preferences: preferences.lines(),
         Calibration: calibrator.lines(),
         Import: library.lines(),
       });
@@ -101,6 +115,7 @@ const props = {
       canvas: player.canvas,
     },
     calibration: calibrator,
+    preferences: { set: preferences.set, save: () => void preferences.save() },
     controls: { choose: controls.choose, check: controls.check },
   },
 };
@@ -109,10 +124,12 @@ let view: StartView = {
   controls: controls.view,
   play: player.view,
   calibration: calibrator.view,
+  preferences: preferences.values,
 };
 function show(next: Partial<StartView>) {
   view = { ...view, ...next };
   showStart(place, { ...props, view });
 }
 controls.start();
-void calibrator.load(); // Nothing waits for it (F-29)
+void calibrator.load(); // Nothing waits for these (F-29)
+void preferences.load();

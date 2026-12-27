@@ -10,17 +10,22 @@ const note = (ms: number, frets: string, type: NoteType = "strum"): Note => {
 };
 
 /** "+2" presses red, "-2" releases it, "s" strums. */
-function press(ms: number, what: string): Press {
+function press(ms: number, what: string, needsNoStrum = false): Press {
   const seconds = ms / 1000;
   if (what === "s") return { kind: "strum", seconds };
-  return { kind: what[0] === "+" ? "fret down" : "fret up", fret: Number(what[1]) as Exclude<Fret, 0>, seconds };
+  return {
+    kind: what[0] === "+" ? "fret down" : "fret up",
+    fret: Number(what[1]) as Exclude<Fret, 0>,
+    seconds,
+    needsNoStrum,
+  };
 }
 
 type Script = [ms: number, ...what: string[]][];
 
-function play(notes: Note[], script: Script) {
+function play(notes: Note[], script: Script, needsNoStrum = false) {
   const judge = createJudge(notes);
-  for (const [ms, ...all] of script) for (const what of all) judge.press(press(ms, what));
+  for (const [ms, ...all] of script) for (const what of all) judge.press(press(ms, what, needsNoStrum));
   judge.finish();
   const { combo, wrongStrums } = judge.state;
   return `${judge.verdicts.map((verdict) => (verdict === "hit" ? "H" : "-")).join("")} wrong ${wrongStrums} combo ${combo}`;
@@ -325,4 +330,124 @@ test("average and scatter count hits with a press only (F-25)", () => {
   expect(judge.state).toEqual({ combo: 0, hits: 3, misses: 1, wrongStrums: 0 });
   expect(judge.timing()?.averageSeconds).toBeCloseTo(0.02, 9);
   expect(judge.timing()?.scatterSeconds).toBeCloseTo(0.01, 9);
+});
+
+// Optional Strumming (F-39). The results are written by hand
+const alone: [rule: string, notes: Note[], script: Script, result: string][] = [
+  [
+    "a fret is enough",
+    [first, note(1200, "2")],
+    [
+      [1000, "+1"],
+      [1200, "+2"],
+    ],
+    "HH wrong 0 combo 2",
+  ],
+  [
+    "the same fret again",
+    [first, note(1200, "1")],
+    [
+      [1000, "+1"],
+      [1100, "-1"],
+      [1200, "+1"],
+    ],
+    "HH wrong 0 combo 2",
+  ],
+  ["a fret that stays down is not enough", [first, note(1200, "1")], [[1000, "+1"]], "H- wrong 0 combo 0"],
+  [
+    "letting go is not enough",
+    [note(1000, "2"), note(1200, "1")],
+    [
+      [1000, "+1", "+2"],
+      [1200, "-2"],
+    ],
+    "H- wrong 0 combo 0",
+  ],
+  [
+    "a chord needs all of its frets",
+    [note(1000, "13")],
+    [
+      [990, "+1"],
+      [1010, "+3"],
+    ],
+    "H wrong 0 combo 1",
+  ],
+  [
+    "the first fret of a chord does not hit a later note",
+    [note(1000, "13"), note(1060, "1")],
+    [
+      [995, "+1"],
+      [1005, "+3"],
+    ],
+    "H- wrong 0 combo 0",
+  ],
+  ["part of a chord is not enough", [note(1000, "13")], [[1000, "+1"]], "- wrong 0 combo 0"],
+  ["more than 70 ms early", [note(1000, "1")], [[929, "+1"]], "- wrong 0 combo 0"],
+  [
+    "strumming still works",
+    [first, note(1200, "1")],
+    [
+      [900, "+1"],
+      [1000, "s"],
+      [1200, "s"],
+    ],
+    "HH wrong 0 combo 2",
+  ],
+  ["an open note needs its strum", [note(1000, "0"), note(1200, "0")], [[1000, "s"]], "H- wrong 0 combo 0"],
+  [
+    "the strum after the fret is not wrong",
+    [first, note(2000, "2")],
+    [
+      [950, "+1"],
+      [1060, "s"],
+    ],
+    "H- wrong 0 combo 0",
+  ],
+  [
+    "only one such strum",
+    [first, note(2000, "2")],
+    [
+      [950, "+1"],
+      [1000, "s"],
+      [1060, "s"],
+    ],
+    "H- wrong 1 combo 0",
+  ],
+  [
+    "not after the window",
+    [first, note(2000, "2")],
+    [
+      [950, "+1"],
+      [1080, "s"],
+    ],
+    "H- wrong 1 combo 0",
+  ],
+  [
+    "the strum does not take the next note",
+    [first, note(1100, "1")],
+    [
+      [990, "+1"],
+      [1040, "s"],
+      [1100, "s"],
+    ],
+    "HH wrong 0 combo 2",
+  ],
+  [
+    "a strum nearer to the next note hits it",
+    [first, note(1060, "1")],
+    [
+      [990, "+1"],
+      [1050, "s"],
+    ],
+    "HH wrong 0 combo 2",
+  ],
+  [
+    "HOPO: frets still down after a fret alone",
+    [note(1000, "12"), note(1200, "2", hopo)],
+    [[1000, "+1", "+2"]],
+    "HH wrong 0 combo 2",
+  ],
+];
+test.each(alone)("Optional Strumming: %s", (_, notes, script, result) => {
+  expect(play(notes, script, true)).toBe(result);
 });

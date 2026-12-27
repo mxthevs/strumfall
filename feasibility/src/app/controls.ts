@@ -66,7 +66,7 @@ const resultText = ({ say, tries, ok, skipped, got }: StepResult) => {
 export function createControls(
   onOpenFailed: () => void,
   onView: (view: ControlsView) => void,
-  onAction: (action: Action) => void,
+  onAction: (action: Action, isKeyboard: boolean) => void,
   onGuitarLost: () => void,
 ) {
   const held = new Set<number>();
@@ -95,7 +95,7 @@ export function createControls(
     prompt = say === null ? null : { say, skip };
     view();
   };
-  const handle = (action: Action) => {
+  const handle = (action: Action, isKeyboard: boolean) => {
     if (action.kind === "fret down") held.add(action.fret);
     else if (action.kind === "fret up") held.delete(action.fret);
     else {
@@ -103,11 +103,11 @@ export function createControls(
       last = `${action.kind === "strum" ? "Strum" : "Pause"} (${counted})`;
     }
     view();
-    onAction(action);
+    onAction(action, isKeyboard);
   };
   const guitar = createGuitar(
     (action) => {
-      handle(action);
+      handle(action, false);
       for (const listener of listeners) listener(action);
     },
     (state) => {
@@ -163,7 +163,7 @@ export function createControls(
     },
     /** Shows the controls and reads the devices from now on. */
     start() {
-      readKeyboard(handle);
+      readKeyboard((action) => handle(action, true));
       view();
       guitar.start();
     },

@@ -26,11 +26,11 @@ function key(
 const names = () => actions.map((action) => `${action.kind}${"fret" in action ? ` ${action.fret}` : ""}`);
 
 test("five frets, two strums, and pause, with the time of the event", () => {
-  for (const code of ["KeyA", "KeyS", "KeyD", "KeyF", "KeyG"]) key("keydown", code);
+  for (const code of ["KeyA", "KeyS", "KeyJ", "KeyK", "KeyL"]) key("keydown", code);
   const strum = key("keydown", "ArrowDown");
   key("keydown", "ArrowUp");
   key("keydown", "Escape");
-  key("keyup", "KeyD");
+  key("keyup", "KeyJ");
   expect(names()).toEqual([
     ...[1, 2, 3, 4, 5].map((fret) => `fret down ${fret}`),
     ...["strum", "strum", "pause", "fret up 3"],
@@ -53,7 +53,7 @@ test("leaves other keys, shortcuts, and text fields alone", () => {
     key("keydown", "KeyQ"),
     key("keydown", "KeyA", { ctrlKey: true }),
     key("keydown", "KeyS", { metaKey: true }),
-    key("keydown", "KeyD", { altKey: true }),
+    key("keydown", "KeyJ", { altKey: true }),
     key("keydown", "ArrowDown", {}, text),
   ];
   expect(events.some(({ defaultPrevented }) => defaultPrevented)).toBe(false);

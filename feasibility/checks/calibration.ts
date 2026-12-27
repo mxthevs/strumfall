@@ -89,6 +89,7 @@ async function calibrate({ sound, display, input }: (typeof cases)[number]) {
     onView: () => {},
     onStoreFailed: () => {},
     onStart: () => {},
+    songRate: () => 44100,
     songs: 3,
     beats: 8,
     beatSeconds,

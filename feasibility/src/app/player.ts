@@ -11,9 +11,12 @@ import type { Action } from "../input/action";
 import type { Playable } from "../library/read-song";
 import { createFrameTimes } from "../rendering/frame-times";
 import { drawPlainView } from "../rendering/plain-view";
+import { type Preferences, toGain } from "../settings/preferences";
 import type { PlayView } from "../ui/play-panel";
 import { createHitStats, resultLines } from "./hit-stats";
 
+const usualRate = 44100; // Of most songs, and of the calibration while none is chosen
+const volumeSettles = 0.02; // Seconds. A sudden change of the volume would click
 const pauseLimit = 100; // Pauses that the report lists one by one
 
 type Source = { file: File; info: StemInfo };
@@ -70,14 +73,16 @@ type Options = {
   corrections: () => Corrections;
   /** The frets that are down, from green to orange. */
   held: () => readonly boolean[];
+  preferences: () => Preferences;
 };
 
-export function createPlayer({ onView, onProblem, corrections, held }: Options) {
+export function createPlayer({ onView, onProblem, corrections, held, preferences }: Options) {
   const parts = { score: "", results: [], hasPicture: false, begin: null, canPause: false, canEnd: false };
   const nothing: PlayView = { title: null, text: "", ...parts };
   let view = nothing;
   let chosen: Chosen | null = null;
   let playback: Playback | null = null;
+  let volume: GainNode | null = null;
   let attempt: Attempt | null = null; // Goes on after a pause
   let from: number | null = null; // Where it continues. Null if the song begins
   let toHeard: number | null = null; // Milliseconds from the clock of the page to what is heard
@@ -228,7 +233,9 @@ export function createPlayer({ onView, onProblem, corrections, held }: Options) 
     damagedFiles = loaded.damaged;
     attempt ??= createAttempt(chosen.playable.notes, chosen.playable.offsetMs);
     const begin = from ?? attempt.begin;
-    playback = startPlayback({ context, stems: loaded.stems, from: begin, error, delay, onPause });
+    volume = new GainNode(context, { gain: toGain(preferences().volume) });
+    volume.connect(context.destination);
+    playback = startPlayback({ context, stems: loaded.stems, from: begin, error, delay, onPause, to: volume });
     if (document.hidden) playback.pause("the page was hidden");
     else follow(playback, attempt, begin, loaded.damaged);
   }
@@ -246,6 +253,14 @@ export function createPlayer({ onView, onProblem, corrections, held }: Options) 
   return {
     get view() {
       return view;
+    },
+    /** Of the chosen song. */
+    get rate() {
+      return chosen?.rate ?? usualRate;
+    },
+    /** Takes over the volume at once, also in the middle of a song. */
+    changeVolume() {
+      volume?.gain.setTargetAtTime(toGain(preferences().volume), volume.context.currentTime, volumeSettles);
     },
     /** Makes the song ready, but loads only what the output needs to know (F-11). */
     async choose(song: { title: string; files: readonly File[]; notes: Promise<Playable | string> } | null) {
@@ -297,9 +312,10 @@ export function createPlayer({ onView, onProblem, corrections, held }: Options) 
       show({ text: "Ready.", results: isPlayed ? results : [], begin: "Play" });
     },
     /** A press counts at the time when it happened, also if it arrives late (F-22). */
-    press(action: Action) {
-      if (action.kind === "pause") return;
-      if (attempt && toHeard !== null) attempt.press(action, (action.time + toHeard) / 1000);
+    press(action: Action, isKeyboard: boolean) {
+      if (action.kind === "pause" || !attempt || toHeard === null) return;
+      const needsNoStrum = isKeyboard && preferences().optionalStrumming;
+      attempt.press(action.kind === "strum" ? action : { ...action, needsNoStrum }, (action.time + toHeard) / 1000);
     },
     canvas(canvas: HTMLCanvasElement | null) {
       pen = canvas?.getContext("2d") ?? null;

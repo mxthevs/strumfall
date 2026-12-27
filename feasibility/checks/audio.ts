@@ -47,7 +47,7 @@ async function play(
   const onPause = (happened: Pause) => {
     pause = { ...happened, now: performance.now() };
   };
-  const playback = startPlayback({ context, stems, from, error, delay, onPause, through });
+  const playback = startPlayback({ context, stems, from, error, delay, onPause, to: through });
   const frame = () => {
     const time = playback.update(performance.now());
     if (time === null) return;
@@ -73,6 +73,7 @@ async function checkPositions(rate: number, output: ReturnType<typeof openOutput
   const blocks: Block[] = [];
   const { playback } = await play(output, stems, 0, (block) => blocks.push(block));
   await wait((countdown + fileSeconds + 0.5) * 1000);
+  const reported = `${((output.context.outputLatency || 0) * 1000).toFixed(1)} ms`;
   playback.stop();
   for (const { at, channels } of blocks) {
     const place = at - playback.startFrame;
@@ -92,7 +93,7 @@ async function checkPositions(rate: number, output: ReturnType<typeof openOutput
     return `  ${name}: worst ${worst.toFixed(3)} ms of ${found.length} sounds`;
   });
   const measured = `  Delays used: MP3 ${delays.untaggedMp3}, Vorbis ${delays.vorbis} samples`;
-  return { passed, lines: [`Positions at ${rate} Hz`, measured, ...lines] };
+  return { passed, lines: [`Positions at ${rate} Hz`, measured, `  Reported output delay: ${reported}`, ...lines] };
 }
 
 // Each sample states its own place, exactly, so that a missing one is noticed. It is far too quiet to hear
@@ -176,6 +177,22 @@ async function checkBusy(output: ReturnType<typeof openOutput>): Promise<Result>
     while (performance.now() < end);
   };
   const phase = 8;
+  const { context } = output;
+  // Stays open after a pause, to tell a real loss of sound from a clock that only answered late
+  const close = context.close.bind(context);
+  context.close = async () => {
+    await wait(1500);
+    await close();
+  };
+  const readings: { now: number; ahead: number }[] = [];
+  const reading = setInterval(() => {
+    const now = performance.now();
+    readings.push({ now, ahead: context.currentTime * 1000 - now });
+  }, 5);
+  // A reading can be too old but never too new
+  const ahead = (from: number, to: number) => {
+    return Math.max(...readings.filter(({ now }) => now >= from && now < to).map((each) => each.ahead));
+  };
   let frames = 0;
   let nextLong = 0;
   const { playback, paused } = await play(
@@ -194,10 +211,19 @@ async function checkBusy(output: ReturnType<typeof openOutput>): Promise<Result>
       }
     },
   );
-  await wait((countdown + 3 * phase) * 1000);
-  playback.stop();
+  const end = performance.now() + (countdown + 3 * phase) * 1000;
+  while (!paused() && performance.now() < end) await wait(50);
   const pause = paused();
-  const what = pause ? `paused at ${pause.at.toFixed(1)} s, because ${pause.cause} by ${pause.jumpMs} ms` : "no pause";
+  let what = "no pause";
+  if (pause) {
+    await wait(1000);
+    const lost = ahead(pause.now - 1200, pause.now - 700) - ahead(pause.now + 500, Infinity);
+    what =
+      `paused at ${pause.at.toFixed(1)} s, because ${pause.cause} by ${pause.jumpMs?.toFixed(1)} ms. ` +
+      `One second later the clock was ${lost.toFixed(1)} ms behind`;
+  }
+  clearInterval(reading);
+  playback.stop();
   return { passed: !pause, lines: [`Busy frames for ${3 * phase} s: ${what}`] };
 }
 

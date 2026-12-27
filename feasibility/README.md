@@ -45,6 +45,7 @@ The script ends with `/audio-check/calibration.html`, where a made-up player wit
 | `src/app/player.ts` | Loads and plays the chosen song with its notes, and says why it paused |
 | `tests/scripted-player.ts` | The scripted player of whole songs, and the imitated sound output |
 | `src/settings/calibration.ts` | The arithmetic of calibration. `src/app/calibrator.ts` leads through the songs |
+| `src/settings/preferences.ts` | Volume and Optional Strumming. `src/app/preferences.ts` keeps them |
 | `src/storage/settings-store.ts` | Keeps the values in this browser |
 | `src/rendering/plain-view.ts` | The plain picture of notes, for calibration and until the highway exists |
 | `checks/` | The pages of the audio and calibration checks. They are built apart, into `dist-checks/`, and are not part of the game |

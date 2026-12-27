@@ -1,7 +1,7 @@
 # SPEC-001: Feasibility application
 
 - **Status:** In progress
-- **Requirements:** FR-002, FR-003, FR-004, FR-007 to FR-011, FR-019, FR-020, FR-024; NFR-201 to NFR-205, NFR-301 to NFR-305, NFR-308, NFR-401, NFR-601, NFR-603,
+- **Requirements:** FR-002, FR-003, FR-004, FR-007 to FR-011, FR-013, FR-019, FR-020, FR-024, FR-025, FR-032; NFR-201 to NFR-205, NFR-301 to NFR-305, NFR-308, NFR-401, NFR-601, NFR-603,
   NFR-605. Most are covered only in part: see [scope](#scope)
 - **Related ADRs:** Accepted: [0001](../../decisions/0001-typescript.md) to [0009](../../decisions/0009-biome.md), [0011](../../decisions/0011-song-clock.md) to
   [0015](../../decisions/0015-serving-and-privacy.md). **Proposed:** [0010](../../decisions/0010-audio-playback.md), [0017](../../decisions/0017-rendering.md)
@@ -29,14 +29,14 @@ in sync, plays it, and the game recognizes the hits. Its measurements and the ow
 | Input | Keyboard, and the owner's guitar |
 | Play | Hits and misses of single notes, chords, open notes, hammer-ons (HOPO), and taps, with a combo. Sustains are only drawn |
 | Picture | First a plain 2D view, which calibration needs anyway. Then the highway of the main preset, with the effects whose cost is in question |
-| Saved | Calibration, and later the drawing resolution |
+| Saved | Calibration, volume, Optional Strumming, and later the drawing resolution |
 | Diagnosis | A report of the current session that the player can copy or save. It is never sent |
 
 ## Out of scope
 
 - **Rules:** score, multiplier, star power, rock meter, whammy, and an effect of sustains or solos.
 - **Songs:** `.sng`, WAV, single files, a remembered folder, a saved index, rescans, duplicates, search, and other instruments.
-- **Input:** assigning controls, other controllers, menus with the guitar, and "Optional Strumming" (FR-025). Every strummed note needs a strum key here.
+- **Input:** assigning controls, other controllers, and menus with the guitar.
 - **Picture:** the second preset, themes, the final HUD and menus, and quality levels.
 - **Diagnosis:** log levels, a history over several sessions, and a screen for analysis. General logging belongs to Phase 5 ([M5](../../development/milestones.md#m5-production-foundation-ready)).
 - **Delivery:** publishing, offline play, installing, and CI. The service worker of ADR-0015 is left out, and nothing here replaces that decision.
@@ -103,7 +103,7 @@ All of these stay requirements of the game. Leaving them out is a limit of the p
 
 - **F-19:** WebHID and WebUSB are offered only when the Gamepad API does not show the guitar, so no press counts twice. The game says that choosing it takes one click, that it may take about five
   seconds to appear, and that Edge asks again after a restart.
-- **F-20:** The keyboard works in every browser, with fixed keys for five frets, two strums, and pause. Held keys do not repeat.
+- **F-20:** The keyboard works in every browser, with fixed keys: A, S, J, K, and L are the frets, the up and down arrows strum, and Escape pauses. The owner chose the frets on 2026-12-27. Held keys do not repeat.
 
 ### Hits
 
@@ -127,10 +127,23 @@ All of these stay requirements of the game. Leaving them out is a limit of the p
 - **F-24:** **Left out on purpose:** a wrong fret without a strum has no penalty. YARG blocks the next HOPO or tap after one.
 - **F-25:** The player sees hits, misses, and the combo while playing, and at the end the number of hits, misses, wrong strums, and the average and scatter of their timing.
 
+- **F-39:** **Optional Strumming** (FR-025) is on by default and can be turned off. It concerns only the keyboard:
+
+| Situation | Result |
+| --- | --- |
+| Pressing a fret makes the frets of a strummed note right, inside its window | Hit, without a strum |
+| A fret that stays down, or letting go of one | No hit. The same note again needs its fret again, or a strum |
+| Open note that is normally strummed | Still needs its strum, because it has no fret to press |
+| A strum after the fret already hit the note | Ignored once, while that note's window is open and the strum is not nearer to the next note |
+| The first fret of a chord | Does not hit a note after the chord |
+
+  FR-025 does not describe these details. They are our choice.
+
 ### Calibration
 
 - **F-26:** Calibration has a test with sound only and one with pictures only. **Each is several short songs, not one:** five of 24 beats to begin with, and never fewer than three. The result is the median of the
-  songs. The five are an **assumption:** single tests of 24 beats varied by 20 to 44 ms (SPK-020), and that several give a repeatable result is still untested.
+  songs. The five are an **assumption:** single tests of 24 beats varied by 20 to 44 ms (SPK-020), and that several give a repeatable result is still untested. It runs at the sample rate of the chosen song, or at 44.1 kHz, because a browser may report another output delay at another rate
+  (see the [runs on the MacBook](#runs-on-the-macbook-by-the-owner)).
 - **F-27:** The game shows the result and how much the songs differ. A song with strums on fewer than 18 of 24 beats is repeated.
 - **F-28:** The sound value is subtracted from every press. **The picture value starts at zero.** Calibration may only raise it, and never makes it negative. The player can set both by hand to any
   value.
@@ -145,6 +158,11 @@ All of these stay requirements of the game. Leaving them out is a limit of the p
 - **F-33:** The game picks a resolution before a song and **lowers it by a step during the song** after repeated missed frames. A short measurement alone is not enough: on the MacBook it chose
   1920×1080, and the whole game ran at 42 to 49 FPS ([SPK-018](../../../prototypes/SPK-018-minimum-pc/README.md)). It never rises during a song. The player can also fix a step.
 - **F-34:** A change of resolution **resizes first and draws in the same frame,** so the picture does not blink (SPK-022).
+
+### Volume
+
+- **F-40:** A slider changes the volume of the song, also while it plays, without the volume of the computer (FR-032). It begins at 100% and is kept in this browser. The clicks of the calibration do not follow it. The loudness follows the square of the
+  slider, which is an assumption.
 
 ### Diagnostic report
 
@@ -161,7 +179,8 @@ Requested by the owner on 2026-12-26. Agents cannot reach the MacBook or the min
 | Picture | Frame rate, frame times, missed frames, the longest gap, and each change of resolution |
 | Input | Kind of reader, waiting time between readings, and disconnections |
 | Hits | Numbers of hits, misses, and wrong strums, and how the timing differences are distributed. No position of a single note |
-| Calibration | The result of each short song, their spread, and the values in use |
+| Preferences | Volume and Optional Strumming |
+| Calibration | The result of each short song, their spread, the sample rate, and the values in use |
 | Import | Duration, number of songs, and number of problems of each kind |
 | Errors | Our own code for the kind of error, and the part of the game. Never the browser's message, which may contain a path |
 
@@ -235,6 +254,8 @@ Requested by the owner on 2026-12-26. Agents cannot reach the MacBook or the min
 - **AC-21:** Given an import with a title and paths that contain a marker, damaged files included, when all messages to the console and the diagnostic report are searched, as shown, copied, and saved, then the marker is not there.
 - **AC-28:** Given a session with an import that has a damaged song, a calibration, a song with one simulated jump of the clock, and one forced error, when the report is copied and saved, then both texts are the same, hold every topic of F-35 that exists by then with the
   values of the session, and nothing was sent. After a reload, the report is empty.
+- **AC-29:** Given the keyboard and Optional Strumming, then each row of F-39 holds, and with it turned off every strummed note needs its strum. The choice is there again after a reload.
+- **AC-30:** Given a song that plays, when the slider moves, then the volume of the song follows at once, and it is there again after a reload.
 
 **After the minimum tested PC results**
 
@@ -312,6 +333,8 @@ Levels are those of the [strategy](../../testing/strategy.md). All content is sy
 | AC-20 | Automated with the checks |
 | AC-21 | Smoke test |
 | AC-28 | Unit tests for the contents and the limit, and a browser test for copying and saving. **Manual** once in Safari |
+| AC-29 | Unit tests per row, and a browser test |
+| AC-30 | Browser test in Chromium. **Manual** for whether the slider feels right, which needs a person |
 | AC-22 | As AC-8 and AC-9 |
 | AC-23 | Smoke test, and unit tests of what is drawn. **Manual** for the look, which needs a person |
 | AC-24, AC-26 | Automated in Edge and Firefox on the typical PC. **Manual** on the MacBook and the minimum tested PC, which agents cannot reach |
@@ -334,6 +357,8 @@ brings its own synthetic song. If the page cannot run the game, the minimum test
 | Limits for frame time, missed frames, steps, and reserve | AC-24 to AC-26 | Agent proposes after the minimum tested PC; owner approves |
 | Does 12 ms also work on the MacBook and the minimum tested PC? A slow computer may pause without need | Nothing; measured by AC-11 and AC-26 | Agent, with the owner's runs |
 | Which lasting change of the reported delay means a changed device? | Nothing; F-15. Increment 6 records every change of more than 1 ms that lasts a second | Agent, with the reports of AC-11 |
+| Does a calibration count for songs with another sample rate? 192 of the 198 Vorbis files in the samples have 44.1 kHz and 6 have 48 kHz | Nothing; F-26 | Agent, with the owner's runs in Safari |
+| Why did the audio clock lose 93 ms in Safari with a busy page? | AC-10 in Safari | Agent, with the next run |
 | Do five short songs give a repeatable calibration? | Nothing; AC-16 | Agent, with the owner's runs |
 | Can the picture test show the delay of a display at all? This owner strums 40 to 69 ms earlier with pictures than with sound, which would hide a delay up to that size | Nothing; such a delay can be set by hand (F-28) | Agent; decide before increment 11 |
 | Is the picture value measured with the plain view right for the heavier highway? | Increment 11; calibrate again with the highway and compare | Agent |
@@ -372,7 +397,7 @@ do not depend on which one feeds the output.
 | 1 | Built on 2026-12-26 | **AC-19** in Playwright's Chromium and Firefox: without headers and game all seven ways arrive, with the headers alone only WebRTC, with the game nothing. Without the removal, or with headers that allow other servers, the test fails, and a build that mentions the feature is refused. **AC-20:** 117 of 117 deliberate mistakes noticed for the expected reason. The report holds environment and errors, and can be copied and saved. **Not done:** Safari, planned for the end of increment 8 |
 | 2 | Built on 2026-12-26 | **AC-3:** every synthetic chart gives the result written by hand, for `.chart`, MIDI, and `song.ini`. Charts that are cut off or changed at random give a chart or a message, never another error. 35 rules were broken on purpose, one at a time, and each was noticed. **Real songs,** totals only: 135 of 138 are read, and the other 3 have no guitar or bass. All 341,489 notes equal those of the reader of SPK-023, with their types and lengths, and so do the star power and solo phrases. **Added to F-8:** a `.chart` that ends inside a section is refused like a MIDI file that is cut off, a section written twice counts as one, and a resolution that is there but cannot be read is refused. The sources do not cover these. **Not visible yet:** the page offers no songs before increment 5 |
 | 3 | Built on 2026-12-26 | **AC-4, AC-5, AC-6:** unit tests with results written by hand, at least one per row of F-23 and for F-24. **Real charts,** totals only, with a simulated player: in 595 tracks of 130 songs, one who plays exactly and strums only where needed hits all 286,716 notes without a wrong strum. **Details that F-23 leaves open:** (1) A strum within 80 ms after a HOPO or tap can still hit the next note, as in YARG, and is ignored only if it hits none. If it were always ignored, that same player would lose 296 notes. The price: one who strums every note gets 30 wrong strums. (2) A HOPO or tap whose frets are still down after a strummed note counts at its own time, or when the frets move inside its window. YARG counts it when the window opens, so a strum on that note could become a wrong one. It has no press, so it is not part of the average timing. (3) A single fret together with an open note follows the rule for chords: exactly its frets. **Not visible yet:** nothing can be played before increment 8 |
-| 4 | Built on 2026-12-26, **[manual checks](#manual-checks-saved-for-later) open** | **F-20:** A, S, D, F, and G are the frets, the up and down arrows strum, and Escape pauses. This choice is an assumption, by place on the keyboard and not by letter. **AC-13, automated part:** unit tests with readings made from the tables of SPK-004 and SPK-021, and in the real build in Playwright's Chromium and Firefox a made-up guitar through each of the three readers. The Safari message is tested with an imitated Safari. **With the real guitar on Windows:** see the [first runs](#first-runs-by-the-owner). **Not done:** AC-13 and AC-14 in Chrome on the MacBook, and the message in Safari. The page has a guided check for both, and puts the results in the report. **F-17 in Edge:** Start was added after the first runs, and confirmed in the [second runs](#second-runs-by-the-owner) |
+| 4 | Built on 2026-12-26, **[manual checks](#manual-checks-saved-for-later) open** | **F-20:** the keys go by place on the keyboard and not by letter. The first choice, A, S, D, F, and G, was an assumption, and the owner changed it on 2026-12-27. **AC-13, automated part:** unit tests with readings made from the tables of SPK-004 and SPK-021, and in the real build in Playwright's Chromium and Firefox a made-up guitar through each of the three readers. The Safari message is tested with an imitated Safari. **With the real guitar on Windows:** see the [first runs](#first-runs-by-the-owner). **Not done:** AC-13 and AC-14 in Chrome on the MacBook, and the message in Safari. The page has a guided check for both, and puts the results in the report. **F-17 in Edge:** Start was added after the first runs, and confirmed in the [second runs](#second-runs-by-the-owner) |
 | 5 | Built on 2026-12-26, **[manual checks](#manual-checks-saved-for-later) open** | **AC-1:** a synthetic folder tree gives the list written by hand, in Node.js and through the form in Playwright's Chromium and Firefox, and no file changes. **AC-2:** a listed song opens while other files are held back, and the import ends although requests to remember a folder get no answer. **AC-21** for an import: the marker is in no message and no form of the report. **Local samples,** totals only: 130 of 138 songs can be chosen, 5 are `.sng` files, and 3 have no guitar or bass. **5,000 synthetic songs with 20,000 files,** one run each in Playwright's browsers on WSL2, so a check and not a benchmark: all listed after 10.3 s in Chromium and 7.7 s in Firefox, and "Loading" shown within 6 ms of the browser's answer. Before that answer, Chromium itself stops the page for about 2.7 s. **Choices the specification did not cover:** `.sng` files are listed with a reason. A folder with only a reserved audio name or `song.ini` counts as a song without a chart, and other folders with music are ignored. A song without playable audio is refused in the list already, not only at the start (F-6). If one audio file is there in two formats, only one plays, Opus before Vorbis before MP3, and a note says so. Without a name in `song.ini`, the folder's name is the title |
 | 6 | Built on 2026-12-26, **[manual checks](#manual-checks-saved-for-later) open** | **On the typical PC, in the installed Edge 159 and Firefox 162** without a window, final version, by `/audio-check/`: **AC-8:** every sound of six files (Vorbis, Opus, and MP3 with and without a tag, from 22 to 48 kHz) within 0.01 ms, at 44.1 and 48 kHz. **AC-9,** five minutes: 99% of clock readings within 0.80 ms in Edge and 0.85 ms in Firefox, longest 1.2 and 5.0 ms, no missing sample, no false pause. **AC-10:** an output that stopped for 60 or 120 ms paused the song after 0.33 s at most, at most 4 ms from its place, and 24 s of busy frames did not. **AC-7** and **AC-12** in Playwright's Chromium and Firefox, with Safari's rule and the change of visibility imitated. With Safari's decoding imitated, the measured delays are right and assumed ones fail. **Not done:** everything in Safari and on the MacBook, and AC-11. **Assumptions:** the 2 s limit of F-10 and the countdown of 3 s. **F-15:** lasting changes of the reported delay are recorded and do not pause. **Known gap in F-12:** an MP3 file whose tag names only `Lavf`, and no encoder, is 576 samples (13 ms at 44.1 kHz) late in Firefox. Measuring it would need a third sound that ships, which is not approved. **Limit of the tests:** the virtual sound output of WSL2 itself jumps by 12 ms or more, so the game can pause there without need, and the timing is judged only in Chromium without it and in the installed browsers |
 | 7 | Built on 2026-12-26, **[manual checks](#manual-checks-saved-for-later) open** | **AC-15:** a simulated player with known delays, who hears by the clock of the output and sees what is painted, plays shortened calibrations (three songs of each kind, eight beats). In the installed Edge 159 and Firefox 162 without a window, and in Playwright's Chromium, every value is within 5 ms of the known delays; in the two installed browsers within 1 ms. For the player who strums earlier with pictures, the picture value stays zero. This covers the game's own arithmetic and clocks, not a real display or real headphones. **AC-17, first part:** values set by hand survive a restart of Playwright's Chromium and Firefox, and are zero after they are deleted. If the browser saves nothing, zeros and values set by hand still work. **Not done:** AC-16, AC-17 in Safari, and everything with a person. **Left for increment 8:** presses and notes do not use the values yet, because nothing can be hit before then. That completes AC-17. **Choices the specification did not cover:** songs with sound and with pictures take turns, the results stay hidden until the end so that they do not influence the player, and a finished calibration saves its values at once. **Assumptions:** besides the five songs of 24 beats, the 0.6 s between beats |
@@ -383,22 +408,14 @@ do not depend on which one feeds the output.
 The owner decided on 2026-12-26 to do the manual checks on the typical PC and the MacBook together, once the work cannot continue reliably without them. Until then, the criteria below stay open, and each increment
 adds its own checks here.
 
-| From | Where | What | Criterion |
-| --- | --- | --- | --- |
-| 1 | Safari | Open `/check`: it must end with "Arrived outside: nothing" | AC-19 |
-| 4 | Chrome on the MacBook | Connect the guitar, run **Check the guitar**, and copy the report before closing the page | AC-13, AC-14 |
-| 5 | Safari | Choose a song folder in the real dialog. All songs are listed, and one opens. Then open the dialog again and cancel it: the list stays | AC-1 |
-| 4 | Safari | The page says that this guitar does not work there | AC-13 |
-| 6 | Safari and Chrome on the MacBook | Open `/audio-check/`, press the four buttons one after another, and copy the text. Each line must begin with "pass". The last one takes five minutes | AC-8, AC-9, AC-10 |
-| 6 | Safari | Play a song: the sound starts on the first click on Play, and again on Continue | AC-7 |
-| 6 | One browser on the MacBook | Unplug headphones during a song. It pauses and says why. Copy the report | AC-11 |
-| 6 | Every browser on the MacBook | Switch to another tab during a song, and return. It has paused, and continues from the same place. Copy the report | AC-12 |
-| 6 | The MacBook | Play three whole songs without touching anything, and copy the report. It counts false pauses at the limit of 12 ms | F-14, AC-11 |
-| 7 | Safari | Calibrate once with the keyboard. Close Safari, open the page again: the values are still there. Delete them: both are zero | AC-15, AC-17 |
-| 8 | Chrome on the MacBook | Calibrate, then play a whole song with the guitar. Unplug the guitar once **during a song**: it pauses. Copy the report before closing the page | F-25, [edge cases](#edge-cases) |
-| 8 | Safari | Play a whole song with the keyboard. Copy the report and save it: both are the same. Reload: the report is empty | AC-18, AC-28 |
+The first round is over: three runs on the typical PC and one on the MacBook, below. **These checks are open,** all on the MacBook and with the version after `74efc25`:
 
-The MacBook gets this version from GitHub: the owner approved pushing the branch on 2026-12-27.
+| Where | What | Criterion |
+| --- | --- | --- |
+| Safari | `/audio-check/`: press **1. Positions** once and **3. Busy page** three times, and copy the text | AC-8, AC-10 |
+| Safari | Choose a song first, then calibrate, play it to the end with the keyboard, and copy the report. The average timing shows whether both corrections work | F-12, F-26 |
+| Chrome | **Check the guitar** once more, and copy the report | AC-13 |
+| Either | Try Optional Strumming, the new keys, and the volume while playing | AC-29, AC-30 |
 
 ### First runs by the owner
 
@@ -469,6 +486,34 @@ On 2026-12-27, build `d010eff`, in Firefox 162 on the same PC, to explain the la
 
   This is one player on one PC, and the songs of all calibrations are assumed to have the same true value. The song at +7.8 ms had a normal scatter, so one song alone does not show that it is wrong. A second one does.
 
+### Runs on the MacBook by the owner
+
+On 2026-12-27, build `74efc25`, Chrome 159 with the guitar and Safari 26.2 with the keyboard. The numbers come from the diagnostic reports and `/audio-check/`.
+
+| | Chrome 159, WebUSB | Safari 26.2, keyboard |
+| --- | --- | --- |
+| **AC-8:** positions | Within 0.01 ms | **Failed for Vorbis,** see below |
+| **AC-9:** five minutes, clock 99% below | 0.30 ms, no missing sample, no pause | 0.15 ms, no missing sample, no pause |
+| **AC-10:** output stopped for 60 and 120 ms | Paused after 0.32 s, 0.6 ms from its place at most | Paused after 0.30 s, 0.5 ms from its place at most |
+| **AC-10:** busy frames | No pause | **Paused** at 5.4 s, for a jump of -92.7 ms |
+| **AC-13:** guided check | **Two of five chords not as expected,** also on the second try: an extra yellow, and yellow twice | The message appears |
+| **AC-14:** waiting time with a busy page, 99% below | 2.0 ms, met | No guitar |
+| Average timing in songs | 6.1, 7.6, and 3.2 ms late | **27.3 ms late** |
+| Calibration: sound, pictures | -51.7, -61.9 ms | -63.0, -20.3 ms |
+| Values in use | Sound -52 ms, picture 0 | Sound -63 ms, picture 43 ms |
+
+**Met, by the owner's list and the reports:** AC-1, AC-7, AC-15, AC-17, AC-18, AC-19, and AC-28 in Safari, AC-11 in Chrome, AC-12 in both, and the pause when the guitar is unplugged. No song paused without a reason in either browser.
+
+- **Vorbis in Safari was corrected by the wrong amount.** The game measured -704 samples with its own sound, where SPK-019 had found -128. The cause is the sound: it was so short that it fitted into a single Ogg page, whose blocks hold 576 samples more
+  than the page states. 704 is exactly 128 + 576. Safari seems to cut that surplus from the start, when it belongs to the end. So every normal song was corrected by 576 samples too many, 13.1 ms at 44.1 kHz. **The error reported for Opus was the same
+  one:** the Vorbis sound of another file came 13.06 ms late and so into the search for the Opus sound, 20 ms after it, which gives the 6.94 ms that were reported. The sound now has four pages, and a test keeps it so. All 196 Vorbis files with sound in the
+  samples begin like those of SPK-019. **Calculated, and not yet confirmed in Safari.**
+- **The calibration ran at 48 kHz and the song at 44.1 kHz.** Safari reported an output delay of 20.7 ms at 48 kHz in the audio check, and of 2.0 ms in the song. **Hypothesis:** this difference of 18.7 ms and the 13.1 ms from above made the presses late in Safari: together
+  31.8 ms, and 27.3 ms were measured. Both now use the rate of the song (F-26), and the report shows it.
+- **The pause with busy frames in Safari is not explained.** One run cannot tell whether the sound was really interrupted. The check now measures one second later whether the clock is still behind.
+- **AC-13 stays open in Chrome.** Every single fret, the other three chords, and both strums were right. The reports cannot tell a finger that touched yellow from a fault of the reader.
+- **`/check` made the game pause at once,** as the owner noticed, and it does so in Chromium too. The page of the check added a frame with the name `hidden`, which browsers then give as `document.hidden`. Only that page was affected. The frame has another name now, and a test covers it.
+
 ### If the minimum tested PC results are bad
 
 | Result | What changes | What stays |
@@ -492,3 +537,4 @@ On 2026-12-27, build `d010eff`, in Firefox 162 on the same PC, to explain the la
 | 2026-12-26 | Added the diagnostic report (F-35 to F-37, AC-28) while in review | Requested by the owner. The specification as a whole is still pending |
 | 2026-12-26 | Approved as described at the top, and started | Owner, 2026-12-26 |
 | 2026-12-27 | No change of the proof: choosing another folder still replaces the list. For the full game the owner decided that folders add up, and that songs and folders can be removed ([FR-030 and FR-031](../../vision/requirements.md)) | Owner, 2026-12-27 (G6) |
+| 2026-12-27 | Added Optional Strumming (F-39, AC-29) and a volume slider (F-40, AC-30) to the scope, and changed the keys of the frets (F-20). Calibration runs at the sample rate of the song (F-26), as a correction after the runs on the MacBook | The first three requested by the owner, 2026-12-27 (G6) |

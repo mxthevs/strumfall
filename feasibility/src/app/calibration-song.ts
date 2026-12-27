@@ -44,14 +44,16 @@ export function playCalibrationSong({ context, kind, beats, beatSeconds, onFrame
     return { ...place, type: "strum", frets: [{ fret: 0, end: place }] };
   });
   const strums: number[] = [];
+  const delay = createOutputDelay();
   let toSong: number | null = null; // Milliseconds from the clock of the page to the song
   const playback = startPlayback({
     context,
     stems: [{ buffer, late: 0 }],
     from: 0,
     error: createClockError(), // The report is about the songs that are played
-    delay: createOutputDelay(),
+    delay,
     onPause,
+    to: context.destination,
   });
   const frame = () => {
     const now = performance.now();
@@ -76,6 +78,10 @@ export function playCalibrationSong({ context, kind, beats, beatSeconds, onFrame
       if (toSong !== null) strums.push(time + toSong);
     },
     pause: playback.pause,
+    /** Milliseconds, as the browser reported it. */
+    get outputDelay() {
+      return delay.facts?.kept ?? null;
+    },
     stop: playback.stop,
   };
 }

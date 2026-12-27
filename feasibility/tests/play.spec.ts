@@ -6,7 +6,7 @@ import { serve } from "../scripts/serve.mjs";
 import { marker as change, chart, midi, note, track } from "./formats/build-files";
 import { marker, writeFolders } from "./library/song-folders";
 import { installOutput, installPlayer, type PlayerWindow, type Script } from "./scripted-player";
-import { imitateMissingSound } from "./sound";
+import { imitateMissingSound, skipThisWithoutSound } from "./sound";
 
 imitateMissingSound();
 
@@ -41,13 +41,13 @@ const asMidi = [
 // Written by hand: everything is hit but the note at 1.75 s, and the strum at 2.1 s is wrong
 const script: Script = [
   [0.5, "+KeyA", "ArrowDown"],
-  [1, "+KeyD", "ArrowUp"],
-  [1.2, "-KeyA", "-KeyD"],
+  [1, "+KeyJ", "ArrowUp"],
+  [1.2, "-KeyA", "-KeyJ"],
   [1.5, "ArrowDown"],
   [2.1, "ArrowDown"],
-  [2.5, "+KeyF", "ArrowDown"],
-  [2.625, "+KeyG"],
-  [2.75, "-KeyF", "-KeyG"],
+  [2.5, "+KeyK", "ArrowDown"],
+  [2.625, "+KeyL"],
+  [2.75, "-KeyK", "-KeyL"],
   [2.875, "+KeyS"],
   [3.2, "-KeyS"],
   [3.5, "+KeyA", "ArrowDown"],
@@ -163,6 +163,56 @@ test("saved calibration values are used for presses (AC-17)", async ({ page }) =
   await expect(shown(page).first()).toHaveText("Hits: 7");
 });
 
+for (const { how, isOn, hits } of [
+  { how: "a fret alone hits", isOn: true, hits: "Hits: 6" }, // All but the open note and the one without a press
+  { how: "only the tap needs no strum", isOn: false, hits: "Hits: 1" },
+]) {
+  test(`Optional Strumming ${isOn ? "on" : "off"}: ${how}, and the choice is kept (F-39)`, async ({ page }) => {
+    await page.addInitScript(installPlayer);
+    await page.goto(server.url);
+    const box = page.getByRole("checkbox", { name: /^Optional Strumming/ });
+    await expect(box).toBeChecked();
+    await box.setChecked(isOn);
+    await page.waitForTimeout(300); // The browser is still writing it, and says nothing on the page
+    await page.reload();
+    await expect(box).toBeChecked({ checked: isOn });
+    await choose(page, "Text");
+    await setScript(
+      page,
+      script.map(([at, ...keys]) => [at, ...keys.filter((key) => !key.startsWith("Arrow"))]),
+    );
+    await playToTheEnd(page);
+    await expect(shown(page).first()).toHaveText(hits);
+  });
+}
+
+test("the volume changes the song while it plays, and is kept (F-40)", async ({ page, browserName }) => {
+  skipThisWithoutSound(browserName); // An imitated output changes no volume
+  await page.addInitScript(installPlayer);
+  await page.addInitScript(() => {
+    const { connect } = AudioNode.prototype;
+    AudioNode.prototype.connect = function (this: AudioNode, ...to: unknown[]) {
+      if (this instanceof GainNode) Object.assign(globalThis, { volume: this });
+      return Reflect.apply(connect, this, to);
+    } as typeof connect;
+  });
+  const gain = () => page.evaluate(() => (globalThis as unknown as { volume: GainNode }).volume.gain.value);
+  await page.goto(server.url);
+  await choose(page, "Text");
+  const slider = page.getByRole("slider", { name: "Volume" });
+  await expect(slider).toHaveValue("100");
+  await slider.fill("50");
+  await button(page, "Play").click();
+  await expect(page.getByText("Starts in")).toBeVisible();
+  expect(await gain()).toBeCloseTo(0.25);
+  await slider.fill("0");
+  await expect.poll(gain).toBeLessThan(0.001);
+  await button(page, "End the song").click();
+  await page.reload();
+  await choose(page, "Text");
+  await expect(slider).toHaveValue("0");
+});
+
 test("a song whose notes come before its audio begins earlier", async ({ page }) => {
   await page.addInitScript(installPlayer);
   await page.goto(server.url);
@@ -261,6 +311,7 @@ test("the report of a whole session is complete, and the same as shown, copied, 
     /^Picture\n {2}Drawing: 640 x 400\n {2}Frames: \d+/m,
     /^Hits\n {2}To the end: Hits: \d, Misses: \d/m,
     /^Input\n {2}Reader: none/m,
+    /^Preferences\n {2}Volume: 100%\n {2}Optional Strumming: on/m,
     /^Calibration\n {2}In use: sound 30 ms, picture 0 ms\n {2}Calibration 1: sound only: 30 ms, and the 3 songs/m,
     /^Import\n {2}Result: done\n(.*\n)*? {2}Songs with a problem: 1\n {4}The MIDI file is cut off. 1/m,
     /^Errors\n {2}page: unexpected error: 1/m,

@@ -1,7 +1,7 @@
 import { type Emit, type FretNumber, trackFrets } from "./action";
 
-// Places on the keyboard, not letters, so they are the same in every language. Which keys is an assumption (F-20)
-const frets: Partial<Record<string, FretNumber>> = { KeyA: 1, KeyS: 2, KeyD: 3, KeyF: 4, KeyG: 5 };
+// Places on the keyboard, not letters, so they are the same in every language. The owner chose the keys (F-20)
+const frets: Partial<Record<string, FretNumber>> = { KeyA: 1, KeyS: 2, KeyJ: 3, KeyK: 4, KeyL: 5 };
 const strums = ["ArrowUp", "ArrowDown"];
 const pause = "Escape";
 

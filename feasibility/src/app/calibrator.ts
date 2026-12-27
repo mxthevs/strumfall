@@ -20,7 +20,6 @@ import { noOutputText, pauseTexts } from "./player";
 const key = "calibration";
 const fewest = 3; // Songs of each kind (F-26)
 const songLimit = 100; // In the report (F-37)
-const rate = 48000;
 
 const what = {
   sound: "Sound only: strum on every click. Listen, and do not look for a picture.",
@@ -37,6 +36,11 @@ type Options = {
   onStoreFailed: () => void;
   /** Before a song begins, so that nothing else plays. */
   onStart: () => void;
+  /**
+   * The sample rate of the songs. Safari reported 2 ms of output delay at 44.1 kHz and 21 ms at 48 kHz, so a
+   * calibration may count only for its own rate (SPEC-001, F-26).
+   */
+  songRate: () => number;
   /** Of each kind. Five of 24 beats are an assumption (F-26). */
   songs?: number;
   beats?: number;
@@ -44,7 +48,7 @@ type Options = {
 };
 
 export function createCalibrator(options: Options) {
-  const { store, onView, onStoreFailed, onStart, songs = 5, beats = 24, beatSeconds = 0.6 } = options;
+  const { store, onView, onStoreFailed, onStart, songRate, songs = 5, beats = 24, beatSeconds = 0.6 } = options;
   let values = noCalibration;
   let isChanged = false; // Since the page was opened, so that what was saved before comes too late
   let message = "";
@@ -53,6 +57,8 @@ export function createCalibrator(options: Options) {
   let pen: CanvasRenderingContext2D | null = null;
   let song: CalibrationSong | null = null;
   let run = 0; // Counts up with every start and end, so that an output that opens too late is dropped
+  let rate = songRate(); // The same for all songs of one calibration
+  let outputDelay: number | null = null;
   let done: Record<Kind, number[]> = { sound: [], picture: [] };
   const played: string[] = [];
   let playedLeft = 0;
@@ -126,6 +132,7 @@ export function createCalibrator(options: Options) {
     finished.push(result);
     lines.push(
       `Calibration ${finished.length}: ${results.join("; ")}`,
+      `  At ${rate} Hz, reported output delay ${outputDelay === null ? "unknown" : ms(outputDelay)}`,
       ...(before
         ? [
             `  Changed since the one before: ${names.sound} ${ms(result.sound - before.sound)}, ${names.picture} ${ms(result.picture - before.picture)}`,
@@ -137,6 +144,7 @@ export function createCalibrator(options: Options) {
   }
 
   function onEnd(kind: Kind, strums: readonly number[], times: readonly number[]) {
+    outputDelay = song?.outputDelay ?? null;
     song = null;
     const result = judgeSong(strums, times);
     remember(kind, result);
@@ -212,6 +220,7 @@ export function createCalibrator(options: Options) {
     /** Begins a new calibration. The values stay until it is finished. */
     open() {
       cancel();
+      rate = songRate();
       done = { sound: [], picture: [] };
       results = [];
       message = "";

@@ -29,19 +29,19 @@ type Options = {
   error: ClockError;
   delay: OutputDelay;
   onPause: (pause: Pause) => void;
-  /** Where the sound of the song passes through. A test can listen here. */
-  through?: AudioNode;
+  /** Where the sound of the song goes: its volume, or a test that listens. */
+  to: AudioNode;
 };
 
 /**
  * Plays from one place until the song pauses or ends. Continuing makes a new one with a new output, which also finds a
  * device that was changed.
  */
-export function startPlayback({ context, stems, from, error, delay, onPause, through }: Options) {
+export function startPlayback({ context, stems, from, error, delay, onPause, to }: Options) {
   const rate = context.sampleRate;
   const startFrame = Math.ceil((context.currentTime + countdown) * rate);
   const fromFrame = Math.round(from * rate);
-  scheduleStems(stems, through ?? context.destination, startFrame, fromFrame);
+  scheduleStems(stems, to, startFrame, fromFrame);
   const seconds = lengthOf(stems);
   const clock = createSongClock();
   error.restart();

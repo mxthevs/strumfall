@@ -5,7 +5,8 @@ import { createJudge, latestArrival, windowSeconds } from "./judge";
 
 /** In milliseconds, as the calibration gives them. */
 export type Corrections = { sound: number; picture: number };
-export type Move = { kind: "fret down" | "fret up"; fret: Exclude<Fret, 0> } | { kind: "strum" };
+export type Move =
+  { kind: "fret down" | "fret up"; fret: Exclude<Fret, 0>; needsNoStrum?: boolean } | { kind: "strum" };
 
 export function createAttempt(notes: readonly Note[], offsetMs: number) {
   const judge = createJudge(notes);

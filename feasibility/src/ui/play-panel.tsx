@@ -21,7 +21,16 @@ export type PlayActions = {
   canvas: (canvas: HTMLCanvasElement | null) => void;
 };
 
-export function PlayPanel({ view, begin, pause, end, canvas }: PlayActions & { view: PlayView }) {
+type PlayProps = PlayActions & {
+  view: PlayView;
+  /** In percent. */
+  volume: number;
+  onVolume: (volume: number) => void;
+  /** When the player lets go of the slider. */
+  onVolumeKept: () => void;
+};
+
+export function PlayPanel({ view, begin, pause, end, canvas, volume, onVolume, onVolumeKept }: PlayProps) {
   const section = useRef<HTMLElement>(null);
   // The button that was pressed may be far from the picture
   useEffect(() => {
@@ -50,6 +59,20 @@ export function PlayPanel({ view, begin, pause, end, canvas }: PlayActions & { v
           })}
         </ul>
       )}
+      <p>
+        <label>
+          Volume{" "}
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={volume}
+            onInput={(event) => onVolume(event.currentTarget.valueAsNumber)}
+            onChange={onVolumeKept}
+          />{" "}
+          {volume}%
+        </label>
+      </p>
       <p>
         {view.begin && (
           <button type="button" onClick={begin}>

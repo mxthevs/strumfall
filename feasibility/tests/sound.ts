@@ -15,6 +15,11 @@ export function skipWithoutSound() {
   test.skip(({ browserName }) => isSilent(browserName), "Firefox needs the package libpulse0 for sound");
 }
 
+/** The same inside of a single test. */
+export function skipThisWithoutSound(browserName: string) {
+  test.skip(isSilent(browserName), "Firefox needs the package libpulse0 for sound");
+}
+
 /** For tests of everything but the sound itself: without a real output, they get an imitated one. */
 export function imitateMissingSound() {
   test.beforeEach(async ({ page, browserName }) => {
