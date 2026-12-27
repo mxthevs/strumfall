@@ -72,7 +72,15 @@ Standard runners are free for public repositories. In a private one, runs count 
 | Minutes on our runner, Linux with 2 cores, at $0.006 | 2,000 | 3,000 |
 | Runs of 6 minutes | About 330 | About 500 |
 
-Six minutes is an **assumption** until the first run. Without a payment method, GitHub blocks further runs once the amount is used up.
+Six minutes is an **assumption** until the first run. On the typical PC on 2026-12-27, `pnpm run verify` took 140 s, and 148 s when limited to two processor cores. Installing the packages and browsers comes on top. Without a payment method, GitHub blocks further runs once the amount is used up.
+
+### Known unstable test
+
+"values set by hand survive a restart of the browser" in [`calibration.spec.ts`](../../feasibility/tests/calibration.spec.ts) can fail without a change. On 2026-12-27 it failed in one of four full runs on the typical PC, and in 5 of 60
+repetitions with ten at once. Tests are never repeated to hide this, so it can fail CI too. Two things seem to cause it:
+
+- **The field for a value can jump back** to the value before, if the player types again at once. In a throwaway copy, `useLayoutEffect` instead of `useEffect` in `calibration-panel.tsx` left 1 failure in 120.
+- **Hypothesis for that one:** the test closes the browser without waiting until the last value is saved.
 
 ### What CI does not prove
 
