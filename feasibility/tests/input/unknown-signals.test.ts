@@ -17,10 +17,10 @@ function search() {
 test("finds what a press changes, but not what is already explained", () => {
   const { found, report } = search();
   report({ 9: 7 }); // The first report only says how the guitar is at rest
-  report({ 9: 7, 6: 0x1f, 8: 5, 2: 200, 3: 200 });
-  report({ 9: 7, 6: 0x80, 7: 2 });
+  report({ 9: 7, 6: 0x9f, 8: 5, 2: 200, 3: 200 });
+  report({ 9: 7, 6: 0x40, 7: 2 });
   report({ 9: 7 });
-  expect(found).toEqual(["6=128", "7=2", "6=0", "7=0"]);
+  expect(found).toEqual(["6=64", "7=2", "6=0", "7=0"]);
 });
 
 test("a byte that changes all the time does not hide another", () => {

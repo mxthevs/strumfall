@@ -11,20 +11,21 @@ const allFrets = 0b11111;
 /** Null for messages that are something else. */
 export function fromHid(data: DataView): number | null {
   if (data.byteLength < 9) return null;
-  const frets = data.getUint8(6);
+  const buttons = data.getUint8(6);
   const strum = data.getUint8(8); // A direction, clockwise from 1 for up. Diagonals count too
-  // Where Start is was never recorded, so this reader has no pause yet
   return bits([
-    ...[1, 2, 8, 4, 16].map((bit) => (frets & bit) !== 0),
+    ...[1, 2, 8, 4, 16].map((bit) => (buttons & bit) !== 0),
     [8, 1, 2].includes(strum),
     [4, 5, 6].includes(strum),
+    // Start by the owner's report of 2026-12-27 and the usual order of these buttons, but not confirmed yet (SPEC-001)
+    (buttons & 128) !== 0,
   ]);
 }
 /** The bytes of a WebHID report that `fromHid` or the whammy bar explain, with their bits. */
 export const knownHidBits = new Map([
   [2, 0xff],
   [3, 0xff],
-  [6, 0x1f],
+  [6, 0x9f],
   [8, 0xff],
 ]);
 

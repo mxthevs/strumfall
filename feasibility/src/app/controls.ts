@@ -134,7 +134,7 @@ export function createControls(
       onStep: guitar.measureAgain,
     });
     checkLines = [`Reader: ${reader}`, ...results.map(resultText)];
-    // Start is the last step, so these are its signals. WebHID has no known place for it
+    // Start is the last step, so these are its signals if its place in WebHID is another one
     const signals = guitar.facts.signals.map(({ byte, value }) => `${byte}=${value}`);
     if (signals.length) checkLines.push(`Signals without a meaning during the last step: ${signals.join(" ")}`);
 

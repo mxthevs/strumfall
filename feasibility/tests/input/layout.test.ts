@@ -17,10 +17,10 @@ function actions(read: (controls: Controls) => number | null, readings: Controls
 }
 
 describe.each([
-  { reader: "WebHID", read: (controls: Controls) => fromHid(hidReport(controls)), pauses: [] },
-  { reader: "WebUSB", read: (controls: Controls) => fromUsb(usbPacket(controls)), pauses: ["pause@1"] },
-  { reader: "Gamepad API", read: (controls: Controls) => fromGamepad(gamepad(controls)), pauses: ["pause@1"] },
-])("the guitar through $reader", ({ read, pauses }) => {
+  { reader: "WebHID", read: (controls: Controls) => fromHid(hidReport(controls)) },
+  { reader: "WebUSB", read: (controls: Controls) => fromUsb(usbPacket(controls)) },
+  { reader: "Gamepad API", read: (controls: Controls) => fromGamepad(gamepad(controls)) },
+])("the guitar through $reader", ({ read }) => {
   test.each([1, 2, 3, 4, 5])("fret %i alone, once however often it is reported", (fret) => {
     const down = { frets: [fret] };
     expect(actions(read, [{}, down, down, down, {}, {}])).toEqual([`fret down ${fret}@1`, `fret up ${fret}@4`]);
@@ -37,8 +37,8 @@ describe.each([
     expect(actions(read, [{}, { up: true }, { up: true }, {}, { down: true }, {}])).toEqual(["strum@1", "strum@4"]);
   });
 
-  test("Start pauses, if its place is known", () => {
-    expect(actions(read, [{}, { start: true }, { start: true }, {}])).toEqual(pauses);
+  test("Start pauses, once", () => {
+    expect(actions(read, [{}, { start: true }, { start: true }, {}])).toEqual(["pause@1"]);
   });
 
   test("a fret comes before a strum of the same reading", () => {

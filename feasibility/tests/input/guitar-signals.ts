@@ -1,12 +1,12 @@
-// Signals of the owner's guitar, made from the tables in SPK-004 and SPK-021. Everything else in them is zero.
+// Signals of the owner's guitar, made from the tables in SPK-004 and SPK-021, and Start in WebHID from SPEC-001. Everything else in them is zero.
 export type Controls = { frets?: number[]; up?: boolean; down?: boolean; start?: boolean; whammy?: number };
 
-export function hidReport({ frets = [], up, down, whammy = 0 }: Controls): DataView {
+export function hidReport({ frets = [], up, down, start, whammy = 0 }: Controls): DataView {
   const data = new DataView(new ArrayBuffer(16));
   const places = [0, 1, 2, 8, 4, 16]; // Green, red, yellow, blue, orange
   data.setUint8(
     6,
-    frets.reduce((all, fret) => all + (places[fret] ?? 0), 0),
+    frets.reduce((all, fret) => all + (places[fret] ?? 0), start ? 128 : 0),
   );
   data.setUint8(8, up ? 1 : down ? 5 : 0);
   data.setUint16(2, whammy * 65535, true);
