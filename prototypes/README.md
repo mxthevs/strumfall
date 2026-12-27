@@ -18,6 +18,10 @@ or earlier if a research question needs a small experiment.
 - Code is disposable. Reusing it in production needs an explicit owner decision and the normal
   quality bar.
 - Keep the report after the code is no longer useful. Negative results count.
+- Update **Last result** whenever a run or an owner check adds a result, not when only the wording changes. Git already dates every edit. A report may be outdated if the browsers,
+  packages, or hardware under Environment have changed since that date. Repeat the test before relying on it for a new decision.
+- The code leaves `main` at the start of Phase 5, and the reports stay. The steps are in the
+  [roadmap](../docs/development/roadmap.md#cleanup-before-production-code).
 
 ## Report template
 
@@ -25,6 +29,7 @@ or earlier if a research question needs a small experiment.
 # SPK-NNN: Title
 
 - **Status:** Planned, Running, or Complete
+- **Last result:** YYYY-MM-DD, the date of the newest result below
 - **Questions:** RQ-NNN
 - **Informs:** ADR-NNNN
 

@@ -1,6 +1,7 @@
 # SPK-004: Checks that need the owner
 
 - **Status:** Complete
+- **Last result:** 2026-12-26
 - **Questions:** RQ-009, RQ-011, RQ-016
 - **Informs:** [RES-004](../../docs/research/findings/RES-004-library-access.md),
   [RES-005](../../docs/research/findings/RES-005-audio-and-input-timing.md)

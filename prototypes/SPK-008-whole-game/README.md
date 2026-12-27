@@ -1,6 +1,7 @@
 # SPK-008: Files, audio, graphics, and input together
 
 - **Status:** Complete for the typical PC
+- **Last result:** 2026-12-25
 - **Questions:** RQ-036; partly RQ-013, RQ-015, RQ-021
 - **Informs:** [RES-008](../../docs/research/findings/RES-008-whole-game-load.md)
 

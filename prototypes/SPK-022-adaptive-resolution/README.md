@@ -1,6 +1,7 @@
 # SPK-022: Adaptive drawing resolution
 
 - **Status:** Running
+- **Last result:** 2026-12-26
 - **Questions:** RQ-018
 - **Informs:** [ADR-0017](../../docs/decisions/0017-rendering.md)
 

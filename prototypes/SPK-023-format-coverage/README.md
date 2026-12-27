@@ -1,6 +1,7 @@
 # SPK-023: Format coverage
 
 - **Status:** Complete
+- **Last result:** 2026-12-26
 - **Questions:** RQ-040
 - **Informs:** checks [ADR-0006](../../docs/decisions/0006-chart-model.md) and [ADR-0007](../../docs/decisions/0007-chart-compatibility.md)
 

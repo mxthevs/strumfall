@@ -1,6 +1,7 @@
 # SPK-013: The highway on WebGPU
 
 - **Status:** Complete
+- **Last result:** 2026-12-25
 - **Questions:** RQ-020
 - **Informs:** [RES-006](../../docs/research/findings/RES-006-rendering-options.md)
 

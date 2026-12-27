@@ -1,6 +1,7 @@
 # SPK-012: Ogg Vorbis and MP3 in pieces
 
 - **Status:** Complete
+- **Last result:** 2026-12-25
 - **Questions:** RQ-013
 - **Informs:** [RES-008](../../docs/research/findings/RES-008-whole-game-load.md)
 

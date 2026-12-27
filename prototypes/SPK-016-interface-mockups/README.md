@@ -1,6 +1,7 @@
 # SPK-016: Interface mockups
 
 - **Status:** Completed (2026-12-25)
+- **Last result:** 2026-12-25
 - **Questions:** RQ-043
 - **Informs:** The specifications of the HUD and menus
 

@@ -1,6 +1,7 @@
 # SPK-014: Hiding the game and changing the audio output
 
 - **Status:** Complete
+- **Last result:** 2026-12-25
 - **Questions:** RQ-017
 - **Informs:** [RES-005](../../docs/research/findings/RES-005-audio-and-input-timing.md)
 

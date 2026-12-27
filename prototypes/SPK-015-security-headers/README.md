@@ -1,6 +1,7 @@
 # SPK-015: Security headers that enforce local-only content
 
 - **Status:** Complete
+- **Last result:** 2026-12-25
 - **Questions:** RQ-034
 - **Informs:** [RES-012](../../docs/research/findings/RES-012-serving-and-security-headers.md)
 

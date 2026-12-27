@@ -39,7 +39,8 @@ reporting. A bug fix also needs a regression test where practical.
 ## Other kinds of work
 
 - **Research** ends in a [finding](../research/findings/README.md).
-- **Spikes** end in a [report](../../prototypes/README.md) and need no feature spec.
+- **Spikes** end in a [report](../../prototypes/README.md) and need no feature spec. The report stays; the code is
+  [removed](roadmap.md#cleanup-before-production-code) before production starts.
 - **Decisions** end in an [ADR](../decisions/README.md).
 
 ## Owner involvement

@@ -1,6 +1,7 @@
 # SPK-003: Import a large library lazily
 
 - **Status:** Complete
+- **Last result:** 2026-12-25
 - **Questions:** RQ-009, RQ-010, RQ-011
 - **Informs:** [RES-004](../../docs/research/findings/RES-004-library-access.md)
 

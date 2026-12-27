@@ -1,6 +1,7 @@
 # SPK-024: Library life cycle
 
 - **Status:** Complete. Part 1 is refuted in Firefox; the rest is confirmed
+- **Last result:** 2026-12-26
 - **Questions:** RQ-010, RQ-011, RQ-041
 - **Informs:** checks [ADR-0013](../../docs/decisions/0013-library-access.md) and [ADR-0014](../../docs/decisions/0014-local-storage.md)
 

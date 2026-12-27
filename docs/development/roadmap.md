@@ -88,7 +88,8 @@ in Phase 1 if documentation alone cannot answer a question.
 ## Phase 5: Production foundation
 
 - **Objectives:** a production codebase that features can be built on safely.
-- **Activities:** set up project structure, build tooling, tests, and CI; establish error
+- **Activities:** [clean up](#cleanup-before-production-code) the spikes and the feasibility
+  application first; set up project structure, build tooling, tests, and CI; establish error
   handling, logging that excludes user content, and local persistence; build the initial
   rendering and audio subsystems.
 - **Deliverables:** a buildable application skeleton; working [automation](automation.md);
@@ -96,6 +97,44 @@ in Phase 1 if documentation alone cannot answer a question.
 - **Acceptance criteria:** [M5](milestones.md#m5-production-foundation-ready).
 - **Approval gates:** specs (G7); substantial dependencies (G3); end of phase (G8).
 - **Dependencies:** M4.
+
+### Cleanup before production code
+
+Agreed with the owner on 2026-12-26. It is the first work of Phase 5, after the go decision (G8). Nothing is removed before then, because Phase 4 still builds on the spikes.
+
+**Why the code does not stay.** Its size is not the problem. Its upkeep is:
+
+- **Dependencies:** every spike with a `package.json` belongs to the pnpm workspace. Rejected options, such as Babylon.js, stay in the shared lockfile, need updates, and can
+  raise security alerts for code nobody ships.
+- **Confusion:** a search finds several clocks, highways, and chart readers. A person or an agent can read or copy the wrong one.
+- **Decay:** spikes stop working as browsers and tools change, unless someone maintains them.
+
+**Spikes: keep the documentation, remove the code.**
+
+1. Merge every branch that still holds spike work, so that the history of `main` contains all of it.
+2. Complete the [reports](../../prototypes/README.md): every section of the template, and a correct **Last result**. Take missing content from the code, the history, and
+   recorded results. Write "not recorded" where nothing supports it. On 2026-12-26, these had no section of their own for:
+
+   | Report | Missing |
+   | --- | --- |
+   | [SPK-018](../../prototypes/SPK-018-minimum-pc/README.md), still running | Environment, Limitations, Conclusion, Follow-up work |
+   | [SPK-019](../../prototypes/SPK-019-audio-variants/README.md) | Follow-up work |
+   | [SPK-020](../../prototypes/SPK-020-playable-timing/README.md) | Environment, Limitations, Follow-up work |
+   | [SPK-021](../../prototypes/SPK-021-guitar-readers/README.md) | Environment, Follow-up work |
+   | [SPK-022](../../prototypes/SPK-022-adaptive-resolution/README.md), still running | Environment, Limitations, Conclusion (only an interim one), Follow-up work |
+
+3. Mark that commit with the annotated tag `spikes-final`, and push the tag. **The code stays available in the project's history**, and the tag makes it easy to find and run.
+4. Delete the code from `prototypes/`, and keep every `README.md`. `prototypes/shared/` goes too, once nothing uses it
+   ([ADR-0008](../decisions/0008-test-tools.md) plans a new tool for production).
+5. Add a line to each report that links to its folder at the tag, because its commands no longer work on `main`.
+6. Remove `prototypes/*` and approvals only spikes need from `pnpm-workspace.yaml`, and update the lockfile with `pnpm install`.
+
+**Feasibility application: promote or remove, never duplicate.** The owner decides at the go or no-go which parts are approved for production.
+
+- **Approved parts move** to `src/` with their tests, one part at a time. Each is reviewed and meets the normal quality bar. The move deletes the original in the same change,
+  so there are never two copies.
+- **Everything else is removed** once the approved parts have moved, and stays available in the history. Mark the last commit that holds the whole application with the tag
+  `feasibility-final` before the first move.
 
 ## Phase 6: Incremental feature development
 

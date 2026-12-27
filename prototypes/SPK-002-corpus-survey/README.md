@@ -1,6 +1,7 @@
 # SPK-002: Survey the owner's sample songs
 
 - **Status:** Complete
+- **Last result:** 2026-12-25
 - **Questions:** RQ-001, RQ-002, RQ-006, RQ-008, RQ-013
 - **Informs:** [RES-003](../../docs/research/findings/RES-003-chart-formats.md)
 

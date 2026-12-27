@@ -1,6 +1,7 @@
 # SPK-017: Moving interface
 
 - **Status:** Completed (2026-12-26)
+- **Last result:** 2026-12-26
 - **Questions:** RQ-043
 - **Informs:** The specifications of the HUD and menus
 
