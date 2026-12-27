@@ -4,7 +4,7 @@ import { type DecoderDelays, measureDecoderDelays } from "../audio/decoder-delay
 import { closeOutput, closing, type Output, openOutput } from "../audio/output";
 import { createOutputDelay } from "../audio/output-delay";
 import { countdown, type Pause, type PauseCause, type Playback, startPlayback } from "../audio/playback";
-import { readStemInfo, type StemInfo } from "../audio/stem-info";
+import { readStemInfo, type StemInfo, songRate } from "../audio/stem-info";
 import { decodeStem, type Stem } from "../audio/stems";
 import { type Attempt, type Corrections, createAttempt } from "../gameplay/attempt";
 import type { Action } from "../input/action";
@@ -284,13 +284,13 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
           return;
         }
         const sources = infos.flatMap(({ file, info }) => (info ? { file, info } : []));
-        const [first] = sources;
-        if (!first) {
+        const rate = songRate(sources.map(({ info }) => info));
+        if (rate === null) {
           show({ text: silentText });
           return;
         }
         const unknown = infos.length - sources.length;
-        chosen = { title: song.title, sources, unknown, rate: first.info.sampleRate, sound: null, playable };
+        chosen = { title: song.title, sources, unknown, rate, sound: null, playable };
         show({ text: "Ready.", begin: "Play" });
       } catch (reason) {
         if (!isGone(reason)) throw reason;
