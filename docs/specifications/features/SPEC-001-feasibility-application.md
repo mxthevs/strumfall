@@ -398,7 +398,7 @@ adds its own checks here.
 | 8 | Edge and Firefox on Windows, Chrome on the MacBook | Calibrate, then play a whole song with the guitar. Unplug the guitar once during a song: it pauses. Copy the report before closing the page | F-25, [edge cases](#edge-cases) |
 | 8 | Safari | Play a whole song with the keyboard. Copy the report and save it: both are the same. Reload: the report is empty | AC-18, AC-28 |
 
-The MacBook needs this version first, and the branch is not pushed. Pushing needs the owner's approval.
+The MacBook gets this version from GitHub: the owner approved pushing the branch on 2026-12-27.
 
 ### If the minimum tested PC results are bad
 
