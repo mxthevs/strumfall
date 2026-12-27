@@ -26,7 +26,9 @@ function encode(path, rate, channels, options) {
 const known = [makePulses(48000, 1, knownPulses)];
 const untagged = ["-write_xing", "0", "-id3v2_version", "0"];
 encode("src/audio/known-sound.mp3", 48000, known, ["-c:a", "libmp3lame", "-b:a", "64k", ...untagged]);
-encode("src/audio/known-sound.ogg", 48000, known, ["-c:a", "libvorbis", "-q:a", "4"]);
+// Several pages, as in any song. Safari cuts 576 samples more from the start of a file with only one (SPEC-001)
+const pages = ["-page_duration", 250_000];
+encode("src/audio/known-sound.ogg", 48000, known, ["-c:a", "libvorbis", "-q:a", "4", ...pages]);
 for (const [slot, { name, rate, channels, options }] of audioFiles.entries()) {
   const stem = Array.from({ length: channels }, (_, channel) => {
     return makePulses(rate, seconds, pulseTimes(slot, channel), 220 + 40 * slot);

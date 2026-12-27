@@ -70,6 +70,7 @@ the current stable version, and its WebKit is built from newer sources than Safa
   their header data, which our reader already supplies for Vorbis.
 - **Verified in Safari 26.2** ([SPK-019](../../../prototypes/SPK-019-audio-variants/README.md)): all three decode in pieces, at the right position. MP3 comes without the
   decoder's delay of 529 samples, which other browsers leave in. `decodeAudioData` gives Vorbis 128 samples early, in the two files tested.
+  A file with a single Ogg page came 704 early ([SPEC-001](../../specifications/features/SPEC-001-feasibility-application.md#runs-on-the-macbook-by-the-owner)).
 - **Pure tones sounded smooth** to the owner at 44.1 and 48 kHz, through our player and without it.
 - **Sound starts only shortly after a click.** Otherwise `resume()` stays pending without an error [S6].
 
