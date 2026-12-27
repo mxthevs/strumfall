@@ -339,7 +339,7 @@ brings its own synthetic song. If the page cannot run the game, the minimum test
 | Is the picture value measured with the plain view right for the heavier highway? | Increment 11; calibrate again with the highway and compare | Agent |
 | Does a hosted page run the game on the minimum tested PC? | AC-26 on the minimum tested PC | Owner, with the check page |
 | **For the full game:** how can calibration be shorter, such as one test of each kind? See the [third run](#third-run-by-the-owner) | Nothing here; the calibration specification in Phase 5. A single song per kind would also change ADR-0011 | Agent proposes, owner approves |
-| **For the full game:** does choosing another folder add its songs to the list? The proof replaces the list, and no requirement mentions several folders | Nothing here; the library specification in Phase 5 | Owner (G6) |
+| **For the full game:** how does a removed song stay away when its folder is read again (FR-016, FR-031), and how does the player get it back? | Nothing here; the library specification in Phase 5 | Agent proposes, owner approves |
 | Do the guitar on Linux and other guitar models work? | Nothing; not claimed | Open: no hardware |
 
 ## Implementation plan
@@ -491,3 +491,4 @@ On 2026-12-27, build `d010eff`, in Firefox 162 on the same PC, to explain the la
 | 2026-12-26 | First version, in review. The owner chose the 70 ms window, the `feasibility/` folder with adapted spike code, whole audio files first, and HOPOs and taps while planning it | Pending (G5, G7) |
 | 2026-12-26 | Added the diagnostic report (F-35 to F-37, AC-28) while in review | Requested by the owner. The specification as a whole is still pending |
 | 2026-12-26 | Approved as described at the top, and started | Owner, 2026-12-26 |
+| 2026-12-27 | No change of the proof: choosing another folder still replaces the list. For the full game the owner decided that folders add up, and that songs and folders can be removed ([FR-030 and FR-031](../../vision/requirements.md)) | Owner, 2026-12-27 (G6) |

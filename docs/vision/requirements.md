@@ -40,6 +40,8 @@ Delivery order is in the [roadmap](../development/roadmap.md).
 | FR-027 | Navigate the menus with the connected guitar or controller | Confirmed 2026-12-25 |
 | FR-028 | End the song when the rock meter runs out, as if the crowd booed the player off the stage. A no-fail setting turns this off | Confirmed 2026-12-25 |
 | FR-029 | Keep the player's best scores between sessions, only on their computer, for each chart, instrument, and difficulty | Confirmed 2026-12-26 |
+| FR-030 | Keep several folders in one library: choosing another folder adds its songs to the setlist and keeps the ones already there | Confirmed 2026-12-27 |
+| FR-031 | Remove a song or a folder from the library. This never deletes or changes the player's files | Confirmed 2026-12-27 |
 
 ## Compatibility requirements
 
