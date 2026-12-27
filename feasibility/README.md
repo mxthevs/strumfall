@@ -3,7 +3,7 @@
 The minimal application of Phase 4, described in [SPEC-001](../docs/specifications/features/SPEC-001-feasibility-application.md). It is a proof, not the game: nothing here moves to
 `src/` without the owner's decision. The folders in `src/` follow [ADR-0005](../docs/decisions/0005-component-boundaries.md).
 
-**So far:** a start page with the diagnostic report, the checks, and the privacy protections (increment 1), the readers for `.chart` and MIDI (increment 2), the rules for hits and combo (increment 3), and the keyboard and guitar (increment 4). The page shows the controls and can check the guitar. It does not use the chart readers and hit rules yet.
+**So far:** a start page with the diagnostic report, the checks, and the privacy protections (increment 1), the readers for `.chart` and MIDI (increment 2), the rules for hits and combo (increment 3), the keyboard and guitar (increment 4), and choosing a folder and a song (increment 5). The page lists the songs, and shows and checks the controls. It cannot play yet.
 
 ## Commands
 
@@ -32,6 +32,8 @@ Playwright needs its browsers once: `pnpm exec playwright install chromium firef
 | `src/gameplay/judge.ts` | Decides which notes are hit: every rule of F-21 to F-25 |
 | `src/input/` | Keyboard and guitar, turned into the same actions. `layout.ts` holds how the owner's guitar sends its controls, and `guitar.worker.ts` reads WebHID and WebUSB |
 | `src/input/check.ts` | The guided check of the guitar, started from the page |
+| `src/library/` | Finds and reads the songs of the chosen folder, in a worker. `read-song.ts` turns every problem into a message for the player |
+| `tests/library/song-folders.ts` | The synthetic folder tree, with the expected list written by hand |
 | `src/app/report.ts` | The text of the diagnostic report. It takes only numbers and fixed words, never a browser's error message |
 | `src/app/no-direct-connections.ts` | Removes WebRTC. It must stay the first import of `main.ts` |
 | `scripts/borders.mjs` | The import table of ADR-0005. It writes `biome.json`: change the script, not the file. All other rules come from `biome.jsonc` in the root |

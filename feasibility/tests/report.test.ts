@@ -11,7 +11,7 @@ const environment: Environment = {
 };
 
 test("states the environment, and that nothing went wrong", () => {
-  expect(createReport().text(environment, ["Reader: none"])).toBe(`Strumfall diagnostic report
+  expect(createReport().text(environment, { Input: ["Reader: none"] })).toBe(`Strumfall diagnostic report
 
 Environment
   Build: abc1234
@@ -30,7 +30,7 @@ Errors
 });
 
 test("says what could not be measured", () => {
-  const text = createReport().text({ ...environment, refreshHz: null, timerStepMs: null }, []);
+  const text = createReport().text({ ...environment, refreshHz: null, timerStepMs: null }, {});
   expect(text).toContain("Display: not measured");
   expect(text).toContain("Timer step: not measured");
 });
@@ -38,10 +38,10 @@ test("says what could not be measured", () => {
 test("counts a repeating error instead of growing", () => {
   const report = createReport();
   report.problem("page", "unexpected error");
-  const once = report.text(environment, ["Reader: none"]);
+  const once = report.text(environment, { Input: ["Reader: none"] });
   for (let i = 1; i < 1000; i += 1) report.problem("page", "unexpected error");
   report.problem("policy", "blocked by the security policy");
-  const text = report.text(environment, ["Reader: none"]);
+  const text = report.text(environment, { Input: ["Reader: none"] });
   expect(text).toContain("  page: unexpected error: 1000\n  policy: blocked by the security policy: 1\n");
   expect(text.split("\n").length).toBe(once.split("\n").length + 1);
 });

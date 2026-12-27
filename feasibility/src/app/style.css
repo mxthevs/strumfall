@@ -57,3 +57,27 @@ textarea {
 .prompt {
   font-size: 1.5rem;
 }
+
+.songs {
+  overflow-y: auto;
+  max-height: 24rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* Rows out of sight cost nothing, also with thousands of songs */
+.songs li {
+  padding: 0.25rem 0;
+  content-visibility: auto;
+  contain-intrinsic-height: auto 3rem;
+}
+
+button[aria-pressed="true"] {
+  background: #e8e8ea;
+  color: #0b0b0c;
+}
+
+.open-song {
+  padding: 0 1rem;
+  border: 1px solid #77777d;
+}

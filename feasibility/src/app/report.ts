@@ -9,13 +9,14 @@ export type Environment = {
   isolated: boolean;
   window: { width: number; height: number; pixelRatio: number };
 };
-export type Part = "page" | "policy" | "report" | "input";
+export type Part = "page" | "policy" | "report" | "input" | "import";
 export type Problem =
   | "unexpected error"
   | "forgotten failure"
   | "blocked by the security policy"
   | "could not copy"
-  | "could not open the guitar";
+  | "could not open the guitar"
+  | "could not read the folder";
 
 const number = (value: number | null, digits: number, unit: string) => {
   return value === null ? "not measured" : `${Number(value.toFixed(digits))} ${unit}`;
@@ -29,7 +30,8 @@ export function createReport() {
       const key = `${part}: ${what}`;
       problems.set(key, (problems.get(key) ?? 0) + 1);
     },
-    text(environment: Environment, input: readonly string[]): string {
+    /** The topics are the headings of F-35, each with its lines. */
+    text(environment: Environment, topics: Readonly<Record<string, readonly string[]>>): string {
       const { width, height, pixelRatio } = environment.window;
       return [
         "Strumfall diagnostic report",
@@ -42,9 +44,7 @@ export function createReport() {
         `  Timer step: ${number(environment.timerStepMs, 4, "ms")}`,
         `  Isolated: ${environment.isolated ? "yes" : "no"}`,
         "",
-        "Input",
-        ...input.map((line) => `  ${line}`),
-        "",
+        ...Object.entries(topics).flatMap(([topic, lines]) => [topic, ...lines.map((line) => `  ${line}`), ""]),
         "Errors",
         ...(problems.size ? [...problems].map(([what, count]) => `  ${what}: ${count}`) : ["  None"]),
         "",

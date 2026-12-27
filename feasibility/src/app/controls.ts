@@ -72,8 +72,8 @@ export function createControls(onOpenFailed: () => void, onView: (view: Controls
   let counted = 0;
   let running: AbortController | null = null;
 
-  const view = () => {
-    onView({
+  const current = (): ControlsView => {
+    return {
       guitar: guitarText(guitar.state),
       canChoose: guitar.state.canChoose,
       canCheck: guitar.state.reader !== null && prompt === null,
@@ -81,8 +81,9 @@ export function createControls(onOpenFailed: () => void, onView: (view: Controls
       last,
       prompt,
       results: checkLines,
-    });
+    };
   };
+  const view = () => onView(current());
   const show = (say: string | null, skip?: () => void) => {
     prompt = say === null ? null : { say, skip };
     view();
@@ -143,6 +144,9 @@ export function createControls(onOpenFailed: () => void, onView: (view: Controls
   }
 
   return {
+    get view() {
+      return current();
+    },
     /** Shows the controls and reads the devices from now on. */
     start() {
       readKeyboard(handle);
