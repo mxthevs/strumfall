@@ -24,6 +24,14 @@ export function openOutput(sampleRate: number): Output {
   return { context, started: started() };
 }
 
-export const closeOutput = (context: AudioContext) => {
-  if (context.state !== "closed") void context.close();
-};
+/** Milliseconds that closing took, for the report. The sound can go on for that long. */
+export const closing = { last: 0, longest: 0 };
+
+export function closeOutput(context: AudioContext) {
+  if (context.state === "closed") return;
+  const asked = performance.now();
+  void context.close().then(() => {
+    closing.last = performance.now() - asked;
+    closing.longest = Math.max(closing.longest, closing.last);
+  });
+}

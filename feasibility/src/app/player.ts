@@ -1,7 +1,7 @@
 // Loads the sound of the chosen song and plays it with its notes (SPEC-001, F-6, F-9 to F-16, F-25, and F-30).
 import { createClockError } from "../audio/clock-error";
 import { type DecoderDelays, measureDecoderDelays } from "../audio/decoder-delays";
-import { closeOutput, type Output, openOutput } from "../audio/output";
+import { closeOutput, closing, type Output, openOutput } from "../audio/output";
 import { createOutputDelay } from "../audio/output-delay";
 import { countdown, type Pause, type PauseCause, type Playback, startPlayback } from "../audio/playback";
 import { readStemInfo, type StemInfo } from "../audio/stem-info";
@@ -89,7 +89,8 @@ export function createPlayer({ onView, onProblem, corrections, held }: Options) 
   const delay = createOutputDelay();
   const frames = createFrameTimes();
   const hits = createHitStats();
-  const pauses: Pause[] = [];
+  const pauses: (Pause & { unfocusedMs: number | null })[] = [];
+  let unfocusedAt: number | null = null; // A browser may say late that the page is hidden, but tell this sooner
   let pausesLeft = 0;
   let measured: DecoderDelays | null = null;
   const starts = { last: 0, longest: 0, failed: 0 };
@@ -129,7 +130,9 @@ export function createPlayer({ onView, onProblem, corrections, held }: Options) 
     playback = null;
     toHeard = null;
     from = pause.at;
-    if (pauses.length < pauseLimit) pauses.push(pause);
+    const isHidden = pause.cause === "the page was hidden";
+    const unfocusedMs = isHidden && unfocusedAt !== null ? performance.now() - unfocusedAt : null;
+    if (pauses.length < pauseLimit) pauses.push({ ...pause, unfocusedMs });
     else pausesLeft++;
     showPaused(pauseTexts[pause.cause]);
   }
@@ -230,6 +233,12 @@ export function createPlayer({ onView, onProblem, corrections, held }: Options) 
     else follow(playback, attempt, begin, loaded.damaged);
   }
 
+  addEventListener("blur", () => {
+    unfocusedAt = performance.now();
+  });
+  addEventListener("focus", () => {
+    unfocusedAt = null;
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) playback?.pause("the page was hidden");
   });
@@ -311,6 +320,7 @@ export function createPlayer({ onView, onProblem, corrections, held }: Options) 
           `Damaged files of the last song: ${damagedFiles}`,
           `Time until the sound started: ${starts.longest ? `${ms(starts.last)}, longest ${ms(starts.longest)}` : "never started"}`,
           `Starts that failed: ${starts.failed}`,
+          `Time until the sound was closed: ${closing.longest ? `${ms(closing.last)}, longest ${ms(closing.longest)}` : "never closed"}`,
           ...(facts
             ? [
                 `Reported output delay: ${ms(facts.lowest, 1)} to ${ms(facts.highest, 1)}, now ${ms(facts.kept, 1)}`,
@@ -327,8 +337,10 @@ export function createPlayer({ onView, onProblem, corrections, held }: Options) 
         ],
         Pauses: [
           `Pauses: ${pauses.length + pausesLeft}`,
-          ...pauses.map(({ cause, at, jumpMs }) => {
-            return `  At ${at.toFixed(1)} s: ${cause}${jumpMs === null ? "" : ` by ${ms(jumpMs, 1)}`}`;
+          ...pauses.map(({ cause, at, jumpMs, unfocusedMs }) => {
+            const jump = jumpMs === null ? "" : ` by ${ms(jumpMs, 1)}`;
+            const focus = unfocusedMs === null ? "" : `, ${ms(unfocusedMs)} after it lost the focus`;
+            return `  At ${at.toFixed(1)} s: ${cause}${jump}${focus}`;
           }),
           ...(pausesLeft ? [`  ${pausesLeft} more were left out`] : []),
         ],

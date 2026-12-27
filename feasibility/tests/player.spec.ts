@@ -126,9 +126,16 @@ test("a hidden page pauses, and the song continues from its place (AC-12)", asyn
   await expect(text(page)).toContainText("Paused");
   await button(page, "Continue").click();
   await expect(text(page)).toContainText("Starts in 3...");
+  await page.evaluate(async () => {
+    dispatchEvent(new Event("blur"));
+    await new Promise((done) => setTimeout(done, 200));
+  });
   await setHidden(true); // During the countdown, the place stays the same
   await expect(text(page)).toHaveText("Paused, because the page was hidden. At 0:01.");
-  const places = (await report(page)).match(/At [\d.]+ s: the page was hidden/g) ?? [];
+  const written = await report(page);
+  expect(Number(written.match(/hidden, (\d+) ms after it lost the focus/)?.[1])).toBeGreaterThanOrEqual(199);
+  expect(written).toMatch(/Time until the sound was closed: \d+ ms, longest \d+ ms/);
+  const places = written.match(/At [\d.]+ s: the page was hidden/g) ?? [];
   expect(places).toHaveLength(2);
   expect(places[0]).toBe(places[1]);
 });

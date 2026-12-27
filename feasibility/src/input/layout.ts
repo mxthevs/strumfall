@@ -17,7 +17,7 @@ export function fromHid(data: DataView): number | null {
     ...[1, 2, 8, 4, 16].map((bit) => (buttons & bit) !== 0),
     [8, 1, 2].includes(strum),
     [4, 5, 6].includes(strum),
-    // Start by the owner's report of 2026-12-27 and the usual order of these buttons, but not confirmed yet (SPEC-001)
+    // Start. 64 is Select. Both were found and confirmed with the owner's guitar (SPEC-001, first runs)
     (buttons & 128) !== 0,
   ]);
 }
