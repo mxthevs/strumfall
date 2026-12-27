@@ -143,6 +143,8 @@ This is **not** the go decision for production (G8), and it approves no producti
 Building what the specification describes needs its approval (G7) and, unless the owner says otherwise, also the go decision. Results from the minimum tested PC take priority over this work.
 It is on the branch `phase-5-foundation`, and completes no milestone.
 
+**Specification approved (2026-12-27).** The owner approved [SPEC-002](../specifications/features/SPEC-002-production-foundation.md). Building it still waits for the go decision.
+
 ## M6: Feature complete
 
 **Objective:** a player can go from their own files to a full, scored song.

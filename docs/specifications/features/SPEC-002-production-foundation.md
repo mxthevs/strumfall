@@ -1,12 +1,12 @@
 # SPEC-002: Production foundation
 
-- **Status:** In review
+- **Status:** Approved
 - **Requirements:** FR-013, NFR-101, NFR-301 to NFR-306, NFR-308, NFR-401, NFR-601, NFR-603 to NFR-605. Most are covered only in part: see [scope](#scope)
 - **Related ADRs:** Accepted: [0001](../../decisions/0001-typescript.md) to [0005](../../decisions/0005-component-boundaries.md), [0008](../../decisions/0008-test-tools.md),
   [0009](../../decisions/0009-biome.md), [0014](../../decisions/0014-local-storage.md) to [0016](../../decisions/0016-project-license.md)
-- **Approved:** pending
+- **Approved:** 2026-12-27, by the owner (G7), with the recommendations D-1 to D-6 as they are
 
-**Approval of this specification does not start the work.** Unless the owner says otherwise, building it also needs the go decision for production
+**The approval does not start the work.** Unless the owner says otherwise, building it also needs the go decision for production
 ([M4](../../development/milestones.md#m4-feasibility-proven), G8).
 
 ## Objective
@@ -218,11 +218,11 @@ The manual checks are done **in one round** at the end, on the typical PC and th
 
 ## Open questions
 
-### Decisions for the owner
+### Decided by the owner
 
-**None blocks the approval:** approving this specification accepts the recommendations, unless the owner changes one.
+On 2026-12-27, with the approval of this specification:
 
-| | Question | Recommendation | Why |
+| | Question | Decision | Why |
 | --- | --- | --- | --- |
 | D-1 | Which setting comes first? | **None.** The interface is tested with synthetic values, and the first feature brings the first real setting | A volume slider without sound would mislead |
 | D-2 | Is data that the feasibility application saved taken over? | **No.** The game uses a database with another name | It holds a few values of the owner, and conversion code would stay forever |
@@ -231,7 +231,7 @@ The manual checks are done **in one round** at the end, on the typical PC and th
 | D-5 | 200 log entries, and 2 seconds for a blocked update? | **Yes, as first values** | Both are assumptions, and each is one number to change |
 | D-6 | Do unit tests sit beside the source or in `tests/`? [tests/](../../../tests/README.md) left this open | **In `tests/`,** mirroring `src/` (F-2) | The feasibility application does it, and `src/` then holds only what is shipped |
 
-**Decided by the owner on 2026-12-27,** with the plan for this work: the log lives in memory only, only settings are stored at first, and saving to a file and the service worker are left out.
+On the same day, with the plan for this work: the log lives in memory only, only settings are stored at first, and saving to a file and the service worker are left out.
 
 ### Technical questions
 
@@ -248,4 +248,4 @@ Written after approval.
 
 | Date | Change | Approval |
 | --- | --- | --- |
-| 2026-12-27 | First version, In review | Pending |
+| 2026-12-27 | First version | Approved by the owner on 2026-12-27 |
