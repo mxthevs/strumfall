@@ -3,6 +3,7 @@
 //   /        the game
 //   /check   the game, then every way of sending data out, tried by attempts.mjs
 //   /bare    the same attempts without the game
+//   /audio-check/   judges the sound and the song clock in this browser (checks/audio.ts)
 // Usage: node scripts/serve.mjs   (port 4300)
 import { createSocket } from "node:dgram";
 import { readFileSync } from "node:fs";
@@ -74,10 +75,13 @@ export async function serve({ port = 0, withHeaders = true, folder = join(root, 
       send(page[0], page[1]());
       return;
     }
-    const file = join(folder, path === "/" ? "index.html" : path);
+    const isCheck = path.startsWith("/audio-check/");
+    const from = isCheck ? join(root, "dist-checks") : folder;
+    const inside = isCheck ? path.slice("/audio-check/".length) || "audio.html" : path.slice(1) || "index.html";
+    const file = join(from, inside);
     let content;
     try {
-      if (!file.startsWith(folder + sep)) throw new Error("Outside of the build");
+      if (!file.startsWith(from + sep)) throw new Error("Outside of the build");
       content = readFileSync(file);
     } catch {
       response.writeHead(404).end();
@@ -101,5 +105,7 @@ export async function serve({ port = 0, withHeaders = true, folder = join(root, 
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { url } = await serve({ port: 4300 });
-  console.log(`The game: ${url}/\nThe privacy check: ${url}/check\nPress Ctrl+C to stop`);
+  console.log(
+    `The game: ${url}/\nThe privacy check: ${url}/check\nThe audio check: ${url}/audio-check/\nPress Ctrl+C to stop`,
+  );
 }

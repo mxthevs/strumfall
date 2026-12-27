@@ -14,8 +14,15 @@ export async function withCopy(work) {
     for (const name of ["biome.jsonc", "biome"]) cpSync(join(root, "..", name), join(base, name), { recursive: true });
     mkdirSync(copy);
     for (const name of [
-      ...["src", "tests", "types", "scripts", "index.html", "package.json", "headers.json", "biome.json"],
-      ...["tsconfig.json", "tsconfig.pure.json", "vite.config.ts", "vitest.config.ts", "playwright.config.ts"],
+      ...["src", "tests", "checks", "types", "scripts", "index.html", "package.json", "headers.json", "biome.json"],
+      ...[
+        "tsconfig.json",
+        "tsconfig.pure.json",
+        "vite.config.ts",
+        "vite.checks.config.ts",
+        "vitest.config.ts",
+        "playwright.config.ts",
+      ],
     ]) {
       cpSync(join(root, name), join(copy, name), { recursive: true });
     }

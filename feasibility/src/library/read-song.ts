@@ -32,6 +32,7 @@ export async function readSong({ folder, files }: Found, id: number): Promise<So
     title: folder.split("/").pop() || "Song without a name",
     artist: "",
     parts: [],
+    audio: [],
     problem: null,
     notices: [],
   };
@@ -57,6 +58,7 @@ export async function readSong({ folder, files }: Found, id: number): Promise<So
     const found: SongNotice[] = [...notices];
     if (audio.others) found.push("audio files with other names or formats");
     song.notices = found;
+    song.audio = audio.play;
     song.parts = chart.tracks
       .map(({ instrument, difficulty, notes }) => ({ instrument, difficulty, notes: notes.length }))
       .sort(byPart);

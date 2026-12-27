@@ -63,7 +63,11 @@ const resultText = ({ say, tries, ok, skipped, got }: StepResult) => {
   return `${say}: ${ok ? "ok" : "NOT as expected"}${tries > 1 ? ", second try" : ""}${skipped ? ", skipped" : ""}${ok ? "" : `, got ${got}`}`;
 };
 
-export function createControls(onOpenFailed: () => void, onView: (view: ControlsView) => void) {
+export function createControls(
+  onOpenFailed: () => void,
+  onView: (view: ControlsView) => void,
+  onAction: (action: Action) => void,
+) {
   const held = new Set<number>();
   const listeners = new Set<Emit>();
   let last = "";
@@ -96,6 +100,7 @@ export function createControls(onOpenFailed: () => void, onView: (view: Controls
       last = `${action.kind === "strum" ? "Strum" : "Pause"} (${counted})`;
     }
     view();
+    onAction(action);
   };
   const guitar = createGuitar(
     (action) => {

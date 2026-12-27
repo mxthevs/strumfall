@@ -3,7 +3,7 @@
 The minimal application of Phase 4, described in [SPEC-001](../docs/specifications/features/SPEC-001-feasibility-application.md). It is a proof, not the game: nothing here moves to
 `src/` without the owner's decision. The folders in `src/` follow [ADR-0005](../docs/decisions/0005-component-boundaries.md).
 
-**So far:** a start page with the diagnostic report, the checks, and the privacy protections (increment 1), the readers for `.chart` and MIDI (increment 2), the rules for hits and combo (increment 3), the keyboard and guitar (increment 4), and choosing a folder and a song (increment 5). The page lists the songs, and shows and checks the controls. It cannot play yet.
+**So far:** a start page with the diagnostic report, the checks, and the privacy protections (increment 1), the readers for `.chart` and MIDI (increment 2), the rules for hits and combo (increment 3), the keyboard and guitar (increment 4), choosing a folder and a song (increment 5), and playing whole audio files with the song clock and pauses (increment 6). The page plays the sound of a song. It shows no notes yet.
 
 ## Commands
 
@@ -20,7 +20,10 @@ Run them in this folder, after `pnpm install`.
 | `pnpm run dev` | Development server. It has the isolation headers, but not the security policy |
 | `pnpm run serve` | Serves the build at `http://localhost:4300/` with all headers. `/check` also tries every way to send data out |
 
-Playwright needs its browsers once: `pnpm exec playwright install chromium firefox`.
+Playwright needs its browsers once: `pnpm exec playwright install chromium firefox`. On Linux, its Firefox also needs the system package `libpulse0` for sound. Without it, the tests that need sound are skipped in Firefox.
+
+**The audio check:** `/audio-check/` on the same server plays test sounds with the game's own code and judges them: positions, interruptions, a busy page, and a song of five minutes. From WSL2,
+`node scripts/windows-audio-check.mjs edge` (or `firefox`) does this in the installed browsers on Windows and takes about six minutes. A second number, such as `10`, shortens the long song.
 
 ## Where things are
 
@@ -34,6 +37,10 @@ Playwright needs its browsers once: `pnpm exec playwright install chromium firef
 | `src/input/check.ts` | The guided check of the guitar, started from the page |
 | `src/library/` | Finds and reads the songs of the chosen folder, in a worker. `read-song.ts` turns every problem into a message for the player |
 | `tests/library/song-folders.ts` | The synthetic folder tree, with the expected list written by hand |
+| `src/audio/` | Decodes whole files, measures the decoder delays with two known sounds, and keeps the song clock. `playback.ts` plays until the song pauses |
+| `src/app/player.ts` | Loads and plays the chosen song, and says why it paused |
+| `checks/` | The audio check page. It is built apart, into `dist-checks/`, and is not part of the game |
+| `scripts/make-audio.mjs` | Makes the two known sounds and the test audio. Needs ffmpeg, so the results are committed |
 | `src/app/report.ts` | The text of the diagnostic report. It takes only numbers and fixed words, never a browser's error message |
 | `src/app/no-direct-connections.ts` | Removes WebRTC. It must stay the first import of `main.ts` |
 | `scripts/borders.mjs` | The import table of ADR-0005. It writes `biome.json`: change the script, not the file. All other rules come from `biome.jsonc` in the root |

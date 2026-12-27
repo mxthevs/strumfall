@@ -20,6 +20,7 @@ export function createLibrary(onChange: (state: LibraryState) => void) {
   let worker: Worker | null = null;
   let started = 0;
   let durationMs: number | null = null;
+  let paths = new Map<string, File>();
 
   function change(next: Partial<LibraryState>) {
     state = { ...state, ...next };
@@ -38,7 +39,7 @@ export function createLibrary(onChange: (state: LibraryState) => void) {
       if (worker !== to) return; // Another folder was chosen meanwhile
       const group = files.slice(start, start + filesAtOnce);
       const message: ToImport = {
-        files: group.map((file) => ({ path: file.webkitRelativePath || file.name, file })),
+        files: group.map((file) => ({ path: pathOf(file), file })),
         last: start + filesAtOnce >= files.length,
       };
       to.postMessage(message);
@@ -54,6 +55,7 @@ export function createLibrary(onChange: (state: LibraryState) => void) {
       worker?.terminate();
       started = performance.now();
       durationMs = null;
+      paths = new Map(files.map((file) => [pathOf(file), file]));
       change({ import: "searching", found: 0, songs: [] });
       worker = new Worker(new URL("./import.worker.ts", import.meta.url), { type: "module" });
       worker.onmessage = ({ data }: MessageEvent<FromImport>) => {
@@ -63,6 +65,9 @@ export function createLibrary(onChange: (state: LibraryState) => void) {
       };
       worker.onerror = () => end("failed");
       void send(files, worker);
+    },
+    audioOf({ folder, audio }: Song): File[] {
+      return audio.flatMap((name) => paths.get(folder ? `${folder}/${name}` : name) ?? []);
     },
     /** The lines of the report (F-35): numbers and our own fixed words. */
     lines(): string[] {
@@ -81,6 +86,8 @@ export function createLibrary(onChange: (state: LibraryState) => void) {
     },
   };
 }
+
+const pathOf = (file: File) => file.webkitRelativePath || file.name;
 
 function countLines(texts: readonly string[]) {
   const counts = new Map<string, number>();

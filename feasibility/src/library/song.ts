@@ -11,6 +11,8 @@ export type Song = {
   title: string;
   artist: string;
   parts: readonly Part[];
+  /** Names of the files that play together (F-6). */
+  audio: readonly string[];
   /** For the player. Fixed words of our own, so they may be counted in the report (N-2). */
   problem: string | null;
   notices: readonly SongNotice[];

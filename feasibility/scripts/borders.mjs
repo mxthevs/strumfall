@@ -43,7 +43,7 @@ const config = {
   $schema: "./node_modules/@biomejs/biome/configuration_schema.json",
   root: false,
   extends: "//", // The rules of the whole project, in the biome.jsonc of the repository
-  files: { includes: ["src/**", "tests/**", "scripts/**", "types/**", "*.ts", "*.html"] },
+  files: { includes: ["src/**", "tests/**", "checks/**", "scripts/**", "types/**", "*.ts", "*.html"] },
   overrides: [
     { includes: ["biome.json"], formatter: { enabled: false } }, // Written by this script
     ...folders.map((folder) => rule(folder, borders[folder] ?? folders)),

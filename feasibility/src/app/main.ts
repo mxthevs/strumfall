@@ -1,9 +1,11 @@
 import "./no-direct-connections"; // First, so that nothing can keep the feature
 import "./style.css";
 import { createLibrary } from "../library/library";
+import type { Choice } from "../ui/songs-panel";
 import { type StartView, showStart } from "../ui/start";
 import { createControls } from "./controls";
 import { measureEnvironment } from "./environment";
+import { createPlayer } from "./player";
 import { createReport } from "./report";
 
 const report = createReport();
@@ -34,15 +36,33 @@ const library = createLibrary((state) => {
 const controls = createControls(
   () => report.problem("input", "could not open the guitar"),
   (state) => show({ controls: state }),
+  ({ kind }) => {
+    if (kind === "pause") player.pause();
+  },
+);
+const player = createPlayer(
+  (state) => show({ play: state }),
+  () => report.problem("audio", "could not measure the decoders"),
 );
 const props = {
   report: {
-    makeReport: () => report.text(environment(), { Import: library.lines(), Input: controls.lines() }),
+    makeReport: () => {
+      return report.text(environment(), { ...player.lines(), Input: controls.lines(), Import: library.lines() });
+    },
     onCopyFailed: () => report.problem("report", "could not copy"),
   },
-  actions: { add: library.add, choose: controls.choose, check: controls.check },
+  actions: {
+    songs: {
+      add: library.add,
+      select: (choice: Choice | null) => {
+        void player.choose(choice && { title: choice.title, files: library.audioOf(choice.song) });
+      },
+    },
+    play: { begin: player.begin, pause: player.pause, end: player.end },
+    controls: { choose: controls.choose, check: controls.check },
+  },
 };
-let view: StartView = { library: library.state, controls: controls.view };
+let view: StartView = { library: library.state, controls: controls.view, play: player.view };
 function show(next: Partial<StartView>) {
   view = { ...view, ...next };
   showStart(place, { ...props, view });

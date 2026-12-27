@@ -7,7 +7,7 @@
     "dev": "vite",
     "check": "node scripts/checks.mjs",
     "test": "vitest run",
-    "build": "vite build && node scripts/check-build.mjs",
+    "build": "vite build && node scripts/check-build.mjs && vite build --config vite.checks.config.ts",
     "smoke": "playwright test",
     "serve": "node scripts/serve.mjs",
     "verify": "pnpm run \"/^verify:/\"",
