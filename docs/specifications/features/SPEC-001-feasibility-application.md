@@ -386,7 +386,7 @@ adds its own checks here.
 | --- | --- | --- | --- |
 | 1 | Safari | Open `/check`: it must end with "Arrived outside: nothing" | AC-19 |
 | 4 | Chrome on the MacBook | Connect the guitar, run **Check the guitar**, and copy the report before closing the page | AC-13, AC-14 |
-| 5 | Firefox and Safari | Choose a song folder in the real dialog. All songs are listed, and one opens (done in Firefox). Then open the dialog again and cancel it: the list stays | AC-1 |
+| 5 | Safari | Choose a song folder in the real dialog. All songs are listed, and one opens. Then open the dialog again and cancel it: the list stays | AC-1 |
 | 4 | Safari | The page says that this guitar does not work there | AC-13 |
 | 6 | Safari and Chrome on the MacBook | Open `/audio-check/`, press the four buttons one after another, and copy the text. Each line must begin with "pass". The last one takes five minutes | AC-8, AC-9, AC-10 |
 | 6 | Safari | Play a song: the sound starts on the first click on Play, and again on Continue | AC-7 |
@@ -444,7 +444,8 @@ On 2026-12-27, on the same PC with the same guitar, build `7c4e268`, one session
 - **Start in WebHID is bit 128** of byte 6, and Select is 64. The owner confirmed that they had pressed Start and then Select in the first runs, and Start alone now passes its step.
 - **AC-16 is reported:** two calibrations in a row in Edge differ by 19.8 ms with sound and by 6.7 ms with pictures. The five songs with sound of one calibration differed by up to 99.7 ms. The median kept single bad songs out of the result: one
   at +7.8 ms in Edge, and one at +52.5 ms with a scatter of 129 ms in Firefox. F-27 did not repeat that one, because it counts strums and not their scatter.
-- **AC-11:** each browser paused once for a jump of the clock, in a session that was to include unplugging headphones. The report cannot say that this was the cause.
+- **AC-11 is met on this PC:** each browser paused once for a jump of the clock, and the owner confirmed that they had unplugged the headphones. So these were no false pauses.
+- **AC-1 in Firefox:** the owner cancelled the folder dialog, and the songs stayed in the list.
 - **F-15:** without a changed device, the reported delay in Edge rose from 40 to 48 ms for more than a second, twice. A limit must be larger than that.
 - **The late pause in Firefox is not explained.** In the installed Firefox without a window, five switches of the tab by a script were reported after 11 to 32 ms, and the output was closed at most 6 ms later, also the first time. That is one
   run and not a click in a real window. The report now says how long after losing the focus the page was hidden, and how long closing the sound took.
