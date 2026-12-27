@@ -76,7 +76,8 @@ All of these stay requirements of the game. Leaving them out is a limit of the p
 - **F-9:** A song starts from a click or a key press, and **the sound output is created and started directly in that click or key press,** before anything is loaded. Safari otherwise stays silent without an
   error ([SPK-019](../../../prototypes/SPK-019-audio-variants/README.md)). The guitar alone cannot start a song.
 - **F-10:** If the output does not run after 2 seconds, the game says so and offers a button that tries again. It never waits without a limit. (2 seconds is an assumption.)
-- **F-11:** The song's sample rate is known before the player can press Play, so that the output can use it. Files with another rate are converted.
+- **F-11:** The song's sample rate is known before the player can press Play, so that the output can use it. **If its files differ, the rate that most of them have counts, and the higher one in a tie.** The order in which the browser
+  lists the files does not matter, because it depends on the disk. Only files whose start can be read count. Files with another rate are converted.
 - **F-12:** **Decoder delays are measured in each browser** when the game starts, with two short sounds of our own, and cut off. They are not assumed: Safari differs from Edge and Firefox by
   hundreds of samples (SPK-019).
 - **F-13:** Song time follows [ADR-0011](../../decisions/0011-song-clock.md). `delay` and `Offset` shift the notes against the audio, in the direction that
@@ -553,3 +554,4 @@ On 2026-12-27, build `fd894e8`, the same browsers.
 | 2026-12-27 | No change of the proof: choosing another folder still replaces the list. For the full game the owner decided that folders add up, and that songs and folders can be removed ([FR-030 and FR-031](../../vision/requirements.md)) | Owner, 2026-12-27 (G6) |
 | 2026-12-27 | Added Optional Strumming (F-39, AC-29) and a volume slider (F-40, AC-30) to the scope, and changed the keys of the frets (F-20). Calibration runs at the sample rate of the song (F-26), as a correction after the runs on the MacBook | The first three requested by the owner, 2026-12-27 (G6) |
 | 2026-12-27 | Corrected two defects of the calibration values (F-28, F-29): a field could jump back to the value before when the player typed again at once, and the page could say that a change was saved while a later one was not yet. They also made the test of AC-17 fail at random: 15 of 80 runs under load before, none of 400 in Chromium and 100 in Firefox after | Requested by the owner, 2026-12-27 |
+| 2026-12-27 | Corrected a defect of the sample rate (F-11), and stated the rule that was missing: with files of different rates, the first file that the browser listed decided, so the same song could play at another rate on another computer | Requested by the owner, 2026-12-27 |
