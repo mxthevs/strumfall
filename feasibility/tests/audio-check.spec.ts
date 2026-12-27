@@ -44,3 +44,12 @@ test("busy frames do not pause the song", async ({ page }) => {
 test("the song clock follows the sound, and no sample is missing", async ({ page }) => {
   expect(await press(page, "seconds=12", "Long song")).not.toContain("FAIL");
 });
+for (const index of [0, 1]) {
+  test(`a made-up player calibrates within 5 ms of the known delays, case ${index} (AC-15)`, async ({ page }) => {
+    test.setTimeout(110_000);
+    await page.goto(`${server.url}/audio-check/calibration.html?case=${index}`);
+    await page.getByRole("button", { name: "Calibrate" }).click();
+    await expect(page.getByRole("status")).toHaveText("Finished", { timeout: 100_000 });
+    expect(await page.locator("pre").innerText()).toContain("\npass sound");
+  });
+}

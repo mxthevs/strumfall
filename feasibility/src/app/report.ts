@@ -9,7 +9,7 @@ export type Environment = {
   isolated: boolean;
   window: { width: number; height: number; pixelRatio: number };
 };
-export type Part = "page" | "policy" | "report" | "input" | "import" | "audio";
+export type Part = "page" | "policy" | "report" | "input" | "import" | "audio" | "storage";
 export type Problem =
   | "unexpected error"
   | "forgotten failure"
@@ -17,7 +17,8 @@ export type Problem =
   | "could not copy"
   | "could not open the guitar"
   | "could not read the folder"
-  | "could not measure the decoders";
+  | "could not measure the decoders"
+  | "could not keep the settings";
 
 const number = (value: number | null, digits: number, unit: string) => {
   return value === null ? "not measured" : `${Number(value.toFixed(digits))} ${unit}`;

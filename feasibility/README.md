@@ -3,7 +3,7 @@
 The minimal application of Phase 4, described in [SPEC-001](../docs/specifications/features/SPEC-001-feasibility-application.md). It is a proof, not the game: nothing here moves to
 `src/` without the owner's decision. The folders in `src/` follow [ADR-0005](../docs/decisions/0005-component-boundaries.md).
 
-**So far:** a start page with the diagnostic report, the checks, and the privacy protections (increment 1), the readers for `.chart` and MIDI (increment 2), the rules for hits and combo (increment 3), the keyboard and guitar (increment 4), choosing a folder and a song (increment 5), and playing whole audio files with the song clock and pauses (increment 6). The page plays the sound of a song. It shows no notes yet.
+**So far:** a start page with the diagnostic report, the checks, and the privacy protections (increment 1), the readers for `.chart` and MIDI (increment 2), the rules for hits and combo (increment 3), the keyboard and guitar (increment 4), choosing a folder and a song (increment 5), playing whole audio files with the song clock and pauses (increment 6), and calibration with a plain picture and saved values (increment 7). The page plays the sound of a song. It shows no notes yet, and does not use the calibration yet.
 
 ## Commands
 
@@ -24,6 +24,7 @@ Playwright needs its browsers once: `pnpm exec playwright install chromium firef
 
 **The audio check:** `/audio-check/` on the same server plays test sounds with the game's own code and judges them: positions, interruptions, a busy page, and a song of five minutes. From WSL2,
 `node scripts/windows-audio-check.mjs edge` (or `firefox`) does this in the installed browsers on Windows and takes about six minutes. A second number, such as `10`, shortens the long song.
+The script ends with `/audio-check/calibration.html`, where a made-up player with known delays calibrates the game. With `0` as the second number, only that runs, in about two minutes.
 
 ## Where things are
 
@@ -39,7 +40,10 @@ Playwright needs its browsers once: `pnpm exec playwright install chromium firef
 | `tests/library/song-folders.ts` | The synthetic folder tree, with the expected list written by hand |
 | `src/audio/` | Decodes whole files, measures the decoder delays with two known sounds, and keeps the song clock. `playback.ts` plays until the song pauses |
 | `src/app/player.ts` | Loads and plays the chosen song, and says why it paused |
-| `checks/` | The audio check page. It is built apart, into `dist-checks/`, and is not part of the game |
+| `src/settings/calibration.ts` | The arithmetic of calibration. `src/app/calibrator.ts` leads through the songs |
+| `src/storage/settings-store.ts` | Keeps the values in this browser |
+| `src/rendering/plain-view.ts` | The plain picture of notes, for calibration and until the highway exists |
+| `checks/` | The pages of the audio and calibration checks. They are built apart, into `dist-checks/`, and are not part of the game |
 | `scripts/make-audio.mjs` | Makes the two known sounds and the test audio. Needs ffmpeg, so the results are committed |
 | `src/app/report.ts` | The text of the diagnostic report. It takes only numbers and fixed words, never a browser's error message |
 | `src/app/no-direct-connections.ts` | Removes WebRTC. It must stay the first import of `main.ts` |

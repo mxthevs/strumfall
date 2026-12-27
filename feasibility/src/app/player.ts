@@ -30,11 +30,12 @@ const isGone = (error: unknown) => {
 const goneText = "A file of this song could not be opened. Choose the folder again.";
 const silentText = "None of this song's audio files can be played. They may be damaged.";
 
+export const noOutputText = "The browser did not start the sound. Check that a sound device is connected.";
 const clockText = (seconds: number) => {
   const whole = Math.floor(seconds);
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 };
-const pauseTexts: Record<PauseCause, string> = {
+export const pauseTexts: Record<PauseCause, string> = {
   "the player": "Paused.",
   "the page was hidden": "Paused, because the page was hidden.",
   "the audio clock jumped": "Paused, because the sound was interrupted. Were headphones or speakers changed?",
@@ -60,6 +61,7 @@ export function createPlayer(onView: (view: PlayView) => void, onProblem: () => 
   let chosen: Chosen | null = null;
   let playback: Playback | null = null;
   let from = 0; // Where the next start begins
+  let isLoading = false; // Between Play and the first frame
   let run = 0; // Counts up with every start and stop, so that what was still loading for an earlier one is dropped
 
   const error = createClockError();
@@ -92,6 +94,7 @@ export function createPlayer(onView: (view: PlayView) => void, onProblem: () => 
   }
   function stop() {
     run++;
+    isLoading = false;
     playback?.stop();
     playback = null;
   }
@@ -118,8 +121,7 @@ export function createPlayer(onView: (view: PlayView) => void, onProblem: () => 
 
   function noOutput() {
     starts.failed++;
-    const text = "The browser did not start the sound. Check that a sound device is connected.";
-    show({ text, begin: "Try again", canEnd: true });
+    show({ text: noOutputText, begin: "Try again", canEnd: true });
   }
 
   async function begin() {
@@ -133,6 +135,7 @@ export function createPlayer(onView: (view: PlayView) => void, onProblem: () => 
     }
     stop();
     const mine = run;
+    isLoading = true;
     const { context } = output;
     show({ text: "Loading the sound...", canEnd: true });
     chosen.sound ??= decodeAll(chosen, delays);
@@ -150,6 +153,7 @@ export function createPlayer(onView: (view: PlayView) => void, onProblem: () => 
       closeOutput(context);
       return;
     }
+    isLoading = false;
     if (loaded === null || context.state !== "running") {
       closeOutput(context);
       noOutput();
@@ -207,7 +211,13 @@ export function createPlayer(onView: (view: PlayView) => void, onProblem: () => 
       }
     },
     begin: () => void begin(),
-    pause: () => playback?.pause("the player"),
+    pause() {
+      playback?.pause("the player");
+      if (!isLoading) return;
+      stop();
+      if (from > 0) show({ text: `Paused. At ${clockText(from)}.`, begin: "Continue", canEnd: true });
+      else show({ text: "Ready.", begin: "Play" });
+    },
     end() {
       stop();
       from = 0;

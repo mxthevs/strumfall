@@ -81,3 +81,21 @@ button[aria-pressed="true"] {
   padding: 0 1rem;
   border: 1px solid #77777d;
 }
+
+input[type="number"] {
+  width: 6rem;
+  margin-right: 1.5rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #77777d;
+  background: #141416;
+  color: inherit;
+  font: inherit;
+}
+
+canvas {
+  max-width: 100%;
+}
+
+canvas[hidden] {
+  display: none;
+}

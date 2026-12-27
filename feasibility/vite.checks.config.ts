@@ -7,6 +7,10 @@ export default mergeConfig(
   defineConfig({
     root: "checks",
     base: "/audio-check/",
-    build: { outDir: "../dist-checks", emptyOutDir: true, rolldownOptions: { input: "checks/audio.html" } },
+    build: {
+      outDir: "../dist-checks",
+      emptyOutDir: true,
+      rolldownOptions: { input: ["checks/audio.html", "checks/calibration.html"] },
+    },
   }),
 );

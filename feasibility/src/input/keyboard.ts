@@ -5,7 +5,9 @@ const frets: Partial<Record<string, FretNumber>> = { KeyA: 1, KeyS: 2, KeyD: 3, 
 const strums = ["ArrowUp", "ArrowDown"];
 const pause = "Escape";
 
-const isTyping = (target: EventTarget | null) => target instanceof HTMLTextAreaElement;
+const isTyping = (target: EventTarget | null) => {
+  return target instanceof HTMLTextAreaElement || (target instanceof HTMLInputElement && target.type === "number");
+};
 
 /** Reads the keyboard until the returned function is called. The events carry the time of the press. */
 export function readKeyboard(emit: Emit): () => void {

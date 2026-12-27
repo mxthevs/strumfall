@@ -20,7 +20,7 @@ test("starts, makes a report, and keeps to itself", async ({ page }) => {
       };
     });
     await page.goto(server.url);
-    await expect(page.getByRole("status")).toContainText("Choose the folder");
+    await expect(page.getByRole("status").first()).toContainText("Choose the folder");
     await page.getByRole("button", { name: "Diagnostic report" }).click();
     const text = await page.getByRole("textbox").inputValue();
     expect(text).toMatch(/Display: [\d.]+ Hz/);
@@ -50,7 +50,7 @@ test("counts errors without their message, and forgets them after a reload", asy
     page.on("console", (message) => written.push(message.text()));
     page.on("pageerror", (error) => written.push(error.message));
     await page.goto(server.url);
-    await expect(page.getByRole("status")).toContainText("Choose the folder");
+    await expect(page.getByRole("status").first()).toContainText("Choose the folder");
     await page.evaluate(() => {
       setTimeout(() => {
         throw new Error("Private-Marker/song.ini");
