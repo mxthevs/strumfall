@@ -145,6 +145,8 @@ It is on the branch `phase-5-foundation`, and completes no milestone.
 
 **Specification approved (2026-12-27).** The owner approved [SPEC-002](../specifications/features/SPEC-002-production-foundation.md). Building it still waits for the go decision.
 
+**Status on 2026-12-27: not complete.** The three items are done, and the checks pass on GitHub ([first runs](automation.md#first-runs)). The owner approved merging them into `main` while M1 to M4 are still open.
+
 ## M6: Feature complete
 
 **Objective:** a player can go from their own files to a full, scored song.
