@@ -47,6 +47,7 @@ term. Exact behavior in each source game is a research topic, not settled here.
 | **HOPO** | Hammer-on or pull-off: a note that can be hit without strumming under certain conditions |
 | **Tap note** | A note that can be hit without strumming, under looser conditions than a HOPO |
 | **Star power** | A bonus earned by completing marked phrases and activated by the player; "overdrive" in Rock Band |
+| **Wrong strum** | A strum that hits no note. It ends the combo |
 | **Combo** | The number of consecutive notes hit |
 | **Multiplier** | The factor that a combo or star power applies to the score |
 | **Rock meter** | The gauge of how well the player is doing; it falls with misses and rises with hits |
