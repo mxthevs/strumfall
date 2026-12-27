@@ -21,10 +21,11 @@ const ownAddress =
     .flat()
     .find((net) => net?.family === "IPv4" && !net.internal)?.address ?? "127.0.0.1";
 
-const listen = (server, port) =>
-  new Promise((ready, failed) => {
+const listen = (server, port) => {
+  return new Promise((ready, failed) => {
     server.once("error", failed).listen(port, "127.0.0.1", () => ready(server.address().port));
   });
+};
 
 export async function serve({ port = 0, withHeaders = true, folder = join(root, "dist") } = {}) {
   const arrived = new Set();
@@ -59,14 +60,15 @@ export async function serve({ port = 0, withHeaders = true, folder = join(root, 
   };
   const web = createServer((request, response) => {
     const path = new URL(request.url, "http://localhost").pathname;
-    const send = (extension, content) =>
-      response
+    const send = (extension, content) => {
+      return response
         .writeHead(200, {
           "content-type": types[extension] ?? "application/octet-stream",
           "cache-control": "no-store",
           ...(withHeaders ? headers : {}),
         })
         .end(content);
+    };
     const page = pages[path];
     if (page) {
       send(page[0], page[1]());

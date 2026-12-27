@@ -12,8 +12,9 @@ export type Environment = {
 export type Part = "page" | "policy" | "report";
 export type Problem = "unexpected error" | "forgotten failure" | "blocked by the security policy" | "could not copy";
 
-const number = (value: number | null, digits: number, unit: string) =>
-  value === null ? "not measured" : `${Number(value.toFixed(digits))} ${unit}`;
+const number = (value: number | null, digits: number, unit: string) => {
+  return value === null ? "not measured" : `${Number(value.toFixed(digits))} ${unit}`;
+};
 
 export function createReport() {
   // Counts instead of a list, so a repeating error cannot fill the memory

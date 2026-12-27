@@ -29,8 +29,11 @@ const marker = { open: 1, tap: 4 };
 
 type Span = { start: number; end: number }; // The end is excluded
 const contains = (spans: Span[], tick: number) => spans.some(({ start, end }) => tick >= start && tick < end);
-const spansOf = (track: MidiTrack, wanted: number): Span[] =>
-  track.notes.filter((note) => note.key === wanted).map(({ start, end }) => ({ start, end: Math.max(end, start + 1) }));
+const spansOf = (track: MidiTrack, wanted: number): Span[] => {
+  return track.notes
+    .filter((note) => note.key === wanted)
+    .map(({ start, end }) => ({ start, end: Math.max(end, start + 1) }));
+};
 
 function markerSpans(track: MidiTrack, kind: number, level: number, notices: Set<Notice>): Span[] {
   const spans: Span[] = [];
@@ -61,14 +64,15 @@ function noticeUnused(track: MidiTrack, hasEnhancedOpens: boolean, notices: Set<
   if (track.texts.some(({ text }) => eventText(text) !== "ENHANCED_OPENS")) notices.add("other events");
   for (const { key: played } of track.notes) {
     const inDifficulty = played >= greenOfEasy && played < key.solo ? (played - greenOfEasy) % keysPerDifficulty : null;
-    if (key.faceOff.includes(played) || inDifficulty === 9 || inDifficulty === 10)
+    if (key.faceOff.includes(played) || inDifficulty === 9 || inDifficulty === 10) {
       notices.add("battle and face-off phrases");
-    else if (played === key.tremolo || played === key.trill) notices.add("lanes");
+    } else if (played === key.tremolo || played === key.trill) notices.add("lanes");
     else if (played >= key.ending && played <= key.ending + 4) notices.add("big endings");
     else if (inDifficulty === 11 || played === greenOfEasy - 1) {
       if (!hasEnhancedOpens) notices.add("animations and other markers");
-    } else if (inDifficulty === null && ![key.solo, key.tap, key.star].includes(played))
+    } else if (inDifficulty === null && ![key.solo, key.tap, key.star].includes(played)) {
       notices.add("animations and other markers");
+    }
   }
 }
 
@@ -83,27 +87,31 @@ function readPart(track: MidiTrack, instrument: Instrument, ini: SongIni, notice
     const opens = markerSpans(track, marker.open, level, notices);
     const notes: RawNotes = new Map();
     for (const { key: played, start, end } of track.notes) {
-      if (played >= green && played <= green + 4)
+      if (played >= green && played <= green + 4) {
         addNote(notes, start, contains(opens, start) ? 0 : ((played - green + 1) as Fret), end - start);
-      else if (hasEnhancedOpens && played === green - 1) addNote(notes, start, 0, end - start);
+      } else if (hasEnhancedOpens && played === green - 1) addNote(notes, start, 0, end - start);
     }
     if (!notes.size) return [];
     const ticks = [...notes.keys()].sort((a, b) => a - b);
-    if (ticks.some((tick, i) => tick - (ticks[i - 1] ?? Number.NEGATIVE_INFINITY) <= 10))
+    if (ticks.some((tick, i) => tick - (ticks[i - 1] ?? Number.NEGATIVE_INFINITY) <= 10)) {
       notices.add("notes that nearly meet");
+    }
 
     // A tap phrase by marker includes a note at its end, unlike every other phrase (SPEC-001, F-8)
-    const tapMarkers = markerSpans(track, marker.tap, level, notices).map(({ start, end }) => ({
-      start,
-      end: end + 1,
-    }));
+    const tapMarkers = markerSpans(track, marker.tap, level, notices).map(({ start, end }) => {
+      return {
+        start,
+        end: end + 1,
+      };
+    });
     const taps = [...tapNotes, ...tapMarkers];
     const forcedHopos = spansOf(track, green + 5);
     const forcedStrums = spansOf(track, green + 6);
     const star = starKey(track, level, asked);
     const phrases: RawPhrase[] = spansOf(track, star).map((span) => ({ kind: "star power", ...span }));
-    if (star === key.star)
+    if (star === key.star) {
       phrases.push(...spansOf(track, key.solo).map((span) => ({ kind: "solo" as const, ...span })));
+    }
     return {
       instrument,
       difficulty,
@@ -141,8 +149,9 @@ export function readMidiFile(bytes: Uint8Array, ini: SongIni): ReadResult {
         else notices.add(event === "end" ? "end markers" : "other events");
       }
     } else if (!instrument) {
-      if (track.notes.length)
+      if (track.notes.length) {
         notices.add(otherTracks.find(([pattern]) => pattern.test(track.name))?.[1] ?? "other tracks");
+      }
     } else if (seen.has(instrument)) notices.add("several tracks for one part");
     else {
       const parts = readPart(track, instrument, ini, notices);

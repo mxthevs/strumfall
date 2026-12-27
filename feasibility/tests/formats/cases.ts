@@ -38,12 +38,16 @@ export type Expected = {
 type Files = Record<string, string | Uint8Array>;
 export type Case = [feature: string, files: Files, expected: Expected];
 
-const lead = (body: string, options?: Parameters<typeof chart>[1]) => ({
-  "notes.chart": chart({ ExpertSingle: body }, options),
-});
-const guitar = (...events: ReturnType<typeof note>[]) => ({
-  "notes.mid": midi([track("PART GUITAR", ...events)]),
-});
+const lead = (body: string, options?: Parameters<typeof chart>[1]) => {
+  return {
+    "notes.chart": chart({ ExpertSingle: body }, options),
+  };
+};
+const guitar = (...events: ReturnType<typeof note>[]) => {
+  return {
+    "notes.mid": midi([track("PART GUITAR", ...events)]),
+  };
+};
 const ini = (lines: string) => ({ "song.ini": `[song]\nname = Synthetic\nartist = Test Fixture\n${lines}\n` });
 const letters = (text: string) => [...text].map((letter) => letter.charCodeAt(0));
 const [G, R, Y, B, O] = [96, 97, 98, 99, 100];
@@ -605,13 +609,13 @@ export const iniCases: Case[] = [
     { ...lead("0 = N 0 0\n97 = N 1 0"), ...ini("eighthnote_hopo = True") },
     { notes: "0 strum 1; 97 strum 2" },
   ],
-  ...hopoSteps.map(
-    (ticks, value): Case => [
+  ...hopoSteps.map((ticks, value): Case => {
+    return [
       `hopofreq ${value}, ${ticks} of 480 ticks`,
       { ...guitar(note(0, G), note(ticks, R), note(2 * ticks + 2, Y)), ...ini(`hopofreq = ${value}`) },
       { notes: `0 strum 1; ${ticks} hopo 2; ${2 * ticks + 2} strum 3` },
-    ],
-  ),
+    ];
+  }),
   [
     "sustain_cutoff_threshold, MIDI",
     { ...guitar(note(0, G, 40), note(480, R, 39)), ...ini("sustain_cutoff_threshold = 40") },

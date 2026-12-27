@@ -77,9 +77,9 @@ function readTrack(lines: Line[], notices: Set<Notice>) {
     else if (code === "N" && kind === 5) flips.add(tick);
     else if (code === "N" && kind === 6) taps.add(tick);
     else if (code === "N" && kind === 7) addNote(notes, tick, 0, length);
-    else if (code === "S" && kind === 2)
+    else if (code === "S" && kind === 2) {
       phrases.push({ kind: "star power", start: tick, end: tick + Math.max(1, length) });
-    else if (code === "S" && kind <= 5) notices.add("battle and face-off phrases");
+    } else if (code === "S" && kind <= 5) notices.add("battle and face-off phrases");
     else notices.add("other events");
   }
   if (solo !== null) notices.add("notes or phrases that never end");
@@ -93,8 +93,9 @@ export function readChartFile(text: string, ini: SongIni): ReadResult {
   const song = readIni((sections.get("Song") ?? []).join("\n"));
   const resolution = Number(song.get("resolution") || 192); // 192 as YARG does (SPEC-001, F-8)
   if (!song.get("resolution")) notices.add("no resolution, so 192 was used");
-  if (!(Number.isInteger(resolution) && resolution > 0 && resolution <= lastTick))
+  if (!(Number.isInteger(resolution) && resolution > 0 && resolution <= lastTick)) {
     throw new ChartError("The chart's number of ticks in a beat cannot be read.");
+  }
   const offsetMs = Math.round(Number(song.get("offset") ?? 0) * 1000);
   if (!Number.isFinite(offsetMs)) notices.add("an unusable Offset");
   const raw: RawChart = {
@@ -109,9 +110,9 @@ export function readChartFile(text: string, ini: SongIni): ReadResult {
   for (const { tick, code, numbers } of readLines(sections.get("SyncTrack") ?? [], notices)) {
     const [first = 0, power = 2] = numbers;
     if (code === "B" && first > 0) raw.tempos.push({ tick, bpm: first / 1000 });
-    else if (code === "TS" && first > 0 && power <= 6)
+    else if (code === "TS" && first > 0 && power <= 6) {
       raw.timeSignatures.push({ tick, top: first, bottom: 2 ** power });
-    else if (code !== "A") notices.add("damaged lines or events"); // A only helps the editor
+    } else if (code !== "A") notices.add("damaged lines or events"); // A only helps the editor
   }
   for (const { tick, code, text: words } of readLines(sections.get("Events") ?? [], notices)) {
     const event = code === "E" ? eventText(words) : "";

@@ -41,16 +41,9 @@ function rule(folder, allowed) {
 
 const config = {
   $schema: "./node_modules/@biomejs/biome/configuration_schema.json",
+  root: false,
+  extends: "//", // The rules of the whole project, in the biome.jsonc of the repository
   files: { includes: ["src/**", "tests/**", "scripts/**", "types/**", "*.ts", "*.html"] },
-  formatter: { indentStyle: "space", lineWidth: 120 },
-  linter: {
-    domains: { project: "recommended" },
-    rules: {
-      style: { useFilenamingConvention: { level: "error", options: { filenameCases: ["kebab-case"] } } },
-      suspicious: { noImportCycles: "error" },
-      nursery: { noFloatingPromises: "error" },
-    },
-  },
   overrides: [
     { includes: ["biome.json"], formatter: { enabled: false } }, // Written by this script
     ...folders.map((folder) => rule(folder, borders[folder] ?? folders)),

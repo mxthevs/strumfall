@@ -1,7 +1,8 @@
 // Proves that the checks notice mistakes. Each deliberate mistake has its own file, and all of them go into one copy of
 // the package: every file must be reported for the expected reason, and the copy without mistakes must pass.
 // Usage: node scripts/violations.mjs
-import { mkdirSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { borders, pure } from "./borders.mjs";
 import { runChecks } from "./checks.mjs";
@@ -12,6 +13,7 @@ const cycle = "lint/suspicious/noImportCycles";
 const fileName = "lint/style/useFilenamingConvention";
 const promise = "lint/nursery/noFloatingPromises";
 const noFolder = "not in a folder of ADR-0005";
+const braces = " plugin "; // Biome names no single plugin, and braces.grit is the only one
 const wrongType = "error TS2322";
 const unknownName = "error TS2584"; // "Cannot find name", with the advice to add the browser's types
 
@@ -45,6 +47,30 @@ mistakes.push(
   ["storage/forgotten.ts", "const save = async () => {};\n\nexport function wrong() {\n  save();\n}\n", promise],
 );
 
+// Bodies that take more than one line, and what the automatic fix must make of them
+const long = `"${"x".repeat(100)}"`;
+const bodies = [
+  ["if", `if (a)\n  b(${long});\n`, `if (a) {\n  b(${long});\n}\n`],
+  ["else", `if (a) b("");\nelse\n  b(${long});\n`, `if (a) b("");\nelse {\n  b(${long});\n}\n`],
+  ["if-else", `if (a)\n  b(${long});\nelse b("");\n`, `if (a) {\n  b(${long});\n} else b("");\n`],
+  ["loop", `for (const c of "")\n  b(c + ${long});\n`, `for (const c of "") {\n  b(c + ${long});\n}\n`],
+  ["while", `while (a)\n  b(${long});\n`, `while (a) {\n  b(${long});\n}\n`],
+  ["arrow", `b((c) =>\n  c + ${long});\n`, `b((c) => {\n  return c + ${long};\n});\n`],
+  ["object", `b(() => ({\n  c: ${long},\n}));\n`, `b(() => {\n  return {\n    c: ${long},\n  };\n});\n`],
+].map(([name, ...texts]) => {
+  return [`app/body-${name}.ts`, ...texts.map((text) => `import { a, b } from "./bodies";\n\n${text}`)];
+});
+for (const [file, before] of bodies) mistakes.push([file, before, braces]);
+const shortBodies = `export const a: boolean = Math.random() > 2;
+export const b = (value: unknown) => String(value);
+
+if (a) b("");
+else if (b("")) b(1);
+else b(2);
+for (const c of "") b(c);
+while (a) b("");
+`;
+
 await withCopy(async (copy) => {
   const write = (file, content) => {
     mkdirSync(dirname(join(copy, "src", file)), { recursive: true });
@@ -53,6 +79,7 @@ await withCopy(async (copy) => {
   for (const folder of Object.keys(borders)) {
     write(`${folder}/stub.ts`, "export const stub = 1;\nexport type Stub = typeof stub;\n");
   }
+  write("app/bodies.ts", shortBodies);
   const before = await runChecks(copy);
   const clean = before.every(({ failed }) => !failed);
   if (!clean) console.log(before.map(({ text }) => text).join("\n"));
@@ -65,5 +92,10 @@ await withCopy(async (copy) => {
   for (const [file, , reason] of missed) console.log(`MISSED src/${file}: expected ${reason}`);
   console.log(`${mistakes.length - missed.length} of ${mistakes.length} mistakes noticed for the expected reason`);
   console.log(`Without them, the checks ${clean ? "pass" : "FAIL"}`);
-  process.exitCode = missed.length || !clean ? 1 : 0;
+
+  spawnSync(join(copy, "node_modules/.bin/biome"), ["check", "--write", "src/app"], { cwd: copy });
+  const unfixed = bodies.filter(([file, , after]) => readFileSync(join(copy, "src", file), "utf8") !== after);
+  for (const [file] of unfixed) console.log(`WRONG FIX src/${file}:\n${readFileSync(join(copy, "src", file), "utf8")}`);
+  console.log(`${bodies.length - unfixed.length} of ${bodies.length} bodies fixed as expected`);
+  process.exitCode = missed.length || unfixed.length || !clean ? 1 : 0;
 });

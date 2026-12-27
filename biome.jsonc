@@ -1,0 +1,28 @@
+// The rules for all code of the project (docs/decisions/0009-biome.md). Packages inherit them with "extends": "//".
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": [
+      "scripts/**",
+      "src/**",
+      "tests/**",
+      "*.json",
+      // Must be listed although it has its own file: otherwise, import cycles and forgotten promises there go unnoticed
+      "feasibility/**",
+      // Finished experiments. They stay as they were measured
+      "!!prototypes"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "lineWidth": 120 },
+  "plugins": ["./biome/braces.grit"],
+  "linter": {
+    "domains": { "project": "recommended" },
+    "rules": {
+      "style": {
+        "useFilenamingConvention": { "level": "error", "options": { "filenameCases": ["kebab-case"] } }
+      },
+      "suspicious": { "noImportCycles": "error" },
+      "nursery": { "noFloatingPromises": "error" }
+    }
+  }
+}

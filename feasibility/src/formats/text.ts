@@ -12,10 +12,11 @@ export function decodeText(bytes: Uint8Array): string {
 export const linesOf = (text: string) => text.split(/\r\n|\r|\n/);
 
 /** Global events are written with quotation marks, brackets, or neither. */
-export const eventText = (text: string) =>
-  text
+export const eventText = (text: string) => {
+  return text
     .trim()
     .replace(/^"|"$/g, "")
     .replace(/^\[|\]$/g, "");
+};
 
 export const sectionName = (event: string) => event.match(/^(?:section|prc)[ _](.*)$/)?.[1] ?? null;

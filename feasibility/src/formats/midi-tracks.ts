@@ -36,8 +36,9 @@ export function readMidiTracks(bytes: Uint8Array): { resolution: number; tracks:
   if (!isChunk(0, "MThd")) throw new ChartError("This is not a MIDI file.");
   const expected = wordAt(10, 2);
   const resolution = wordAt(12, 2);
-  if (resolution & 0x8000)
+  if (resolution & 0x8000) {
     throw new ChartError("This MIDI file counts time in video frames instead of beats, which the game cannot play.");
+  }
   if (!resolution) throw damaged();
 
   const tracks: MidiTrack[] = [];

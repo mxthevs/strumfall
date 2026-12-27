@@ -5,8 +5,9 @@ export type TempoChange = { tick: number; bpm: number };
 /** Needs at least one tempo, in order of ticks and with the first at tick 0. Of several at one tick, the last counts. */
 export function createTempoMap(resolution: number, changes: readonly TempoChange[]) {
   const tempos: (Position & { bpm: number })[] = [];
-  const secondsFrom = (tempo: Position & { bpm: number }, tick: number) =>
-    tempo.seconds + ((tick - tempo.tick) * 60) / (resolution * tempo.bpm);
+  const secondsFrom = (tempo: Position & { bpm: number }, tick: number) => {
+    return tempo.seconds + ((tick - tempo.tick) * 60) / (resolution * tempo.bpm);
+  };
   for (const { tick, bpm } of changes) {
     const last = tempos.at(-1);
     if (last?.tick === tick) last.bpm = bpm;

@@ -1,0 +1,61 @@
+// A body without braces must fit on one line together with what it belongs to (ADR-0009).
+// Biome's own rules can only demand braces always or never. This one reads the lines as the formatter leaves them,
+// so a line that is too long is first broken, and gets its braces the next time.
+engine biome(1.0)
+language js(typescript, jsx)
+
+pattern has_braces() {
+  or { JsBlockStatement(), JsFunctionBody() }
+}
+pattern takes_several_lines() {
+  r"(?s).*\n.*"
+}
+// The last line is the body alone, so the body begins on a line of its own. The body must be on the left in the second
+// line: the other way round, Biome 2.6.12 applies the fix twice
+pattern ends_with_own_line($body) {
+  r"(?s).*\n\s*([^\n]*)"($last) where { $body <: $last }
+}
+
+or {
+  JsArrowFunctionExpression(body = $body) as $whole where {
+    $body <: not has_braces(),
+    or { $body <: takes_several_lines(), $whole <: ends_with_own_line($body) },
+    register_diagnostic(
+      span = $whole,
+      message = "This body takes more than one line, so it needs braces and a return (ADR-0009).",
+      fix_kind = "safe"
+    ),
+    $body => `{ return $body; }`
+  },
+  or {
+    JsIfStatement(consequent = $body, else_clause = .),
+    JsElseClause(alternate = $body),
+    JsForStatement(body = $body),
+    JsForInStatement(body = $body),
+    JsForOfStatement(body = $body),
+    JsWhileStatement(body = $body)
+  } as $whole where {
+    $body <: not or { has_braces(), JsIfStatement() },
+    or { $body <: takes_several_lines(), $whole <: ends_with_own_line($body) },
+    register_diagnostic(
+      span = $whole,
+      message = "This body takes more than one line, so it needs braces (ADR-0009).",
+      fix_kind = "safe"
+    ),
+    $body => `{ $body }`
+  },
+  JsIfStatement(consequent = $body, else_clause = JsElseClause()) as $whole where {
+    $body <: not has_braces(),
+    or {
+      $body <: takes_several_lines(),
+      // The body is not last here, so the first line must hold all that comes before the else
+      $whole <: not r"(?s)if \([^\n]*\n\s*else\b.*"
+    },
+    register_diagnostic(
+      span = $whole,
+      message = "This body takes more than one line, so it needs braces (ADR-0009).",
+      fix_kind = "safe"
+    ),
+    $body => `{ $body }`
+  }
+}

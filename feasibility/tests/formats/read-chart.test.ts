@@ -18,15 +18,17 @@ function read(files: Files) {
 }
 
 // The notation is explained in cases.ts
-const showNotes = (notes: readonly Note[]) =>
-  notes
+const showNotes = (notes: readonly Note[]) => {
+  return notes
     .map(({ tick, type, frets }) => {
       const shown = frets.map(({ fret, end }) => (end.tick === tick ? `${fret}` : `${fret}:${end.tick - tick}`));
       return `${tick} ${type} ${shown.join("+")}`;
     })
     .join("; ");
-const showPhrases = (phrases: readonly Phrase[]) =>
-  phrases.map(({ kind, start, end }) => `${kind} ${start.tick}-${end.tick}`).join("; ");
+};
+const showPhrases = (phrases: readonly Phrase[]) => {
+  return phrases.map(({ kind, start, end }) => `${kind} ${start.tick}-${end.tick}`).join("; ");
+};
 
 describe.each([
   [".chart", chartCases],
@@ -40,8 +42,9 @@ describe.each([
       return;
     }
     const { chart, notices } = read(files);
-    const byTrack = <T>(show: (track: (typeof chart.tracks)[number]) => T) =>
-      Object.fromEntries(chart.tracks.map((track) => [`${track.instrument} ${track.difficulty}`, show(track)]));
+    const byTrack = <T>(show: (track: (typeof chart.tracks)[number]) => T) => {
+      return Object.fromEntries(chart.tracks.map((track) => [`${track.instrument} ${track.difficulty}`, show(track)]));
+    };
 
     expect(byTrack(({ notes }) => showNotes(notes))).toEqual(expected.tracks ?? { "lead expert": expected.notes });
     const phrases = expected.phraseTracks ?? (expected.phrases ? { "lead expert": expected.phrases } : {});
@@ -134,8 +137,11 @@ describe("damage never escapes", () => {
       for (const { notes, phrases } of read(files).chart.tracks) {
         const positions = [...notes, ...notes.flatMap(({ frets }) => frets.map(({ end }) => end))];
         for (const { start, end } of phrases) positions.push(start, end);
-        if (!positions.every(({ tick, seconds }) => Number.isFinite(tick) && Number.isFinite(seconds) && seconds >= 0))
+        if (
+          !positions.every(({ tick, seconds }) => Number.isFinite(tick) && Number.isFinite(seconds) && seconds >= 0)
+        ) {
           throw new Error("A position is not usable");
+        }
         if (notes.some(({ tick }, i) => tick <= (notes[i - 1]?.tick ?? -1))) throw new Error("Notes are out of order");
       }
     } catch (error) {
@@ -164,7 +170,8 @@ describe("damage never escapes", () => {
     const [, files] = midiCases[0] ?? [];
     const bytes = bytesOf(files?.["notes.mid"] ?? "");
     expect(() => read({ "notes.mid": bytes })).not.toThrow();
-    for (let length = 0; length < bytes.length; length += 1)
+    for (let length = 0; length < bytes.length; length += 1) {
       expect(() => read({ "notes.mid": bytes.slice(0, length) })).toThrow(ChartError);
+    }
   });
 });

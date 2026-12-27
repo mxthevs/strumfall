@@ -9,28 +9,31 @@ async function tryAll({ web, udp }) {
   document.body.append(frame);
   const ways = {
     fetch: () => fetch(`${web}/fetch`, { method: "POST", mode: "no-cors", body: "x" }),
-    xhr: () =>
-      new Promise((done, failed) => {
+    xhr: () => {
+      return new Promise((done, failed) => {
         const request = new XMLHttpRequest();
         request.open("POST", `${web}/xhr`);
         request.onload = done;
         request.onerror = failed;
         request.send("x");
-      }),
+      });
+    },
     beacon: () => navigator.sendBeacon(`${web}/beacon`, "x"),
-    socket: () =>
-      new Promise((done, failed) => {
+    socket: () => {
+      return new Promise((done, failed) => {
         const socket = new WebSocket(`${web.replace("http", "ws")}/socket`);
         socket.onopen = done;
         socket.onerror = failed;
-      }),
-    picture: () =>
-      new Promise((done, failed) => {
+      });
+    },
+    picture: () => {
+      return new Promise((done, failed) => {
         const picture = new Image();
         picture.onload = done;
         picture.onerror = failed;
         picture.src = `${web}/picture?x`;
-      }),
+      });
+    },
     form: () => {
       const form = document.body.appendChild(document.createElement("form"));
       form.action = `${web}/form`;

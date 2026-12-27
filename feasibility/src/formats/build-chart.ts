@@ -68,16 +68,16 @@ export function buildChart(raw: RawChart, rules: NoteRules, ini: SongIni, notice
     }
     return built;
   };
-  const tracks = raw.tracks.map(
-    (track): Track => ({
+  const tracks = raw.tracks.map((track): Track => {
+    return {
       instrument: track.instrument,
       difficulty: track.difficulty,
       notes: buildNotes(track),
       phrases: track.phrases
         .sort((a, b) => a.start - b.start)
         .map(({ kind, start, end }) => ({ kind, start: map.at(start), end: map.at(end) })),
-    }),
-  );
+    };
+  });
 
   if (ini.has("end_events")) notices.add("whether songs end at the marker (end_events)");
   const chart: Chart = {

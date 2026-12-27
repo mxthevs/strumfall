@@ -11,7 +11,11 @@ const problems = [];
 const markdownFiles = readdirSync(root, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
   .map((entry) => join(entry.parentPath, entry.name))
-  .filter((file) => !relative(root, file).split(/[\\/]/).some((part) => ignoredDirs.has(part)))
+  .filter((file) => {
+    return !relative(root, file)
+      .split(/[\\/]/)
+      .some((part) => ignoredDirs.has(part));
+  })
   .sort();
 
 const report = (file, message) => problems.push(`${relative(root, file)}: ${message}`);

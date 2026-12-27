@@ -1,5 +1,7 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "root": false,
+  "extends": "//",
   "files": {
     "includes": [
       "src/**",
@@ -9,33 +11,6 @@
       "*.ts",
       "*.html"
     ]
-  },
-  "formatter": {
-    "indentStyle": "space",
-    "lineWidth": 120
-  },
-  "linter": {
-    "domains": {
-      "project": "recommended"
-    },
-    "rules": {
-      "style": {
-        "useFilenamingConvention": {
-          "level": "error",
-          "options": {
-            "filenameCases": [
-              "kebab-case"
-            ]
-          }
-        }
-      },
-      "suspicious": {
-        "noImportCycles": "error"
-      },
-      "nursery": {
-        "noFloatingPromises": "error"
-      }
-    }
   },
   "overrides": [
     {

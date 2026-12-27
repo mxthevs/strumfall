@@ -40,12 +40,14 @@ function measureRefreshRate(): Promise<number | null> {
 export async function measureEnvironment(): Promise<() => Environment> {
   const timerStepMs = measureTimerStep();
   const refreshHz = await measureRefreshRate();
-  return () => ({
-    build: __BUILD__,
-    browser: navigator.userAgent,
-    refreshHz,
-    timerStepMs,
-    isolated: crossOriginIsolated,
-    window: { width: innerWidth, height: innerHeight, pixelRatio: devicePixelRatio },
-  });
+  return () => {
+    return {
+      build: __BUILD__,
+      browser: navigator.userAgent,
+      refreshHz,
+      timerStepMs,
+      isolated: crossOriginIsolated,
+      window: { width: innerWidth, height: innerHeight, pixelRatio: devicePixelRatio },
+    };
+  };
 }

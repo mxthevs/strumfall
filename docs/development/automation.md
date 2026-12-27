@@ -7,8 +7,8 @@ unless its status says so. The [feasibility application](../../feasibility/READM
 | Check | Purpose | Choose | Introduce | Status |
 | --- | --- | --- | --- | --- |
 | Documentation validation | Broken links and anchors, unlisted documents, undefined IDs | Phase 0 | Phase 0 | **Available** |
-| Formatting | Consistent style without review effort | Phase 2 | Phase 5 | Planned, with Biome ([ADR-0009](../decisions/0009-biome.md)) |
-| Linting | Likely defects; import rules between domains; file name casing | Phase 2 | Phase 5 | Planned, with Biome ([ADR-0009](../decisions/0009-biome.md)) |
+| Formatting | Consistent style without review effort | Phase 2 | Phase 5 | **Available** since Phase 4 for `scripts/` and the feasibility application, with Biome ([ADR-0009](../decisions/0009-biome.md)) |
+| Linting | Likely defects; import rules between domains; file name casing; braces | Phase 2 | Phase 5 | **Available** since Phase 4 for `scripts/` and the feasibility application, with Biome ([ADR-0009](../decisions/0009-biome.md)) |
 | Type checking | Contract errors | Phase 2 | Phase 5 | Planned, with TypeScript ([ADR-0001](../decisions/0001-typescript.md)) |
 | Unit and integration tests | Logic and component behavior | Phase 2 | Phase 5 | Planned, with Vitest ([ADR-0008](../decisions/0008-test-tools.md)) |
 | Browser and smoke tests | The real application works | Phase 2 | Phase 4 | **Available** for the feasibility application, with Vitest and Playwright ([ADR-0008](../decisions/0008-test-tools.md)) |

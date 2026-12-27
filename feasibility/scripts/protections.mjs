@@ -5,8 +5,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { withCopy } from "./copy.mjs";
 
-const run = (cwd, command, ...args) =>
-  new Promise((done) => {
+const run = (cwd, command, ...args) => {
+  return new Promise((done) => {
     let text = "";
     const child = spawn(command, args, { cwd });
     child.stdout.on("data", (part) => {
@@ -14,9 +14,10 @@ const run = (cwd, command, ...args) =>
     });
     child.on("close", (code) => done({ failed: code !== 0, text }));
   });
+};
 
-const attempt = (what, name, change, expected, reason) =>
-  withCopy(async (copy) => {
+const attempt = (what, name, change, expected, reason) => {
+  return withCopy(async (copy) => {
     const file = join(copy, name);
     const before = readFileSync(file, "utf8");
     const after = change(before);
@@ -37,6 +38,7 @@ const attempt = (what, name, change, expected, reason) =>
     console.log(`${good ? "ok  " : "FAIL"} ${what}: ${got}${good ? "" : `\n${text}`}`);
     return good;
   });
+};
 
 const results = await Promise.all([
   attempt("nothing taken away", "src/app/main.ts", (text) => text, "passes", "2 passed"),

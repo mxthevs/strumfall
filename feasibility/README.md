@@ -31,6 +31,6 @@ Playwright needs its browsers once: `pnpm exec playwright install chromium firef
 | `tests/formats/cases.ts` | One synthetic chart per documented feature, with the expected result written by hand |
 | `src/app/report.ts` | The text of the diagnostic report. It takes only numbers and fixed words, never a browser's error message |
 | `src/app/no-direct-connections.ts` | Removes WebRTC. It must stay the first import of `main.ts` |
-| `scripts/borders.mjs` | The import table of ADR-0005. It writes `biome.json`: change the script, not the file |
+| `scripts/borders.mjs` | The import table of ADR-0005. It writes `biome.json`: change the script, not the file. All other rules come from `biome.jsonc` in the root |
 | `headers.json` | The one copy of the security headers ([ADR-0015](../docs/decisions/0015-serving-and-privacy.md)) |
 | `scripts/attempts.mjs` | The seven ways to send data out. Only the test server offers it; the build never contains it |
