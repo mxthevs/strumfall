@@ -1,6 +1,7 @@
 # SPK-019: Audio variants
 
 - **Status:** Complete
+- **Last result:** 2026-12-26
 - **Questions:** RQ-013
 - **Informs:** [ADR-0010](../../docs/decisions/0010-audio-playback.md)
 

@@ -1,6 +1,7 @@
 # SPK-010: Interface frameworks beside the highway
 
 - **Status:** Complete
+- **Last result:** 2026-12-25
 - **Questions:** RQ-025, RQ-026
 - **Informs:** [RES-010](../../docs/research/findings/RES-010-application-stack.md)
 

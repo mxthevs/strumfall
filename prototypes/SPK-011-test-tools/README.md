@@ -1,6 +1,7 @@
 # SPK-011: Test tools
 
 - **Status:** Complete
+- **Last result:** 2026-12-25
 - **Questions:** RQ-027, RQ-031, RQ-032, RQ-033
 - **Informs:** [RES-010](../../docs/research/findings/RES-010-application-stack.md)
 

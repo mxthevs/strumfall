@@ -1,6 +1,7 @@
 # SPK-007: One model for all chart formats
 
 - **Status:** Complete for five-fret tracks
+- **Last result:** 2026-12-25
 - **Questions:** RQ-006, RQ-007
 - **Informs:** [RES-007](../../docs/research/findings/RES-007-chart-model.md)
 

@@ -1,6 +1,7 @@
 # SPK-009: Library index storage and workers
 
 - **Status:** Complete
+- **Last result:** 2026-12-25
 - **Questions:** RQ-023, RQ-024
 - **Informs:** [RES-009](../../docs/research/findings/RES-009-storage-and-workers.md)
 

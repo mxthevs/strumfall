@@ -115,6 +115,7 @@ The branch `phase-3-spikes` stays open for these results and is merged again aft
 **Objective:** features can be added safely and routinely.
 
 - The production structure follows the Accepted ADRs.
+- The [cleanup](roadmap.md#cleanup-before-production-code) is done: spike reports are complete, spike code is only in the history, and no feasibility code exists twice.
 - One documented command runs all checks, and CI runs the same checks.
 - Unit, integration, and browser tests each run at least one meaningful test.
 - Error handling and logging are in place, with a test showing that logs exclude user content.

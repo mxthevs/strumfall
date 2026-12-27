@@ -1,6 +1,7 @@
 # SPK-018: Whole game on the minimum tested PC
 
 - **Status:** Running. The runs that decide it wait for the minimum tested PC
+- **Last result:** 2026-12-26
 - **Questions:** RQ-018, RQ-036
 - **Informs:** [ADR-0010](../../docs/decisions/0010-audio-playback.md), [ADR-0017](../../docs/decisions/0017-rendering.md);
   checks [ADR-0001](../../docs/decisions/0001-typescript.md)

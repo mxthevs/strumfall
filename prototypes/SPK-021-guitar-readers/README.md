@@ -1,6 +1,7 @@
 # SPK-021: Guitar readers
 
 - **Status:** Complete
+- **Last result:** 2026-12-26
 - **Questions:** RQ-016, RQ-039
 - **Informs:** [ADR-0012](../../docs/decisions/0012-input.md)
 

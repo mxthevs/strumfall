@@ -1,6 +1,7 @@
 # SPK-025: Tool skeleton
 
 - **Status:** Complete. Part 3 is refuted, and the owner approved a change that closes the gap
+- **Last result:** 2026-12-26
 - **Questions:** RQ-026, RQ-027, RQ-034
 - **Informs:** checks [ADR-0002](../../docs/decisions/0002-vite.md), [ADR-0003](../../docs/decisions/0003-preact-for-menus.md), [ADR-0005](../../docs/decisions/0005-component-boundaries.md),
   [ADR-0008](../../docs/decisions/0008-test-tools.md), [ADR-0009](../../docs/decisions/0009-biome.md), and [ADR-0015](../../docs/decisions/0015-serving-and-privacy.md)

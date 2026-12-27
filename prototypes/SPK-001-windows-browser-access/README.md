@@ -1,6 +1,7 @@
 # SPK-001: Control Windows browsers from WSL2
 
 - **Status:** Complete
+- **Last result:** 2026-12-25
 - **Questions:** RQ-037
 - **Informs:** RQ-027, RQ-031, and the test tooling decision in Phase 2
 

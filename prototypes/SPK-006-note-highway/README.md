@@ -1,6 +1,7 @@
 # SPK-006: Note highway in three renderers
 
 - **Status:** Complete
+- **Last result:** 2026-12-26
 - **Questions:** RQ-018, RQ-019; partly RQ-031
 - **Informs:** [RES-006](../../docs/research/findings/RES-006-rendering-options.md)
 
