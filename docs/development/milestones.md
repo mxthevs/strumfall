@@ -166,10 +166,13 @@ only the increments that the specification marks as independent of that computer
 earlier milestones.
 
 **Specification approved (2026-12-26).** The owner approved [SPEC-001](../specifications/features/SPEC-001-feasibility-application.md) and with it increments 1 to 8, which do not
-need the minimum tested PC. Increments 9 to 11 wait for its results and for ADR-0010 and ADR-0017. Both were accepted on 2026-12-28. Starting these increments still needs the owner's word.
+need the minimum tested PC. Increments 9 to 11 wait for its results and for ADR-0010 and ADR-0017. Both were accepted on 2026-12-28.
 
 **Status on 2026-12-27: not complete.** Increments 1 to 8 are built and checked by the owner on the typical PC and the MacBook. The owner approved merging them into `main` while M1 to M4 are still open. The branch `phase-4-feasibility` stays open for
 increments 9 to 11 and is merged again afterwards.
+
+**Increments 9 and 10 approved to start (2026-12-28).** The owner approved starting increment 9 (audio in pieces), and increment 10 (highway, effects, and adaptive resolution) after the owner has seen the result of increment 9.
+Increment 11 is not approved yet. The limits for frame time stay TBD: they are proposed from measurements, and the owner approves them. So does any change of the 12 ms limit for a jump of the song clock.
 
 ## M5: Production foundation ready
 

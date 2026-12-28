@@ -5,9 +5,10 @@
   NFR-605. Most are covered only in part: see [scope](#scope)
 - **Related ADRs:** Accepted: [0001](../../decisions/0001-typescript.md) to [0015](../../decisions/0015-serving-and-privacy.md),
   including [0010](../../decisions/0010-audio-playback.md) since 2026-12-28, and [0017](../../decisions/0017-rendering.md)
-- **Approved:** 2026-12-26, by the owner (G5, G6, G7), with ADR-0010 and ADR-0017 still Proposed. **Only increments 1 to 8 may start.** The approval covers the
+- **Approved:** 2026-12-26, by the owner (G5, G6, G7), with ADR-0010 and ADR-0017 still Proposed. At first only increments 1 to 8 could start. The approval covers the
   70 ms window, the folder `feasibility/` with the listed spike code, the scope, the rules of F-8, the sync threshold of N-3, two short synthetic sounds that ship with the game,
   and five calibration songs of each kind to begin with
+- **Increments 9 and 10 approved to start:** 2026-12-28, by the owner. Increment 10 begins after the owner has seen the result of increment 9. **Increment 11 may not start yet**
 
 The [reference environment](../../testing/performance-budgets.md#reference-environment) describes the typical and the minimum tested PC. "Verified" and the other labels are used as in
 [AGENTS.md](../../../AGENTS.md#honesty-and-uncertainty).
@@ -386,8 +387,8 @@ Each increment ends with its tests, current documents, and a commit.
 | 6 | Audio from whole files, measured delays, song clock, pauses | AC-7 to AC-12 | **Independent,** see below |
 | 7 | Calibration with the plain view, and saved values | AC-15 to AC-17 | **Independent** |
 | 8 | A whole song in the plain view, results, the complete report, and the full smoke test | AC-18, AC-28 | **Independent** |
-| 9 | Audio in pieces | AC-22 | ADR-0010 was accepted on 2026-12-28. **Waits** for the owner's word to start |
-| 10 | Highway, effects, and adaptive resolution | AC-23 to AC-25 | ADR-0017 was accepted on 2026-12-28. **Waits** for the owner's word to start |
+| 9 | Audio in pieces | AC-22 | ADR-0010 was accepted on 2026-12-28. **Approved to start** on the same day |
+| 10 | Highway, effects, and adaptive resolution | AC-23 to AC-25 | ADR-0017 was accepted on 2026-12-28. **Approved to start** after increment 9 |
 | 11 | Limits, final measurements, playtest, and the owner's go or no-go | AC-26, AC-27 | **Waits** |
 
 Each increment adds its own topics to the report. Increments 2, 3, 4, and 5 need only the first one. The sixth starts from a chosen song, the seventh needs 4 and 6, and the eighth joins all of them.
@@ -558,3 +559,4 @@ On 2026-12-27, build `fd894e8`, the same browsers.
 | 2026-12-27 | Added Optional Strumming (F-39, AC-29) and a volume slider (F-40, AC-30) to the scope, and changed the keys of the frets (F-20). Calibration runs at the sample rate of the song (F-26), as a correction after the runs on the MacBook | The first three requested by the owner, 2026-12-27 (G6) |
 | 2026-12-27 | Corrected two defects of the calibration values (F-28, F-29): a field could jump back to the value before when the player typed again at once, and the page could say that a change was saved while a later one was not yet. They also made the test of AC-17 fail at random: 15 of 80 runs under load before, none of 400 in Chromium and 100 in Firefox after | Requested by the owner, 2026-12-27 |
 | 2026-12-27 | Corrected a defect of the sample rate (F-11), and stated the rule that was missing: with files of different rates, the first file that the browser listed decided, so the same song could play at another rate on another computer | Requested by the owner, 2026-12-27 |
+| 2026-12-28 | Increments 9 and 10 may start, one after the other. Increment 11 still waits | Owner, 2026-12-28 |
