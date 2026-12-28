@@ -1,7 +1,7 @@
 # SPK-017: Moving interface
 
 - **Status:** Completed (2026-12-26)
-- **Last result:** 2026-12-26
+- **Last result:** 2026-12-28
 - **Questions:** RQ-043
 - **Informs:** The specifications of the HUD and menus
 
@@ -121,6 +121,9 @@ Open `http://localhost:4182`. Add `--shots <folder>` to save pictures from Edge,
 
 ### On other computers
 
+`node prototypes/shared/host.mjs` with this folder, `index.html`, and its modules makes the copy to host. It needs no import map, which Firefox 161 ignored on the host
+([SPK-006](../SPK-006-note-highway/README.md#minimum-tested-pc)).
+
 The page is also hosted as a private page of the owner, where the performance test saves its report with the page. On the minimum tested PC:
 
 1. Plug the laptop in, set the power mode to its usual setting, and close other heavy programs.
@@ -198,6 +201,18 @@ frame. In Firefox that wait dominated, with 9 to 16 ms at every size, so the rea
   Chrome went from version 158 to 159 between the runs. Safari did not change and gained as much, so the browser update does not explain the result.
   2560×1440 still misses the goal, so the drawing size has to adapt to the computer.
 
+- **The minimum tested PC holds 60 in Chrome 159, with room to spare.** The owner ran the test on 2026-12-28, in full screen at 60 Hz. The power mode is not known:
+
+| Canvas | Frames per second | Full-speed time | Late frames | Longest gap |
+| --- | --- | --- | --- | --- |
+| 1280×720 | 60 | 2.6 ms | 0 | 16.8 ms |
+| 1920×1080, seven cases, one of them a minute long | 60 | 4.9 to 5.3 ms | 0 | 16.8 ms |
+| 2560×1440 | 60 | 8.4 ms | 0 | 16.8 ms |
+| Song list | 60 | Not measured | 0 | 16.8 ms |
+
+  It needs about half the time of the MacBook. The longest case lasted a minute, so this does not show that a whole song holds. In Firefox 161 the test could not be started.
+  **Hypothesis:** for the same reason as in [SPK-006](../SPK-006-note-highway/README.md#minimum-tested-pc), where the report names it.
+
 - **Page effects over the highway made Edge pause.** When star power or the alarm began, Edge stopped once for up to 256 ms. The pause was there with the 3D drawing switched
   off and never with the page overlay hidden. Most of it came from the multiplier: text with CSS glows and moving colors. The pauses were gone after the pick was
   drawn on its own canvas, with all glows prepared at the start, and the other effects were shown once while the page loads. Firefox never paused.
@@ -224,7 +239,7 @@ frame. In Firefox that wait dominated, with 9 to 16 ms at every size, so the rea
 - The whammy bar is a key or a switch, and the song bends its longest notes by itself.
 - The menus work with keyboard and mouse only, not yet with a guitar or controller (FR-027).
 - "Add music", "Customize", "Calibrate", and "Settings" do nothing.
-- Not measured on the minimum tested PC. In Safari, only performance was measured. In Firefox, only a few pictures were checked.
+- Not measured in Firefox on the minimum tested PC, and not for longer than a minute in Chrome there. In Safari, only performance was measured. In Firefox, only a few pictures were checked.
 - With star power on, every note still has the same color. Color vision filters were not repeated here.
 
 ## Conclusion
@@ -234,4 +249,4 @@ decision is recorded in the [visual direction](../../docs/vision/visual-directio
 
 ## Follow-up work
 
-Let the drawing size adapt to the computer, measure on the minimum tested PC, add guitar and controller navigation and a real whammy bar, and choose typefaces (G4).
+Let the drawing size adapt to the computer, measure in Firefox on the minimum tested PC, add guitar and controller navigation and a real whammy bar, and choose typefaces (G4).

@@ -2,15 +2,15 @@
 
 Phase 1 must judge the five high-risk questions of the [roadmap](../development/roadmap.md) ([M1](../development/milestones.md)). This page sums up the findings, including later results from the spikes of Phase 3; the evidence is in the linked documents.
 
-- **Date:** 2026-12-25; updated on 2026-12-27
-- **Overall:** nothing found so far threatens the project. **One important result is missing:** performance on the minimum
-  tested PC, which the owner measures later. The MacBook already shows that weaker computers need a lower drawing resolution or fewer effects.
+- **Date:** 2026-12-25; updated on 2026-12-28
+- **Overall:** nothing found so far threatens the project. The minimum tested PC holds 60 frames per second in Chrome, in runs of up to a
+  minute. **Still missing there:** Three.js in Firefox, and the whole game for a whole song. The MacBook already shows that weaker computers need a lower drawing resolution or fewer effects.
 
 | Question | Assessment | Confidence |
 | --- | --- | --- |
 | 1. Can we reliably access and manage chart libraries? | **Yes.** 5 GB libraries can be read without opening the audio, and added, changed, removed, and moved songs are recognized. Only Chromium remembers the folder; in Firefox and Safari the player selects it again each session | High for Edge and Firefox; medium for Safari, which was restarted only once with 5,000 songs |
 | 2. Can we synchronize audio accurately enough? | **Yes inside the browser:** 99% of clock readings are within 1.3 ms over a whole song, on the typical PC and the MacBook. **With sound and pictures together,** one player was judged within 13 ms of zero on average. A single calibration is not repeatable enough: three in a row differed by 20 to 44 ms | High for the clocks; low for what players perceive, with one player tested |
-| 3. Can rendering reach the desired quality and performance? | **Yes on the typical PC,** where the [chosen look](../vision/visual-direction.md) runs at 180 frames per second. **On the MacBook, not reliably at 1920×1080:** short tests reach 59 to 60, but some songs of three minutes fell to 46 to 56. Multisampling alone takes more than half of each frame there. Unknown on the minimum tested PC | High for the typical PC; medium for the MacBook; low for the minimum tested PC |
+| 3. Can rendering reach the desired quality and performance? | **Yes on the typical PC,** where the [chosen look](../vision/visual-direction.md) runs at 180 frames per second. **On the MacBook, not reliably at 1920×1080:** short tests reach 59 to 60, but some songs of three minutes fell to 46 to 56. Multisampling alone takes more than half of each frame there. **On the minimum tested PC, yes in Chrome** for up to a minute, in a third of the time available for a frame. Firefox did not run the chosen look | High for the typical PC; medium for the MacBook and for Chrome on the minimum tested PC; low for Firefox there |
 | 4. Can we interpret the formats correctly? | **Yes for five-fret charts.** Our reader agreed with YARG on every note compared in the samples. Every documented feature is read and fits the model; nine rare cases differ from YARG. Clone Hero's behavior comes from documentation only | High for YARG; medium for Clone Hero |
 | 5. Can it all coexist in one application? | **Yes on the typical PC,** at 180 frames per second in Edge and Firefox. **On the MacBook,** sound and clock hold for songs of five minutes, but the frame rate falls to 42 to 49 at 1920×1080. A lower resolution was not tried there with the whole game | High for the typical PC; medium for sound and clock on the MacBook; low for the frame rate on weaker computers |
 
@@ -28,8 +28,8 @@ Evidence:
 
 | Item | Needs | Blocks Phase 2? |
 | --- | --- | --- |
-| Highway test on the minimum tested PC (RQ-018) | The owner | Only the final choice of the graphics library |
-| The chosen look on the same PC (RQ-018). The highway test is older and has no stage, flames, or second smoothing pass, so it cannot answer this | The owner, with the [performance test](../../prototypes/SPK-017-moving-interface/README.md#on-other-computers) | The same |
+| Highway test on the minimum tested PC (RQ-018). Done in Chrome on 2026-12-28. In Firefox, the Three.js cases are missing because of [a fault of the page](../../prototypes/SPK-006-note-highway/README.md#minimum-tested-pc) | The owner, in Firefox | Only the final choice of the graphics library |
+| The chosen look on the same PC (RQ-018). Done in Chrome, missing in Firefox. The highway test is older and has no stage, flames, or second smoothing pass, so it cannot answer this | The owner, with the [performance test](../../prototypes/SPK-017-moving-interface/README.md#on-other-computers) | The same |
 | Noticing a changed sound device (RQ-017). No event reports it, but a jump of the clock by 12 ms or more does, on the typical PC and in Chrome on the MacBook ([SPEC-001](../specifications/features/SPEC-001-feasibility-application.md), AC-11) | The minimum tested PC, where a false alarm would pause a song without need | No |
 | The guitar on Linux (RQ-039) | A person who tries it on a computer running Linux | No |
 

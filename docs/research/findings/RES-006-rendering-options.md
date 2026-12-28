@@ -52,6 +52,10 @@ From [SPK-006](../../../prototypes/SPK-006-note-highway/README.md):
 - **MacBook Air M1:** all options held 60 FPS in Safari and Chrome, at 2.7 to 7.7 ms per frame of the 16.7 ms
   available. Both browsers had a few single long gaps, one of them 1.15 seconds.
 
+- **Minimum tested PC, in Chrome 159:** every option held 60 FPS without a late frame, at 1.6 to 3.6 ms per frame at 1080p. The
+  [chosen look](../../../prototypes/SPK-017-moving-interface/README.md#results) took 4.9 to 5.3 ms at 1080p and 8.4 ms at 1440p. These runs lasted a minute at most. In Firefox 161,
+  raw WebGL 2 and Babylon.js held 60 FPS too, and Three.js did not run because of a fault of the test page ([SPK-006](../../../prototypes/SPK-006-note-highway/README.md#minimum-tested-pc)).
+
 - **Under a long load, the MacBook Air slows down** (Verified, [SPK-022](../../../prototypes/SPK-022-adaptive-resolution/README.md) and
   [SPK-018](../../../prototypes/SPK-018-minimum-pc/README.md)). The chosen look at 1080p took 10 to 11 ms per frame at first and up to 17.6 ms later. The whole game ran at 42 to 49 FPS there. Heat is the
   likely cause: the owner found the computer pretty hot by the end.
@@ -71,7 +75,7 @@ The differences between A, B, and C are at most 0.35 ms per frame on the owner's
 
 ## Unanswered questions
 
-- **Can the minimum tested PC hold 60 FPS?** (RQ-018)
+- **Can the minimum tested PC hold 60 FPS in Firefox, and for a whole song?** In Chrome, it does for a minute. (RQ-018)
 - What causes the runs of long gaps in Safari? Preparing shaders in advance removes the one at the start of a song, but not those (SPK-022). (RQ-031)
 - Do long sessions cause garbage collection pauses? Answered for one song in [RES-008](RES-008-whole-game-load.md). (RQ-021)
 - How much of each library reaches the player after bundling? This depends on the build tool. (RQ-026)

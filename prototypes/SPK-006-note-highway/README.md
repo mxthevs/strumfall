@@ -1,7 +1,7 @@
 # SPK-006: Note highway in three renderers
 
 - **Status:** Complete
-- **Last result:** 2026-12-26
+- **Last result:** 2026-12-28
 - **Questions:** RQ-018, RQ-019; partly RQ-031
 - **Informs:** [RES-006](../../docs/research/findings/RES-006-rendering-options.md)
 
@@ -27,8 +27,8 @@ here only. Node.js 26.15.1 on WSL2.
   hand-written in the raw version, so the pictures are similar but not identical.
 - `empty.mjs` only clears the screen, as a control.
 - `device-test.html` runs the same scenes from one button, for computers that agents cannot reach. It adds a
-  720p case and a one-minute case. It is hosted as a private page, loads both libraries from a public CDN,
-  and saves its report there. Reports hold timings, browser version, graphics card, and screen size.
+  720p case and a one-minute case. It is hosted as a private page and saves its report there. `../shared/host.mjs` makes the copy to host, see the
+  [failure in Firefox 161](#minimum-tested-pc). Reports hold timings, browser version, graphics card, and screen size.
 - Each case runs on a fresh page: 1 second of warm-up, 4 seconds at the display's rate, then 2 seconds at
   full speed. The page always draws at 1920x1080, whatever the window size.
 
@@ -94,6 +94,23 @@ Three.js at 5.7 ms (normal) and 8.0 ms (heavy), for an unknown reason. The long 
 The cause of the single gaps is unknown. The first use of a library, when its shaders are prepared, is a
 possible one (**hypothesis**).
 
+### Minimum tested PC
+
+Run by the owner on 2026-12-28 with the hosted page, full screen at 1920×1080 and 60 Hz, once per browser. The power mode is not known.
+
+| | Chrome 159 | Firefox 161 |
+| --- | --- | --- |
+| Full-speed time, normal: raw, Three.js, Babylon.js | 1.6, 2.7, 2.1 ms | 2.0 ms, **not run**, 2.6 ms |
+| Full-speed time, heavy: raw, Three.js, Babylon.js | 2.1, 3.6, 3.2 ms | 2.1 ms, **not run**, 3.5 ms |
+| Three.js for one minute | 60 FPS, none missed | **Not run** |
+| Longest gap in any case that ran | 16.8 ms | 17.2 ms |
+
+**The four Three.js cases failed in Firefox because of the page, not the computer.** Its error says that the name "three" was not mapped to a file. The page named its files in an
+import map. Before version 162, Firefox accepts an import map only before the first module
+([browser data](https://github.com/mdn/browser-compat-data/blob/main/html/elements/script.json), read on 2026-12-28), and the same page had worked in Firefox 162.
+**Hypothesis:** the host starts a module of its own first. The copy made by `host.mjs` needs no import map. It ran in full, in a short version, in Edge 159 and Firefox 162 without a
+window. Firefox 161 has not run it yet. The game is not affected, because its build leaves no such names.
+
 Problems along the way:
 
 - GPU times measured at the display's rate were useless. The same work took from 0.2 to 5.5 ms, probably
@@ -102,20 +119,20 @@ Problems along the way:
 
 ## Limitations
 
-- **The RTX 5060 is far stronger than the minimum tested PC.** These results do not show that it
-  can hold 60 FPS.
+- **The minimum tested PC has no result for Three.js in Firefox,** and its runs were short. The MacBook held 60 FPS in short runs too, but not in
+  every whole song ([SPK-022](../SPK-022-adaptive-resolution/README.md)).
 - The scene has no textures, backgrounds, flames, or animated camera, and nothing else was running: no
   audio, input, or interface.
-- Runs lasted seconds, except one minute per browser on the MacBook, so long sessions were not tested.
+- Runs lasted seconds, except one minute per browser on the MacBook and in Chrome on the minimum tested PC, so long sessions were not tested.
 - Full-speed time includes waiting for the GPU after each frame, which adds about 0.2 ms.
 
 ## Conclusion
 
-1. **Confirmed on the owner's PC**, at both loads, when the window is in front.
+1. **Confirmed on the owner's PC**, at both loads, when the window is in front. In Chrome on the minimum tested PC, no case missed a frame either.
 2. **Confirmed.** The libraries added about 0.1 to 0.2 ms of script time.
 
 ## Follow-up work
 
-- Run `device-test.html` on the minimum tested PC. This is the most important missing evidence.
+- Repeat the test in Firefox on the minimum tested PC with the new copy.
 - Prepare all shaders before a song starts, and check whether the single gaps on the MacBook disappear.
 - Keep the code until those runs are done.

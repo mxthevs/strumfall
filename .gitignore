@@ -73,3 +73,6 @@ coverage/
 # Synthetic sounds of the feasibility application, made by its scripts/make-audio.mjs
 !/feasibility/src/audio/known-sound.*
 !/feasibility/tests/fixtures/audio/*
+
+# Copies of spike pages for hosting, made by prototypes/shared/host.mjs
+/prototypes/*/hosted/
