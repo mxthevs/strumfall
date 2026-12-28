@@ -38,6 +38,8 @@ RQ-012, which sets the target browsers. Many other answers depend on them.
 | RQ-038 | Which instruments should the game support, and what happens to charts for the others? | P2 | Answered by the owner: [scope](../vision/scope.md#later) |
 | RQ-040 | What must the adapters handle to cover each accepted format completely, and what do our samples lack? | P2 | Answered: [RES-013](findings/RES-013-format-coverage-and-matching.md) |
 | RQ-041 | How can the library reliably recognize duplicates and several charts of one song? | P2 | Answered, on a small sample: [RES-013](findings/RES-013-format-coverage-and-matching.md) |
+| RQ-044 | How do Clone Hero and YARG handle Lefty Flip, the countdown before notes, solos, and lyrics, and can our design support them? | P3 | Answered: [RES-015](findings/RES-015-player-aids-in-reference-games.md) |
+| RQ-045 | Which messages does Clone Hero show after a solo, and at which percentages? | P3 | Open. Somebody has to play it; needed for the specification of FR-035 |
 
 **Note on RQ-004.** The project brief lists a "Frets on Fire .txt format". The game's code has no
 such note format: its charts are MIDI files, and `script.txt` holds only timed text and pictures.

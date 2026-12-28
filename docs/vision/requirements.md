@@ -43,6 +43,10 @@ Delivery order is in the [roadmap](../development/roadmap.md).
 | FR-030 | Keep several folders in one library: choosing another folder adds its songs to the setlist and keeps the ones already there | Confirmed 2026-12-27 |
 | FR-031 | Remove a song or a folder from the library. This never deletes or changes the player's files | Confirmed 2026-12-27 |
 | FR-032 | Change the volume of the songs in the game, without the volume of the computer | Confirmed 2026-12-27 |
+| FR-033 | Offer Lefty Flip, an accessibility setting for left-handed players that mirrors the lanes of the highway. It also mirrors the default fret keys of the keyboard. [How other games do it](../research/findings/RES-015-player-aids-in-reference-games.md#lefty-flip) | Confirmed 2026-12-28 |
+| FR-034 | Count down the seconds until the next note when none comes for a while. [Evidence](../research/findings/RES-015-player-aids-in-reference-games.md#countdown) | Proposed 2026-12-28 |
+| FR-035 | During a solo, show how much of it the player hits, and afterwards a message that depends on the result. [Evidence](../research/findings/RES-015-player-aids-in-reference-games.md#solos) | Proposed 2026-12-28 |
+| FR-036 | Show the lyrics of a song and highlight the words as they are sung. [Evidence](../research/findings/RES-015-player-aids-in-reference-games.md#lyrics) | Proposed 2026-12-28 |
 
 ## Compatibility requirements
 

@@ -146,6 +146,17 @@ Agreed with the owner on 2026-12-26. It is the first work of Phase 5, after the 
   10. Visual effects and customization
   11. Compatibility improvements
   12. Performance optimization
+
+  Requested by the owner on 2026-12-28:
+
+  | Requirement | Belongs to |
+  | --- | --- |
+  | FR-033, Lefty Flip | Steps 6 and 7. The highway places everything through one lane function from the start |
+  | FR-034, countdown | Step 9 |
+  | FR-035, solo counter and message | Steps 8 and 9 |
+  | FR-036, lyrics | After the steps above. It first needs a change to the chart model ([ADR-0006](../decisions/0006-chart-model.md)) |
+
+  The last three are Proposed, so they need the owner's confirmation with their specification.
 - **Deliverables:** implemented specs, with tests and documentation.
 - **Acceptance criteria:** [M6](milestones.md#m6-feature-complete).
 - **Approval gates:** each spec (G7) and its validation; end of phase (G8).

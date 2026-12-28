@@ -154,7 +154,8 @@ All of these stay requirements of the game. Leaving them out is a limit of the p
 ### Picture
 
 - **F-30:** Before the highway exists, a plain 2D view shows lanes, notes by kind, the strikeline, held frets, and hits. It is removed as the playing view when the highway replaces it, and stays for calibration.
-- **F-31:** The highway shows the main preset of the [visual direction](../../vision/visual-direction.md): neck, notes, open notes, sustains, hit effects, stage, and glow, with the combo beside it. ADR-0017 was accepted on 2026-12-28.
+- **F-31:** The highway shows the main preset of the [visual direction](../../vision/visual-direction.md): neck, notes, open notes, sustains, hit effects, stage, and glow, with the combo beside it. Star notes turn clockwise, not as in
+  SPK-017 (owner, 2026-12-28). ADR-0017 was accepted on 2026-12-28.
 - **F-32:** **Every effect is prepared before the song starts,** at the resolution that will be used. Without that, the first frame took up to a second
   ([SPK-022](../../../prototypes/SPK-022-adaptive-resolution/README.md)).
 - **F-33:** The game picks a resolution before a song and **lowers it by a step during the song** after repeated missed frames. A short measurement alone is not enough: on the MacBook it chose

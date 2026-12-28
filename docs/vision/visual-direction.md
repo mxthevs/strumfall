@@ -41,6 +41,8 @@ recorded here:
 - **Main menu and song list: big type.** Long titles slide after about half a second, and the list shows clearly that it scrolls.
 - **Theme: black and silver.** It is the only one kept. The neck is graphite with a notched pattern, and the player can choose the pattern.
 - **Multiplier on a guitar pick:** gray, orange, green, and purple for ×1 to ×4, and the star power color during star power. A golden border means that no note was missed.
+- **Star notes, main preset:** they turn clockwise, seen from above, once in four seconds, as in [Clone Hero](https://wiki.clonehero.net/uploads/images/gallery/2023-06/green-strum-sp.webp). Corrected by the owner on 2026-12-28; the
+  prototype turns them the other way.
 - **Whammy bar:** the sustain splits into two twisting strands, in both presets.
 - **Open notes:** a purple bar across the neck, as a thin glass tube in the rectangular preset. Their sustain is a clear band with bright edges. In star notes, the star
   power color and purple flow through the bar. A hit lifts all frets a little less than a press, turns their centers yellow, and raises purple flames.
