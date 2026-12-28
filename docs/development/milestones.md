@@ -7,7 +7,7 @@ This is the canonical record of project status. Only the owner can mark a milest
 | --- | --- | --- | --- |
 | M0 Foundation approved | 0 | **Complete** | 2026-12-25, by the owner, with changes |
 | M1 Research sufficient for decisions | 1 | **Complete** | 2026-12-28, by the owner |
-| M2 Candidate architecture agreed | 2 | **In progress** since 2026-12-26, by the owner's [exception](#m1-research-sufficient-for-decisions) | |
+| M2 Candidate architecture agreed | 2 | **Complete** | 2026-12-28, by the owner |
 | M3 Key risks tested | 3 | **In progress** since 2026-12-26, by the owner's [exception](#m2-candidate-architecture-agreed) | |
 | M4 Feasibility proven | 4 | **In progress** since 2026-12-26, by the owner's [early start](#m4-feasibility-proven) | |
 | M5 Production foundation ready | 5 | **Limited early start** on 2026-12-27, for [three items](#m5-production-foundation-ready). The phase itself has not started | |
@@ -74,12 +74,12 @@ complete at that time: the tests on the minimum tested PC were missing (RQ-018),
 - The owner has compared the HUD and menu mockups and picked those to prototype. Done early, on 2026-12-25.
 - The owner has reviewed every ADR and approved the spike plan.
 
-**Status on 2026-12-28: every criterion is met except one, which needs the owner's decision.** The owner has reviewed all 17 ADRs and approved the [spike plan](../../prototypes/README.md#planned-for-phase-3).
+**Approval record (2026-12-28).** The owner approved completing Phase 2, with the known gaps below and with ADR-0010 still Proposed. Every criterion is met. The owner has reviewed all 17 ADRs and approved the [spike plan](../../prototypes/README.md#planned-for-phase-3).
 
 | Criterion | State |
 | --- | --- |
 | ADRs cover every listed topic | Met: [decision index](../decisions/README.md). 16 are Accepted. ADR-0010 stays Proposed until SPK-018, as the [roadmap](roadmap.md#how-evidence-flows-between-phases-2-and-3) allows |
-| Unverified assumptions map to spikes | **Open.** Every one had a spike, or was accepted as a gap. The finished spikes left some unanswered: see [below](#what-the-adrs-still-leave-unproven) |
+| Unverified assumptions map to spikes | Met: each one continues in a spike or in SPEC-001, or is a gap that the owner accepted. See [below](#what-the-adrs-still-leave-unproven) |
 | File name casing | Met: [ADR-0004](../decisions/0004-kebab-case-file-names.md) |
 | License | Met: [ADR-0016](../decisions/0016-project-license.md) |
 | Mockups compared | Met on 2026-12-25 |
@@ -89,7 +89,7 @@ The owner's two further conditions are met: the results from the minimum tested 
 
 ### What the ADRs still leave unproven
 
-**Proposal, waiting for the owner.** These already have a place to continue:
+Accepted by the owner on 2026-12-28. These have a place to continue:
 
 | Unproven | ADRs | Continues in |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ The owner's two further conditions are met: the results from the minimum tested 
 | The limit of 12 ms for a changed sound device on slower computers | 0011 | SPEC-001, AC-11 and AC-26 |
 | Whether calibration is repeatable, and why its picture value is negative | 0011 | SPEC-001, its open questions |
 
-These have none. They would become **known gaps**: the game claims nothing about them until somebody has tried them, and they are looked at again before the release (Phase 7).
+These have none. They are **known gaps**: the game claims nothing about them until somebody has tried them, and they are looked at again before the release (Phase 7).
 
 | Known gap | ADR |
 | --- | --- |
@@ -112,8 +112,8 @@ These have none. They would become **known gaps**: the game claims nothing about
 | The look without multisampling, to be judged by the owner when the quality levels are specified | 0017 |
 
 **Early start of Phase 3 (2026-12-26).** The owner approved merging Phase 2 into `main` and starting the
-[spikes that do not need the minimum tested PC](../../prototypes/README.md#what-can-start-without-the-minimum-tested-pc) while M1 and M2 are still open. Neither is
-complete. The branch `phase-2-architecture` stays open for the results and the rendering decision, and is merged again afterwards.
+[spikes that do not need the minimum tested PC](../../prototypes/README.md#what-can-start-without-the-minimum-tested-pc) while M1 and M2 were still open. Both were
+completed on 2026-12-28.
 
 ## M3: Key risks tested
 
