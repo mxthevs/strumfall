@@ -1,8 +1,8 @@
 # ADR-0018: Keep helpers that know nothing about the game in `src/shared`
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date proposed:** 2026-12-28
-- **Decided:** pending
+- **Decided:** 2026-12-28, accepted by the owner
 - **Supersedes / superseded by:** None. It adds one folder to [ADR-0005](0005-component-boundaries.md), which otherwise stays as it is
 
 ## Context
@@ -85,7 +85,7 @@ more of them. The strict rules keep the folder small, and being unable to import
 - **Negative:** review must keep it from growing. A check cannot tell whether a helper is about the game.
 - **Revisit if:** it holds something that fails the rules, or a helper needs flags to serve its users.
 
-**If accepted,** these change in the same commit: a link from ADR-0005 to this record; the row "No home yet" and the example in the [quality standard](../development/code-quality.md#repeated-code);
+**Changed with the acceptance:** a link from ADR-0005 to this record; the row "No home yet" and the example in the [quality standard](../development/code-quality.md#repeated-code);
 F-1 and F-3 of SPEC-002, which name only the folders of ADR-0005; the architecture and production code rules. The feasibility application keeps its borders. Its repetitions are settled when a part is evaluated for
 `src/`.
 

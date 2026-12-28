@@ -14,7 +14,8 @@ The standard, with examples, is in `docs/development/code-quality.md`. Read it b
 - Pass in what a function needs, and nothing more. Rules never reach for the browser,
   storage, or the clock.
 - **Search before you write a helper.** When the same knowledge is needed in a second place, give
-  it one home instead of a copy. If ADR-0005 allows no home for it, stop and ask the owner.
+  it one home instead of a copy. Helpers that know nothing about the game go to `src/shared`, if
+  they meet every rule of `docs/decisions/0018-shared-folder.md`.
 - Do not merge code that only looks alike, and do not create `utils`, `helpers`, or `common`.
 - **Never copy code from `feasibility/` or a spike as it is.** Evaluate each part, record
   whether to move, refactor, rewrite, or leave it out, protect its behavior with tests, and delete the

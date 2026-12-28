@@ -3,7 +3,7 @@
 - **Status:** Approved
 - **Requirements:** FR-013, NFR-101, NFR-301 to NFR-306, NFR-308, NFR-401, NFR-601, NFR-603 to NFR-605. Most are covered only in part: see [scope](#scope)
 - **Related ADRs:** Accepted: [0001](../../decisions/0001-typescript.md) to [0005](../../decisions/0005-component-boundaries.md), [0008](../../decisions/0008-test-tools.md),
-  [0009](../../decisions/0009-biome.md), [0014](../../decisions/0014-local-storage.md) to [0016](../../decisions/0016-project-license.md)
+  [0009](../../decisions/0009-biome.md), [0014](../../decisions/0014-local-storage.md) to [0016](../../decisions/0016-project-license.md), [0018](../../decisions/0018-shared-folder.md)
 - **Approved:** 2026-12-27, by the owner (G7), with the recommendations D-1 to D-6 as they are
 
 **The approval does not start the work.** Unless the owner says otherwise, building it also needs the go decision for production
@@ -44,8 +44,8 @@ It covers part of [M5](../../development/milestones.md#m5-production-foundation-
 
 ### Structure and checks
 
-- **F-1:** The root package `strumfall` becomes the game, as the one package of ADR-0005. `src/` holds the folders of that ADR and nothing beside them. **A folder is created with its first real content.** This
-  specification fills `app`, `storage`, and `ui`. The import rules cover all eleven from the start.
+- **F-1:** The root package `strumfall` becomes the game, as the one package of ADR-0005. `src/` holds the folders of that ADR and `shared` ([ADR-0018](../../decisions/0018-shared-folder.md)). Beside them are only its `README.md` and the configuration of the checks. **A folder is created with its first real content.** This
+  specification fills `app`, `storage`, and `ui`. The import rules cover all twelve from the start.
 - **F-2:** `tests/` mirrors `src/`, one folder per domain. The name says where a test runs:
 
 | Name | Runs in |
@@ -55,7 +55,7 @@ It covers part of [M5](../../development/milestones.md#m5-production-foundation-
 | `tests/smoke/*.spec.ts` | Playwright's Chromium and Firefox, with the real build |
 | `tests/fixtures/` | Nowhere: synthetic content only ([rules](../../testing/test-fixtures.md)) |
 
-- **F-3:** The checks refuse: a forbidden import, a circle of imports, Preact outside `ui`, a browser feature in a pure folder, a file outside the folders of ADR-0005, a wrong file name, a wrong type, a
+- **F-3:** The checks refuse: a forbidden import, a circle of imports, Preact outside `ui`, a browser feature in a pure folder, a file outside the folders of ADR-0005 and ADR-0018, a timer in a pure folder other than `shared`, a wrong file name, a wrong type, a
   forgotten promise, and wrong braces.
 - **F-4:** The production build consists of static files and follows the rules of [ADR-0002](../../decisions/0002-vite.md). It carries a text file with the licenses of all packages whose code it contains, and
   fails if one of them is not [accepted for players](../../licensing/policy.md#dependencies).
@@ -66,7 +66,7 @@ It covers part of [M5](../../development/milestones.md#m5-production-foundation-
 A **problem** is anything that keeps the game from doing what the player asked for, or that nobody expected.
 
 - **F-6:** Every domain describes its problems with **codes of its own from a fixed list,** and hands them to `app`, as a result or through a function it was given. It never writes to the log or the page itself:
-  ADR-0005 allows no shared folder for that.
+  `shared` is not for that, because problems belong to the game (ADR-0018).
 - **F-7:** `app` turns each code into a message that says **what happened, what still works, and what the player can do.** A code without a message is a type error, so it cannot be forgotten.
 - **F-8:** A message on the page may name a file or a song, because the player needs that to act (NFR-401). The name never reaches the log.
 - **F-9:** **Nothing is lost.** Unexpected errors, forgotten failures of promises, and violations of the security policy are caught for the whole page, counted, and logged. The player sees that something went
@@ -127,7 +127,7 @@ A **problem** is anything that keeps the game from doing what the player asked f
 
 **Structure**
 
-- **AC-1:** Given the checks, when each kind of mistake in F-3 is made on purpose, including every import that ADR-0005 forbids, then each is reported for the expected reason. Without them, the checks pass.
+- **AC-1:** Given the checks, when each kind of mistake in F-3 is made on purpose, including every import that ADR-0005 and ADR-0018 forbid, then each is reported for the expected reason. Without them, the checks pass.
 - **AC-2:** Given a clean checkout, when `pnpm run verify` runs, then it includes at least one test each in Node.js, in Chromium, and with the real build in Chromium and Firefox, and it fails if any of them fails.
 - **AC-3:** Given the build, then the license file names every package in it. Given a bundled package under a license that is not accepted, then the build fails.
 
@@ -249,3 +249,4 @@ Written after approval.
 | Date | Change | Approval |
 | --- | --- | --- |
 | 2026-12-27 | First version | Approved by the owner on 2026-12-27 |
+| 2026-12-28 | F-1, F-3, and AC-1 include the folder `shared`. F-1 also allows the configuration of the checks, such as `src/biome.json` | With ADR-0018, by the owner on 2026-12-28 |
