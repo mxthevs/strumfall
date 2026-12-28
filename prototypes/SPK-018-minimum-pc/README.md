@@ -285,7 +285,7 @@ On the minimum tested PC, in Chrome 159 and Firefox 161:
 
 ## Follow-up work
 
-- **[ADR-0010](../../docs/decisions/0010-audio-playback.md):** part 2 was its last open assumption.
+- **[ADR-0010](../../docs/decisions/0010-audio-playback.md):** part 2 was its last open assumption. The owner accepted it on 2026-12-28.
 - **[ADR-0017](../../docs/decisions/0017-rendering.md):** not reopened. Whole songs hold 60 FPS at 1920×1080 there.
 - **[ADR-0001](../../docs/decisions/0001-typescript.md):** scripts took at most 11 ms in a frame, and no frame was late.
 - **[ADR-0011](../../docs/decisions/0011-song-clock.md):** the limit for a jump is tuning, so the decision stands. The feasibility application should repeat part 3 there with its own clock, and record the readings, not only a summary

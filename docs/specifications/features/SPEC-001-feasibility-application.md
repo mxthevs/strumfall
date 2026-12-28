@@ -3,8 +3,8 @@
 - **Status:** In progress
 - **Requirements:** FR-002, FR-003, FR-004, FR-007 to FR-011, FR-013, FR-019, FR-020, FR-024, FR-025, FR-032; NFR-201 to NFR-205, NFR-301 to NFR-305, NFR-308, NFR-401, NFR-601, NFR-603,
   NFR-605. Most are covered only in part: see [scope](#scope)
-- **Related ADRs:** Accepted: [0001](../../decisions/0001-typescript.md) to [0009](../../decisions/0009-biome.md), [0011](../../decisions/0011-song-clock.md) to
-  [0015](../../decisions/0015-serving-and-privacy.md), and [0017](../../decisions/0017-rendering.md). **Proposed:** [0010](../../decisions/0010-audio-playback.md)
+- **Related ADRs:** Accepted: [0001](../../decisions/0001-typescript.md) to [0015](../../decisions/0015-serving-and-privacy.md),
+  including [0010](../../decisions/0010-audio-playback.md) since 2026-12-28, and [0017](../../decisions/0017-rendering.md)
 - **Approved:** 2026-12-26, by the owner (G5, G6, G7), with ADR-0010 and ADR-0017 still Proposed. **Only increments 1 to 8 may start.** The approval covers the
   70 ms window, the folder `feasibility/` with the listed spike code, the scope, the rules of F-8, the sync threshold of N-3, two short synthetic sounds that ship with the game,
   and five calibration songs of each kind to begin with
@@ -383,7 +383,7 @@ Each increment ends with its tests, current documents, and a commit.
 | 6 | Audio from whole files, measured delays, song clock, pauses | AC-7 to AC-12 | **Independent,** see below |
 | 7 | Calibration with the plain view, and saved values | AC-15 to AC-17 | **Independent** |
 | 8 | A whole song in the plain view, results, the complete report, and the full smoke test | AC-18, AC-28 | **Independent** |
-| 9 | Audio in pieces | AC-22 | **Waits** for ADR-0010 |
+| 9 | Audio in pieces | AC-22 | ADR-0010 was accepted on 2026-12-28. **Waits** for the owner's word to start |
 | 10 | Highway, effects, and adaptive resolution | AC-23 to AC-25 | ADR-0017 was accepted on 2026-12-28. **Waits** for the owner's word to start |
 | 11 | Limits, final measurements, playtest, and the owner's go or no-go | AC-26, AC-27 | **Waits** |
 

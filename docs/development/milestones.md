@@ -78,7 +78,7 @@ complete at that time: the tests on the minimum tested PC were missing (RQ-018),
 
 | Criterion | State |
 | --- | --- |
-| ADRs cover every listed topic | Met: [decision index](../decisions/README.md). 16 are Accepted. ADR-0010 stays Proposed until SPK-018, as the [roadmap](roadmap.md#how-evidence-flows-between-phases-2-and-3) allows |
+| ADRs cover every listed topic | Met: [decision index](../decisions/README.md). At that time, 16 were Accepted, and ADR-0010 stayed Proposed until SPK-018, as the [roadmap](roadmap.md#how-evidence-flows-between-phases-2-and-3) allows. It was accepted later that day |
 | Unverified assumptions map to spikes | Met: each one continues in a spike or in SPEC-001, or is a gap that the owner accepted. See [below](#what-the-adrs-still-leave-unproven) |
 | File name casing | Met: [ADR-0004](../decisions/0004-kebab-case-file-names.md) |
 | License | Met: [ADR-0016](../decisions/0016-project-license.md) |
@@ -132,7 +132,8 @@ own [early start](#m4-feasibility-proven).
 
 - **SPK-018 and SPK-022** ran on the minimum tested PC. Drawing and playback hold there for whole songs, so ADR-0017 is not reopened. The song clock of the test missed its limit in one of four songs.
 - **Not measured:** memory on the minimum tested PC, by the owner's choice.
-- **Open:** the owner's decisions on ADR-0010 and on completing M3.
+- **ADR-0010** was accepted by the owner on 2026-12-28, after these results. All 17 ADRs are now Accepted.
+- **Open:** the owner's decision on completing M3.
 
 ## M4: Feasibility proven
 
@@ -151,7 +152,7 @@ only the increments that the specification marks as independent of that computer
 earlier milestones.
 
 **Specification approved (2026-12-26).** The owner approved [SPEC-001](../specifications/features/SPEC-001-feasibility-application.md) and with it increments 1 to 8, which do not
-need the minimum tested PC. Increments 9 to 11 wait for its results and for ADR-0010 and ADR-0017. The second was accepted on 2026-12-28.
+need the minimum tested PC. Increments 9 to 11 wait for its results and for ADR-0010 and ADR-0017. Both were accepted on 2026-12-28. Starting these increments still needs the owner's word.
 
 **Status on 2026-12-27: not complete.** Increments 1 to 8 are built and checked by the owner on the typical PC and the MacBook. The owner approved merging them into `main` while M1 to M4 are still open. The branch `phase-4-feasibility` stays open for
 increments 9 to 11 and is merged again afterwards.

@@ -1,8 +1,8 @@
 # ADR-0010: Decode audio in pieces and play it in an audio worklet
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date proposed:** 2026-12-26
-- **Decided:** pending. Reviewed by the owner on 2026-12-26, who agrees with the direction and keeps it Proposed until Phase 3 proves it
+- **Decided:** 2026-12-28, accepted by the owner after SPK-018. Memory on the minimum tested PC and in long sessions, and whole songs in MP3 there, were untested at that point
 - **Supersedes / superseded by:** None
 
 ## Context

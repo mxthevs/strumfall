@@ -61,7 +61,7 @@ fine at any time.
 | [ADR-0007](0007-chart-compatibility.md) | Read each format by its own rules, with Clone Hero as the tie-breaker | Accepted | 2026-12-26 |
 | [ADR-0008](0008-test-tools.md) | Test with Vitest, Playwright, and our own measuring tool | Accepted | 2026-12-26 |
 | [ADR-0009](0009-biome.md) | Format and lint with Biome | Accepted | 2026-12-26 |
-| [ADR-0010](0010-audio-playback.md) | Decode audio in pieces and play it in an audio worklet | Proposed | 2026-12-26 |
+| [ADR-0010](0010-audio-playback.md) | Decode audio in pieces and play it in an audio worklet | Accepted | 2026-12-26 |
 | [ADR-0011](0011-song-clock.md) | Let the audio clock decide song time, smoothed and calibrated by the player | Accepted | 2026-12-26 |
 | [ADR-0012](0012-input.md) | Turn every device into the same timestamped actions | Accepted | 2026-12-26 |
 | [ADR-0013](0013-library-access.md) | Remember the music folder in Chromium, and select it again elsewhere | Accepted | 2026-12-26 |

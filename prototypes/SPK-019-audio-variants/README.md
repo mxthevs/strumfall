@@ -180,7 +180,7 @@ For the game:
 
 ## Follow-up work
 
-- **[ADR-0010](../../docs/decisions/0010-audio-playback.md)** names the measured delays and the MP3 files without a tag as conditions. It still waits for [SPK-018](../SPK-018-minimum-pc/README.md).
+- **[ADR-0010](../../docs/decisions/0010-audio-playback.md)** names the measured delays and the MP3 files without a tag as conditions. It was accepted on 2026-12-28, after [SPK-018](../SPK-018-minimum-pc/README.md).
 - **[SPEC-001](../../docs/specifications/features/SPEC-001-feasibility-application.md)** took over the measured delays (F-12) and the start of the sound in the click (F-9). Its runs in Safari on 2026-12-27 are recorded there. They measured the same 128 samples for Vorbis, once the known sound had several Ogg pages.
 - **Open:** how far MP3 files from other encoders than LAME and Shine are off. SPEC-001 records one more such case, a file whose tag names no encoder.
 - **The code** is disposable. [SPEC-001](../../docs/specifications/features/SPEC-001-feasibility-application.md#where-the-code-lives) lists the files that were rewritten for the feasibility application. The rest leaves `main` with the [cleanup](../../docs/development/roadmap.md#cleanup-before-production-code).
