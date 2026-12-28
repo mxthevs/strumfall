@@ -30,7 +30,8 @@ term. Exact behavior in each source game is a research topic, not settled here.
 | **BPM** | Beats per minute; tempo may change during a song |
 | **Tempo map** | The tempo changes used to convert ticks into time |
 | **Time signature** | The grouping of beats into measures |
-| **Section** | A named span of a song, such as a verse or solo |
+| **Section** | A named span of a song, such as a verse or chorus |
+| **Solo** | A span of a track that the chart marks for its own count of notes hit |
 | **Offset** | A shift between the chart's time origin and the audio's |
 
 ## Gameplay
@@ -55,6 +56,7 @@ term. Exact behavior in each source game is a research topic, not settled here.
 | **HUD** | Everything shown over the highway during play, such as score, multiplier, and rock meter |
 | **Timing window** | The range around a note's exact time within which input counts as a hit |
 | **Highway** | The perspective surface along which notes approach the player |
+| **Lefty Flip** | The setting that mirrors the lanes for left-handed players. Each note keeps its fret |
 | **Strikeline** | The place on the highway where notes should be hit |
 
 ## Timing and performance

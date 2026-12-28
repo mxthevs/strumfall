@@ -252,4 +252,8 @@ decision is recorded in the [visual direction](../../docs/vision/visual-directio
 
 ## Follow-up work
 
+**Star notes turn the wrong way** (`turn` in `highway.mjs`), as the owner noticed on 2026-12-28. The 16 frames of 50 ms of the
+[animation in the Clone Hero wiki](https://wiki.clonehero.net/uploads/images/gallery/2023-06/green-strum-sp.webp) (accessed 2026-12-28) show a fifth of a turn, clockwise seen from above: one turn in four seconds.
+Here they turn counterclockwise, once in 5.7 seconds. The prototype stays as it was; the highway of [SPEC-001](../../docs/specifications/features/SPEC-001-feasibility-application.md) is to do it right.
+
 Let the drawing size adapt to the computer, add guitar and controller navigation and a real whammy bar, and choose typefaces (G4).
