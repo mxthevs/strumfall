@@ -80,7 +80,7 @@ All of these stay requirements of the game. Leaving them out is a limit of the p
 - **F-11:** The song's sample rate is known before the player can press Play, so that the output can use it. **If its files differ, the rate that most of them have counts, and the higher one in a tie.** The order in which the browser
   lists the files does not matter, because it depends on the disk. Only files whose start can be read count. Files with another rate are converted.
 - **F-12:** **Decoder delays are measured in each browser** when the game starts, with two short sounds of our own, and cut off. They are not assumed: Safari differs from Edge and Firefox by
-  hundreds of samples (SPK-019).
+  hundreds of samples (SPK-019). MP3 in pieces has a delay of its own, which is measured with the same sounds.
 - **F-13:** Song time follows [ADR-0011](../../decisions/0011-song-clock.md). `delay` and `Offset` shift the notes against the audio, in the direction that
   [RES-002](../../research/findings/RES-002-frets-on-fire-songs.md#delay-in-songini) describes.
 - **F-14:** The song pauses, and says why, when the **audio clock jumps by 12 ms or more,** when the browser reports a changed or stopped output, or when the page is hidden. Smaller errors are
@@ -177,7 +177,7 @@ Requested by the owner on 2026-12-26. Agents cannot reach the MacBook or the min
 | Topic | Holds |
 | --- | --- |
 | Environment | Build, browser and version, refresh rate, drawing and window size, precision of the timer, and whether the page is isolated |
-| Audio | Time until the sound started, measured decoder delays, sample rate, late pieces and missing samples, and changes of the reported output delay |
+| Audio | Time until the files were ready and until the sound started, how many files were decoded in pieces, measured decoder delays, sample rate, late pieces and missing samples, and changes of the reported output delay |
 | Song clock | Its error against the audio clock: median, 99th percentile, and maximum |
 | Pauses | Cause, size of the jump, and seconds since the song began |
 | Picture | Frame rate, frame times, missed frames, the longest gap, and each change of resolution |
@@ -201,7 +201,7 @@ Requested by the owner on 2026-12-26. Agents cannot reach the MacBook or the min
 - **N-4, sound:** no late piece and no missing sample during a song.
 - **N-5, frame rate:** at least 60 FPS (NFR-201). **All limits for frame time and missed frames, the resolution steps, the reserve, and what counts as "repeated" stay TBD until the minimum tested PC is measured.** They are then set with
   the owner before the final measurement.
-- **N-6, memory:** measured and reported, without a limit. Measured on the typical PC or the MacBook, not on the minimum tested PC (owner, 2026-12-28). Until increment 9, whole files are decoded, which took 700 to 890 MB for eight stereo stems ([RES-008](../../research/findings/RES-008-whole-game-load.md)).
+- **N-6, memory:** measured and reported, without a limit. Measured on the typical PC or the MacBook, not on the minimum tested PC (owner, 2026-12-28). Whole files took 700 to 890 MB for eight stereo stems ([RES-008](../../research/findings/RES-008-whole-game-load.md)). For audio in pieces, see [Memory in a long session](#memory-in-a-long-session-n-6).
 - **N-7, independence:** chart, formats, and gameplay run in Node.js without a browser, and the borders of [ADR-0005](../../decisions/0005-component-boundaries.md) are checked in every build.
 
 ### Why 70 ms
@@ -362,6 +362,7 @@ followed a jump about every eight seconds, so one or two minutes at 44.1 kHz sho
 | Does the minimum tested PC keep up with audio in pieces, and at which resolution? | Increments 9 to 11 | Owner, SPK-018 and SPK-022 |
 | Limits for frame time, missed frames, steps, and reserve | AC-24 to AC-26 | Agent proposes after the minimum tested PC; owner approves |
 | Does 12 ms also work on the MacBook and the minimum tested PC? A slow computer may pause without need | Nothing; measured by AC-11 and AC-26 | Agent, with the owner's runs |
+| Should the limit for a jump grow with the steps of the audio clock? See the [proposal](#false-jumps-with-long-sound-buffers) | Increment 11, on computers with a long sound buffer | Owner approves |
 | Which lasting change of the reported delay means a changed device? | Nothing; F-15. Increment 6 records every change of more than 1 ms that lasts a second | Agent, with the reports of AC-11 |
 | Does a calibration count for songs with another sample rate? 192 of the 198 Vorbis files in the samples have 44.1 kHz and 6 have 48 kHz | Nothing; F-26. The reported delay at 48 kHz was 20.7 ms in one run and 2.0 ms in the next | Agent, if songs with 48 kHz feel wrong |
 | Why did the audio clock lose 93 ms in Safari with a busy page? | Nothing; it did not come back in three runs | Agent, if a report shows it again |
@@ -408,6 +409,52 @@ do not depend on which one feeds the output.
 | 6 | Built on 2026-12-26, [manual checks](#manual-checks-saved-for-later) done on 2026-12-27 | **On the typical PC, in the installed Edge 159 and Firefox 162** without a window, final version, by `/audio-check/`: **AC-8:** every sound of six files (Vorbis, Opus, and MP3 with and without a tag, from 22 to 48 kHz) within 0.01 ms, at 44.1 and 48 kHz. **AC-9,** five minutes: 99% of clock readings within 0.80 ms in Edge and 0.85 ms in Firefox, longest 1.2 and 5.0 ms, no missing sample, no false pause. **AC-10:** an output that stopped for 60 or 120 ms paused the song after 0.33 s at most, at most 4 ms from its place, and 24 s of busy frames did not. **AC-7** and **AC-12** in Playwright's Chromium and Firefox, with Safari's rule and the change of visibility imitated. With Safari's decoding imitated, the measured delays are right and assumed ones fail. **Not done:** everything in Safari and on the MacBook, and AC-11. **Assumptions:** the 2 s limit of F-10 and the countdown of 3 s. **F-15:** lasting changes of the reported delay are recorded and do not pause. **Known gap in F-12:** an MP3 file whose tag names only `Lavf`, and no encoder, is 576 samples (13 ms at 44.1 kHz) late in Firefox. Measuring it would need a third sound that ships, which is not approved. **Limit of the tests:** the virtual sound output of WSL2 itself jumps by 12 ms or more, so the game can pause there without need, and the timing is judged only in Chromium without it and in the installed browsers |
 | 7 | Built on 2026-12-26, [manual checks](#manual-checks-saved-for-later) done on 2026-12-27 | **AC-15:** a simulated player with known delays, who hears by the clock of the output and sees what is painted, plays shortened calibrations (three songs of each kind, eight beats). In the installed Edge 159 and Firefox 162 without a window, and in Playwright's Chromium, every value is within 5 ms of the known delays; in the two installed browsers within 1 ms. For the player who strums earlier with pictures, the picture value stays zero. This covers the game's own arithmetic and clocks, not a real display or real headphones. **AC-17, first part:** values set by hand survive a restart of Playwright's Chromium and Firefox, and are zero after they are deleted. If the browser saves nothing, zeros and values set by hand still work. **Not done:** AC-16, AC-17 in Safari, and everything with a person. **Left for increment 8:** presses and notes do not use the values yet, because nothing can be hit before then. That completes AC-17. **Choices the specification did not cover:** songs with sound and with pictures take turns, the results stay hidden until the end so that they do not influence the player, and a finished calibration saves its values at once. **Assumptions:** besides the five songs of 24 beats, the 0.6 s between beats |
 | 8 | Built on 2026-12-27, [manual checks](#manual-checks-saved-for-later) done on 2026-12-27 | **AC-18:** in the production build, a scripted player plays the same synthetic song as `.chart` and as MIDI to the end, with every kind of note, one miss, and one wrong strum. The course of the combo and the results equal those written by hand, in Playwright's Chromium with its own sound output, and in its Firefox with an **imitated** one, because Firefox has no sound on this WSL2. So the installed Edge 159 and Firefox 162 on Windows also played a song of 24 notes with their real output, without a window: all hit, no pause, presses on average at most 1.6 ms from their notes. **AC-28:** a session with an import, a calibration, a jump of the clock, and an error, with an imitated output: the report as shown, copied, and saved is the same, holds every topic, and is empty after a reload. **AC-17, second part:** saved values correct presses that would otherwise be 80 ms outside of the window. **Real charts,** totals only: with a simulated player whose delay is calibrated, all 286,716 notes of 595 tracks are hit, also with 2,946 pauses in between. **Not done:** everything in Safari and on the MacBook, and everything with a person. **Choices the specification did not cover:** (1) A strum during the countdown is not wrong, but notes right at the place of the pause can already be hit. (2) A song ended early shows the results so far. (3) Calibration values count from the next start or Continue. (4) Missed frames are counted against the refresh rate of the display. (5) Disconnecting any controller that is read pauses the song, also if the keyboard is used. **Not limits:** the picture is still the plain one, so its frame times say nothing about N-5 |
+| 9 | Built on 2026-12-28, [manual checks](#manual-checks-saved-for-later) open | **AC-22 on the typical PC, in the installed Edge 159 and Firefox 162** without a window, final version, by `/audio-check/`. **As AC-8:** every sound of the six files within 0.01 ms at 44.1 and 48 kHz, also with one file that can only be decoded as a whole, and with a pause and Continue in between. **As AC-9:** eight files in pieces for five minutes, four of them converted to another sample rate: 99% of clock readings within 0.60 ms in Edge and 0.70 ms in Firefox, no late piece, no missing sample, no pause. With Safari's decoding imitated, the measured delays are right and assumed ones fail. **Local samples,** totals only: of 214 audio files, 213 decode to exactly the same samples as before and one differs by less than 0.001. Decoding takes about four times as long as for whole files, 0.6 s for a minute of sound, but hardly delays the start: eight files were ready after 0.7 s. **Decoded as a whole instead:** Ogg files with several streams, more than two channels, or positions that begin late, Opus with a volume correction, MP3 with damage in the middle, and everything if the browser cannot decode in pieces. **Memory:** see [below](#memory-in-a-long-session-n-6). **Not done:** Safari, and everything on the MacBook. **Limit of the tests:** a file that breaks after the song began is silent from there on, and counted as damaged |
+
+### Memory in a long session (N-6)
+
+On 2026-12-28, on the typical PC, in the installed Edge 159 and Firefox 162 without a window. The real build plays the same song with eight MP3 files again and again, chosen through the form, and pauses each one once. Memory is that of
+all processes of the browser, by `scripts/windows-memory-check.mjs`, near the end of each song:
+
+| | Edge | Firefox |
+| --- | --- | --- |
+| Whole files (increment 8), 3 songs of 75 s | 553 to 570 MB | 916 to 926 MB |
+| In pieces, first version, 20 songs of 75 s | 385, at the end 406 MB | 806, at the end **1,057 MB** |
+| **In pieces, final version,** 20 songs of 45 s | 420, at the end 431 MB | 843, 788, at the end 864 MB |
+| The same, 20 s after the last song | 362 MB | 745 MB |
+
+- **The growth in Firefox was memory that it had not cleaned up yet, not a leak.** In a small test, everything came back after 45 s without a song. Closing the port of the player, as SPK-018 proposed, was not enough. Now a stopped player
+  also hands its pieces back at once: the growth over 30 short starts fell from 285 to 48 MB.
+- **Firefox still grows by 4 to 5 MB per song** while songs follow each other without a break, and falls below its first value afterwards.
+- **Limits:** whole files need more memory the longer a song is, and pieces do not, so the difference is larger for real songs. There is no limit to pass or fail (N-6).
+
+### False jumps with long sound buffers
+
+On 2026-12-28, on the typical PC, hidden windows. **Nothing in the game was changed.** The 12 ms of F-14 needs the owner's approval to change.
+
+**Reproduced.** The game's own playback for 40 s, with the browser asked for a longer sound buffer than the game uses. Firefox ignores that request:
+
+| Requested buffer | Edge 159 on Windows | Playwright's Chromium on WSL2 |
+| --- | --- | --- |
+| The game's own (shortest) | No pause | No pause |
+| 20 ms | No pause | No pause |
+| 40 ms | No pause, but 99% of readings only within 2.10 ms, so N-3 is missed | The same, 2.30 ms |
+| 80 ms | **Paused after 21.4 s,** jump of −13.3 ms | **Paused after 0.4 s,** jump of 13.3 ms |
+
+The recordings of [SPK-018](../../../prototypes/SPK-018-minimum-pc/README.md) on WSL2 at 20 and 40 ms also give false jumps with this clock. New recordings at these sizes did not.
+
+**Proposal: the limit is 12 ms, or the size of the steps of the audio clock if that is larger.** The step is the 10th percentile of the steps seen so far. Three other rules were compared on 56 recordings and 47 simulations of 300 s:
+
+| Rule | Recordings with a false jump | Simulations with a false jump |
+| --- | --- | --- |
+| Now: 12 ms | 8 | 10 |
+| The jump must last 300 ms | 5 | 9 |
+| Compare spans of 600 ms | 4 | 6 |
+| **Proposed: 12 ms or the size of the steps** | **0** | **0** |
+
+- **With steps up to about 12 ms nothing changes:** all 37 simulated losses of 18 to 60 ms were still noticed. Every browser measured here with the game's own buffer is in this group.
+- **The price, with longer steps:** real losses are missed more often. Noticed were 5 of 66 losses of 18 ms, 22 of 24 ms, 30 of 35 ms, and 54 of 60 ms. The browser's own events for a changed device still pause the song.
+- **It does not repair N-3** at 40 ms. The game asks for the shortest buffer, so this matters only where the system gives a longer one.
 
 ### Manual checks saved for later
 
@@ -415,6 +462,11 @@ The owner decided on 2026-12-26 to do the manual checks on the typical PC and th
 adds its own checks here.
 
 **None is open for increments 1 to 8.** The results are below: three runs on the typical PC and two on the MacBook.
+
+**Open for increment 9,** on the MacBook, together with those of increment 10:
+
+1. Safari and Chrome: `/audio-check/`, buttons 1 and 4 (AC-22). Safari has never decoded in pieces with this code. An imitated Safari passes.
+2. Safari and Chrome: one whole song of the owner's, with a pause in the middle, and the report. It says how many files were decoded in pieces.
 
 ### First runs by the owner
 
@@ -560,3 +612,4 @@ On 2026-12-27, build `fd894e8`, the same browsers.
 | 2026-12-27 | Corrected two defects of the calibration values (F-28, F-29): a field could jump back to the value before when the player typed again at once, and the page could say that a change was saved while a later one was not yet. They also made the test of AC-17 fail at random: 15 of 80 runs under load before, none of 400 in Chromium and 100 in Firefox after | Requested by the owner, 2026-12-27 |
 | 2026-12-27 | Corrected a defect of the sample rate (F-11), and stated the rule that was missing: with files of different rates, the first file that the browser listed decided, so the same song could play at another rate on another computer | Requested by the owner, 2026-12-27 |
 | 2026-12-28 | Increments 9 and 10 may start, one after the other. Increment 11 still waits | Owner, 2026-12-28 |
+| 2026-12-28 | Increment 9 is built. Added the measured memory, and a proposal for the limit of F-14, which is not in use | The proposal waits for the owner |
