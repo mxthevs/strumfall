@@ -84,6 +84,8 @@ RES-005, RES-008, [SPK-005](../../prototypes/SPK-005-audio-timing/README.md), an
 - **Unplugged headphones** cost the audio clock 49 to 70 ms, and no event reported it.
 - **A limit on jumps works** on the Windows PC. With 12 ms, blocked frames, busy frames, and busy processors never looked like a changed device in Edge or Firefox, and every simulated loss above 18 ms was noticed. Earlier, blocked
   frames in Firefox had made the song clock follow 11 jumps in 8 seconds ([SPK-018](../../prototypes/SPK-018-minimum-pc/README.md)). That clock used a lower limit.
+- **On the minimum tested PC,** that same clock missed its limit in one of four songs, probably through false jumps from 4 ms on. With 12 ms, recordings of uneven audio clocks give none as long as the sound buffer is short. With buffers
+  of 20 ms or more, false jumps remain (SPK-018).
 
 **Unverified:**
 

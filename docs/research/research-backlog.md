@@ -73,7 +73,7 @@ PC market share, and approved the browsers and versions the finding recommends.
 
 | ID | Question | Priority | Status |
 | --- | --- | --- | --- |
-| RQ-018 | Can a note highway with post-processing and particles hold 60 FPS on reference hardware? | P1 | Answered: yes, for up to a minute on all three computers. For whole songs, the MacBook needs a lower resolution, and the minimum tested PC is tested with RQ-036: [RES-006](findings/RES-006-rendering-options.md) |
+| RQ-018 | Can a note highway with post-processing and particles hold 60 FPS on reference hardware? | P1 | Answered: yes, for up to a minute on all three computers. For whole songs, it holds at 1080p on the typical PC and the minimum tested PC, and the MacBook needs a lower resolution: [RES-006](findings/RES-006-rendering-options.md) |
 | RQ-019 | How do Three.js, Babylon.js, PixiJS, raw WebGL, and WebGPU-based options compare on shaders, post-processing, particles, performance, maturity, extensibility, and complexity? | P1 | Answered: [RES-006](findings/RES-006-rendering-options.md) |
 | RQ-020 | How available is WebGPU on our target browsers and platforms, and what are its practical limits? | P2 | Answered: [RES-006](findings/RES-006-rendering-options.md) |
 | RQ-021 | What causes noticeable garbage collection pauses in this kind of application, and how can we avoid them? | P2 | Answered: [RES-008](findings/RES-008-whole-game-load.md) |
@@ -108,5 +108,5 @@ PC market share, and approved the browsers and versions the finding recommends.
 | RQ-032 | How can we catch graphics regressions without fragile tests? | P3 | Answered: [RES-010](findings/RES-010-application-stack.md) |
 | RQ-033 | How can we catch performance regressions when CI hardware varies? | P3 | Answered; count work, not time: [RES-010](findings/RES-010-application-stack.md) |
 | RQ-035 | What reference hardware, displays, and library sizes should targets be based on? Needs owner input. | P1 | Answered: [reference environment](../testing/performance-budgets.md#reference-environment) |
-| RQ-036 | Do file access, audio, rendering, and input work together under realistic load? Needs a spike or Phase 4 evidence. | P1 | Answered for the typical PC: [RES-008](findings/RES-008-whole-game-load.md) |
+| RQ-036 | Do file access, audio, rendering, and input work together under realistic load? Needs a spike or Phase 4 evidence. | P1 | Answered: yes for drawing and playback on the typical PC ([RES-008](findings/RES-008-whole-game-load.md)) and the minimum tested PC ([SPK-018](../../prototypes/SPK-018-minimum-pc/README.md)). The song clock missed its limit in one of four songs there, and memory was not measured |
 | RQ-037 | How can agents and automated tests drive real browsers on the owner's PC from WSL2, and is a Chromium-based browser needed there? See [available browsers](../testing/strategy.md#available-browsers). | P1 | Answered: [SPK-001](../../prototypes/SPK-001-windows-browser-access/README.md) |

@@ -1,7 +1,7 @@
 # SPK-018: Whole game on the minimum tested PC
 
-- **Status:** Running. The runs that decide it wait for the minimum tested PC
-- **Last result:** 2026-12-26
+- **Status:** Complete
+- **Last result:** 2026-12-28
 - **Questions:** RQ-018, RQ-036
 - **Informs:** [ADR-0010](../../docs/decisions/0010-audio-playback.md), [ADR-0017](../../docs/decisions/0017-rendering.md);
   checks [ADR-0001](../../docs/decisions/0001-typescript.md)
@@ -42,6 +42,19 @@ Written before the first run of the game test.
 **Memory in a longer session,** added on 2026-12-28, before its first run. The owner chose not to log the memory on the minimum tested PC, so part 4 stays unmeasured there. Instead, `run-memory.mjs` plays four songs in a row in one page (Vorbis, Opus, Vorbis, Opus) and reads the memory of all browser processes every ten seconds, in Edge and Firefox on Windows, and in Playwright's Chromium and Firefox on Linux (WSL2). Each song is judged by the limit of part 4. The same format is also compared between its first and second song, without a limit,
 because the hypothesis sets none. The runs of eight and ten songs, and the comparisons that look for a cause, were added after the results of the first four songs. This changes neither the hypothesis nor who decides it.
 
+## Environment
+
+The computers are described in the [reference environment](../../docs/testing/performance-budgets.md#reference-environment).
+
+| Computer | Browser | Runs |
+| --- | --- | --- |
+| Minimum tested PC, 1920×1080 at 60 Hz, plugged in, balanced power mode | Chrome 159, Firefox 161 | Check page and whole songs, from the hosted pages, in full screen |
+| Typical PC | Edge 159, Firefox 162 | Whole songs in a visible window; the rest in hidden windows |
+| MacBook Air M1, 60 Hz, plugged in | Chrome 159, Safari 26.2 | Whole songs in full screen |
+| Linux in WSL2 on the typical PC | Playwright's Chromium and Firefox | Memory, and recordings of the audio clock |
+
+The drawing uses Three.js 0.188.0. The hosted pages are not isolated: their timer steps are 0.1 ms in Chrome and 1 ms in Firefox.
+
 ## Implementation
 
 `check/` is the check page. `run-check.mjs` opens it in Edge or Firefox to test the page itself. The hosted copy is a private page of the owner, which saves each report with
@@ -59,6 +72,7 @@ SPK-022.
 | `game/page.mjs` | The test page. It saves its report with a hosted page or through the local server |
 | `host.mjs`, `run-hosted.mjs` | Make the copies to host, of this test and of SPK-022, and try them in Edge and Firefox |
 | `run-memory.mjs` | Reads the memory of several songs in a row, in browsers on Windows and on Linux |
+| `run-clock.mjs`, `replay-clock.mjs` | Record the audio clock on Linux, and judge the recordings with three song clocks |
 | `run-game.mjs` | Runs it in Edge or Firefox on Windows, and reads the memory of all browser processes |
 
 Key presses are events that the page sends to itself. They cost what real ones cost in the page, but say nothing about the delay of a keyboard.
@@ -109,10 +123,52 @@ Resident memory counts memory that processes share more than once. That makes th
 ### Check page
 
 2026-12-26, served locally with our security headers, headless Edge 159 and Firefox 162.0.2: every required part works in both. Before the sound files existed, the page
-correctly answered that the test could not run. Workers and worklets made from memory do not start there, because our policy forbids them. The hosted copy has not been opened
-yet.
+correctly answered that the test could not run. Workers and worklets made from memory do not start there, because our policy forbids them.
+
+2026-12-28, the hosted copy on the minimum tested PC, Chrome 159 and Firefox 161: **the test can run there** in both.
 
 ### Game test
+
+**Full songs on the minimum tested PC: everything holds, except the song clock in one of four cases.** 2026-12-28, one run of five minutes for each case. The page chose 1920×1080, after measuring 4.8 ms per frame in Chrome and
+5.9 ms in Firefox, of 12.5 ms allowed.
+
+| | Chrome 159, Vorbis | Chrome, Opus | Firefox 161, Vorbis | Firefox, Opus |
+| --- | --- | --- | --- | --- |
+| **Part 1:** frames per second | 60 | 60 | 60 | 60 |
+| Late frames, longest gap | 0, 16.8 ms | 0, 16.8 ms | 0, 17.2 ms | 0, 17.2 ms |
+| **Part 2:** late pieces, missing samples | 0, 0 | 0, 0 | 0, 0 | 0, 0 |
+| **Part 3:** readings within 2 ms (limit 99%) | **95.5%** | 100% | 100% | 100% |
+| Clock error: median, 99th percentile, maximum | 0.66, 4.19, 4.95 ms | 0.11, 0.40, 0.58 ms | 0.14, 0.53, 0.76 ms | 0.14, 0.51, 0.77 ms |
+| Jumps that the clock followed | **36** | 0 | 0 | 0 |
+| **Part 4:** memory of the browser | Not measured | Not measured | Not measured | Not measured |
+| Script time per frame: median, 99th percentile, maximum | 1.2, 1.7, 3.6 ms | 1.2, 1.6, 4.7 ms | 2, 3, 11 ms | 2, 3, 8 ms |
+| Ready after loading | 4.1 s | 3.0 s | 3.2 s | 3.5 s |
+
+- The owner heard no fault in Chrome and reported none in Firefox.
+- All 2,070 simulated strums of each song were matched to their notes.
+- **Part 4** needed a log outside the page, which the owner chose not to make. Chrome shows a page only its script memory, which rose by 0 and 1 MB.
+
+#### Why the clock failed
+
+The report of a run keeps only a summary of the clock, so the failed song cannot be judged again. These recordings and one simulation look for the cause on another computer. 2026-12-28, Linux in WSL2, 40 to 50 seconds each, with
+`run-clock.mjs` and `replay-clock.mjs`. "Buffer" is the delay that the page asked for. The third clock is the one of the [feasibility application](../../docs/specifications/features/SPEC-001-feasibility-application.md), which sees a jump from 12 ms on, by comparing the newest readings.
+
+| Audio clock | This test's clock, 4 ms: jumps, within 2 ms | The same with 12 ms | Feasibility application: jumps seen, within 2 ms |
+| --- | --- | --- | --- |
+| Chromium, shortest buffer, 44.1 and 48 kHz | 0, 100% each | 0, 100% | None, 100% |
+| Firefox, shortest buffer, 44.1 kHz | **6, 97.1%** | 0, 99.8% | None, 99.8% |
+| Firefox, shortest buffer, 48 kHz | **8, 97.2%** | 0, 100% | None, 100% |
+| Chromium, 20 ms, 48 kHz | **75, 69.0%** | 0, 99.1% | **Yes**, 99.1% |
+| Chromium, 40 ms, 44.1 kHz | **123, 37.0%** | 1, **97.6%** | **Yes**, **97.8%** |
+| Chromium, 40 ms, 48 kHz | **191, 16.2%** | 118, **19.2%** | **Yes**, **72.9%** |
+| Simulated: 44.1 kHz in blocks of 40 ms, five minutes | **79, 95.7%** | 0, 99.9% | None, 99.9% |
+
+- **Likely cause (hypothesis): false jumps.** When the audio clock moves in large, uneven steps, the average over 200 ms can be more than 4 ms wrong although nothing jumped. This test's clock then follows the error at once.
+  The simulation gives nearly the same picture as the failed song: 95.7% within 2 ms and a largest error of 4.6 ms, against 95.5% and 5.0 ms.
+- **What speaks for it:** even the median error was six times that of the next song, so the clock was uneven during the whole song and not at single moments. Only the Vorbis song runs at 44.1 kHz. The sound had no gap.
+- **What is not shown:** that the audio clock really moved in such steps there. The failure itself was not repeated, and Chromium in WSL2 did not have it with the shortest buffer.
+- **A limit of 12 ms would probably have avoided it.** It does so in every recording with the shortest buffer, which is what the game asks for.
+- **With large buffers, 12 ms is not enough either,** and the feasibility application would see jumps where there are none, which pause the song. The game does not ask for such buffers, but a sound system may use them anyway.
 
 **Full songs on the typical PC: every part holds.** It is not the minimum tested PC, so this does not decide the spike. 2026-12-26, Ryzen 5 5600X, RTX 5060, 180 Hz, one run of five minutes for each case, in a
 visible window that was not full screen, drawn at 1920×1080, the largest size for the 1920 pixels that the script sets:
@@ -205,6 +261,35 @@ the sound and the decoding, but hardly the graphics. No run had a late piece or 
 **The hosted copies were tried** on 2026-12-28 on the typical PC, in hidden windows of Edge and Firefox, without isolation as on the host, with songs of 12 seconds. All parts of the test ran, and reports and memory logs were saved to an imitated database. The timer steps are 0.1 ms in Edge and 1 ms in Firefox.
 
 - **Full screen was imitated,** because browsers under automation refuse it even on an empty page. The first version then went on with a small drawing. Now the page stops and asks to press Start again.
-- The pages have not been opened on the real host yet.
 
-**Not done:** a run on the MacBook at a lower resolution, and everything on the minimum tested PC.
+**Not done:** a run on the MacBook at a lower resolution, and part 4 on the minimum tested PC.
+
+## Limitations
+
+- One run per case and computer. The failed clock was not repeated on the minimum tested PC.
+- Memory on the minimum tested PC is unknown. The typical PC and Linux in WSL2 cannot replace that.
+- Key presses were simulated, so nothing here shows the delay of a keyboard or a guitar.
+- Synthetic sound and one dense chart. Files came from a server, not from a chosen folder.
+- 1920×1080 was the largest size that the display of the minimum tested PC allows.
+
+## Conclusion
+
+On the minimum tested PC, in Chrome 159 and Firefox 161:
+
+1. **Confirmed.** 60 FPS at 1920×1080 without a late frame, in all four cases.
+2. **Confirmed.** No late piece and no missing sample, with decoding in a worker.
+3. **Refuted,** by one case of four: Chrome with Vorbis reached 95.5% instead of 99%. The likely cause is the song clock of this test, which took uneven readings for jumps from 4 ms on, and not the playback.
+4. **Not measured.** On the typical PC, Firefox missed the limit in 2 of 14 songs before a fault of this test was fixed, and in none of 8 afterwards.
+
+**As written, the hypothesis is therefore not confirmed.** What it was meant to show for drawing and playback holds.
+
+## Follow-up work
+
+- **[ADR-0010](../../docs/decisions/0010-audio-playback.md):** part 2 was its last open assumption.
+- **[ADR-0017](../../docs/decisions/0017-rendering.md):** not reopened. Whole songs hold 60 FPS at 1920×1080 there.
+- **[ADR-0001](../../docs/decisions/0001-typescript.md):** scripts took at most 11 ms in a frame, and no frame was late.
+- **[ADR-0011](../../docs/decisions/0011-song-clock.md):** the limit for a jump is tuning, so the decision stands. The feasibility application should repeat part 3 there with its own clock, and record the readings, not only a summary
+  (N-3 and AC-26 of SPEC-001).
+- **For the game:** close the player fully after each song, and measure the memory of a long session (RQ-031).
+- **The code** is disposable. [SPEC-001](../../docs/specifications/features/SPEC-001-feasibility-application.md#where-the-code-lives) lists what was taken over. The rest leaves `main` with the
+  [cleanup](../../docs/development/roadmap.md#cleanup-before-production-code).

@@ -128,10 +128,11 @@ completed on 2026-12-28.
 **Status on 2026-12-26: not complete.** The owner approved merging Phase 3 into `main` while M1, M2, and M3 are still open. That merge did not start Phase 4, which has its
 own [early start](#m4-feasibility-proven).
 
-- **Finished:** SPK-019, 020, 021, 023, 024, and 025, including the parts that were refuted ([reports](../../prototypes/README.md)).
-- **Open:** SPK-018 and SPK-022 on the minimum tested PC, which the owner runs later. ADR-0010 waits for SPK-018. ADR-0017 is accepted, and both check it for whole songs.
+**Status on 2026-12-28: not complete.** Every planned spike has a complete report, including the parts that were refuted ([reports](../../prototypes/README.md)).
 
-The branch `phase-3-spikes` stays open for these results and is merged again afterwards.
+- **SPK-018 and SPK-022** ran on the minimum tested PC. Drawing and playback hold there for whole songs, so ADR-0017 is not reopened. The song clock of the test missed its limit in one of four songs.
+- **Not measured:** memory on the minimum tested PC, by the owner's choice.
+- **Open:** the owner's decisions on ADR-0010 and on completing M3.
 
 ## M4: Feasibility proven
 

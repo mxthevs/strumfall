@@ -1,9 +1,9 @@
 # RES-008: Files, audio, graphics, and input together
 
-- **Status:** Complete for the typical PC
+- **Status:** Complete
 - **Questions:** RQ-013, RQ-021, RQ-036; partly RQ-015
 - **Date:** 2026-12-25
-- **Confidence:** High for the owner's PC. Low for weaker hardware.
+- **Confidence:** High for the typical PC. [SPK-018](../../../prototypes/SPK-018-minimum-pc/README.md) later measured whole songs on the minimum tested PC and the MacBook.
 
 ## Summary
 

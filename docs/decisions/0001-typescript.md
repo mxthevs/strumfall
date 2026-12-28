@@ -55,10 +55,10 @@ more writing. C solves a performance problem that was not found.
 
 ## Supporting evidence
 
-[RES-010](../research/findings/RES-010-application-stack.md), SPK-007, SPK-010, and RES-008. All timings come from the typical PC.
+[RES-010](../research/findings/RES-010-application-stack.md), SPK-007, SPK-010, and RES-008. Their timings come from the typical PC.
 
-**Unverified:** that scripts and garbage collection stay harmless on the minimum tested PC. Tested by
-[SPK-018](../../prototypes/README.md#planned-for-phase-3).
+**On the minimum tested PC,** scripts of the whole game took 1.2 to 2 ms per frame and at most 11 ms, and no frame was late in four songs of five minutes
+([SPK-018](../../prototypes/SPK-018-minimum-pc/README.md)). Garbage collection was not measured separately.
 
 ## References
 

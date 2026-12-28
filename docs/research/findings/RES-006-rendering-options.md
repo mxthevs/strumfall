@@ -4,7 +4,7 @@
 - **Questions:** RQ-018 to RQ-020
 - **Date:** 2026-12-25; completed on 2026-12-28
 - **Confidence:** High that every option is quick enough on the owner's PC, the MacBook Air M1, and the minimum tested PC in runs of up to a
-  minute. Low for whole songs on the minimum tested PC.
+  minute. Medium for whole songs on the minimum tested PC, with one run per case.
 
 ## Summary
 
@@ -55,6 +55,7 @@ From [SPK-006](../../../prototypes/SPK-006-note-highway/README.md):
   [chosen look](../../../prototypes/SPK-017-moving-interface/README.md#results) took 4.9 to 5.6 ms at 1080p and 8.4 to 8.7 ms at 1440p. These runs lasted a minute at most
   ([SPK-006](../../../prototypes/SPK-006-note-highway/README.md#minimum-tested-pc)).
 
+- **Whole songs on the minimum tested PC hold 60 FPS** at 1920×1080 in Chrome and Firefox, with the highway alone and with sound and simulated input (Verified, SPK-018 and SPK-022).
 - **Under a long load, the MacBook Air slows down** (Verified, [SPK-022](../../../prototypes/SPK-022-adaptive-resolution/README.md) and
   [SPK-018](../../../prototypes/SPK-018-minimum-pc/README.md)). The chosen look at 1080p took 10 to 11 ms per frame at first and up to 17.6 ms later. The whole game ran at 42 to 49 FPS there. Heat is the
   likely cause: the owner found the computer pretty hot by the end.
@@ -74,7 +75,6 @@ The differences between A, B, and C are at most 0.35 ms per frame on the owner's
 
 ## Unanswered questions
 
-- **Does the minimum tested PC hold 60 FPS for a whole song, with sound and input?** It does for a minute without them. Tested by [SPK-018](../../../prototypes/SPK-018-minimum-pc/README.md). (RQ-036)
 - What causes the runs of long gaps in Safari? Preparing shaders in advance removes the one at the start of a song, but not those (SPK-022). (RQ-031)
 - Do long sessions cause garbage collection pauses? Answered for one song in [RES-008](RES-008-whole-game-load.md). (RQ-021)
 - How much of each library reaches the player after bundling? This depends on the build tool. (RQ-026)

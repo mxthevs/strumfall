@@ -71,9 +71,15 @@ SPK-019 found that option A also works in Safari, and with WAV, mono, and mixed 
 - **Decoder delays differ between browsers,** so they must be measured, not assumed. Safari already cuts 529 samples from MP3 files that others leave in.
 - **MP3 files without a tag can be slightly off.** One from a second encoder started 1.09 ms early, just above the limit of 1 ms.
 
+[SPK-018](../../prototypes/SPK-018-minimum-pc/README.md) played eight stereo stems for five minutes, decoded in a worker, together with the highway and simulated input:
+
+- **The minimum tested PC keeps up:** no late piece and no missing sample with Vorbis and Opus, in Chrome and Firefox, at 60 FPS. The same holds on the typical PC and the MacBook.
+- **A finished player must be closed completely,** including its message port. Otherwise memory grows with every song.
+
 **Unverified:**
 
-- The minimum tested PC keeps up, with decoding in a worker during play. Tested by [SPK-018](../../prototypes/README.md#planned-for-phase-3).
+- Memory on the minimum tested PC, and in a long session of the real game. On the typical PC, eight songs in a row grew by 48 MB in Edge and 68 MB in Firefox after the fix, and it is not known whether that ends (RQ-031).
+- MP3 on the minimum tested PC. It was decoded there only as a test of ten seconds.
 
 ## References
 

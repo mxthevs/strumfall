@@ -79,11 +79,11 @@ New questions, ADR updates, and whether to keep the code.
 | [SPK-015](SPK-015-security-headers/README.md) | Security headers that enforce local-only content | RQ-034 | Confirmed |
 | [SPK-016](SPK-016-interface-mockups/README.md) | Interface mockups | RQ-043 | The owner chose the neck HUD and the big type menus |
 | [SPK-017](SPK-017-moving-interface/README.md) | Moving interface | RQ-043 | The owner chose this design; details may change during development |
-| [SPK-018](SPK-018-minimum-pc/README.md) | Whole game on the minimum tested PC | RQ-018, RQ-036 | Running. Holds on the typical PC; on the MacBook, only 42 to 49 FPS at 1080p |
+| [SPK-018](SPK-018-minimum-pc/README.md) | Whole game on the minimum tested PC | RQ-018, RQ-036 | Drawing and playback hold on the minimum tested PC; refuted as written, because the song clock missed its limit in one of four cases; memory not measured there |
 | [SPK-019](SPK-019-audio-variants/README.md) | Audio variants | RQ-013 | Works in all target browsers if decoder delays are measured; refuted as written |
 | [SPK-020](SPK-020-playable-timing/README.md) | Playable timing | RQ-015, RQ-017 | Refuted as written; with sound and pictures together, three of four setups pass |
 | [SPK-021](SPK-021-guitar-readers/README.md) | Guitar readers | RQ-016, RQ-039 | All three readers work; WebHID and WebUSB need a worker; Edge forgets the guitar after a restart |
-| [SPK-022](SPK-022-adaptive-resolution/README.md) | Adaptive drawing resolution | RQ-018 | Running. Refuted on the MacBook: a short measurement does not hold for whole songs |
+| [SPK-022](SPK-022-adaptive-resolution/README.md) | Adaptive drawing resolution | RQ-018 | Confirmed on the minimum tested PC; refuted on the MacBook, where a short measurement does not hold for whole songs |
 | [SPK-023](SPK-023-format-coverage/README.md) | Format coverage | RQ-040 | Every documented feature is read and fits the model; nine rare cases differ from YARG |
 | [SPK-024](SPK-024-library-life-cycle/README.md) | Library life cycle | RQ-010, RQ-011, RQ-041 | Changes are recognized in Edge, Firefox, and Safari; Firefox sometimes needs over a second to list 5,000 songs after a restart |
 | [SPK-025](SPK-025-tool-skeleton/README.md) | Tool skeleton | RQ-026, RQ-027, RQ-034 | WebRTC gets around the security headers, so ADR-0015 now removes it; the rest holds |
@@ -119,9 +119,7 @@ The first five go from the largest risk to the smallest, and SPK-020 needs worki
 | SPK-022 | The mechanism, the MacBook at 2560×1440, early shaders in Safari, and the cost of each effect | The runs there, and with them the final steps and limits |
 | SPK-018 | The hosted check page, the test itself, and runs on the typical PC and the MacBook | The runs there, which decide its hypothesis |
 
-So ADR-0011 and ADR-0012 can be decided early. ADR-0010 waits for SPK-018. The owner accepted ADR-0017 on 2026-12-28, after the Phase 1
-tests; SPK-018 and SPK-022 still check it for whole songs. **Risk:** a very poor
-result there could change the graphics library. That would affect the drawing code of SPK-018 and SPK-022, and nothing in the other six.
+So ADR-0011 and ADR-0012 could be decided early. The runs on the minimum tested PC were made on 2026-12-28. They do not question ADR-0017.
 
 ### Tests on the minimum tested PC
 

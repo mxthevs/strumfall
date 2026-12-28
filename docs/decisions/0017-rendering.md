@@ -27,7 +27,7 @@ the 16.7 ms available. On the minimum tested PC, it takes about 3, 5, and 9 ms.
 | --- | --- | --- |
 | Typical PC, 180 Hz | Not run for whole songs | 180 in Edge and Firefox |
 | MacBook Air M1, 60 Hz | 7 of 10 songs hold 60 at the resolution chosen for them. The other three fell to **46 to 56** | **42 to 49** in Chrome and Safari |
-| Minimum tested PC | **Not measured** | **Not measured** |
+| Minimum tested PC, 60 Hz | 60 in Chrome and Firefox, all 10 songs at 1920×1080 | 60 in Chrome and Firefox |
 
 On the MacBook, the same drawing took 10.4 ms at the start and 14.8 to 17.6 ms later. Heat is the likely cause (**hypothesis**; no temperature was read).
 
@@ -118,8 +118,8 @@ certain library, and A needs the least work because the design already exists in
 | 60 FPS only at a lower resolution | The same, with the steps set to match |
 | Below 60 FPS even at 1280×720 | Reduce effects and measure again. If that fails, compare B and C on that computer |
 
-**Result on 2026-12-28: the first row,** for runs of up to a minute. A frame takes about a third of its 16.7 ms, and no frame was late. If whole songs turn out worse, the other two
-rows apply to them in the same way.
+**Result on 2026-12-28: the first row,** for runs of up to a minute and for whole songs. A frame takes about a third of its 16.7 ms, and no frame was late, neither with the highway alone nor in the
+whole game with sound.
 
 ## Consequences
 
@@ -134,8 +134,6 @@ RES-006, SPK-017, [SPK-006](../../prototypes/SPK-006-note-highway/README.md), an
 
 **Unverified for whole songs:**
 
-- **The minimum tested PC,** with the highway alone and with sound and input together. Tested by [SPK-022](../../prototypes/README.md#planned-for-phase-3) and
-  [SPK-018](../../prototypes/README.md#planned-for-phase-3).
 - **Lowering the resolution automatically during a song.** The tests changed it on a schedule or kept it fixed. Nobody has shown that the game notices missed frames in time and then
   holds 60 FPS. Tested by AC-25 of [SPEC-001](../specifications/features/SPEC-001-feasibility-application.md) for the behavior, and by its final measurements for the result.
 - **The whole game on the MacBook below 1920×1080.** It failed there at that size, and no smaller one was tried. Also the final measurements of SPEC-001.

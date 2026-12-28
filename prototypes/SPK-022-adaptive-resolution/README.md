@@ -1,7 +1,7 @@
 # SPK-022: Adaptive drawing resolution
 
-- **Status:** Running
-- **Last result:** 2026-12-26
+- **Status:** Complete
+- **Last result:** 2026-12-28
 - **Questions:** RQ-018
 - **Informs:** [ADR-0017](../../docs/decisions/0017-rendering.md)
 
@@ -36,7 +36,19 @@ Written before the first run.
 **Known before the first run:** the highway of SPK-017 already draws every effect once when it is created, at a tiny size, and Safari still had gaps of 76 to 138 ms in
 some runs. Here, songs without preparation leave that out, and prepared songs repeat it at the chosen resolution.
 
-No threshold for the product is set here. On the minimum tested PC, this waits for a hosted page.
+No threshold for the product is set here.
+
+## Environment
+
+The computers are described in the [reference environment](../../docs/testing/performance-budgets.md#reference-environment).
+
+| Computer | Browser | Runs |
+| --- | --- | --- |
+| Minimum tested PC, 1920×1080 at 60 Hz, plugged in, balanced power mode | Chrome 159, Firefox 161 | The whole test, from a hosted page, in full screen |
+| MacBook Air M1, 60 Hz, plugged in | Chrome 159, Safari 26.2 | The whole test and the follow-up, in full screen |
+| Typical PC, 180 Hz | Edge 159, Firefox 162 | Short versions in hidden windows |
+
+The drawing uses Three.js 0.188.0. The hosted page is not isolated: its timer steps are 0.1 ms in Chrome and 1 ms in Firefox.
 
 ## Implementation
 
@@ -81,6 +93,39 @@ minute needs a person.
 [SPK-018](../SPK-018-minimum-pc/README.md#test-procedure).
 
 ## Results
+
+### The minimum tested PC
+
+2026-12-28, one run by the owner per browser. The display allows steps up to 1080.
+
+| | Chrome 159 | Firefox 161 |
+| --- | --- | --- |
+| Chosen height at the start, and time for the choice (limit 2.0 s) | 1080, 1.05 s | 1080, 1.07 s |
+| **Part 1:** longest gap in 20 changes (limit 34 ms) | 16.8 ms | 17.2 ms |
+| **Part 2:** prepared songs of three minutes that pass | 5 of 5, all at 1080 | 5 of 5, all at 1080 |
+| Their frames per second, late frames, longest gap | 60, 0, 16.8 ms | 60, 0, 17.2 ms |
+| Measured before, of 12.5 ms allowed | 4.7 to 4.9 ms | 5.9 to 6.1 ms |
+| First-frame gap without preparation | 149 to 161 ms in 3 of 3 | 190 to 196 ms in 3 of 3 |
+
+- **No slowdown over time.** The measurement before each song stayed the same during the 20 minutes, unlike on the MacBook.
+- **The owner noticed all four changes** and saw the picture blink in Chrome. That is the known fault of this test, which still resizes after drawing. The [follow-up](#the-follow-up-changing-without-a-blink) explains it.
+- During the second song in Firefox, the owner lowered the brightness of the screen. No frame of it was late.
+
+**What each part costs** at 1920×1080, in milliseconds per frame at full speed, as the median of nine rounds:
+
+| Left out | Chrome | Saves | Firefox | Saves |
+| --- | --- | --- | --- | --- |
+| Nothing | 5.51 | | 7.11 | |
+| Bloom | 4.17 | **1.34** | 5.67 | **1.44** |
+| Multisampling | 4.32 | 1.19 | 6.00 | 1.11 |
+| FXAA | 4.85 | 0.66 | 6.30 | 0.81 |
+| Stage lights | 4.85 | 0.66 | 6.10 | 1.01 |
+| The neck | 4.95 | 0.56 | 6.30 | 0.81 |
+| Only the neck's pattern | 5.06 | 0.45 | 6.56 | 0.55 |
+| Sparks | 5.43 | 0.08 | 6.88 | 0.23 |
+| Bloom, FXAA, and multisampling | 2.45 | **3.06** | 3.69 | **3.42** |
+
+No single effect dominates here, unlike multisampling on the MacBook. The three together are about half of a frame.
 
 ### The MacBook
 
@@ -196,15 +241,34 @@ So on this card, edge smoothing and glow are half of the time in Edge and over a
 
 What went wrong first: "nothing left out" always ran first, after a pause, and was up to 0.2 ms too slow, which exaggerated every saving. The order now changes in each round.
 
-## Interim conclusion
+## Limitations
 
-The minimum tested PC is missing. On the MacBook:
+- One run per browser and computer, so a rare long gap can be missing.
+- The highway alone, without sound or input. [SPK-018](../SPK-018-minimum-pc/README.md) measures them together.
+- On the minimum tested PC, nothing above 1080 was possible, and the way without a blink was not tried.
+- The resolution changed on a schedule. Whether the game notices missed frames in time was not tested.
+- No temperature was read on any computer.
 
-1. **Refuted.** Both runs, one per browser, have gaps above 34 ms.
-2. **Refuted** in both browsers. The choice takes one second, but does not hold for whole songs once the computer has been busy for some minutes.
-3. **Refuted as written,** because two prepared songs in Safari had gaps above 50 ms. What it was meant to show holds: preparing removes the long gap of the first frame, 223 to 235 ms.
+## Conclusion
+
+| Part | Minimum tested PC | MacBook |
+| --- | --- | --- |
+| 1. Changes without a long gap | **Confirmed** | **Refuted** |
+| 2. A short measurement finds a resolution for whole songs | **Confirmed** | **Refuted** |
+| 3. Preparing removes long gaps in Safari | Not applicable | **Refuted as written** |
+
+**Together, the hypothesis is refuted,** because it has to hold on both computers. On the MacBook:
+
+1. Both runs, one per browser, have gaps above 34 ms.
+2. It fails in both browsers. The choice takes one second, but does not hold for whole songs once the computer has been busy for some minutes.
+3. Two prepared songs in Safari had gaps above 50 ms. What it was meant to show holds: preparing removes the long gap of the first frame, 223 to 235 ms.
 
 For ADR-0017: the measurement at the start needs a larger reserve or the step down during a song, which the ADR already plans. The step itself must happen before drawing in the same
-frame. Then the owner saw no blink. Buffers made in advance also shorten Safari's gap, if that turns out to matter. The values stay TBD until the minimum tested PC is measured.
+frame. Then the owner saw no blink. Buffers made in advance also shorten Safari's gap, if that turns out to matter. The minimum tested PC has room to spare, so the MacBook decides the reserve and the steps.
 
-**Not done:** everything on the minimum tested PC.
+## Follow-up work
+
+- **[ADR-0017](../../docs/decisions/0017-rendering.md)** is not reopened: whole songs on the minimum tested PC give the first row of its table.
+- **[SPEC-001](../../docs/specifications/features/SPEC-001-feasibility-application.md)** takes over the step down during a song and the change without a blink (F-33, F-34, and AC-25).
+- **Open:** rows of slow frames in Safari (RQ-031), the longest gaps in Chrome on the MacBook, and the look without multisampling.
+- **The code** is disposable and leaves `main` with the [cleanup](../../docs/development/roadmap.md#cleanup-before-production-code).
