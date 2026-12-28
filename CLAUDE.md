@@ -8,7 +8,7 @@ specific to Claude Code.
 ## Rules
 
 Files in `.claude/rules/` load automatically. `general.md` and `licensing.md` always
-apply. `architecture.md`, `documentation.md`, and `testing.md` load when you open a
+apply. `architecture.md`, `documentation.md`, `production-code.md`, and `testing.md` load when you open a
 matching file, so read them yourself if you are planning such work without opening one.
 
 ## Skills

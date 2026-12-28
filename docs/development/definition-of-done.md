@@ -9,6 +9,8 @@ A feature is done when:
 - [ ] The feature was used in a running application, not only compiled.
 - [ ] Affected performance budgets were measured and met, or an exception was approved.
 - [ ] Architecture boundaries and Accepted ADRs are respected.
+- [ ] The code meets the [quality standard](code-quality.md), and nothing was brought to `src/` without the
+      evaluation it describes.
 - [ ] No user content is transmitted or logged.
 - [ ] Third-party material is approved and recorded in the
       [notices](../licensing/third-party-notices.md).

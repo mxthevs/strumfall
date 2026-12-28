@@ -43,6 +43,8 @@ Details: [constraints](docs/architecture/constraints.md), [scope](docs/vision/sc
 4. **Small, verified increments.** Tests and docs change together with the code.
 5. **Original implementation by default.** See Licensing below.
 6. **Simple first.** Add an abstraction or dependency only for a demonstrated problem.
+7. **Production code meets the [quality standard](docs/development/code-quality.md).** Code from the feasibility
+   application or a spike is evaluated, and refactored where needed, never copied as it is.
 
 The full lifecycle, including what counts as trivial, is in the
 [workflow](docs/development/workflow.md).

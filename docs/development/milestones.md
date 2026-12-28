@@ -194,6 +194,8 @@ It is on the branch `phase-5-foundation`, and completes no milestone.
 
 **Specification approved (2026-12-27).** The owner approved [SPEC-002](../specifications/features/SPEC-002-production-foundation.md). Building it still waits for the go decision.
 
+**Quality standard (2026-12-28).** The owner also approved NFR-606 and the [standard for production code](code-quality.md), written before the go decision so that it can inform which code is promoted.
+
 **Status on 2026-12-27: not complete.** The three items are done, and the checks pass on GitHub ([first runs](automation.md#first-runs)). The owner approved merging them into `main` while M1 to M4 are still open.
 
 ## M6: Feature complete

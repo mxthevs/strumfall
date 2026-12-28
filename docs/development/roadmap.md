@@ -124,10 +124,11 @@ Agreed with the owner on 2026-12-26. It is the first work of Phase 5, after the 
 
 **Feasibility application: promote or remove, never duplicate.** The owner decides at the go or no-go which parts are approved for production.
 
-- **Approved parts move** to `src/` with their tests, one part at a time. Each is reviewed and meets the normal quality bar. The move deletes the original in the same change,
+- **Approved parts move** to `src/` with their tests, one part at a time. Each is
+  [evaluated, and refactored or rewritten where needed](code-quality.md#bringing-existing-code-to-src), then reviewed. The move deletes the original in the same change,
   so there are never two copies.
 - **Everything else is removed** once the approved parts have moved, and stays available in the history. Mark the last commit that holds the whole application with the tag
-  `feasibility-final` before the first move.
+  `feasibility-final` before the first refactoring or move.
 
 ## Phase 6: Incremental feature development
 
