@@ -84,7 +84,9 @@ test("plays, pauses with Escape, continues, and ends, with Safari's rule for sou
   const shown = await report(page);
   expect(shown).toMatch(/Decoder delays: -?\d+ samples for MP3 without a tag, -?\d+ for Vorbis/);
   expect(shown).toContain("Sample rate: 48000 Hz");
+  expect(shown).toContain("Files of the last song: 2 decoded in pieces, 0 as a whole");
   expect(shown).toContain("Damaged files of the last song: 2");
+  expect(shown).toContain("Late pieces: 0, missing samples: 0");
   expect(shown).toMatch(/Time until the sound started: \d+ ms, longest \d+ ms/);
   expect(shown).toMatch(/Error: median [\d.]+ ms, 99% below [\d.]+ ms/);
   expect(shown).toMatch(/Pauses: 1\n {4}At 1\.\d s: the player\n/);
@@ -109,6 +111,17 @@ test("says within 3 seconds that the sound does not start, and tries again (AC-7
   await button(page, "Try again").click();
   await expect(text(page)).toContainText("Starts in");
   expect(await report(page)).toContain("Starts that failed: 1");
+});
+
+test("says so if the player of the sound cannot be loaded, and leaves no decoder behind", async ({ page }) => {
+  // Playwright cannot hold back the file itself: Chromium does not ask it about worklets
+  await page.addInitScript(() => {
+    AudioWorklet.prototype.addModule = () => Promise.reject(new Error("not loaded"));
+  });
+  await open(page);
+  await button(page, "Play").click();
+  await expect(text(page)).toHaveText("The game could not load the part that plays the sound. Load the page again.");
+  await expect.poll(() => page.workers().filter((worker) => worker.url().includes("pieces")).length).toBe(0);
 });
 
 test("a hidden page pauses, and the song continues from its place (AC-12)", async ({ page }) => {

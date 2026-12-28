@@ -7,7 +7,7 @@ import { serve } from "./serve.mjs";
 
 const [name = "edge", seconds = "300"] = process.argv.slice(2);
 const server = await serve();
-const browser = await openBrowser(name, { headless: true, timeoutMs: (Number(seconds) + 120) * 1000 });
+const browser = await openBrowser(name, { headless: true, timeoutMs: (Number(seconds) + 240) * 1000 });
 async function check(page, buttons) {
   await browser.navigate(`${server.url}/audio-check/${page}`);
   for (let i = 0; i < buttons; i++) {

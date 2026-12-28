@@ -3,7 +3,7 @@
 The minimal application of Phase 4, described in [SPEC-001](../docs/specifications/features/SPEC-001-feasibility-application.md). It is a proof, not the game: nothing here moves to
 `src/` without the owner's decision. The folders in `src/` follow [ADR-0005](../docs/decisions/0005-component-boundaries.md).
 
-**So far:** a start page with the diagnostic report, the checks, and the privacy protections (increment 1), the readers for `.chart` and MIDI (increment 2), the rules for hits and combo (increment 3), the keyboard and guitar (increment 4), choosing a folder and a song (increment 5), playing whole audio files with the song clock and pauses (increment 6), calibration with a plain picture and saved values (increment 7), and playing whole songs in that picture, with hits, results, and the complete report (increment 8). The highway and audio in pieces wait for the minimum tested PC.
+**So far:** a start page with the diagnostic report, the checks, and the privacy protections (increment 1), the readers for `.chart` and MIDI (increment 2), the rules for hits and combo (increment 3), the keyboard and guitar (increment 4), choosing a folder and a song (increment 5), playing whole audio files with the song clock and pauses (increment 6), calibration with a plain picture and saved values (increment 7), playing whole songs in that picture, with hits, results, and the complete report (increment 8), and audio in pieces (increment 9). The highway is next.
 
 ## Commands
 
@@ -23,8 +23,10 @@ Run them in this folder, after `pnpm install`.
 Playwright needs its browsers once: `pnpm exec playwright install chromium firefox`. On Linux, its Firefox also needs the system package `libpulse0` for sound. Without it, the tests of the sound itself are skipped in Firefox, and those of whole songs get an imitated sound output.
 
 **The audio check:** `/audio-check/` on the same server plays test sounds with the game's own code and judges them: positions, interruptions, a busy page, and a song of five minutes. From WSL2,
-`node scripts/windows-audio-check.mjs edge` (or `firefox`) does this in the installed browsers on Windows and takes about six minutes. A second number, such as `10`, shortens the long song.
+`node scripts/windows-audio-check.mjs edge` (or `firefox`) does this in the installed browsers on Windows and takes about seven minutes. A second number, such as `10`, shortens the long song.
 The script ends with `/audio-check/calibration.html`, where a made-up player with known delays calibrates the game. With `0` as the second number, only that runs, in about two minutes.
+
+**The memory check:** `node scripts/windows-memory-check.mjs edge 20 75` (or `firefox`) plays 20 synthetic songs of 75 seconds in one session, with eight files each, and reads the memory of all processes of the browser. It takes about half an hour.
 
 **The play check:** `node scripts/windows-play-check.mjs edge` (or `firefox`) plays a short synthetic song in the installed browser on Windows, with its real sound output, and prints the report.
 
@@ -41,7 +43,8 @@ The script ends with `/audio-check/calibration.html`, where a made-up player wit
 | `src/input/check.ts` | The guided check of the guitar, started from the page |
 | `src/library/` | Finds and reads the songs of the chosen folder, in a worker. `read-song.ts` turns every problem into a message for the player |
 | `tests/library/song-folders.ts` | The synthetic folder tree, with the expected list written by hand |
-| `src/audio/` | Decodes whole files, measures the decoder delays with two known sounds, and keeps the song clock. `playback.ts` plays until the song pauses |
+| `src/audio/` | Loads and plays the sound, measures the decoder delays with two known sounds, and keeps the song clock. `playback.ts` plays until the song pauses |
+| `src/audio/sound.ts` | Chooses for each file: in pieces (`pieces.ts`, its worker, and its worklet), or as a whole (`stems.ts`) |
 | `src/app/player.ts` | Loads and plays the chosen song with its notes, and says why it paused |
 | `tests/scripted-player.ts` | The scripted player of whole songs, and the imitated sound output |
 | `src/settings/calibration.ts` | The arithmetic of calibration. `src/app/calibrator.ts` leads through the songs |

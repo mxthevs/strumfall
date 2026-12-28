@@ -1,0 +1,25 @@
+import type { StemInfo } from "./stem-info";
+
+/** All positions are frames of the song at the rate of the output. One piece lasts one second. */
+export type ToDecoder =
+  | { kind: "open"; files: { file: Blob; info: StemInfo }[]; rate: number; mp3DecoderDelay: number }
+  | { kind: "play"; from: number; port: MessagePort }
+  | { kind: "stop" };
+export type FromDecoder =
+  /** Length of each file in seconds, or null if it cannot be decoded in pieces. The first seconds are ready. */
+  { kind: "opened"; seconds: (number | null)[] } | { kind: "failed" };
+
+export type Piece = { stem: number; from: number; piece: Float32Array[] };
+export type ToWorklet = Piece | { stem: number; end: number };
+/** A piece that was played or, after a stop, all that were not. Their memory is used again. */
+export type FromWorklet = Piece | { stem: number; unused: Float32Array[][] };
+/** What the page tells the worklet: where the pieces come from, and at the end that it is over. */
+export type FromPage = { decoder: MessagePort } | "stop";
+export type WorkletOptions = {
+  stems: number;
+  /** The frame of the output at which the song is at `from`. It is silent before. */
+  start: number;
+  from: number;
+};
+/** Totals since the player of this output began (N-4). */
+export type Faults = { late: number; missing: number };

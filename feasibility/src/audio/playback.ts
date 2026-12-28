@@ -1,8 +1,10 @@
 import type { ClockError } from "./clock-error";
 import { closeOutput } from "./output";
 import type { OutputDelay } from "./output-delay";
+import type { Faults } from "./piece-messages";
 import { createSongClock } from "./song-clock";
-import { lengthOf, type Stem, scheduleStems } from "./stems";
+import type { Sound } from "./sound";
+import { scheduleStems } from "./stems";
 
 export type PauseCause =
   | "the player"
@@ -23,11 +25,14 @@ export const countdown = 3;
 type Options = {
   /** A running output. It belongs to this playback, which closes it. */
   context: AudioContext;
-  stems: readonly Stem[];
+  /** The output must be prepared if any of it is in pieces. */
+  sound: Sound;
   /** Where the song begins, in seconds. */
   from: number;
   error: ClockError;
   delay: OutputDelay;
+  /** Counts up what was wrong with the pieces (N-4). */
+  faults: Faults;
   onPause: (pause: Pause) => void;
   /** Where the sound of the song goes: its volume, or a test that listens. */
   to: AudioNode;
@@ -37,12 +42,16 @@ type Options = {
  * Plays from one place until the song pauses or ends. Continuing makes a new one with a new output, which also finds a
  * device that was changed.
  */
-export function startPlayback({ context, stems, from, error, delay, onPause, to }: Options) {
+export function startPlayback({ context, sound, from, error, delay, faults, onPause, to }: Options) {
   const rate = context.sampleRate;
   const startFrame = Math.ceil((context.currentTime + countdown) * rate);
   const fromFrame = Math.round(from * rate);
-  scheduleStems(stems, to, startFrame, fromFrame);
-  const seconds = lengthOf(stems);
+  scheduleStems(sound.whole, to, startFrame, fromFrame);
+  const before = { ...faults };
+  const player = sound.pieces?.play(to, { start: startFrame, from: fromFrame }, ({ late, missing }) => {
+    faults.late = before.late + late;
+    faults.missing = before.missing + missing;
+  });
   const clock = createSongClock();
   error.restart();
   delay.restart();
@@ -54,6 +63,7 @@ export function startPlayback({ context, stems, from, error, delay, onPause, to 
     over = true;
     context.removeEventListener("statechange", onState);
     navigator.mediaDevices?.removeEventListener("devicechange", onDevices);
+    player?.stop();
     closeOutput(context);
   }
   function pause(cause: PauseCause, jumpMs: number | null = null) {
@@ -71,7 +81,7 @@ export function startPlayback({ context, stems, from, error, delay, onPause, to 
   navigator.mediaDevices?.addEventListener("devicechange", onDevices);
 
   return {
-    seconds,
+    seconds: sound.seconds,
     /** The frame of the output at which the song's beginning is or would be heard, for the check page. */
     startFrame: startFrame - fromFrame,
     /**

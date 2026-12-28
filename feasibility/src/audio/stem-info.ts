@@ -6,7 +6,10 @@ export type StemInfo = {
   tagged: boolean;
 };
 
-const ascii = (bytes: Uint8Array, from: number, length: number) => {
+/** How far into the file, after a tag, its first frame is searched. */
+export const mp3Search = 65536;
+
+export const ascii = (bytes: Uint8Array, from: number, length: number) => {
   return String.fromCharCode(...bytes.subarray(from, from + length));
 };
 
@@ -20,28 +23,38 @@ const bitrates = {
   short: [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160],
 };
 
-function mp3Frame(bytes: Uint8Array, at: number) {
-  const [sync = 0, second = 0, third = 0] = bytes.subarray(at, at + 3);
+export function mp3Frame(bytes: Uint8Array, at: number) {
+  const [sync = 0, second = 0, third = 0, fourth = 0] = bytes.subarray(at, at + 4);
   if (sync !== 0xff || (second & 0xe6) !== 0xe2) return null; // Layer 3 only
   const version = (second >> 3) & 3;
   const sampleRate = rates[version]?.[(third >> 2) & 3];
   const bitrate = bitrates[version === 3 ? "long" : "short"][third >> 4];
   if (!sampleRate || !bitrate) return null;
-  const size = Math.floor(((version === 3 ? 144 : 72) * bitrate * 1000) / sampleRate) + ((third >> 1) & 1);
-  return { sampleRate, size };
+  const samples = version === 3 ? 1152 : 576;
+  const size = Math.floor((samples * bitrate * 125) / sampleRate) + ((third >> 1) & 1);
+  return { sampleRate, samples, channels: fourth >> 6 === 3 ? 1 : 2, size };
 }
 
-function mp3Info(bytes: Uint8Array): StemInfo | null {
+/** The first frame, and what it says about the silence that the encoder added at both ends, in samples. */
+export function findMp3(bytes: Uint8Array) {
   for (let at = 0; at < bytes.length - 4; at++) {
     const frame = mp3Frame(bytes, at);
     // Other data can look like the start of a frame, but hardly twice at the right distance
     if (!frame || !mp3Frame(bytes, at + frame.size)) continue;
     const text = ascii(bytes, at, Math.min(frame.size, 400));
     const tag = Math.max(text.indexOf("Xing"), text.indexOf("Info"));
-    const tagged = tag > 0 && /^(LAME|Lav[cf])/.test(text.slice(tag + 120));
-    return { kind: "mp3", sampleRate: frame.sampleRate, tagged };
+    const hasSound = tag <= 0 && !text.includes("VBRI"); // The frame of a tag holds none
+    if (tag <= 0 || !/^(LAME|Lav[cf])/.test(text.slice(tag + 120))) return { at, frame, hasSound, added: null };
+    const [high = 0, both = 0, low = 0] = bytes.subarray(at + tag + 141, at + tag + 144);
+    return { at, frame, hasSound, added: { start: (high << 4) | (both >> 4), end: ((both & 15) << 8) | low } };
   }
   return null;
+}
+
+/** The size of a tag before the sound, which may include a large picture. */
+export function id3Size(start: Uint8Array) {
+  if (ascii(start, 0, 3) !== "ID3") return 0;
+  return 10 + start.subarray(6, 10).reduce((size, byte) => size * 128 + (byte & 127), 0); // Seven bits in each byte
 }
 
 const slice = async (file: Blob, from: number, length: number) => {
@@ -60,12 +73,8 @@ export async function readStemInfo(file: Blob): Promise<StemInfo | null> {
     const isPossible = sampleRate >= 8000 && sampleRate <= 192000;
     return isPossible ? { kind: "vorbis", sampleRate, tagged: false } : null;
   }
-  let skip = 0;
-  if (ascii(start, 0, 3) === "ID3") {
-    // Its size is written with seven bits in each byte, and may include a large picture
-    skip = 10 + start.subarray(6, 10).reduce((size, byte) => size * 128 + (byte & 127), 0);
-  }
-  return mp3Info(await slice(file, skip, 65536));
+  const found = findMp3(await slice(file, id3Size(start), mp3Search));
+  return found && { kind: "mp3", sampleRate: found.frame.sampleRate, tagged: found.added !== null };
 }
 
 /**

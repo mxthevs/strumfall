@@ -12,14 +12,24 @@ export function installPlayer() {
   let output: AudioContext | null = null;
   let done = 0;
   let known: Script = own.script;
+  const hear = (context: BaseAudioContext, begin: number) => {
+    if (!(context instanceof AudioContext)) return;
+    if (own.again && output !== context) done = 0;
+    output = context;
+    zero = begin;
+  };
   const { start } = AudioBufferSourceNode.prototype;
   AudioBufferSourceNode.prototype.start = function (when = 0, offset = 0, ...rest) {
-    if (this.context instanceof AudioContext) {
-      if (own.again && output !== this.context) done = 0;
-      output = this.context;
-      zero = when - offset;
-    }
+    hear(this.context, when - offset);
     start.call(this, when, offset, ...rest);
+  };
+  // Files in pieces are played by a worklet, which is told the frames at which the song begins
+  const Original = AudioWorkletNode;
+  globalThis.AudioWorkletNode = class extends Original {
+    constructor(context: BaseAudioContext, name: string, options?: AudioWorkletNodeOptions) {
+      super(context, name, options);
+      hear(context, (options?.processorOptions.start - options?.processorOptions.from) / context.sampleRate);
+    }
   };
   const send = (type: string, code: string, time: number) => {
     const event = new KeyboardEvent(type, { code, bubbles: true, cancelable: true });

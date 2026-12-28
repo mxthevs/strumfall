@@ -3,9 +3,11 @@ import { createClockError } from "../audio/clock-error";
 import { type DecoderDelays, measureDecoderDelays } from "../audio/decoder-delays";
 import { closeOutput, closing, type Output, openOutput } from "../audio/output";
 import { createOutputDelay } from "../audio/output-delay";
+import type { Faults } from "../audio/piece-messages";
+import { preparePieces } from "../audio/pieces";
 import { countdown, type Pause, type PauseCause, type Playback, startPlayback } from "../audio/playback";
-import { readStemInfo, type StemInfo, songRate } from "../audio/stem-info";
-import { decodeStem, type Stem } from "../audio/stems";
+import { loadSound, type Sound, type Source } from "../audio/sound";
+import { readStemInfo, songRate } from "../audio/stem-info";
 import { type Attempt, type Corrections, createAttempt } from "../gameplay/attempt";
 import type { Action } from "../input/action";
 import type { Playable } from "../library/read-song";
@@ -19,15 +21,18 @@ const usualRate = 44100; // Of most songs, and of the calibration while none is 
 const volumeSettles = 0.02; // Seconds. A sudden change of the volume would click
 const pauseLimit = 100; // Pauses that the report lists one by one
 
-type Source = { file: File; info: StemInfo };
-type Sound = { stems: Stem[]; damaged: number };
+type Loaded = {
+  sound: Sound;
+  /** Goes up if a file fails while the song plays. */
+  readonly damaged: number;
+};
 type Chosen = {
   title: string;
   sources: Source[];
   /** Files that are none of the known kinds. */
   unknown: number;
   rate: number;
-  sound: Promise<Sound> | null;
+  sound: Promise<Loaded> | null;
   playable: Playable;
 };
 
@@ -54,16 +59,27 @@ export const pauseTexts: Record<PauseCause, string> = {
   "the guitar was disconnected": "Paused, because the guitar was disconnected.",
 };
 
-async function decodeAll({ sources, unknown, rate }: Chosen, delays: Promise<DecoderDelays>): Promise<Sound> {
+async function load({ sources, unknown, rate }: Chosen, delays: Promise<DecoderDelays>): Promise<Loaded> {
   const measured = await delays.catch(() => {
     // Without them the sound could be 50 ms off, which would look like a mistake of the player
     throw new PlayError("The game could not measure how this browser decodes sound. Load the page again.");
   });
-  const results = await Promise.allSettled(sources.map(({ file, info }) => decodeStem(file, info, rate, measured)));
-  const stems = results.flatMap((result) => (result.status === "fulfilled" ? result.value : []));
-  if (results.some((result) => result.status === "rejected" && isGone(result.reason))) throw new PlayError(goneText);
-  if (!stems.length) throw new PlayError(silentText);
-  return { stems, damaged: unknown + results.length - stems.length }; // Damaged files are silent (F-6)
+  let failedLater = 0;
+  const onFailed = () => {
+    failedLater++;
+  };
+  const { sound, failures } = await loadSound({ sources, rate, delays: measured, onFailed });
+  const problem = failures.some(isGone) ? goneText : sound.pieces || sound.whole.length ? null : silentText;
+  if (problem) {
+    sound.pieces?.close();
+    throw new PlayError(problem);
+  }
+  return {
+    sound,
+    get damaged() {
+      return unknown + failures.length + failedLater; // Damaged files are silent (F-6)
+    },
+  };
 }
 
 type Options = {
@@ -100,6 +116,9 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
   let measured: DecoderDelays | null = null;
   const starts = { last: 0, longest: 0, failed: 0 };
   let damagedFiles = 0;
+  let kinds: { pieces: number; whole: number } | null = null; // How the files of the last song were decoded
+  const loading = { last: 0, longest: 0 };
+  const faults: Faults = { late: 0, missing: 0 };
 
   const delays = measureDecoderDelays();
   delays.then(
@@ -141,6 +160,14 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
     else pausesLeft++;
     showPaused(pauseTexts[pause.cause]);
   }
+  /** Gives the memory of the sound back. The next start loads it again. */
+  function release() {
+    void chosen?.sound?.then(
+      ({ sound }) => sound.pieces?.close(),
+      () => {}, // The player already saw why
+    );
+    if (chosen) chosen.sound = null;
+  }
   function stop() {
     run++;
     isLoading = false;
@@ -149,11 +176,10 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
     toHeard = null;
   }
 
-  function follow(current: Playback, now: Attempt, begin: number, damaged: number) {
+  function follow(current: Playback, now: Attempt, begin: number, loaded: Loaded) {
     now.start(begin, corrections(), held());
     frames.restart();
     const length = Math.max(current.seconds, now.end);
-    const note = damaged ? ` ${damaged} damaged audio ${damaged === 1 ? "file is" : "files are"} silent.` : "";
     const frame = (stamp: number | null) => {
       if (playback !== current) return;
       const started = performance.now();
@@ -163,6 +189,7 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
       now.update(time);
       if (time >= length) {
         stop();
+        release();
         now.finish();
         show({ text: "The song is over.", results: close("To the end"), begin: "Play" });
         return;
@@ -171,6 +198,9 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
         const { notes, verdicts, shownAt } = now;
         drawPlainView(pen, { seconds: now.drawn(time), notes, verdicts, shownAt, held: held() });
       }
+      const { damaged } = loaded;
+      damagedFiles = damaged;
+      const note = damaged ? ` ${damaged} damaged audio ${damaged === 1 ? "file is" : "files are"} silent.` : "";
       const place = time < begin ? `Starts in ${Math.min(countdown, Math.ceil(begin - time))}...` : clockText(time);
       const text = `${place} of ${clockText(length)}.${note}`;
       const score = scoreText();
@@ -202,7 +232,17 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
     isLoading = true;
     const { context } = output;
     show({ text: "Loading the sound...", canEnd: true });
-    chosen.sound ??= decodeAll(chosen, delays);
+    if (!chosen.sound) {
+      const asked = performance.now();
+      chosen.sound = load(chosen, delays);
+      chosen.sound.then(
+        () => {
+          loading.last = performance.now() - asked;
+          loading.longest = Math.max(loading.longest, loading.last);
+        },
+        () => {}, // Handled below
+      );
+    }
     const sound = chosen.sound.then(
       (value) => value,
       (reason: unknown) => reason,
@@ -212,7 +252,12 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
       starts.last = startedMs;
       starts.longest = Math.max(starts.longest, startedMs);
     }
-    const loaded = startedMs === null ? null : await sound;
+    let loaded = startedMs === null ? null : await sound;
+    if (isLoaded(loaded) && loaded.sound.pieces) {
+      await preparePieces(context).catch(() => {
+        loaded = new PlayError("The game could not load the part that plays the sound. Load the page again.");
+      });
+    }
     if (mine !== run) {
       closeOutput(context);
       return;
@@ -223,21 +268,26 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
       noOutput();
       return;
     }
-    if (!isSound(loaded)) {
+    if (!isLoaded(loaded)) {
       closeOutput(context);
-      chosen.sound = null;
+      release();
       if (!(loaded instanceof PlayError)) throw loaded;
       show({ text: loaded.message, begin: "Try again", canEnd: true });
       return;
     }
+    const { sound: ready } = loaded;
     damagedFiles = loaded.damaged;
+    kinds = {
+      pieces: ready.pieces?.seconds.filter((each) => each !== null).length ?? 0,
+      whole: ready.whole.length,
+    };
     attempt ??= createAttempt(chosen.playable.notes, chosen.playable.offsetMs);
     const begin = from ?? attempt.begin;
     volume = new GainNode(context, { gain: toGain(preferences().volume) });
     volume.connect(context.destination);
-    playback = startPlayback({ context, stems: loaded.stems, from: begin, error, delay, onPause, to: volume });
+    playback = startPlayback({ context, sound: ready, from: begin, error, delay, faults, onPause, to: volume });
     if (document.hidden) playback.pause("the page was hidden");
-    else follow(playback, attempt, begin, loaded.damaged);
+    else follow(playback, attempt, begin, loaded);
   }
 
   addEventListener("blur", () => {
@@ -265,6 +315,7 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
     /** Makes the song ready, but loads only what the output needs to know (F-11). */
     async choose(song: { title: string; files: readonly File[]; notes: Promise<Playable | string> } | null) {
       stop();
+      release();
       close("Ended early");
       chosen = null;
       view = nothing;
@@ -307,6 +358,7 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
     },
     end() {
       stop();
+      release();
       const isPlayed = attempt !== null && attempt.verdicts.length > 0;
       const results = close("Ended early");
       show({ text: "Ready.", results: isPlayed ? results : [], begin: "Play" });
@@ -331,9 +383,12 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
       };
       return {
         Audio: [
-          `Decoder delays: ${measured ? `${measured.untaggedMp3} samples for MP3 without a tag, ${measured.vorbis} for Vorbis` : "not measured"}`,
+          `Decoder delays: ${measured ? `${measured.untaggedMp3} samples for MP3 without a tag, ${measured.vorbis} for Vorbis, ${measured.mp3InPieces ?? "unknown"} for MP3 in pieces` : "not measured"}`,
           `Sample rate: ${chosen ? `${chosen.rate} Hz` : "no song chosen"}`,
+          `Files of the last song: ${kinds ? `${kinds.pieces} decoded in pieces, ${kinds.whole} as a whole` : "none played"}`,
           `Damaged files of the last song: ${damagedFiles}`,
+          `Late pieces: ${faults.late}, missing samples: ${faults.missing}`,
+          `Time until the files were ready: ${loading.longest ? `${ms(loading.last)}, longest ${ms(loading.longest)}` : "never loaded"}`,
           `Time until the sound started: ${starts.longest ? `${ms(starts.last)}, longest ${ms(starts.longest)}` : "never started"}`,
           `Starts that failed: ${starts.failed}`,
           `Time until the sound was closed: ${closing.longest ? `${ms(closing.last)}, longest ${ms(closing.longest)}` : "never closed"}`,
@@ -375,4 +430,6 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
     },
   };
 }
-const isSound = (value: unknown): value is Sound => typeof value === "object" && value !== null && "stems" in value;
+const isLoaded = (value: unknown): value is Loaded => {
+  return typeof value === "object" && value !== null && "sound" in value;
+};

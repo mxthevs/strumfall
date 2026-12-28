@@ -48,10 +48,11 @@ export function playCalibrationSong({ context, kind, beats, beatSeconds, onFrame
   let toSong: number | null = null; // Milliseconds from the clock of the page to the song
   const playback = startPlayback({
     context,
-    stems: [{ buffer, late: 0 }],
+    sound: { whole: [{ buffer, late: 0 }], pieces: null, seconds: buffer.duration },
     from: 0,
     error: createClockError(), // The report is about the songs that are played
     delay,
+    faults: { late: 0, missing: 0 },
     onPause,
     to: context.destination,
   });

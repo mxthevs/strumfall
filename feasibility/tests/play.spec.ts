@@ -123,9 +123,12 @@ for (const song of ["Text", "Midi"]) {
       };
       new MutationObserver(look).observe(document, { subtree: true, childList: true, characterData: true });
     });
+    const decoders = () => page.workers().filter((worker) => worker.url().includes("pieces")).length;
     const played = playToTheEnd(page);
     await expect(picture(page)).toBeInViewport();
+    expect(decoders()).toBe(1);
     await played;
+    await expect.poll(decoders).toBe(0); // A finished song leaves nothing in memory (SPK-018)
     // The miss at 1.75 s is known before the wrong strum
     expect(await page.evaluate(() => (globalThis as unknown as { scores: string[] }).scores)).toEqual([
       "Combo 0. Hits 0, misses 0.",
