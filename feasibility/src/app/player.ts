@@ -228,6 +228,7 @@ export function createPlayer(options: Options) {
 
   function follow(current: Playback, now: Attempt, begin: number, { loaded, playable }: Ready) {
     now.start(begin, corrections(), held());
+    if (begin === 0) frames.beginSong();
     frames.restart();
     picture?.restart();
     const { stars, beats } = playable;
@@ -265,6 +266,7 @@ export function createPlayer(options: Options) {
         show({ text, score: next, hasPicture: true, canPause: true, canEnd: true });
       }
       if (stamp !== null) frames.add(stamp, performance.now() - started);
+      if (change) frames.settle(); // After the last frame that was drawn at the old size
       requestAnimationFrame(frame);
     };
     frame(null);
@@ -438,6 +440,7 @@ export function createPlayer(options: Options) {
       const clock = error.result();
       const { facts } = delay;
       const drawn = frames.result(refreshHz);
+      const judged = frames.judged();
       const times = (each: { median: number; p99: number; longest: number }) => {
         return `median ${ms(each.median, 2)}, 99% below ${ms(each.p99, 2)}, longest ${ms(each.longest, 2)}`;
       };
@@ -481,6 +484,13 @@ export function createPlayer(options: Options) {
               `Frames: ${drawn.gap.count}, ${drawn.perSecond.toFixed(1)} per second`,
               `Time between frames: ${times(drawn.gap)}`,
               `Missed frames: ${drawn.missed}`,
+              ...(judged
+                ? [
+                    `Last song, since its last change of resolution: ${judged.seconds.toFixed(1)} s, ${judged.perSecond.toFixed(1)} frames per second, 99% below ${ms(judged.p99, 2)}`,
+                    `  Longer than 25 ms: ${judged.late}, ${judged.latePerMinute.toFixed(1)} in a minute`,
+                    `  Longest in the first two seconds after a start: ${ms(judged.longestAtStart, 1)}`,
+                  ]
+                : []),
               `Work of the game in a frame: ${times(drawn.work)}`,
               `Measured to choose it: ${picture?.times.map(({ height, ms: each }) => `${height} lines ${ms(each, 2)}`).join(", ") || "nothing in this session"}`,
               `Changes of resolution: ${changes.length + changesLeft}`,

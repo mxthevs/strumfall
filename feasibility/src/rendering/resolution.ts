@@ -1,5 +1,5 @@
-// Which resolution the highway is drawn at (SPEC-001, F-33; ADR-0017). Nothing here needs a browser. The steps, the
-// reserve, and what counts as repeated are proposals until the owner approves them.
+// Which resolution the highway is drawn at (SPEC-001, F-33; ADR-0017). Nothing here needs a browser. The owner
+// approved the steps, the reserve, and what counts as repeated on 2026-12-28 (N-5).
 import type { Step } from "../settings/preferences";
 import { steps } from "../settings/preferences";
 

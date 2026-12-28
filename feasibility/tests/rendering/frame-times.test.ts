@@ -42,3 +42,40 @@ test("a picture that is always late misses frames of the display", () => {
   expect(frames.result(60)?.missed).toBe(60);
   expect(frames.result(30)?.missed).toBe(0);
 });
+
+test("judges only the last song, since its last change of resolution (N-5)", () => {
+  const frames = createFrameTimes();
+  expect(frames.judged()).toBeNull();
+  let at = 0;
+  const add = (gap: number, times = 1) => {
+    for (let i = 0; i < times; i++) {
+      at += gap;
+      frames.add(at, 0);
+    }
+  };
+  const start = () => {
+    frames.restart();
+    add(5000);
+  };
+  frames.beginSong();
+  start();
+  add(100);
+  frames.beginSong();
+  start();
+  add(40); // In the first two seconds
+  add(10, 300);
+  add(60); // Later
+  expect(frames.judged()).toMatchObject({ late: 2, longestAtStart: 40 });
+  frames.settle();
+  add(20, 1498);
+  add(25); // Not longer than 25 ms
+  add(26);
+  expect(frames.judged()).toMatchObject({ late: 1, longestAtStart: 40 });
+  expect(frames.judged()?.seconds).toBeCloseTo(30.011);
+  expect(frames.judged()?.latePerMinute).toBeCloseTo(60 / 30.011);
+  expect(frames.judged()?.perSecond).toBeCloseTo(1500 / 30.011);
+  expect(frames.judged()?.p99).toBeCloseTo(20.05);
+  start(); // After a pause
+  add(45);
+  expect(frames.judged()).toMatchObject({ late: 2, longestAtStart: 45 });
+});

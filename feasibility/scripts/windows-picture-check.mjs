@@ -1,5 +1,5 @@
 // Plays a dense synthetic song on the highway in the installed Edge or Firefox on Windows, from WSL2, with a player that
-// hits everything, and looks at the time between frames (SPEC-001, AC-24 and AC-25). Needs a build.
+// hits everything, and judges it by the limits of N-3 and N-5 (SPEC-001, AC-24 and AC-25). Needs a build.
 // Usage: node scripts/windows-picture-check.mjs edge|firefox [seconds] [resolution] [busy] [visible]
 //   busy: milliseconds of extra work in every frame, to miss frames on purpose
 //   visible: opens a window, which must stay in front. Only then do the frame times count as a measurement
@@ -70,14 +70,8 @@ try {
     const choice = await find("select");
     choice.value = ${JSON.stringify(resolution)};
     choice.dispatchEvent(new Event("change", { bubbles: true }));
-    globalThis.gaps = [];
-    let last = null;
-    const frame = (now) => {
-      if (document.querySelector(".stage")) {
-        if (last !== null) gaps.push(now - last);
-        last = now;
-        for (const end = performance.now() + ${Number(busy)}; performance.now() < end; );
-      }
+    const frame = () => {
+      if (document.querySelector(".stage")) for (const end = performance.now() + ${Number(busy)}; performance.now() < end; );
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
@@ -86,24 +80,33 @@ try {
     `[...document.querySelectorAll("button")].find((each) => each.textContent === "Play").click()`,
     { gesture: true },
   );
-  const { report, begin, over25 } = await browser.evaluate(`(async () => {
+  const report = await browser.evaluate(`(async () => {
     const isOver = () => /over|Paused|did not|cannot/.test(document.querySelector(".play-text").textContent);
     while (!isOver()) await new Promise((done) => setTimeout(done, 100));
     [...document.querySelectorAll("button")].find((each) => each.textContent === "Diagnostic report").click();
     await new Promise((done) => setTimeout(done, 100));
-    let sum = 0;
-    const begin = Math.max(...gaps.filter((gap) => (sum += gap) < 2000));
-    return { report: document.querySelector("textarea").value, begin, over25: gaps.filter((gap) => gap > 25).length };
+    return document.querySelector("textarea").value;
   })()`);
   console.log(`${name}, ${seconds} s, ${window} window, ${busy} ms of extra work in every frame`);
   for (const topic of ["Song clock", "Pauses", "Picture"]) {
     console.log(report.match(new RegExp(`^${topic}\\n(  .*\\n)*`, "m"))?.[0].trimEnd());
   }
   console.log(report.match(/ {2}To the end:.*/)?.[0] ?? "  Not played to the end");
-  console.log(`Longest gap in the first two seconds: ${begin.toFixed(1)} ms. Gaps above 25 ms: ${over25}`);
-  const passed = report.includes(`To the end: Hits: ${hits}, Misses: 0`) && report.includes("Pauses: 0");
-  console.log(passed ? "pass" : `FAIL: expected ${hits} hits without a pause`);
-  if (!passed) process.exitCode = 1;
+  const number = (text) => Number(report.match(new RegExp(text))?.[1] ?? Number.NaN);
+  const limits = {
+    "all notes hit": report.includes(`To the end: Hits: ${hits}, Misses: 0`),
+    "no pause": report.includes("Pauses: 0"),
+    "99% of clock errors within 2 ms (N-3)": number("Error: .*99% below ([\\d.]+)") <= 2,
+  };
+  // With frames missed on purpose, the limits of N-5 cannot hold
+  if (!Number(busy)) {
+    limits["60 frames per second"] = number("change of resolution: .* s, ([\\d.]+) frames") >= 59.5;
+    limits["99% of frames below 25 ms"] = number("change of resolution: .*99% below ([\\d.]+)") < 25;
+    limits["at most 6 late frames in a minute"] = number("Longer than 25 ms: \\d+, ([\\d.]+)") <= 6;
+    limits["no gap above 50 ms at the start"] = number("after a start: ([\\d.]+)") <= 50;
+  }
+  for (const [limit, holds] of Object.entries(limits)) console.log(`${holds ? "ok  " : "FAIL"} ${limit}`);
+  if (Object.values(limits).includes(false)) process.exitCode = 1;
 } finally {
   await browser.close();
   server.close();

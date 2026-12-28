@@ -10,8 +10,8 @@ the project brief, and the song clock. Thresholds marked TBD will be set with ev
 | Metric | Why it matters | Threshold | Settled by |
 | --- | --- | --- | --- |
 | Frame rate during gameplay | Owner's target | 60 FPS sustained | Confirmed (NFR-201) |
-| Frame time distribution (median, 95th and 99th percentile, maximum) | Averages hide stutter | About 16.7 ms per frame follows from 60 FPS; percentile limits TBD | RQ-018, RQ-031 |
-| Missed frames per minute | What the player notices | TBD | RQ-031 |
+| Frame time distribution (median, 95th and 99th percentile, maximum) | Averages hide stutter | 99% below 25 ms, and no gap above 50 ms in the first two seconds. Limits for the median, the 95th percentile, and the maximum TBD | Approved by the owner on 2026-12-28 for the feasibility application ([SPEC-001](../specifications/features/SPEC-001-feasibility-application.md#limits-for-n-5)); RQ-018, RQ-031 |
+| Missed frames per minute | What the player notices | At most 6 longer than 25 ms | As above; RQ-031 |
 | Song clock against the audio clock | Core premise | 99% of readings within 2 ms over a song of five minutes | Approved by the owner on 2026-12-26 ([SPEC-001](../specifications/features/SPEC-001-feasibility-application.md#non-functional-requirements)) |
 | Audio-visual synchronization error, as the player perceives it | Core premise | TBD | RQ-015 |
 | Drift over a long session | Core premise | TBD, as is the session length | RQ-015 |
