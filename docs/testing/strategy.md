@@ -72,8 +72,8 @@ Approved targets are in [RES-001](../research/findings/RES-001-target-browsers.m
 | Blink | Edge 159 on the same PC | Agent access works; no other Chromium browser is needed |
 | WebKit | Safari on the owner's MacBook Air M1, tested by the owner | Available now |
 | Blink | Chrome on the MacBook Air M1, tested by the owner | Available now |
-| Blink | Chrome on the minimum tested PC, tested by the owner | Pending, through hosted pages |
-| Gecko | Firefox on the minimum tested PC, tested by the owner | Pending, through hosted pages |
+| Blink | Chrome on the minimum tested PC, tested by the owner | Works, through hosted pages |
+| Gecko | Firefox on the minimum tested PC, tested by the owner | Works, through hosted pages that need no import map |
 
 ## Playtests
 

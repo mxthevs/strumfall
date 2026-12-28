@@ -67,7 +67,7 @@ New questions, ADR updates, and whether to keep the code.
 | [SPK-003](SPK-003-library-import/README.md) | Import a large library lazily | RQ-009 to RQ-011 | Confirmed |
 | [SPK-004](SPK-004-owner-checks/README.md) | Checks that need the owner | RQ-009, RQ-011, RQ-016 | Folder memory works; Edge sees the guitar only through WebHID |
 | [SPK-005](SPK-005-audio-timing/README.md) | Audio clock and scheduling accuracy | RQ-014, RQ-015 | Confirmed |
-| [SPK-006](SPK-006-note-highway/README.md) | Note highway in three renderers | RQ-018, RQ-019 | Confirmed on the typical PC, and in Chrome on the minimum tested PC; Three.js in Firefox pending there |
+| [SPK-006](SPK-006-note-highway/README.md) | Note highway in three renderers | RQ-018, RQ-019 | Confirmed on the typical PC and the minimum tested PC |
 | [SPK-007](SPK-007-chart-model/README.md) | One model for all chart formats | RQ-006, RQ-007 | Confirmed for five-fret tracks |
 | [SPK-008](SPK-008-whole-game/README.md) | Files, audio, graphics, and input together | RQ-036, RQ-013, RQ-015 | Confirmed on the typical PC |
 | [SPK-009](SPK-009-storage-and-workers/README.md) | Library index storage and workers | RQ-023, RQ-024 | Confirmed |

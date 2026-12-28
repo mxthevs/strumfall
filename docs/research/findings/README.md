@@ -20,7 +20,7 @@ One file per investigation, named `RES-NNN-short-slug.md`, created from the
 | [RES-003](RES-003-chart-formats.md) | Chart formats: `.chart`, MIDI, and `.sng` | RQ-001 to RQ-003, RQ-008 | High for structure; medium for Clone Hero | Complete |
 | [RES-004](RES-004-library-access.md) | Importing and remembering a music library | RQ-009 to RQ-011 | High for lazy reading; medium for lasting permission | Complete |
 | [RES-005](RES-005-audio-and-input-timing.md) | Audio synchronization and input timing | RQ-014, RQ-016 | High for browser clocks; low for perceived delay | Complete |
-| [RES-006](RES-006-rendering-options.md) | Rendering options for the note highway | RQ-019, RQ-020 | High on the owner's PC; low for weaker ones | Complete, except for the minimum tested PC |
+| [RES-006](RES-006-rendering-options.md) | Rendering options for the note highway | RQ-018 to RQ-020 | High for runs of up to a minute; low for whole songs on the minimum tested PC | Complete |
 | [RES-007](RES-007-chart-model.md) | One chart model, and where games disagree | RQ-006, RQ-007 | High for YARG; medium for other games | Complete for five-fret |
 | [RES-008](RES-008-whole-game-load.md) | Files, audio, graphics, and input together | RQ-013, RQ-021, RQ-036 | High on the owner's PC; low for weaker ones | Complete for the typical PC |
 | [RES-009](RES-009-storage-and-workers.md) | Storing the library index and using workers | RQ-023, RQ-024 | High for Edge and Firefox; medium for Safari | Complete |

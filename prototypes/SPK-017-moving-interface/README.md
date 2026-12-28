@@ -201,17 +201,18 @@ frame. In Firefox that wait dominated, with 9 to 16 ms at every size, so the rea
   Chrome went from version 158 to 159 between the runs. Safari did not change and gained as much, so the browser update does not explain the result.
   2560×1440 still misses the goal, so the drawing size has to adapt to the computer.
 
-- **The minimum tested PC holds 60 in Chrome 159, with room to spare.** The owner ran the test on 2026-12-28, in full screen at 60 Hz. The power mode is not known:
+- **The minimum tested PC holds 60 in both browsers, with room to spare.** The owner ran the test on 2026-12-28, in full screen at 60 Hz, plugged in, in the balanced power mode.
+  No case had a late frame, and the longest gap was 16.8 ms in Chrome and 17.2 ms in Firefox:
 
-| Canvas | Frames per second | Full-speed time | Late frames | Longest gap |
-| --- | --- | --- | --- | --- |
-| 1280×720 | 60 | 2.6 ms | 0 | 16.8 ms |
-| 1920×1080, seven cases, one of them a minute long | 60 | 4.9 to 5.3 ms | 0 | 16.8 ms |
-| 2560×1440 | 60 | 8.4 ms | 0 | 16.8 ms |
-| Song list | 60 | Not measured | 0 | 16.8 ms |
+| Canvas | Chrome 159: frames per second, full-speed time | Firefox 161: frames per second, full-speed time |
+| --- | --- | --- |
+| 1280×720 | 60, 2.6 ms | 60, 3.1 ms |
+| 1920×1080, seven cases, one of them a minute long | 60, 4.9 to 5.3 ms | 60, 5.3 to 5.6 ms |
+| 2560×1440 | 60, 8.4 ms | 60, 8.7 ms |
+| Song list | 60 | 60 |
 
-  It needs about half the time of the MacBook. The longest case lasted a minute, so this does not show that a whole song holds. In Firefox 161 the test could not be started.
-  **Hypothesis:** for the same reason as in [SPK-006](../SPK-006-note-highway/README.md#minimum-tested-pc), where the report names it.
+  It needs about half the time of the MacBook. The longest case lasted a minute, so this does not show that a whole song holds. A first try in Firefox did not start. It worked with a
+  copy of the page that needs no import map ([SPK-006](../SPK-006-note-highway/README.md#minimum-tested-pc)).
 
 - **Page effects over the highway made Edge pause.** When star power or the alarm began, Edge stopped once for up to 256 ms. The pause was there with the 3D drawing switched
   off and never with the page overlay hidden. Most of it came from the multiplier: text with CSS glows and moving colors. The pauses were gone after the pick was
@@ -239,7 +240,9 @@ frame. In Firefox that wait dominated, with 9 to 16 ms at every size, so the rea
 - The whammy bar is a key or a switch, and the song bends its longest notes by itself.
 - The menus work with keyboard and mouse only, not yet with a guitar or controller (FR-027).
 - "Add music", "Customize", "Calibrate", and "Settings" do nothing.
-- Not measured in Firefox on the minimum tested PC, and not for longer than a minute in Chrome there. In Safari, only performance was measured. In Firefox, only a few pictures were checked.
+- Not measured for longer than a minute on the minimum tested PC. In Safari, only performance was measured. In Firefox, only a few pictures were checked.
+- **The type depends on the fonts of the computer.** On the minimum tested PC, the owner saw other letters than intended in Firefox. The page loads no font, it only names fonts that
+  Windows and macOS have. The game needs typefaces of its own, which is already planned (G4).
 - With star power on, every note still has the same color. Color vision filters were not repeated here.
 
 ## Conclusion
@@ -249,4 +252,4 @@ decision is recorded in the [visual direction](../../docs/vision/visual-directio
 
 ## Follow-up work
 
-Let the drawing size adapt to the computer, measure in Firefox on the minimum tested PC, add guitar and controller navigation and a real whammy bar, and choose typefaces (G4).
+Let the drawing size adapt to the computer, add guitar and controller navigation and a real whammy bar, and choose typefaces (G4).

@@ -16,10 +16,11 @@ far with that design ([SPK-017](../../prototypes/SPK-017-moving-interface/README
 | Typical PC, Edge, 180 Hz | 180 | 180 | 180 |
 | MacBook Air M1, Chrome, 60 Hz | 60 | 60 | **47** |
 | MacBook Air M1, Safari, 60 Hz | 60 | 58.7 to 60 | **41** |
-| Minimum tested PC | Not measured | Not measured | Not measured |
+| Minimum tested PC, Chrome and Firefox, 60 Hz | 60 | 60 | 60 |
 
 The cost follows the number of pixels, not the number of notes. On the MacBook, a frame takes about 4.8 ms at 720p, 10 ms at 1080p, and 17 ms at 1440p, of
-the 16.7 ms available.
+the 16.7 ms available. On the minimum tested PC, it takes about 3, 5, and 9 ms. These runs lasted up to a minute. For whole songs, see
+[SPK-018](../../prototypes/SPK-018-minimum-pc/README.md) and [SPK-022](../../prototypes/SPK-022-adaptive-resolution/README.md).
 
 ## Decision drivers
 
@@ -114,7 +115,7 @@ RES-006, SPK-017, [SPK-006](../../prototypes/SPK-006-note-highway/README.md), an
 
 **Unverified:**
 
-- **The minimum tested PC,** in Phase 1 (RQ-018), and with audio and input together in [SPK-018](../../prototypes/README.md#planned-for-phase-3).
+- **The minimum tested PC with audio and input together,** for whole songs, in [SPK-018](../../prototypes/README.md#planned-for-phase-3).
 - **Changing the resolution without a visible pause,** and that a short measurement predicts a whole song. Tested by
   [SPK-022](../../prototypes/README.md#planned-for-phase-3), on the MacBook at 1440p and on the minimum tested PC.
 - **The cause of single long gaps,** 76 to 138 ms in Safari. Preparing shaders early may remove them (**hypothesis**). Also SPK-022.
