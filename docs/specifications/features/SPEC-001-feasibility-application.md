@@ -83,7 +83,7 @@ All of these stay requirements of the game. Leaving them out is a limit of the p
   hundreds of samples (SPK-019). MP3 in pieces has a delay of its own, which is measured with the same sounds.
 - **F-13:** Song time follows [ADR-0011](../../decisions/0011-song-clock.md). `delay` and `Offset` shift the notes against the audio, in the direction that
   [RES-002](../../research/findings/RES-002-frets-on-fire-songs.md#delay-in-songini) describes.
-- **F-14:** The song pauses, and says why, when the **audio clock jumps by 12 ms or more,** when the browser reports a changed or stopped output, or when the page is hidden. Smaller errors are
+- **F-14:** The song pauses, and says why, when the **audio clock jumps by 12 ms or more, or by the size of its own steps if that is larger,** when the browser reports a changed or stopped output, or when the page is hidden. Smaller errors are
   corrected gradually. **The limit was tested on the Windows PC only** ([SPK-020](../../../prototypes/SPK-020-playable-timing/README.md)). So each pause is counted with its cause and size, also when no
   device changed.
 - **F-15:** A lasting change of the reported output delay is also a sign of a changed device (ADR-0011). The spikes give no limit for it, and in Edge it flickers for up to 30 ms. Increment 6 records it. The limit is TBD
@@ -362,7 +362,6 @@ followed a jump about every eight seconds, so one or two minutes at 44.1 kHz sho
 | Does the minimum tested PC keep up with audio in pieces, and at which resolution? | Increments 9 to 11 | Owner, SPK-018 and SPK-022 |
 | Limits for frame time, missed frames, steps, and reserve | AC-24 to AC-26 | Agent proposes after the minimum tested PC; owner approves |
 | Does 12 ms also work on the MacBook and the minimum tested PC? A slow computer may pause without need | Nothing; measured by AC-11 and AC-26 | Agent, with the owner's runs |
-| Should the limit for a jump grow with the steps of the audio clock? See the [proposal](#false-jumps-with-long-sound-buffers) | Increment 11, on computers with a long sound buffer | Owner approves |
 | Which lasting change of the reported delay means a changed device? | Nothing; F-15. Increment 6 records every change of more than 1 ms that lasts a second | Agent, with the reports of AC-11 |
 | Does a calibration count for songs with another sample rate? 192 of the 198 Vorbis files in the samples have 44.1 kHz and 6 have 48 kHz | Nothing; F-26. The reported delay at 48 kHz was 20.7 ms in one run and 2.0 ms in the next | Agent, if songs with 48 kHz feel wrong |
 | Why did the audio clock lose 93 ms in Safari with a busy page? | Nothing; it did not come back in three runs | Agent, if a report shows it again |
@@ -430,7 +429,7 @@ all processes of the browser, by `scripts/windows-memory-check.mjs`, near the en
 
 ### False jumps with long sound buffers
 
-On 2026-12-28, on the typical PC, hidden windows. **Nothing in the game was changed.** The 12 ms of F-14 needs the owner's approval to change.
+On 2026-12-28, on the typical PC, hidden windows. **The proposal below was approved by the owner on the same day** and is in use.
 
 **Reproduced.** The game's own playback for 40 s, with the browser asked for a longer sound buffer than the game uses. Firefox ignores that request:
 
@@ -443,7 +442,7 @@ On 2026-12-28, on the typical PC, hidden windows. **Nothing in the game was chan
 
 The recordings of [SPK-018](../../../prototypes/SPK-018-minimum-pc/README.md) on WSL2 at 20 and 40 ms also give false jumps with this clock. New recordings at these sizes did not.
 
-**Proposal: the limit is 12 ms, or the size of the steps of the audio clock if that is larger.** The step is the 10th percentile of the steps seen so far. Three other rules were compared on 56 recordings and 47 simulations of 300 s:
+**Approved proposal: the limit is 12 ms, or the size of the steps of the audio clock if that is larger.** The step is the 10th percentile of the steps in the last 3 to 6 seconds. Three other rules were compared on 56 recordings and 47 simulations of 300 s:
 
 | Rule | Recordings with a false jump | Simulations with a false jump |
 | --- | --- | --- |
@@ -454,6 +453,8 @@ The recordings of [SPK-018](../../../prototypes/SPK-018-minimum-pc/README.md) on
 
 - **With steps up to about 12 ms nothing changes:** all 37 simulated losses of 18 to 60 ms were still noticed. Every browser measured here with the game's own buffer is in this group.
 - **The price, with longer steps:** real losses are missed more often. Noticed were 5 of 66 losses of 18 ms, 22 of 24 ms, 30 of 35 ms, and 54 of 60 ms. The browser's own events for a changed device still pause the song.
+- **In the game's own code,** the 56 recordings again give no false jump, and with the game's own buffer all 112 simulated losses of 18 to 60 ms were noticed.
+- **A slow picture can raise the limit too.** The clock is read once in a frame, so its steps never look shorter than a frame. At fewer than 60 frames per second, a loss of 18 ms may go unnoticed (**not measured**).
 - **It does not repair N-3** at 40 ms. The game asks for the shortest buffer, so this matters only where the system gives a longer one.
 
 ### Manual checks saved for later
@@ -612,4 +613,4 @@ On 2026-12-27, build `fd894e8`, the same browsers.
 | 2026-12-27 | Corrected two defects of the calibration values (F-28, F-29): a field could jump back to the value before when the player typed again at once, and the page could say that a change was saved while a later one was not yet. They also made the test of AC-17 fail at random: 15 of 80 runs under load before, none of 400 in Chromium and 100 in Firefox after | Requested by the owner, 2026-12-27 |
 | 2026-12-27 | Corrected a defect of the sample rate (F-11), and stated the rule that was missing: with files of different rates, the first file that the browser listed decided, so the same song could play at another rate on another computer | Requested by the owner, 2026-12-27 |
 | 2026-12-28 | Increments 9 and 10 may start, one after the other. Increment 11 still waits | Owner, 2026-12-28 |
-| 2026-12-28 | Increment 9 is built. Added the measured memory, and a proposal for the limit of F-14, which is not in use | The proposal waits for the owner |
+| 2026-12-28 | Increment 9 is built. Added the measured memory, and a proposal for the limit of F-14 | The proposal was approved by the owner, 2026-12-28, and is in use since then |

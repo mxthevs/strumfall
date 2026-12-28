@@ -3,8 +3,8 @@ const settle = 555; // How long small errors take to be corrected, so that notes
 const compare = 300; // Two spans of this length are compared to find a jump
 // A page that stands still for longer, or a computer that sleeps, must not make the readings before it look too old
 const longestGap = 100;
-/** Every changed device cost 18 ms or more, and nothing else more than about 9 (SPK-020). */
-export const jumpLimit = 12;
+const smallestJump = 12; // Every changed device cost 18 ms or more, and nothing else more than about 9 (SPK-020)
+const stepsKept = 3000; // Milliseconds
 
 export function createSongClock() {
   let offset = 0;
@@ -12,6 +12,15 @@ export function createSongClock() {
   let last = 0;
   let watched = 0; // Milliseconds in which readings arrived
   let recent: { at: number; reading: number }[] = [];
+  let lastAudio = 0;
+  let steps: { at: number; size: number }[] = []; // How far the audio clock moved, each time it did
+
+  /** With a long sound buffer, the clock moves in long steps, and one that comes late is no jump (F-14). */
+  function limit() {
+    const sizes = steps.map(({ size }) => size).sort((a, b) => a - b);
+    // Most steps can be longer than the clock's own, because a frame came late
+    return Math.max(smallestJump, sizes[Math.floor(sizes.length / 10)] ?? 0);
+  }
 
   // A reading can be too old but never too new, so the largest one in a span stands for the truth
   function findJump() {
@@ -24,7 +33,7 @@ export function createSongClock() {
       if (each.at > watched - compare / 3) newest = Math.max(newest, each.reading);
     }
     const jump = after - before;
-    if (!Number.isFinite(jump) || Math.abs(jump) < jumpLimit) return null;
+    if (!Number.isFinite(jump) || Math.abs(jump) < smallestJump || Math.abs(jump) < limit()) return null;
     return newest - before; // The jump is often found before it is over, so this is nearer to its full size
   }
 
@@ -43,6 +52,11 @@ export function createSongClock() {
       }
       watched += Math.min(now - last, longestGap);
       last = now;
+      if (audio > lastAudio && lastAudio > 0) steps.push({ at: watched, size: audio - lastAudio });
+      if (steps[0] && steps[0].at < watched - 2 * stepsKept) {
+        steps = steps.filter((each) => each.at > watched - stepsKept); // Now and then is enough
+      }
+      lastAudio = audio;
       recent.push({ at: watched, reading });
       recent = recent.filter((each) => each.at > watched - 2 * compare);
       return { time: now + offset, jump: now - begin > 1000 ? findJump() : null };

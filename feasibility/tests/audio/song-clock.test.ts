@@ -44,6 +44,20 @@ test.each([18, 30, 70])("finds a loss of %i ms within a second, and its size (AC
   expect(jumps[0]?.jump).toBeLessThan(-size + 10);
 });
 
+test("still finds the smallest loss with a fine clock, whose steps look as long as a frame", () => {
+  const { jumps } = run({ seconds: 6, step: 3, lost: (at) => (at > 4000 ? 18 : 0) });
+  expect(jumps[0]?.now).toBeLessThan(5000);
+});
+
+test("a late step of a clock with a long sound buffer is no jump, but a larger loss is (F-14)", () => {
+  // From the third second on, the clock hardly ever shows its newest step in time
+  const step = 40;
+  const late = (at: number) => (at > 3000 && at % 1000 > 300 ? 0.6 * step : 0);
+  expect(run({ seconds: 20, step, lost: late }).jumps).toEqual([]);
+  const { jumps } = run({ seconds: 6, step, lost: (at) => (at > 4000 ? 100 : 0) });
+  expect(jumps[0]?.now).toBeLessThan(5000);
+});
+
 test("states the whole size of a loss that takes time", () => {
   const { jumps } = run({ seconds: 6, step: 3, lost: (at) => Math.min(100, Math.max(0, at - 4000)) });
   expect(jumps[0]?.jump).toBeLessThan(-90);

@@ -174,6 +174,9 @@ increments 9 to 11 and is merged again afterwards.
 **Increments 9 and 10 approved to start (2026-12-28).** The owner approved starting increment 9 (audio in pieces), and increment 10 (highway, effects, and adaptive resolution) after the owner has seen the result of increment 9.
 Increment 11 is not approved yet. The limits for frame time stay TBD: they are proposed from measurements, and the owner approves them. So does any change of the 12 ms limit for a jump of the song clock.
 
+**Increment 9 accepted (2026-12-28).** The owner approved going on with increment 10, and a [new limit for jumps of the song clock](../specifications/features/SPEC-001-feasibility-application.md#false-jumps-with-long-sound-buffers): 12 ms, or the
+steps of the audio clock if they are larger.
+
 ## M5: Production foundation ready
 
 **Objective:** features can be added safely and routinely.
