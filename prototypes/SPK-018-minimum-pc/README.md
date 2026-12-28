@@ -288,8 +288,8 @@ On the minimum tested PC, in Chrome 159 and Firefox 161:
 - **[ADR-0010](../../docs/decisions/0010-audio-playback.md):** part 2 was its last open assumption. The owner accepted it on 2026-12-28.
 - **[ADR-0017](../../docs/decisions/0017-rendering.md):** not reopened. Whole songs hold 60 FPS at 1920×1080 there.
 - **[ADR-0001](../../docs/decisions/0001-typescript.md):** scripts took at most 11 ms in a frame, and no frame was late.
-- **[ADR-0011](../../docs/decisions/0011-song-clock.md):** the limit for a jump is tuning, so the decision stands. The feasibility application should repeat part 3 there with its own clock, and record the readings, not only a summary
+- **[ADR-0011](../../docs/decisions/0011-song-clock.md):** the limit for a jump is tuning, so the decision stands. The feasibility application should repeat part 3 there with its own clock, if that can be short, and record the readings, not only a summary
   (N-3 and AC-26 of SPEC-001).
-- **For the game:** close the player fully after each song, and measure the memory of a long session (RQ-031).
+- **For the game:** close the player fully after each song, and measure the memory of a long session (RQ-031), on the typical PC or the MacBook.
 - **The code** is disposable. [SPEC-001](../../docs/specifications/features/SPEC-001-feasibility-application.md#where-the-code-lives) lists what was taken over. The rest leaves `main` with the
   [cleanup](../../docs/development/roadmap.md#cleanup-before-production-code).

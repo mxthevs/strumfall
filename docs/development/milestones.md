@@ -8,7 +8,7 @@ This is the canonical record of project status. Only the owner can mark a milest
 | M0 Foundation approved | 0 | **Complete** | 2026-12-25, by the owner, with changes |
 | M1 Research sufficient for decisions | 1 | **Complete** | 2026-12-28, by the owner |
 | M2 Candidate architecture agreed | 2 | **Complete** | 2026-12-28, by the owner |
-| M3 Key risks tested | 3 | **In progress** since 2026-12-26, by the owner's [exception](#m2-candidate-architecture-agreed) | |
+| M3 Key risks tested | 3 | **Complete** | 2026-12-28, by the owner, with two conditions |
 | M4 Feasibility proven | 4 | **In progress** since 2026-12-26, by the owner's [early start](#m4-feasibility-proven) | |
 | M5 Production foundation ready | 5 | **Limited early start** on 2026-12-27, for [three items](#m5-production-foundation-ready). The phase itself has not started | |
 | M6 Feature complete | 6 | Not started | |
@@ -125,15 +125,29 @@ completed on 2026-12-28.
   [visual direction](../vision/visual-direction.md).
 - No known risk without a mitigation would prevent the Phase 4 application.
 
-**Status on 2026-12-26: not complete.** The owner approved merging Phase 3 into `main` while M1, M2, and M3 are still open. That merge did not start Phase 4, which has its
+**Approval record (2026-12-28).** The owner approved completing Phase 3, with these conditions for later tests:
+
+- **Memory is not measured on the minimum tested PC.** The typical PC or the MacBook is used instead.
+- **The song clock is measured there again only if that is short.** Sessions of 30 minutes are ruled out.
+
+| Criterion | State |
+| --- | --- |
+| Every spike has a complete report | Met: [SPK-018 to SPK-025](../../prototypes/README.md), including the refuted parts |
+| Affected ADRs are accepted, revised, or replaced | Met: all 17 are Accepted. ADR-0010 followed on 2026-12-28, after SPK-018 |
+| HUD and menu direction chosen | Met on 2026-12-26 |
+| No known risk without a mitigation prevents Phase 4 | Met: see the open points below |
+
+**Open points that continue in Phase 4:**
+
+- **The song clock on the minimum tested PC,** which missed its limit in one of four songs, with the clock of the test and not that of the game.
+- **False jumps of the clock** when the sound buffer is 20 ms or more, which would pause the game. Can be examined on the typical PC.
+- **Memory over a long session** of the real game, on the typical PC or the MacBook.
+- **The whole game on the MacBook** below 1920×1080.
+
+Drawing and playback held for whole songs on the minimum tested PC, so ADR-0017 is not reopened.
+
+**Earlier status, on 2026-12-26: not complete.** The owner approved merging Phase 3 into `main` while M1, M2, and M3 are still open. That merge did not start Phase 4, which has its
 own [early start](#m4-feasibility-proven).
-
-**Status on 2026-12-28: not complete.** Every planned spike has a complete report, including the parts that were refuted ([reports](../../prototypes/README.md)).
-
-- **SPK-018 and SPK-022** ran on the minimum tested PC. Drawing and playback hold there for whole songs, so ADR-0017 is not reopened. The song clock of the test missed its limit in one of four songs.
-- **Not measured:** memory on the minimum tested PC, by the owner's choice.
-- **ADR-0010** was accepted by the owner on 2026-12-28, after these results. All 17 ADRs are now Accepted.
-- **Open:** the owner's decision on completing M3.
 
 ## M4: Feasibility proven
 

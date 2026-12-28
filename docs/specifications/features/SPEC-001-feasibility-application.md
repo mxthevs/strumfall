@@ -199,7 +199,7 @@ Requested by the owner on 2026-12-26. Agents cannot reach the MacBook or the min
 - **N-4, sound:** no late piece and no missing sample during a song.
 - **N-5, frame rate:** at least 60 FPS (NFR-201). **All limits for frame time and missed frames, the resolution steps, the reserve, and what counts as "repeated" stay TBD until the minimum tested PC is measured.** They are then set with
   the owner before the final measurement.
-- **N-6, memory:** measured and reported, without a limit. Until increment 9, whole files are decoded, which took 700 to 890 MB for eight stereo stems ([RES-008](../../research/findings/RES-008-whole-game-load.md)).
+- **N-6, memory:** measured and reported, without a limit. Measured on the typical PC or the MacBook, not on the minimum tested PC (owner, 2026-12-28). Until increment 9, whole files are decoded, which took 700 to 890 MB for eight stereo stems ([RES-008](../../research/findings/RES-008-whole-game-load.md)).
 - **N-7, independence:** chart, formats, and gameplay run in Node.js without a browser, and the borders of [ADR-0005](../../decisions/0005-component-boundaries.md) are checked in every build.
 
 ### Why 70 ms
@@ -348,6 +348,8 @@ Playwright's own browsers must decode Vorbis, Opus, and MP3 for AC-18. This is c
 **On the minimum tested PC,** tests use a private hosted page and only the keyboard. By its host's rules a hosted page has no service worker, and whether an
 audio worklet, isolation, or the folder form works there is **not known yet.** The check page of SPK-018 answers the first two. Without isolation, timers are coarser, and the report states their precision. The measurement build therefore
 brings its own synthetic song. If the page cannot run the game, the minimum tested PC waits for a published build, which needs its own approval (G5).
+**Sessions there must be short** (owner, 2026-12-28): the song clock is measured again only if that is possible without a session like the 30 minutes per browser of SPK-018 and SPK-022. In SPK-018, the clock
+followed a jump about every eight seconds, so one or two minutes at 44.1 kHz should show the same problem (**assumption**). How this fits the five minutes of AC-26 is for the owner to decide with increment 11.
 
 ## Open questions
 

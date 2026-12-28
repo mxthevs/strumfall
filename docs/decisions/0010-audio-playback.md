@@ -78,7 +78,7 @@ SPK-019 found that option A also works in Safari, and with WAV, mono, and mixed 
 
 **Unverified:**
 
-- Memory on the minimum tested PC, and in a long session of the real game. On the typical PC, eight songs in a row grew by 48 MB in Edge and 68 MB in Firefox after the fix, and it is not known whether that ends (RQ-031).
+- Memory in a long session of the real game. It will be measured on the typical PC or the MacBook, and not on the minimum tested PC, by the owner's decision of 2026-12-28. On the typical PC, eight songs in a row grew by 48 MB in Edge and 68 MB in Firefox after the fix, and it is not known whether that ends (RQ-031).
 - MP3 on the minimum tested PC. It was decoded there only as a test of ten seconds.
 
 ## References
