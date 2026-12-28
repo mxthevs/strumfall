@@ -1,0 +1,116 @@
+// The highway at a resolution that fits the computer (SPEC-001, F-32 to F-34; ADR-0017).
+import { type Preferences, type Step, steps } from "../settings/preferences";
+import { createHighway } from "./highway/highway";
+import type { HighwayScene } from "./highway-state";
+import { rehearsal } from "./rehearsal";
+import { chooseStep, createWatch, sizeOf, stepsWithin } from "./resolution";
+
+/** What an earlier measurement found, for a picture with this many pixels across. */
+export type Measured = { width: number; height: Step };
+export type Change = { seconds: number; from: Step; to: Step };
+
+type Wish = {
+  resolution: Preferences["resolution"];
+  /** Of the place for the picture, in pixels of the display. */
+  width: number;
+  /** From an earlier song, also of another day. */
+  known: Measured | null;
+  refreshHz: number | null;
+};
+
+const batchMs = 60; // Waiting for the graphics chip costs time itself, so several frames share it
+const measureMs = 300;
+const pause = () => new Promise((done) => setTimeout(done));
+
+/** Fails if the browser cannot draw the highway. After `onLost`, it draws nothing anymore. */
+export function createPicture(canvas: HTMLCanvasElement, onLost: () => void) {
+  const highway = createHighway(canvas, onLost);
+  let height: Step | null = null; // Prepared for this one
+  let lower: readonly Step[] = []; // What it may go down to by itself
+  let watch = createWatch(null);
+  let rehearsed = 0;
+  let times: { height: Step; ms: number }[] = [];
+
+  function rehearse(times: number) {
+    for (let i = 0; i < times; i++) highway.draw(rehearsal(rehearsed++));
+    highway.finish();
+  }
+  function resize(next: Step) {
+    if (next === height) return;
+    height = next;
+    const size = sizeOf(next);
+    highway.resize(size.width, size.height);
+  }
+  /** The usual milliseconds of a frame at full speed, without waiting for the display. */
+  async function measure(next: Step) {
+    resize(next);
+    rehearse(2); // The first ones also build what the new size needs
+    const found: number[] = [];
+    const begin = performance.now();
+    let count = 2;
+    while (performance.now() - begin < measureMs) {
+      const before = performance.now();
+      rehearse(count);
+      const took = performance.now() - before;
+      found.push(took / count);
+      count = Math.max(1, Math.min(30, Math.round((batchMs * count) / Math.max(1, took))));
+      await pause();
+    }
+    return found.sort((a, b) => a - b)[Math.floor(found.length / 2)] ?? Number.POSITIVE_INFINITY;
+  }
+
+  return {
+    get height() {
+      return height;
+    },
+    /** What the last measurement found, for the report. */
+    get times(): readonly { height: Step; ms: number }[] {
+      return times;
+    },
+    /**
+     * Before a song: chooses the resolution, and draws everything once in it. Gives what is worth keeping for the next
+     * song, or null if nothing was measured. `measureStep` replaces the measurement in tests.
+     */
+    async prepare({ resolution, width, known, refreshHz }: Wish, measureStep = measure): Promise<Measured | null> {
+      let found: Measured | null = null;
+      if (resolution === "automatic" && known?.width !== width) {
+        times = [];
+        const measureNext = async (height: Step) => {
+          const ms = await measureStep(height);
+          times.push({ height, ms });
+          return ms;
+        };
+        found = { width, height: await chooseStep(stepsWithin(width), measureNext) };
+      }
+      const next = resolution === "automatic" ? (found ?? known)?.height : resolution;
+      const chosen = next ?? steps[0];
+      resize(chosen);
+      lower = resolution === "automatic" ? steps.filter((step) => step < chosen) : [];
+      rehearse(1);
+      highway.reset();
+      watch = createWatch(refreshHz);
+      return found;
+    },
+    /** After a pause, the time without frames says nothing. */
+    restart() {
+      watch.restart();
+    },
+    /** `frame` is the browser's time of the frame. Gives the change of the resolution, if there was one. */
+    draw(scene: HighwayScene, frame: number | null): Change | null {
+      let change: Change | null = null;
+      if (frame !== null && watch.isTooSlow(frame)) {
+        const to = lower.at(-1);
+        watch.restart();
+        if (to !== undefined && height !== null) {
+          change = { seconds: scene.seconds, from: height, to };
+          lower = lower.slice(0, -1);
+          resize(to); // Before drawing, or an empty picture would be shown (F-34)
+        }
+      }
+      highway.draw(scene);
+      return change;
+    },
+    dispose: highway.dispose,
+  };
+}
+export type Picture = ReturnType<typeof createPicture>;

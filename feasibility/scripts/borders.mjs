@@ -33,6 +33,9 @@ function rule(folder, allowed) {
   if (folder !== "ui") {
     patterns.push({ group: ["preact", "preact/**"], message: "Only ui may import Preact (ADR-0003)" });
   }
+  if (folder !== "rendering") {
+    patterns.push({ group: ["three", "three/**"], message: "Only rendering may import Three.js (ADR-0017)" });
+  }
   return {
     includes: [`src/${folder}/**`],
     linter: { rules: { style: { noRestrictedImports: { level: "error", options: { patterns } } } } },

@@ -1,14 +1,17 @@
 import { useEffect, useRef } from "preact/hooks";
+import { isStep, type Preferences, steps } from "../settings/preferences";
 
 export type PlayView = {
   /** The chosen song and part. Null hides everything. */
   title: string | null;
   text: string;
-  /** Combo, hits, and misses while playing. */
-  score: string;
+  /** While playing. */
+  score: { combo: number; hits: number; misses: number } | null;
   /** At the end of a song. */
   results: readonly string[];
   hasPicture: boolean;
+  /** Another number asks for a new canvas. */
+  canvasNumber: number;
   /** What the main button does, if there is one. It must run directly on the click, or Safari stays silent (F-9). */
   begin: "Play" | "Continue" | "Try again" | null;
   canPause: boolean;
@@ -28,30 +31,67 @@ type PlayProps = PlayActions & {
   onVolume: (volume: number) => void;
   /** When the player lets go of the slider. */
   onVolumeKept: () => void;
+  resolution: Preferences["resolution"];
+  onResolution: (resolution: Preferences["resolution"]) => void;
 };
 
-export function PlayPanel({ view, begin, pause, end, canvas, volume, onVolume, onVolumeKept }: PlayProps) {
-  const section = useRef<HTMLElement>(null);
+export function PlayPanel(props: PlayProps) {
+  const { view, begin, pause, end, canvas, volume, onVolume, onVolumeKept, resolution, onResolution } = props;
+  const stage = useRef<HTMLDivElement>(null);
   // The button that was pressed may be far from the picture
   useEffect(() => {
-    if (view.hasPicture) section.current?.scrollIntoView({ block: "start" });
+    if (view.hasPicture) stage.current?.scrollIntoView({ block: "start" });
   }, [view.hasPicture]);
   if (view.title === null) return null;
   return (
-    <section ref={section} aria-labelledby="play-title">
+    <section aria-labelledby="play-title">
       <h2 id="play-title">{view.title}</h2>
-      <p class="play-text" aria-live="polite">
-        {view.text}
-      </p>
-      {view.score && <p class="score">{view.score}</p>}
-      <canvas
-        ref={canvas}
-        width={640}
-        height={400}
-        hidden={!view.hasPicture}
-        role="img"
-        aria-label="Notes that move down to a white line"
-      />
+      <div ref={stage} class={view.hasPicture ? "stage" : undefined}>
+        <canvas
+          key={view.canvasNumber}
+          ref={canvas}
+          hidden={!view.hasPicture}
+          role="img"
+          aria-label="Notes that move down to the frets"
+        />
+        <p class="play-text" aria-live="polite">
+          {view.text}
+        </p>
+        {view.score && (
+          <p class="score">
+            <strong>Combo {view.score.combo}.</strong> Hits {view.score.hits}, misses {view.score.misses}.
+          </p>
+        )}
+        <div class="play-buttons">
+          {view.begin && (
+            <button type="button" onClick={begin}>
+              {view.begin}
+            </button>
+          )}
+          {view.canPause && (
+            <button type="button" onClick={pause}>
+              Pause
+            </button>
+          )}
+          {view.canEnd && (
+            <button type="button" onClick={end}>
+              End the song
+            </button>
+          )}
+          <label>
+            Volume{" "}
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={volume}
+              onInput={(event) => onVolume(event.currentTarget.valueAsNumber)}
+              onChange={onVolumeKept}
+            />{" "}
+            {volume}%
+          </label>
+        </div>
+      </div>
       {view.results.length > 0 && (
         <ul aria-label="Results">
           {view.results.map((line) => {
@@ -61,34 +101,24 @@ export function PlayPanel({ view, begin, pause, end, canvas, volume, onVolume, o
       )}
       <p>
         <label>
-          Volume{" "}
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={volume}
-            onInput={(event) => onVolume(event.currentTarget.valueAsNumber)}
-            onChange={onVolumeKept}
-          />{" "}
-          {volume}%
+          Resolution of the picture, from the next start{" "}
+          <select
+            value={resolution}
+            onChange={({ currentTarget }) => {
+              const height = Number(currentTarget.value);
+              onResolution(isStep(height) ? height : "automatic");
+            }}
+          >
+            <option value="automatic">Automatic</option>
+            {steps.map((height) => {
+              return (
+                <option key={height} value={height}>
+                  {height} lines
+                </option>
+              );
+            })}
+          </select>
         </label>
-      </p>
-      <p>
-        {view.begin && (
-          <button type="button" onClick={begin}>
-            {view.begin}
-          </button>
-        )}
-        {view.canPause && (
-          <button type="button" onClick={pause}>
-            Pause
-          </button>
-        )}
-        {view.canEnd && (
-          <button type="button" onClick={end}>
-            End the song
-          </button>
-        )}
       </p>
     </section>
   );

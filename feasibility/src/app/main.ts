@@ -2,6 +2,7 @@ import "./no-direct-connections"; // First, so that nothing can keep the feature
 import "./style.css";
 import type { PauseCause } from "../audio/playback";
 import { createLibrary } from "../library/library";
+import type { Preferences } from "../settings/preferences";
 import { openSettings } from "../storage/settings-store";
 import type { Choice } from "../ui/songs-panel";
 import { type StartView, showStart } from "../ui/start";
@@ -11,6 +12,7 @@ import { measureEnvironment } from "./environment";
 import { createPlayer } from "./player";
 import { createPreferences } from "./preferences";
 import { createReport } from "./report";
+import { createResolutionMemory } from "./resolution-memory";
 
 const report = createReport();
 // The browser would write its own message to the console, and that may contain a path. Development keeps it
@@ -60,12 +62,15 @@ const preferences = createPreferences({
   },
   onStoreFailed,
 });
+const memory = createResolutionMemory(store, onStoreFailed);
 const player = createPlayer({
   onView: (state) => show({ play: state }),
   onProblem: () => report.problem("audio", "could not measure the decoders"),
   corrections: () => calibrator.view.values,
   held: () => controls.held,
   preferences: () => preferences.values,
+  memory,
+  refreshHz: () => environment().refreshHz,
 });
 const pauseAll = (cause: PauseCause) => {
   player.pause(cause);
@@ -115,7 +120,13 @@ const props = {
       canvas: player.canvas,
     },
     calibration: calibrator,
-    preferences: { set: preferences.set, save: () => void preferences.save() },
+    preferences: {
+      set(values: Partial<Preferences>) {
+        if (values.resolution === "automatic") memory.forget(); // Chosen again, so it measures again
+        preferences.set(values);
+      },
+      save: () => void preferences.save(),
+    },
     controls: { choose: controls.choose, check: controls.check },
   },
 };
@@ -133,3 +144,4 @@ function show(next: Partial<StartView>) {
 controls.start();
 void calibrator.load(); // Nothing waits for these (F-29)
 void preferences.load();
+void memory.load();

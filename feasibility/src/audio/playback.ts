@@ -12,7 +12,8 @@ export type PauseCause =
   | "the audio clock jumped"
   | "the sound output stopped"
   | "the sound devices changed"
-  | "the guitar was disconnected";
+  | "the guitar was disconnected"
+  | "the browser took the picture away";
 export type Pause = {
   cause: PauseCause;
   /** Where the song continues, in seconds. */

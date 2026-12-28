@@ -44,6 +44,11 @@ function Start({ report, actions, view }: StartProps) {
         volume={preferences.volume}
         onVolume={(volume) => set({ volume })}
         onVolumeKept={save}
+        resolution={preferences.resolution}
+        onResolution={(resolution) => {
+          set({ resolution });
+          save();
+        }}
       />
       <CalibrationPanel {...actions.calibration} view={view.calibration} />
       <ControlsPanel

@@ -1,3 +1,4 @@
+import { type Beat, beatsOf } from "../chart/beats";
 import { difficulties, type Instrument, type Note } from "../chart/chart";
 import { chooseChart, readChart } from "../formats/read-chart";
 import { ChartError } from "../formats/result";
@@ -32,7 +33,13 @@ async function readFiles(files: Found["files"]) {
   return { ini, chart: chartName !== null && chartFile ? { name: chartName, file: chartFile } : null };
 }
 
-export type Playable = { notes: readonly Note[]; offsetMs: number };
+export type Playable = {
+  notes: readonly Note[];
+  offsetMs: number;
+  /** For each note, whether it belongs to a star power phrase. */
+  stars: readonly boolean[];
+  beats: readonly Beat[];
+};
 
 /** Reads the notes of one part again, because the list does not keep them. Gives a text for the player if that fails. */
 export async function readPart(
@@ -44,7 +51,15 @@ export async function readPart(
     const chart = found && readChart(found.name, await read(found.file), ini).chart;
     const track = chart?.tracks.find((each) => each.instrument === instrument && each.difficulty === difficulty);
     if (!chart || !track) return "The chart of this song has changed. Choose the folder again.";
-    return { notes: track.notes, offsetMs: chart.offsetMs };
+    const { notes, phrases } = track;
+    const starPower = phrases.filter(({ kind }) => kind === "star power");
+    const lastTick = notes.reduce((last, { frets }) => Math.max(last, ...frets.map(({ end }) => end.tick)), 0);
+    return {
+      notes,
+      offsetMs: chart.offsetMs,
+      stars: notes.map(({ tick }) => starPower.some(({ start, end }) => tick >= start.tick && tick < end.tick)),
+      beats: beatsOf(chart, lastTick),
+    };
   } catch (error) {
     return problemOf(error);
   }

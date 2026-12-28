@@ -4,11 +4,13 @@ import { dirname } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { serve } from "../scripts/serve.mjs";
 import { chart } from "./formats/build-files";
+import { leaveOutDrawing } from "./graphics";
 import { marker, writeFolders } from "./library/song-folders";
 import { seePassingText } from "./passing-text";
 import { skipWithoutSound } from "./sound";
 
 skipWithoutSound();
+leaveOutDrawing();
 
 const sound = (name: string) => new Uint8Array(readFileSync(new URL(`fixtures/audio/${name}`, import.meta.url)));
 const notes = new TextEncoder().encode(chart({ ExpertSingle: "0 = N 0 0" }));

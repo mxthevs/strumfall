@@ -4,12 +4,14 @@ import { dirname } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { serve } from "../scripts/serve.mjs";
 import { marker as change, chart, midi, note, track } from "./formats/build-files";
+import { isGraphicsAdvice, leaveOutDrawing } from "./graphics";
 import { marker, writeFolders } from "./library/song-folders";
 import { seePassingText } from "./passing-text";
 import { installOutput, installPlayer, type PlayerWindow, type Script } from "./scripted-player";
 import { imitateMissingSound, skipThisWithoutSound } from "./sound";
 
 imitateMissingSound();
+leaveOutDrawing();
 
 const sound = new Uint8Array(readFileSync(new URL("fixtures/audio/song.ogg", import.meta.url)));
 const text = (value: string) => new TextEncoder().encode(value);
@@ -107,7 +109,9 @@ for (const song of ["Text", "Midi"]) {
   test(`imports a song and plays it to the end: ${song} (AC-18)`, async ({ page }) => {
     test.setTimeout(60_000);
     const written: string[] = [];
-    page.on("console", (message) => written.push(message.text()));
+    page.on("console", (message) => {
+      if (!isGraphicsAdvice(message.text())) written.push(message.text());
+    });
     page.on("pageerror", (error) => written.push(error.message));
     await page.addInitScript(installPlayer);
     await page.goto(server.url);
@@ -312,10 +316,10 @@ test("the report of a whole session is complete, and the same as shown, copied, 
     /^Audio\n {2}Decoder delays: -?\d+ samples/m,
     /^Song clock\n {2}Error: median [\d.]+ ms/m,
     /^Pauses\n {2}Pauses: 1\n {4}At \d+\.\d s: the audio clock jumped by -(29|30)\.\d ms/m,
-    /^Picture\n {2}Drawing: 640 x 400\n {2}Frames: \d+/m,
+    /^Picture\n {2}Drawing: \d+ x \d+, resolution: automatic\n {2}Frames: \d+/m,
     /^Hits\n {2}To the end: Hits: \d, Misses: \d/m,
     /^Input\n {2}Reader: none/m,
-    /^Preferences\n {2}Volume: 100%\n {2}Optional Strumming: on/m,
+    /^Preferences\n {2}Volume: 100%\n {2}Optional Strumming: on\n {2}Resolution: automatic/m,
     /^Calibration\n {2}In use: sound 30 ms, picture 0 ms\n {2}Calibration 1: sound only: 30 ms, and the 3 songs/m,
     /^Import\n {2}Result: done\n(.*\n)*? {2}Songs with a problem: 1\n {4}The MIDI file is cut off. 1/m,
     /^Errors\n {2}page: unexpected error: 1/m,

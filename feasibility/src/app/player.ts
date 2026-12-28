@@ -1,7 +1,7 @@
-// Loads the sound of the chosen song and plays it with its notes (SPEC-001, F-6, F-9 to F-16, F-25, and F-30).
+// Loads the sound of the chosen song and plays it with its notes (SPEC-001, F-6, F-9 to F-16, F-25, and F-31 to F-34).
 import { createClockError } from "../audio/clock-error";
 import { type DecoderDelays, measureDecoderDelays } from "../audio/decoder-delays";
-import { closeOutput, closing, type Output, openOutput } from "../audio/output";
+import { catchUp, closeOutput, closing, type Output, openOutput } from "../audio/output";
 import { createOutputDelay } from "../audio/output-delay";
 import type { Faults } from "../audio/piece-messages";
 import { preparePieces } from "../audio/pieces";
@@ -12,20 +12,23 @@ import { type Attempt, type Corrections, createAttempt } from "../gameplay/attem
 import type { Action } from "../input/action";
 import type { Playable } from "../library/read-song";
 import { createFrameTimes } from "../rendering/frame-times";
-import { drawPlainView } from "../rendering/plain-view";
+import { type Change, createPicture, type Picture } from "../rendering/picture";
 import { type Preferences, toGain } from "../settings/preferences";
 import type { PlayView } from "../ui/play-panel";
 import { createHitStats, resultLines } from "./hit-stats";
+import type { ResolutionMemory } from "./resolution-memory";
 
 const usualRate = 44100; // Of most songs, and of the calibration while none is chosen
 const volumeSettles = 0.02; // Seconds. A sudden change of the volume would click
 const pauseLimit = 100; // Pauses that the report lists one by one
+const changeLimit = 100; // The same for changes of the resolution
 
 type Loaded = {
   sound: Sound;
   /** Goes up if a file fails while the song plays. */
   readonly damaged: number;
 };
+type Ready = { loaded: Loaded; playable: Playable };
 type Chosen = {
   title: string;
   sources: Source[];
@@ -45,6 +48,9 @@ const isGone = (error: unknown) => {
 const goneText = "A file of this song could not be opened. Choose the folder again.";
 const silentText = "None of this song's audio files can be played. They may be damaged.";
 
+const noPictureText =
+  "This browser cannot draw the notes, because it offers no WebGL 2. Check that hardware acceleration is turned on.";
+
 export const noOutputText = "The browser did not start the sound. Check that a sound device is connected.";
 const clockText = (seconds: number) => {
   const whole = Math.max(0, Math.floor(seconds)); // A song can begin before its audio
@@ -57,6 +63,7 @@ export const pauseTexts: Record<PauseCause, string> = {
   "the sound output stopped": "Paused, because the browser stopped the sound.",
   "the sound devices changed": "Paused, because a sound device was connected or removed.",
   "the guitar was disconnected": "Paused, because the guitar was disconnected.",
+  "the browser took the picture away": "Paused, because the browser stopped drawing.",
 };
 
 async function load({ sources, unknown, rate }: Chosen, delays: Promise<DecoderDelays>): Promise<Loaded> {
@@ -90,11 +97,18 @@ type Options = {
   /** The frets that are down, from green to orange. */
   held: () => readonly boolean[];
   preferences: () => Preferences;
+  memory: ResolutionMemory;
+  /** Of the display. Null if it is unknown. */
+  refreshHz: () => number | null;
 };
 
-export function createPlayer({ onView, onProblem, corrections, held, preferences }: Options) {
-  const parts = { score: "", results: [], hasPicture: false, begin: null, canPause: false, canEnd: false };
-  const nothing: PlayView = { title: null, text: "", ...parts };
+/** The picture fills the window as far as 16:9 allows. In pixels of the display. */
+const pictureWidth = () => Math.round(Math.min(innerWidth, (innerHeight * 16) / 9) * devicePixelRatio);
+
+export function createPlayer(options: Options) {
+  const { onView, onProblem, corrections, held, preferences, memory, refreshHz } = options;
+  const parts = { score: null, results: [], hasPicture: false, begin: null, canPause: false, canEnd: false };
+  const nothing: PlayView = { title: null, text: "", canvasNumber: 0, ...parts };
   let view = nothing;
   let chosen: Chosen | null = null;
   let playback: Playback | null = null;
@@ -102,7 +116,13 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
   let attempt: Attempt | null = null; // Goes on after a pause
   let from: number | null = null; // Where it continues. Null if the song begins
   let toHeard: number | null = null; // Milliseconds from the clock of the page to what is heard
-  let pen: CanvasRenderingContext2D | null = null;
+  let place: HTMLCanvasElement | null = null;
+  let picture: Picture | null = null; // Kept from song to song, because its shaders are slow to build
+  let canvasNumber = 0;
+  let preparedWidth = 0;
+  let preparing = Promise.resolve(true);
+  const changes: Change[] = [];
+  let changesLeft = 0;
   let isLoading = false; // Between Play and the first frame
   let run = 0; // Counts up with every start and stop, so that what was still loading for an earlier one is dropped
 
@@ -129,17 +149,17 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
   );
 
   function show(next: Partial<PlayView>) {
-    view = { ...view, ...parts, ...next };
+    view = { ...view, ...parts, ...next, canvasNumber };
     onView(view);
   }
-  const scoreText = () => {
-    if (!attempt) return "";
+  const score = () => {
+    if (!attempt) return null;
     const { combo, hits: hit, misses } = attempt.state;
-    return `Combo ${combo}. Hits ${hit}, misses ${misses}.`;
+    return { combo, hits: hit, misses };
   };
   function showPaused(why: string) {
     const text = `${why} At ${clockText(from ?? 0)}.`;
-    show({ text, score: scoreText(), hasPicture: true, begin: "Continue", canEnd: true });
+    show({ text, score: score(), hasPicture: true, begin: "Continue", canEnd: true });
   }
   /** Ends the attempt, and gives its results. */
   function close(end: "To the end" | "Ended early") {
@@ -176,9 +196,41 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
     toHeard = null;
   }
 
-  function follow(current: Playback, now: Attempt, begin: number, loaded: Loaded) {
+  function onPictureLost() {
+    canvasNumber++; // The page then gives a new canvas, and the next start builds a new highway in it
+    pause("the browser took the picture away");
+    show(view);
+  }
+  /** Chooses the resolution and prepares every effect (F-32, F-33). False if this browser cannot draw the highway. */
+  async function preparePicture(mine: number) {
+    if (!place || mine !== run) return true; // Without a place there is nothing to draw on, as in some tests
+    try {
+      picture ??= createPicture(place, onPictureLost);
+    } catch {
+      return false; // Three.js says why only on the console
+    }
+    preparedWidth = pictureWidth();
+    const { resolution } = preferences();
+    const wish = { resolution, width: preparedWidth, known: memory.known, refreshHz: refreshHz() };
+    const measured = await picture.prepare(wish);
+    // A hidden page or a removed canvas ends the start, and what was measured there is wrong
+    if (measured && mine === run) memory.keep(measured);
+    return true;
+  }
+
+  function pause(cause: PauseCause) {
+    playback?.pause(cause);
+    if (!isLoading) return;
+    stop();
+    if (from !== null) showPaused(pauseTexts[cause]);
+    else show({ text: "Ready.", begin: "Play" });
+  }
+
+  function follow(current: Playback, now: Attempt, begin: number, { loaded, playable }: Ready) {
     now.start(begin, corrections(), held());
     frames.restart();
+    picture?.restart();
+    const { stars, beats } = playable;
     const length = Math.max(current.seconds, now.end);
     const frame = (stamp: number | null) => {
       if (playback !== current) return;
@@ -194,18 +246,23 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
         show({ text: "The song is over.", results: close("To the end"), begin: "Play" });
         return;
       }
-      if (pen) {
-        const { notes, verdicts, shownAt } = now;
-        drawPlainView(pen, { seconds: now.drawn(time), notes, verdicts, shownAt, held: held() });
+      const { notes, verdicts, shownAt } = now;
+      const scene = { seconds: now.drawn(time), notes, verdicts, shownAt, held: held(), stars, beats };
+      const change = picture?.draw(scene, stamp);
+      if (change) {
+        memory.keep({ width: preparedWidth, height: change.to });
+        if (changes.length < changeLimit) changes.push(change);
+        else changesLeft++;
       }
       const { damaged } = loaded;
       damagedFiles = damaged;
       const note = damaged ? ` ${damaged} damaged audio ${damaged === 1 ? "file is" : "files are"} silent.` : "";
       const place = time < begin ? `Starts in ${Math.min(countdown, Math.ceil(begin - time))}...` : clockText(time);
       const text = `${place} of ${clockText(length)}.${note}`;
-      const score = scoreText();
-      if (text !== view.text || score !== view.score) {
-        show({ text, score, hasPicture: true, canPause: true, canEnd: true });
+      const next = score();
+      const isSame = next?.combo === view.score?.combo && next?.hits === view.score?.hits;
+      if (text !== view.text || !isSame || next?.misses !== view.score?.misses) {
+        show({ text, score: next, hasPicture: true, canPause: true, canEnd: true });
       }
       if (stamp !== null) frames.add(stamp, performance.now() - started);
       requestAnimationFrame(frame);
@@ -258,6 +315,12 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
         loaded = new PlayError("The game could not load the part that plays the sound. Load the page again.");
       });
     }
+    if (mine === run && isLoaded(loaded)) {
+      show({ text: "Preparing the picture...", canEnd: true });
+      preparing = preparing.then(() => preparePicture(mine)); // One after the other, or they would measure each other
+      if (!(await preparing)) loaded = new PlayError(noPictureText);
+      await catchUp(context);
+    }
     if (mine !== run) {
       closeOutput(context);
       return;
@@ -287,7 +350,7 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
     volume.connect(context.destination);
     playback = startPlayback({ context, sound: ready, from: begin, error, delay, faults, onPause, to: volume });
     if (document.hidden) playback.pause("the page was hidden");
-    else follow(playback, attempt, begin, loaded);
+    else follow(playback, attempt, begin, { loaded, playable: chosen.playable });
   }
 
   addEventListener("blur", () => {
@@ -349,13 +412,7 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
       }
     },
     begin: () => void begin(),
-    pause(cause: PauseCause) {
-      playback?.pause(cause);
-      if (!isLoading) return;
-      stop();
-      if (from !== null) showPaused(pauseTexts[cause]);
-      else show({ text: "Ready.", begin: "Play" });
-    },
+    pause,
     end() {
       stop();
       release();
@@ -370,14 +427,17 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
       attempt.press(action.kind === "strum" ? action : { ...action, needsNoStrum }, (action.time + toHeard) / 1000);
     },
     canvas(canvas: HTMLCanvasElement | null) {
-      pen = canvas?.getContext("2d") ?? null;
+      if (canvas === place) return;
+      picture?.dispose();
+      picture = null;
+      place = canvas;
     },
     /** The lines of the report (F-35), by topic. */
     lines(refreshHz: number | null) {
       const ms = (value: number, digits = 0) => `${value.toFixed(digits)} ms`;
       const clock = error.result();
       const { facts } = delay;
-      const picture = frames.result(refreshHz);
+      const drawn = frames.result(refreshHz);
       const times = (each: { median: number; p99: number; longest: number }) => {
         return `median ${ms(each.median, 2)}, 99% below ${ms(each.p99, 2)}, longest ${ms(each.longest, 2)}`;
       };
@@ -415,14 +475,17 @@ export function createPlayer({ onView, onProblem, corrections, held, preferences
           }),
           ...(pausesLeft ? [`  ${pausesLeft} more were left out`] : []),
         ],
-        Picture: picture
+        Picture: drawn
           ? [
-              `Drawing: ${pen ? `${pen.canvas.width} x ${pen.canvas.height}` : "not shown now"}`,
-              `Frames: ${picture.gap.count}, ${picture.perSecond.toFixed(1)} per second`,
-              `Time between frames: ${times(picture.gap)}`,
-              `Missed frames: ${picture.missed}`,
-              `Work of the game in a frame: ${times(picture.work)}`,
-              "Changes of resolution: none, because this picture has only one",
+              `Drawing: ${place && picture ? `${place.width} x ${place.height}` : "not shown now"}, resolution: ${preferences().resolution}`,
+              `Frames: ${drawn.gap.count}, ${drawn.perSecond.toFixed(1)} per second`,
+              `Time between frames: ${times(drawn.gap)}`,
+              `Missed frames: ${drawn.missed}`,
+              `Work of the game in a frame: ${times(drawn.work)}`,
+              `Measured to choose it: ${picture?.times.map(({ height, ms: each }) => `${height} lines ${ms(each, 2)}`).join(", ") || "nothing in this session"}`,
+              `Changes of resolution: ${changes.length + changesLeft}`,
+              ...changes.map(({ seconds, from, to }) => `  At ${seconds.toFixed(1)} s: ${from} to ${to}`),
+              ...(changesLeft ? [`  ${changesLeft} more were left out`] : []),
             ]
           : ["Nothing drawn in a song yet"],
         Hits: hits.lines(attempt),

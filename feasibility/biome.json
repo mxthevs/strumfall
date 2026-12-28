@@ -64,6 +64,13 @@
                       "preact/**"
                     ],
                     "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
                   }
                 ]
               }
@@ -112,6 +119,13 @@
                       "preact/**"
                     ],
                     "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
                   }
                 ]
               }
@@ -160,6 +174,13 @@
                       "preact/**"
                     ],
                     "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
                   }
                 ]
               }
@@ -210,6 +231,13 @@
                       "preact/**"
                     ],
                     "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
                   }
                 ]
               }
@@ -260,6 +288,13 @@
                       "preact/**"
                     ],
                     "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
                   }
                 ]
               }
@@ -304,6 +339,13 @@
                       "preact/**"
                     ],
                     "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
                   }
                 ]
               }
@@ -354,6 +396,13 @@
                       "preact/**"
                     ],
                     "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
                   }
                 ]
               }
@@ -402,6 +451,13 @@
                       "preact/**"
                     ],
                     "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
                   }
                 ]
               }
@@ -485,6 +541,13 @@
                       "**/app/**"
                     ],
                     "message": "ui may import only: library, settings (ADR-0005)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
                   }
                 ]
               }
@@ -510,6 +573,13 @@
                       "preact/**"
                     ],
                     "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
                   }
                 ]
               }

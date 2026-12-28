@@ -35,6 +35,7 @@ mistakes.push(
   ["chart/uses-later.ts", 'export const later = () => import("../audio/stub");\n', border],
   ["rendering/uses-preact.ts", 'import { h } from "preact";\n\nexport const wrong = h("p", null);\n', border],
   ["app/uses-hooks.ts", 'import { useState } from "preact/hooks";\n\nexport const wrong = useState;\n', border],
+  ["app/uses-three.ts", 'import { Color } from "three";\n\nexport const wrong = new Color();\n', border],
   ["util/shared.ts", "export const fine = 1;\n", noFolder],
   ["loose.ts", "export const fine = 1;\n", noFolder],
   ["chart/circle-a.ts", 'import { b } from "./circle-b";\n\nexport const a = (): number => b();\n', cycle],

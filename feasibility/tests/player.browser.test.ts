@@ -1,7 +1,9 @@
 // What the player takes from the files of a song before Play (SPEC-001, F-11).
 import { expect, test } from "vitest";
 import { createPlayer } from "../src/app/player";
+import { createResolutionMemory } from "../src/app/resolution-memory";
 import { usualPreferences } from "../src/settings/preferences";
+import { rememberSettings } from "../src/storage/settings-store";
 
 /** Only the start of a Vorbis file, which is all that is read before Play. */
 function vorbisStart(name: string, sampleRate: number) {
@@ -20,10 +22,16 @@ test("the output gets the same rate in every order of the files (F-11)", async (
     corrections: () => ({ sound: 0, picture: 0 }),
     held: () => [],
     preferences: () => usualPreferences,
+    memory: createResolutionMemory(rememberSettings(), () => {}),
+    refreshHz: () => null,
   });
   const files = [vorbisStart("song.ogg", 44100), vorbisStart("guitar.ogg", 48000), vorbisStart("crowd.ogg", 48000)];
   for (const order of [files, files.toReversed()]) {
-    await player.choose({ title: "Mixed", files: order, notes: Promise.resolve({ notes: [], offsetMs: 0 }) });
+    await player.choose({
+      title: "Mixed",
+      files: order,
+      notes: Promise.resolve({ notes: [], offsetMs: 0, stars: [], beats: [] }),
+    });
     expect(player.view.text).toBe("Ready.");
     expect(player.rate).toBe(48000);
   }

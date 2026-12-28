@@ -35,3 +35,19 @@ export function closeOutput(context: AudioContext) {
     closing.longest = Math.max(closing.longest, closing.last);
   });
 }
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+const nextFrame = () => new Promise((done) => requestAnimationFrame(done));
+const catchUpLimit = 500; // Milliseconds
+
+/**
+ * Waits until the clocks are right again after the page was busy. Preparing the picture took about a second, and the
+ * next reading was then just as old: of the audio clock in Firefox, and of the time of the frame in Edge.
+ */
+export async function catchUp(context: BaseAudioContext) {
+  const old = context.currentTime;
+  const begin = performance.now();
+  // A hidden page gets no frames. The first one can still carry the old time
+  await Promise.race([nextFrame().then(nextFrame), wait(catchUpLimit)]);
+  while (context.currentTime === old && performance.now() - begin < catchUpLimit) await wait(5);
+}

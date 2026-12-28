@@ -1,4 +1,4 @@
-// Keeps what the player chose in this browser (SPEC-001, F-39 and F-40).
+// Keeps what the player chose in this browser (SPEC-001, F-33, F-39, and F-40).
 import { type Preferences, toPreferences, usualPreferences } from "../settings/preferences";
 import type { SettingsStore } from "../storage/settings-store";
 
@@ -42,6 +42,12 @@ export function createPreferences({ store, onChange, onStoreFailed }: Options) {
       }
     },
     /** The lines of the report (F-35). */
-    lines: () => [`Volume: ${values.volume}%`, `Optional Strumming: ${values.optionalStrumming ? "on" : "off"}`],
+    lines: () => {
+      return [
+        `Volume: ${values.volume}%`,
+        `Optional Strumming: ${values.optionalStrumming ? "on" : "off"}`,
+        `Resolution: ${values.resolution}`,
+      ];
+    },
   };
 }

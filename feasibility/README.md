@@ -3,7 +3,7 @@
 The minimal application of Phase 4, described in [SPEC-001](../docs/specifications/features/SPEC-001-feasibility-application.md). It is a proof, not the game: nothing here moves to
 `src/` without the owner's decision. The folders in `src/` follow [ADR-0005](../docs/decisions/0005-component-boundaries.md).
 
-**So far:** a start page with the diagnostic report, the checks, and the privacy protections (increment 1), the readers for `.chart` and MIDI (increment 2), the rules for hits and combo (increment 3), the keyboard and guitar (increment 4), choosing a folder and a song (increment 5), playing whole audio files with the song clock and pauses (increment 6), calibration with a plain picture and saved values (increment 7), playing whole songs in that picture, with hits, results, and the complete report (increment 8), and audio in pieces (increment 9). The highway is next.
+**So far:** a start page with the diagnostic report, the checks, and the privacy protections (increment 1), the readers for `.chart` and MIDI (increment 2), the rules for hits and combo (increment 3), the keyboard and guitar (increment 4), choosing a folder and a song (increment 5), playing whole audio files with the song clock and pauses (increment 6), calibration with a plain picture and saved values (increment 7), playing whole songs in that picture, with hits, results, and the complete report (increment 8), audio in pieces (increment 9), and the highway with its effects and adaptive resolution (increment 10).
 
 ## Commands
 
@@ -30,6 +30,9 @@ The script ends with `/audio-check/calibration.html`, where a made-up player wit
 
 **The play check:** `node scripts/windows-play-check.mjs edge` (or `firefox`) plays a short synthetic song in the installed browser on Windows, with its real sound output, and prints the report.
 
+**The picture check:** `node scripts/windows-picture-check.mjs edge 20 1080` (or `firefox`) plays a dense synthetic song of 20 seconds with eight files on the highway, in the installed browser on Windows, and judges the frames and the song clock. Instead of `1080`, `automatic` lets the game choose. A fourth value,
+such as `30`, keeps every frame busy for that many milliseconds, so the resolution must go down. The window is hidden, unless `visible` follows as the fifth. Run one browser at a time.
+
 ## Where things are
 
 | Path | Holds |
@@ -48,9 +51,14 @@ The script ends with `/audio-check/calibration.html`, where a made-up player wit
 | `src/app/player.ts` | Loads and plays the chosen song with its notes, and says why it paused |
 | `tests/scripted-player.ts` | The scripted player of whole songs, and the imitated sound output |
 | `src/settings/calibration.ts` | The arithmetic of calibration. `src/app/calibrator.ts` leads through the songs |
-| `src/settings/preferences.ts` | Volume and Optional Strumming. `src/app/preferences.ts` keeps them |
+| `src/settings/preferences.ts` | Volume, Optional Strumming, and the resolution. `src/app/preferences.ts` keeps them, and `src/app/resolution-memory.ts` the step that was measured |
 | `src/storage/settings-store.ts` | Keeps the values in this browser |
-| `src/rendering/plain-view.ts` | The plain picture of notes, for calibration and until the highway exists |
+| `src/rendering/plain-view.ts` | The plain picture of notes, for calibration |
+| `src/rendering/picture.ts` | The picture of a song: prepares the effects, draws each frame, and lowers the resolution. `resolution.ts` holds the rules for that |
+| `src/rendering/highway-state.ts` | What the highway shows at a moment, without drawing it. `highway/` draws it with Three.js ([ADR-0017](../docs/decisions/0017-rendering.md)) |
+| `src/rendering/rehearsal.ts` | A made-up moment with every kind of note and effect, drawn before a song to prepare and measure |
+| `types/three.d.ts` | Our own types for the parts of Three.js that are used, because it brings none |
+| `tests/graphics.ts` | Leaves the drawing out where a test is about something else: test computers have no graphics chip |
 | `checks/` | The pages of the audio and calibration checks. They are built apart, into `dist-checks/`, and are not part of the game |
 | `scripts/make-audio.mjs` | Makes the two known sounds and the test audio. Needs ffmpeg, so the results are committed |
 | `src/app/report.ts` | The text of the diagnostic report. It takes only numbers and fixed words, never a browser's error message |

@@ -86,7 +86,7 @@ test("works with zeros if the browser saves nothing (F-29)", async ({ page }) =>
   await sound(page).press("Tab");
   await expect(page.getByText("This browser did not save the change.")).toBeVisible();
   await expect(sound(page)).toHaveValue("12");
-  expect(await report(page)).toContain("storage: could not keep the settings: 3"); // Two readings and one change
+  expect(await report(page)).toContain("storage: could not keep the settings: 4"); // Three readings and one change
 });
 
 test.describe("songs", () => {
