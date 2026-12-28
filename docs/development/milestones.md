@@ -6,7 +6,7 @@ This is the canonical record of project status. Only the owner can mark a milest
 | Milestone | Phase | Status | Approved |
 | --- | --- | --- | --- |
 | M0 Foundation approved | 0 | **Complete** | 2026-12-25, by the owner, with changes |
-| M1 Research sufficient for decisions | 1 | **In progress** since 2026-12-25 | |
+| M1 Research sufficient for decisions | 1 | **Complete** | 2026-12-28, by the owner |
 | M2 Candidate architecture agreed | 2 | **In progress** since 2026-12-26, by the owner's [exception](#m1-research-sufficient-for-decisions) | |
 | M3 Key risks tested | 3 | **In progress** since 2026-12-26, by the owner's [exception](#m2-candidate-architecture-agreed) | |
 | M4 Feasibility proven | 4 | **In progress** since 2026-12-26, by the owner's [early start](#m4-feasibility-proven) | |
@@ -51,7 +51,8 @@ added the mockup step. The results are in [requirements](../vision/requirements.
 complete at that time: the tests on the minimum tested PC were missing (RQ-018), and
 [some decisions waited for them](../research/risk-assessment.md#what-phase-2-can-decide-without-them).
 
-**Status on 2026-12-28: every criterion is met. It waits for the owner's approval.**
+**Approval record (2026-12-28).** The owner approved completing Phase 1 and merging it into `main`. Every criterion is met. This does not decide
+[ADR-0017](../decisions/0017-rendering.md).
 
 | Criterion | State |
 | --- | --- |
