@@ -74,18 +74,42 @@ complete at that time: the tests on the minimum tested PC were missing (RQ-018),
 - The owner has compared the HUD and menu mockups and picked those to prototype. Done early, on 2026-12-25.
 - The owner has reviewed every ADR and approved the spike plan.
 
-**Status on 2026-12-26: not complete.** The owner has reviewed all 17 ADRs and approved the [spike plan](../../prototypes/README.md#planned-for-phase-3).
+**Status on 2026-12-28: every criterion is met except one, which needs the owner's decision.** The owner has reviewed all 17 ADRs and approved the [spike plan](../../prototypes/README.md#planned-for-phase-3).
 
 | Criterion | State |
 | --- | --- |
-| ADRs cover every listed topic | Met: [decision index](../decisions/README.md). 15 are Accepted. ADR-0010 and ADR-0017 stay Proposed |
-| Unverified assumptions map to spikes | Met, with one exception that the owner accepted on 2026-12-26: the guitar on Linux stays untested ([ADR-0012](../decisions/0012-input.md#supporting-evidence)) |
+| ADRs cover every listed topic | Met: [decision index](../decisions/README.md). 16 are Accepted. ADR-0010 stays Proposed until SPK-018, as the [roadmap](roadmap.md#how-evidence-flows-between-phases-2-and-3) allows |
+| Unverified assumptions map to spikes | **Open.** Every one had a spike, or was accepted as a gap. The finished spikes left some unanswered: see [below](#what-the-adrs-still-leave-unproven) |
 | File name casing | Met: [ADR-0004](../decisions/0004-kebab-case-file-names.md) |
 | License | Met: [ADR-0016](../decisions/0016-project-license.md) |
 | Mockups compared | Met on 2026-12-25 |
 | ADRs reviewed, spike plan approved | Met on 2026-12-26 |
 
-By the owner's condition, Phase 2 also waits for the results from the minimum tested PC and for a decision on [ADR-0017](../decisions/0017-rendering.md).
+The owner's two further conditions are met: the results from the minimum tested PC are in, and [ADR-0017](../decisions/0017-rendering.md) was accepted on 2026-12-28.
+
+### What the ADRs still leave unproven
+
+**Proposal, waiting for the owner.** These already have a place to continue:
+
+| Unproven | ADRs | Continues in |
+| --- | --- | --- |
+| The whole game for whole songs on the minimum tested PC: audio in pieces, scripts, and drawing | 0001, 0010, 0017 | SPK-018 and SPK-022 |
+| Lowering the resolution during a song, and the whole game on the MacBook below 1920×1080 | 0017 | [SPEC-001](../specifications/features/SPEC-001-feasibility-application.md), increments 10 and 11 |
+| Slow frames in Safari, and gaps at a change of resolution | 0017 | SPEC-001, increment 11 |
+| The limit of 12 ms for a changed sound device on slower computers | 0011 | SPEC-001, AC-11 and AC-26 |
+| Whether calibration is repeatable, and why its picture value is negative | 0011 | SPEC-001, its open questions |
+
+These have none. They would become **known gaps**: the game claims nothing about them until somebody has tried them, and they are looked at again before the release (Phase 7).
+
+| Known gap | ADR |
+| --- | --- |
+| The guitar on Linux (accepted by the owner on 2026-12-26) and other guitar models | 0012 |
+| Clone Hero's real behavior, known from documentation only | 0007 |
+| Other players, wireless headphones, and televisions | 0011 |
+| Menus on larger screens | 0003 |
+| Slow disks | 0013 |
+| How long Safari keeps the library, and whether a new version waits there while a page is open | 0014, 0015 |
+| The look without multisampling, to be judged by the owner when the quality levels are specified | 0017 |
 
 **Early start of Phase 3 (2026-12-26).** The owner approved merging Phase 2 into `main` and starting the
 [spikes that do not need the minimum tested PC](../../prototypes/README.md#what-can-start-without-the-minimum-tested-pc) while M1 and M2 are still open. Neither is
@@ -105,7 +129,7 @@ complete. The branch `phase-2-architecture` stays open for the results and the r
 own [early start](#m4-feasibility-proven).
 
 - **Finished:** SPK-019, 020, 021, 023, 024, and 025, including the parts that were refuted ([reports](../../prototypes/README.md)).
-- **Open:** SPK-018 and SPK-022 on the minimum tested PC, which the owner runs later. ADR-0010 and ADR-0017 wait for them.
+- **Open:** SPK-018 and SPK-022 on the minimum tested PC, which the owner runs later. ADR-0010 waits for SPK-018. ADR-0017 is accepted, and both check it for whole songs.
 
 The branch `phase-3-spikes` stays open for these results and is merged again afterwards.
 
@@ -126,7 +150,7 @@ only the increments that the specification marks as independent of that computer
 earlier milestones.
 
 **Specification approved (2026-12-26).** The owner approved [SPEC-001](../specifications/features/SPEC-001-feasibility-application.md) and with it increments 1 to 8, which do not
-need the minimum tested PC. Increments 9 to 11 wait for its results and for ADR-0010 and ADR-0017.
+need the minimum tested PC. Increments 9 to 11 wait for its results and for ADR-0010 and ADR-0017. The second was accepted on 2026-12-28.
 
 **Status on 2026-12-27: not complete.** Increments 1 to 8 are built and checked by the owner on the typical PC and the MacBook. The owner approved merging them into `main` while M1 to M4 are still open. The branch `phase-4-feasibility` stays open for
 increments 9 to 11 and is merged again afterwards.

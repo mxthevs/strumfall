@@ -1,9 +1,9 @@
 # ADR-0017: Draw the game with Three.js on WebGL 2, at a resolution that adapts to the computer
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date proposed:** 2026-12-26
-- **Decided:** pending. Reviewed by the owner on 2026-12-26, who agrees with the direction, keeps it Proposed until the minimum tested PC is measured, and
-  asked for the settings below
+- **Decided:** 2026-12-28, accepted by the owner after the short runs on the minimum tested PC. This includes Three.js as a dependency shipped to players. The owner
+  knew that whole songs were not measured there yet, and had asked for the settings below on 2026-12-26
 - **Supersedes / superseded by:** None
 
 ## Context

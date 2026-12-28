@@ -119,7 +119,8 @@ The first five go from the largest risk to the smallest, and SPK-020 needs worki
 | SPK-022 | The mechanism, the MacBook at 2560×1440, early shaders in Safari, and the cost of each effect | The runs there, and with them the final steps and limits |
 | SPK-018 | The hosted check page, the test itself, and runs on the typical PC and the MacBook | The runs there, which decide its hypothesis |
 
-So ADR-0011 and ADR-0012 can be decided early. ADR-0010 waits for SPK-018, and ADR-0017 for the Phase 1 tests, SPK-018, and SPK-022. **Risk:** a very poor
+So ADR-0011 and ADR-0012 can be decided early. ADR-0010 waits for SPK-018. The owner accepted ADR-0017 on 2026-12-28, after the Phase 1
+tests; SPK-018 and SPK-022 still check it for whole songs. **Risk:** a very poor
 result there could change the graphics library. That would affect the drawing code of SPK-018 and SPK-022, and nothing in the other six.
 
 ### Tests on the minimum tested PC

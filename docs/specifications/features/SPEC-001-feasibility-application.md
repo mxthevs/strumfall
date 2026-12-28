@@ -4,7 +4,7 @@
 - **Requirements:** FR-002, FR-003, FR-004, FR-007 to FR-011, FR-013, FR-019, FR-020, FR-024, FR-025, FR-032; NFR-201 to NFR-205, NFR-301 to NFR-305, NFR-308, NFR-401, NFR-601, NFR-603,
   NFR-605. Most are covered only in part: see [scope](#scope)
 - **Related ADRs:** Accepted: [0001](../../decisions/0001-typescript.md) to [0009](../../decisions/0009-biome.md), [0011](../../decisions/0011-song-clock.md) to
-  [0015](../../decisions/0015-serving-and-privacy.md). **Proposed:** [0010](../../decisions/0010-audio-playback.md), [0017](../../decisions/0017-rendering.md)
+  [0015](../../decisions/0015-serving-and-privacy.md), and [0017](../../decisions/0017-rendering.md). **Proposed:** [0010](../../decisions/0010-audio-playback.md)
 - **Approved:** 2026-12-26, by the owner (G5, G6, G7), with ADR-0010 and ADR-0017 still Proposed. **Only increments 1 to 8 may start.** The approval covers the
   70 ms window, the folder `feasibility/` with the listed spike code, the scope, the rules of F-8, the sync threshold of N-3, two short synthetic sounds that ship with the game,
   and five calibration songs of each kind to begin with
@@ -154,7 +154,7 @@ All of these stay requirements of the game. Leaving them out is a limit of the p
 ### Picture
 
 - **F-30:** Before the highway exists, a plain 2D view shows lanes, notes by kind, the strikeline, held frets, and hits. It is removed as the playing view when the highway replaces it, and stays for calibration.
-- **F-31:** The highway shows the main preset of the [visual direction](../../vision/visual-direction.md): neck, notes, open notes, sustains, hit effects, stage, and glow, with the combo beside it. **Waits for ADR-0017.**
+- **F-31:** The highway shows the main preset of the [visual direction](../../vision/visual-direction.md): neck, notes, open notes, sustains, hit effects, stage, and glow, with the combo beside it. ADR-0017 was accepted on 2026-12-28.
 - **F-32:** **Every effect is prepared before the song starts,** at the resolution that will be used. Without that, the first frame took up to a second
   ([SPK-022](../../../prototypes/SPK-022-adaptive-resolution/README.md)).
 - **F-33:** The game picks a resolution before a song and **lowers it by a step during the song** after repeated missed frames. A short measurement alone is not enough: on the MacBook it chose
@@ -384,7 +384,7 @@ Each increment ends with its tests, current documents, and a commit.
 | 7 | Calibration with the plain view, and saved values | AC-15 to AC-17 | **Independent** |
 | 8 | A whole song in the plain view, results, the complete report, and the full smoke test | AC-18, AC-28 | **Independent** |
 | 9 | Audio in pieces | AC-22 | **Waits** for ADR-0010 |
-| 10 | Highway, effects, and adaptive resolution | AC-23 to AC-25 | **Waits** for ADR-0017 |
+| 10 | Highway, effects, and adaptive resolution | AC-23 to AC-25 | ADR-0017 was accepted on 2026-12-28. **Waits** for the owner's word to start |
 | 11 | Limits, final measurements, playtest, and the owner's go or no-go | AC-26, AC-27 | **Waits** |
 
 Each increment adds its own topics to the report. Increments 2, 3, 4, and 5 need only the first one. The sixth starts from a chosen song, the seventh needs 4 and 6, and the eighth joins all of them.

@@ -49,7 +49,7 @@ Phase 2 started on 2026-12-26, before the graphics tests on the minimum tested P
 | Local persistence | No |
 | Testing tools | No |
 | Project license | No |
-| Rendering: graphics library and effects | Yes. The results are in, and [ADR-0017](../decisions/0017-rendering.md) waits for the owner's decision |
+| Rendering: graphics library and effects | Yes. The results are in, and the owner accepted [ADR-0017](../decisions/0017-rendering.md) on 2026-12-28 |
 | Performance thresholds marked TBD that depend on frame time | Yes. They still wait for whole songs (SPK-018) |
 
 **The results do not question the library.** If whole songs turn out worse, a lower drawing resolution or fewer effects come before another library (**assumption**). On the MacBook, the three library versions differed by at
