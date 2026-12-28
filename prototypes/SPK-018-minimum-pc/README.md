@@ -36,7 +36,7 @@ Written before the first run of the game test.
 - Every part must hold in one run for each format (Vorbis and Opus) and browser. The first two seconds are warm-up. A run in a hidden window is void.
 - **The resolution** is chosen once before the songs, as in [SPK-022](../SPK-022-adaptive-resolution/README.md), but never below 1280×720. A size can also be set by hand.
 - **Memory:** a page cannot see the memory of its browser. On this PC the script reads that of all browser processes. On the minimum tested PC, the page records what the browser offers, which may be nothing in
-  Firefox. There, part 4 needs the owner to read the Task Manager after two minutes and at the end.
+  Firefox. There, part 4 needs the owner to read the memory of all browser processes outside the page. The log below does this every ten seconds, so that nobody has to leave full screen.
 - Other computers can show faults of the test, but do not decide this spike.
 
 ## Implementation
@@ -54,6 +54,7 @@ SPK-022.
 | `game/chart.mjs` | A dense chart, up to eight strums per second and about 40% chords, and a simulated player who skips 3% of the notes |
 | `game/verdict.mjs`, `game/game.test.mjs` | The criteria above as code, and tests |
 | `game/page.mjs` | The test page. It saves its report with a hosted page or through the local server |
+| `host.mjs`, `run-hosted.mjs` | Make the copies to host, of this test and of SPK-022, and try them in Edge and Firefox |
 | `run-game.mjs` | Runs it in Edge or Firefox on Windows, and reads the memory of all browser processes |
 
 Key presses are events that the page sends to itself. They cost what real ones cost in the page, but say nothing about the delay of a keyboard.
@@ -83,7 +84,21 @@ node prototypes/SPK-018-minimum-pc/run-game.mjs edge
 
 `--seconds 12 --headless` gives a short run, and `--fault late`, `busy`, or `clock` adds a fault that the test must notice.
 
-**On the minimum tested PC:** open the hosted page in Chrome, press **Start**, wait for the verdict, and do the same in Firefox. It takes about ten seconds each.
+**Hosted copies:** run `prepare.mjs`, then `host.mjs`, then `run-hosted.mjs edge game` and the same with `firefox` and `highway`.
+
+**On the minimum tested PC,** plugged in, with the screen set to stay on, in Chrome and then in Firefox:
+
+1. Open the check page, press **Start**, and wait for the verdict. It takes about ten seconds.
+2. Start the memory log in a terminal. It writes the time, and the resident memory of all Chrome and all Firefox processes in MB:
+
+   ```bash
+   while sleep 10; do echo "$(date -u +%FT%TZ) $(ps -eo rss=,args= | awk '/[c]hrome/{c+=$1} /[f]irefox/{f+=$1} END{printf "%d %d",c/1000,f/1000}')"; done | tee memory-log.txt
+   ```
+
+3. Open the page of the whole game, press **Start**, and touch nothing until it is finished, about 11 minutes. Then paste the log there and save it.
+4. Stop the log, and run the page of [SPK-022](../SPK-022-adaptive-resolution/README.md), about 21 minutes.
+
+Resident memory counts memory that processes share more than once. That makes the total too high, but part 4 judges only its rise.
 
 ## Results
 
@@ -156,4 +171,9 @@ per frame in Chrome and 10.3 ms in Safari, of 12.5 ms allowed.
 - **Blocked frames also disturbed the song clock in Firefox:** only 62.7% of readings were within 2 ms, and the clock followed 11 jumps in 8 seconds. In Edge, all stayed within 0.5 ms.
   **Hypothesis:** if the minimum tested PC misses frames in Firefox, part 3 may fail there because of part 1.
 
-**Not done:** a run on the MacBook at a lower resolution, everything on the minimum tested PC, and a hosted copy of the game test.
+**The hosted copies were tried** on 2026-12-28 on the typical PC, in hidden windows of Edge and Firefox, without isolation as on the host, with songs of 12 seconds. All parts of the test ran, and reports and memory logs were saved to an imitated database. The timer steps are 0.1 ms in Edge and 1 ms in Firefox.
+
+- **Full screen was imitated,** because browsers under automation refuse it even on an empty page. The first version then went on with a small drawing. Now the page stops and asks to press Start again.
+- The pages have not been opened on the real host yet.
+
+**Not done:** a run on the MacBook at a lower resolution, and everything on the minimum tested PC.

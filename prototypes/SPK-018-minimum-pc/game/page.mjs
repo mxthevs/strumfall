@@ -17,11 +17,16 @@ const browser = /Edg/.test(agent) ? "edge" : /Chrome/.test(agent) ? "chrome" : /
 const formats = { vorbis: { rate: 44100, extension: "ogg" }, opus: { rate: 48000, extension: "opus" } };
 const report = { id: `game-${new Date().toISOString().replace(/[:.]/g, "-")}-${browser}`, test: "whole game", browser, userAgent: agent, isolated: globalThis.crossOriginIsolated, cores: navigator.hardwareConcurrency, screen: [screen.width, screen.height, devicePixelRatio], seconds, fault, songs: [] };
 
+// The smallest step of the timer. It is coarser on a hosted page, which is not isolated
+function timerStep() { let least = Infinity, last = performance.now(); const end = last + 100; while (last < end) { const now = performance.now(); if (now > last) least = Math.min(least, now - last); last = now; } return Number(least.toFixed(4)); }
+// Without input, the screen would go dark. The host may refuse this, so the report says what happened
+async function keepAwake() { try { await navigator.wakeLock.request("screen"); return true; } catch (error) { return error.name; } }
 // Saves beside the page when it is hosted, and through the local server otherwise
-const database = Promise.race([Promise.resolve(globalThis.claude?.use?.("db") ?? null), wait(10000).then(() => null)]).catch(() => null);
+let found = null;
+const database = () => found ??= Promise.race([Promise.resolve(globalThis.claude?.use?.("db") ?? null), wait(10000).then(() => null)]).catch(() => null);
 async function save() {
   $("report").textContent = JSON.stringify(report, null, 1);
-  const db = await database;
+  const db = await database();
   try {
     if (db) { await db.doc(`runs/${report.id}`).set(JSON.parse(JSON.stringify(report))); report.saved = true; }
     else report.saved = (await fetch(`/report/SPK-018-minimum-pc/${seconds < 300 ? "short-" : ""}game-${browser}`, { method: "PUT", body: JSON.stringify(report) })).ok;
@@ -80,7 +85,9 @@ async function playSong(format) {
   const begin = performance.now();
   await within(5, "the sound output did not start", running);
   await within(10, "the audio worklet did not load", audio.audioWorklet.addModule("built/player.worklet.mjs"));
+  $("over").textContent = "Loading the sound...";
   const files = await Promise.all(Array.from({ length: 8 }, async (_, stem) => { const answer = await fetch(`audio/${format}-${stem}.${extension}`); if (!answer.ok) throw new Error(`HTTP ${answer.status} for a stem`); return answer.blob(); }));
+  $("over").textContent = "";
   const loadedMs = performance.now() - begin;
   const player = new AudioWorkletNode(audio, "player", { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { stems: 8, record: false } });
   player.connect(new GainNode(audio, { gain: volume })).connect(audio.destination);
@@ -136,6 +143,7 @@ async function playSong(format) {
 
   const room = Math.ceil((seconds + 2) * 400); // Fixed arrays, so that the test's own records do not look like rising memory
   const columns = Array.from({ length: 5 }, () => new Float64Array(room));
+  const playing = performance.now(), startedAt = new Date().toISOString(); // The time of day links a song with a memory log
   let count = 0, hidden = document.hidden, last = null, frames = 0;
   const memory = [];
   globalThis.playing = { format, second: 0 };
@@ -155,7 +163,7 @@ async function playSong(format) {
     if (second > 2 && count < room) { if (last !== null) { [frameTime - last, now, heard, position, performance.now() - now].forEach((value, i) => { columns[i][count] = value; }); count += 1; } last = frameTime; }
     if (Math.floor(second) > globalThis.playing.second) { globalThis.playing.second = Math.floor(second); if (globalThis.playing.second % 10 === 0 && performance.memory) memory.push([globalThis.playing.second, performance.memory.usedJSHeapSize / 1e6]); }
     frames += 1;
-    if (performance.now() - begin > (seconds + 60) * 1000) throw new Error(`The sound stopped (${audio.state})`);
+    if (performance.now() - playing > (seconds + 60) * 1000) throw new Error(`The sound stopped (${audio.state})`);
   }
   clearTimeout(timer);
   removeEventListener("keydown", listen); removeEventListener("keyup", listen);
@@ -168,7 +176,7 @@ async function playSong(format) {
   const [gaps, times, audioTimes, positions, script] = columns.map((column) => Array.from(column.subarray(0, count)));
   const sound = { ok: status.late === 0 && status.missing === 0 && !failures.length, latePieces: status.late, missingSamples: status.missing, failures };
   return {
-    format, hidden, loadedMs: Math.round(loadedMs), readyMs: Math.round(readyMs), frames: judgeFrames(gaps), sound,
+    format, startedAt, hidden, loadedMs: Math.round(loadedMs), readyMs: Math.round(readyMs), frames: judgeFrames(gaps), sound,
     clock: { ...judgeClock(times.map((now, i) => [now, audioTimes[i], positions[i]])), jumpsFollowed: clock.jumps },
     scriptMemory: judgeMemory(memory, seconds), scriptMs: spread(script),
     keys: { strums: judge.strums, hits: judge.hits, handledAfterMs: spread(handling) },
@@ -190,12 +198,31 @@ export async function run({ height = Number(query.get("height")) || Number($("si
   return report;
 }
 globalThis.run = run;
+// First of all, because the browser allows it only right after the click. Without it, the drawing would be small and the test worthless
+async function fillScreen(button) {
+  try { await ($("frame").requestFullscreen?.() ?? $("frame").webkitRequestFullscreen?.()); report.fullscreen = true; return true; }
+  catch (error) { report.fullscreen = false; report.fullscreenError = `${error.name}: ${error.message}`; button.disabled = false; $("report").textContent = JSON.stringify(report, null, 1); $("status").textContent = "Full screen did not start, so the test did not run. Press Start again."; return false; }
+}
 $("start").onclick = async ({ target }) => {
   target.disabled = true;
   openOutputs();
-  try { await ($("frame").requestFullscreen?.() ?? $("frame").webkitRequestFullscreen?.()); report.fullscreen = true; } catch { report.fullscreen = false; }
+  if (!(await fillScreen(target))) return;
+  report.timerStepMs = timerStep();
+  report.awake = await keepAwake();
   await wait(1500);
   try { await run(); $("status").textContent = "Finished. Thank you."; } catch (error) { report.error = `${error.name}: ${error.message}`; await save(); $("status").textContent = `Stopped: ${error.message}`; }
   document.exitFullscreen?.().catch(() => {});
   $("status").textContent += report.saved ? " The report is saved." : " The report was not saved. Copy the text below.";
+  if (!report.saved) document.querySelector("details").open = true;
+};
+// Memory of all browser processes, read outside the page. Keeps only lines of time and megabytes
+$("saveMemory").onclick = async () => {
+  const lines = $("memory").value.split("\n").map((line) => line.trim()).filter((line) => /^\d{4}-\d\d-\d\dT[\d:]{8}Z \d+ \d+$/.test(line));
+  const db = await database();
+  try {
+    if (!lines.length) throw new Error("no line has the expected form");
+    if (!db) throw new Error("this copy of the page cannot save it");
+    await db.doc(`memory/${report.id}`).set({ lines });
+    $("memoryStatus").textContent = `${lines.length} lines are saved.`;
+  } catch (error) { $("memoryStatus").textContent = `Not saved: ${error.message}`; }
 };

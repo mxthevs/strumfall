@@ -9,10 +9,19 @@ const nextFrame = () => new Promise(requestAnimationFrame);
 const digits = (value, count = 2) => Number(value.toFixed(count));
 const at = (values, share) => { const sorted = [...values].sort((a, b) => a - b); return sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))]; };
 const browser = /Edg/.test(navigator.userAgent) ? "edge" : /Chrome/.test(navigator.userAgent) ? "chrome" : /Firefox/.test(navigator.userAgent) ? "firefox" : "safari";
-export const report = { browser, userAgent: navigator.userAgent, isolated: crossOriginIsolated, date: new Date().toISOString(), short, screen: [screen.width, screen.height, devicePixelRatio] };
+// The smallest step of the timer. It is coarser on a hosted page, which is not isolated
+function timerStep() { let least = Infinity, last = performance.now(); const end = last + 100; while (last < end) { const now = performance.now(); if (now > last) least = Math.min(least, now - last); last = now; } return Number(least.toFixed(4)); }
+// Without input, the screen would go dark. The host may refuse this, so the report says what happened
+async function keepAwake() { try { await navigator.wakeLock.request("screen"); return true; } catch (error) { return error.name; } }
+export const report = { id: `highway-${new Date().toISOString().replace(/[:.]/g, "-")}-${browser}`, browser, userAgent: navigator.userAgent, isolated: globalThis.crossOriginIsolated, date: new Date().toISOString(), short, screen: [screen.width, screen.height, devicePixelRatio] };
+// Saves beside the page when it is hosted, and through the local server otherwise
+let found = null;
+const database = () => found ??= Promise.race([Promise.resolve(globalThis.claude?.use?.("db") ?? null), wait(10000).then(() => null)]).catch(() => null);
 export const save = async () => {
   $("report").textContent = JSON.stringify(report, null, 1);
-  report.saved = await fetch(`/report/SPK-022-adaptive-resolution/${short ? "short-" : ""}${browser}${query.has("seamless") ? "-seamless" : ""}`, { method: "PUT", body: JSON.stringify(report) }).then(({ ok }) => ok, () => false);
+  const db = await database();
+  if (db) report.saved = await db.doc(`runs/${report.id}`).set(JSON.parse(JSON.stringify(report))).then(() => true, (error) => { report.saveError = String(error.code ?? error.name); return false; });
+  else report.saved = await fetch(`/report/SPK-022-adaptive-resolution/${short ? "short-" : ""}${browser}${query.has("seamless") ? "-seamless" : ""}`, { method: "PUT", body: JSON.stringify(report) }).then(({ ok }) => ok, () => false);
 };
 
 // Every song gets a new canvas and graphics context, so that no shader is left from the one before
@@ -188,11 +197,19 @@ export async function run() {
 }
 globalThis.run = run;
 if (query.has("seamless")) import("./seamless.mjs"); // Not awaited, because it imports this file
+// First of all, because the browser allows it only right after the click. Without it, the drawing would be small and the test worthless
+async function fillScreen(button) {
+  try { await ($("frame").requestFullscreen?.() ?? $("frame").webkitRequestFullscreen?.()); report.fullscreen = true; return true; }
+  catch (error) { report.fullscreen = false; report.fullscreenError = `${error.name}: ${error.message}`; button.disabled = false; $("report").textContent = JSON.stringify(report, null, 1); $("status").textContent = "Full screen did not start, so the test did not run. Press Start again."; return false; }
+}
 $("start").onclick = async ({ target }) => {
   target.disabled = true;
-  try { await ($("frame").requestFullscreen?.() ?? $("frame").webkitRequestFullscreen?.()); report.fullscreen = true; } catch { report.fullscreen = false; }
+  if (!(await fillScreen(target))) return;
+  report.timerStepMs = timerStep();
+  report.awake = await keepAwake();
   await wait(1500);
   try { await (query.has("seamless") ? globalThis.seamless : run)(); $("task").textContent = "Finished. Thank you."; } catch (error) { report.error = `${error.name}: ${error.message}`; await save(); $("task").textContent = `Stopped: ${error.message}`; }
   document.exitFullscreen?.().catch(() => {});
   $("status").textContent = report.saved ? "The report is saved." : "The report was not saved. Copy the text below.";
+  if (!report.saved) document.querySelector("details").open = true;
 };

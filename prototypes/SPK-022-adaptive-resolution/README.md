@@ -77,6 +77,9 @@ node prototypes/SPK-022-adaptive-resolution/run.mjs edge --headless
 **With the owner:** run `node prototypes/shared/serve.mjs`, open `http://localhost:4280/SPK-022-adaptive-resolution/`, and press **Start**. It takes about 20 minutes in each browser, and only the first
 minute needs a person.
 
+**On the minimum tested PC,** it runs from a hosted page. How to make and try the copy, and the order of the steps, are in
+[SPK-018](../SPK-018-minimum-pc/README.md#test-procedure).
+
 ## Results
 
 ### The MacBook

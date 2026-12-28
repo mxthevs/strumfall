@@ -1,7 +1,9 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <meta charset="utf-8">
-<title>SPK-018: whole game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strumfall whole game test</title>
+<meta name="claude:search" content="A performance test of a browser rhythm game: a note highway in full screen with synthetic sound and simulated key presses, for two songs of five minutes. The person presses Start, waits, and the page saves its measurements.">
 <link rel="stylesheet" href="page.css">
 <link rel="stylesheet" href="stage.css">
 <h1>Whole game</h1>
@@ -11,5 +13,10 @@
 <p id="status" role="status"></p>
 <div id="frame"><div id="stage"></div><p id="over"></p></div>
 <details><summary>Report</summary><pre id="report"></pre></details>
+<h2>Memory log</h2>
+<p>After the test, paste the lines of the memory log here.</p>
+<p><textarea id="memory" rows="5" cols="50" aria-label="Memory log"></textarea></p>
+<p><button id="saveMemory">Save the memory log</button></p>
+<p id="memoryStatus" role="status"></p>
 <script type="module" src="page.mjs"></script>
 </html>
