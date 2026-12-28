@@ -7,7 +7,7 @@ import { judgeClock, judgeFrames, judgeMemory, spread } from "./verdict.mjs";
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const seconds = Number(query.get("seconds")) || 300;
-const fault = query.get("fault"); // late, busy, or clock: proves that the test notices
+const fault = query.get("fault"); // late, busy, clock, or leak: proves that the test notices
 const volume = Number(query.get("volume")) || 0.1; // Never zero: Chromium turns a silent output off, and the clock jumps (SPK-008)
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const nextFrame = () => new Promise(requestAnimationFrame);
@@ -29,7 +29,7 @@ async function save() {
   const db = await database();
   try {
     if (db) { await db.doc(`runs/${report.id}`).set(JSON.parse(JSON.stringify(report))); report.saved = true; }
-    else report.saved = (await fetch(`/report/SPK-018-minimum-pc/${seconds < 300 ? "short-" : ""}game-${browser}`, { method: "PUT", body: JSON.stringify(report) })).ok;
+    else report.saved = (await fetch(`/report/SPK-018-minimum-pc/${query.get("label") ?? ""}${seconds < 300 ? "short-" : ""}game-${browser}`, { method: "PUT", body: JSON.stringify(report) })).ok;
   } catch (error) { report.saved = false; report.saveError = error.name; }
 }
 
@@ -79,6 +79,7 @@ async function setUp(height) {
   report.drawn = { width: size[0], height: size[1], stageWidth: width, ...choice };
 }
 
+const loaded = new Map();
 async function playSong(format) {
   const { rate, extension } = formats[format];
   const { audio, running } = outputs[format];
@@ -86,8 +87,9 @@ async function playSong(format) {
   await within(5, "the sound output did not start", running);
   await within(10, "the audio worklet did not load", audio.audioWorklet.addModule("built/player.worklet.mjs"));
   $("over").textContent = "Loading the sound...";
-  const files = await Promise.all(Array.from({ length: 8 }, async (_, stem) => { const answer = await fetch(`audio/${format}-${stem}.${extension}`); if (!answer.ok) throw new Error(`HTTP ${answer.status} for a stem`); return answer.blob(); }));
+  const files = loaded.get(format) ?? await Promise.all(Array.from({ length: 8 }, async (_, stem) => { const answer = await fetch(`audio/${format}-${stem}.${extension}`); if (!answer.ok) throw new Error(`HTTP ${answer.status} for a stem`); return answer.blob(); }));
   $("over").textContent = "";
+  if (query.has("cache")) loaded.set(format, files); // Shows how much of the memory is files of earlier songs
   const loadedMs = performance.now() - begin;
   const player = new AudioWorkletNode(audio, "player", { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { stems: 8, record: false } });
   player.connect(new GainNode(audio, { gain: volume })).connect(audio.destination);
@@ -146,7 +148,7 @@ async function playSong(format) {
   const playing = performance.now(), startedAt = new Date().toISOString(); // The time of day links a song with a memory log
   let count = 0, hidden = document.hidden, last = null, frames = 0;
   const memory = [];
-  globalThis.playing = { format, second: 0 };
+  globalThis.playing = { format, song: report.songs.length, second: 0 };
   for (;;) {
     const frameTime = await nextFrame();
     const now = performance.now();
@@ -161,7 +163,7 @@ async function playSong(format) {
     game.render();
     hidden ||= document.hidden;
     if (second > 2 && count < room) { if (last !== null) { [frameTime - last, now, heard, position, performance.now() - now].forEach((value, i) => { columns[i][count] = value; }); count += 1; } last = frameTime; }
-    if (Math.floor(second) > globalThis.playing.second) { globalThis.playing.second = Math.floor(second); if (globalThis.playing.second % 10 === 0 && performance.memory) memory.push([globalThis.playing.second, performance.memory.usedJSHeapSize / 1e6]); }
+    if (Math.floor(second) > globalThis.playing.second) { globalThis.playing.second = Math.floor(second); if (fault === "leak") (globalThis.kept ??= []).push(new Uint8Array(2e6).fill(7)); if (globalThis.playing.second % 10 === 0 && performance.memory) memory.push([globalThis.playing.second, performance.memory.usedJSHeapSize / 1e6]); }
     frames += 1;
     if (performance.now() - playing > (seconds + 60) * 1000) throw new Error(`The sound stopped (${audio.state})`);
   }
@@ -172,6 +174,8 @@ async function playSong(format) {
   for (let i = 0; i < 300 && !status; i += 1) await wait(10);
   player.port.postMessage({ stop: true });
   player.disconnect(); worker.terminate();
+  // An open port with a listener keeps the player and everything the listener can reach, such as the files of the song. --keep leaves it open, as before
+  if (!query.has("keep")) { player.port.onmessage = null; player.port.close(); }
   if (!status) throw new Error("The audio worklet did not answer");
   const [gaps, times, audioTimes, positions, script] = columns.map((column) => Array.from(column.subarray(0, count)));
   const sound = { ok: status.late === 0 && status.missing === 0 && !failures.length, latePieces: status.late, missingSamples: status.missing, failures };
@@ -188,7 +192,7 @@ export async function run({ height = Number(query.get("height")) || Number($("si
   $("over").textContent = "Measuring...";
   await setUp(height);
   $("over").textContent = "";
-  for (const format of only ? [only] : Object.keys(formats)) {
+  for (const format of only ? only.split(",") : Object.keys(formats)) {
     try { report.songs.push(await playSong(format)); } catch (error) { report.songs.push({ format, error: `${error.name}: ${error.message}` }); }
     await save();
     await wait(500);

@@ -39,6 +39,9 @@ Written before the first run of the game test.
   Firefox. There, part 4 needs the owner to read the memory of all browser processes outside the page. The log below does this every ten seconds, so that nobody has to leave full screen.
 - Other computers can show faults of the test, but do not decide this spike.
 
+**Memory in a longer session,** added on 2026-12-28, before its first run. The owner chose not to log the memory on the minimum tested PC, so part 4 stays unmeasured there. Instead, `run-memory.mjs` plays four songs in a row in one page (Vorbis, Opus, Vorbis, Opus) and reads the memory of all browser processes every ten seconds, in Edge and Firefox on Windows, and in Playwright's Chromium and Firefox on Linux (WSL2). Each song is judged by the limit of part 4. The same format is also compared between its first and second song, without a limit,
+because the hypothesis sets none. The runs of eight and ten songs, and the comparisons that look for a cause, were added after the results of the first four songs. This changes neither the hypothesis nor who decides it.
+
 ## Implementation
 
 `check/` is the check page. `run-check.mjs` opens it in Edge or Firefox to test the page itself. The hosted copy is a private page of the owner, which saves each report with
@@ -55,6 +58,7 @@ SPK-022.
 | `game/verdict.mjs`, `game/game.test.mjs` | The criteria above as code, and tests |
 | `game/page.mjs` | The test page. It saves its report with a hosted page or through the local server |
 | `host.mjs`, `run-hosted.mjs` | Make the copies to host, of this test and of SPK-022, and try them in Edge and Firefox |
+| `run-memory.mjs` | Reads the memory of several songs in a row, in browsers on Windows and on Linux |
 | `run-game.mjs` | Runs it in Edge or Firefox on Windows, and reads the memory of all browser processes |
 
 Key presses are events that the page sends to itself. They cost what real ones cost in the page, but say nothing about the delay of a keyboard.
@@ -170,6 +174,33 @@ per frame in Chrome and 10.3 ms in Safari, of 12.5 ms allowed.
 
 - **Blocked frames also disturbed the song clock in Firefox:** only 62.7% of readings were within 2 ms, and the clock followed 11 jumps in 8 seconds. In Edge, all stayed within 0.5 ms.
   **Hypothesis:** if the minimum tested PC misses frames in Firefox, part 3 may fail there because of part 1.
+
+**Memory over several songs, on the typical PC.** 2026-12-28, hidden windows, all songs in one page, 1920×1080 on Windows. On Linux (WSL2) the processor draws, so the picture was only 1280×180, at 10 to 17 FPS: those runs cover
+the sound and the decoding, but hardly the graphics. No run had a late piece or a missing sample.
+
+| Rise within each song (limit 50 MB) | Four songs of five minutes | Ten songs of five minutes |
+| --- | --- | --- |
+| Edge 159, Windows | −12, −2, −5, 15 MB | −8 to 17 MB |
+| Firefox 162, Windows | 41, **69**, 28, 8 MB | **52**, 41, 22, 14, 4, 36, 7, 13, 9, 17 MB |
+| Playwright's Chromium, Linux | 4, 5, 4, 7 MB | Not run |
+| Playwright's Firefox, Linux | −29, −4, 5, −3 MB | Not run |
+
+- **Firefox on Windows missed the limit** in 2 of 14 songs.
+- **The check notices a leak:** 2 MB kept in every second made each browser fail, with a rise of 105 to 123 MB in a song of three minutes.
+- **Memory also grew from song to song** in all four browsers. Over ten songs, the last minute went from 762 to 1,088 MB in Edge, and from 1,481 to 1,780 MB in Firefox, without leveling off.
+- **One cause was this test.** It left the message port of each finished player open. With the port closed, eight short songs no longer grew in Edge (853 MB after the first, 751 MB after the last; before, 825 and 1,046 MB). Firefox still
+  grew. There, loading the sound files only once cut the growth over six short songs from 107 to 44 MB, so part of it is files of earlier songs. Why Firefox keeps them is open.
+
+**With the fix,** eight songs of three minutes. Every song stayed within the limit. Firefox also loaded its files only once:
+
+| Memory in the last minute, song 1 to 8 | |
+| --- | --- |
+| Edge | 754, 742, 768, 765, 788, 778, 800, 802 MB |
+| Firefox | 1,434, 1,433, 1,436, 1,518, 1,498, 1,496, 1,504, 1,502 MB |
+
+- Growth is much smaller, but not zero. These runs cannot show whether it ends.
+- **For the game:** after each song, close the port of the player, drop its pieces, and stop the decoder. A long session needs its own check, with files chosen from a folder instead of fetched ones, as here.
+- The hosted copies were made before this fix. They play only two songs.
 
 **The hosted copies were tried** on 2026-12-28 on the typical PC, in hidden windows of Edge and Firefox, without isolation as on the host, with songs of 12 seconds. All parts of the test ran, and reports and memory logs were saved to an imitated database. The timer steps are 0.1 ms in Edge and 1 ms in Firefox.
 

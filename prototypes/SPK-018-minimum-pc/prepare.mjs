@@ -15,4 +15,10 @@ const change = (from, to) => { if (game.split(from).length !== 2) throw new Erro
 change("notes = song()", "notes = options.notes ?? song()");
 change("note.hit = !(s.struggling && Math.random() < (s.rock > 0.13 ? 0.7 : 0.1));", "note.hit = options.wasHit(note, round);");
 writeFileSync(`${built}game.mjs`, game);
+// Many songs in one page: a finished player gives up its pieces and its way to the decoder
+let player = readFileSync(`${built}player.worklet.mjs`, "utf8");
+const stop = "if (data.stop) this.stopped = true;";
+if (player.split(stop).length !== 2) throw new Error("SPK-019 changed");
+player = player.replace(stop, "if (data.stop) { this.stopped = true; this.queues = []; this.decoder?.close(); this.decoder = null; }");
+writeFileSync(`${built}player.worklet.mjs`, player);
 console.log("game/built/ is ready");
