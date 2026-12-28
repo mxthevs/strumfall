@@ -47,10 +47,18 @@ and the quality attribute ranking, stay Proposed until the owner confirms them.
 added the mockup step. The results are in [requirements](../vision/requirements.md) and the
 [visual direction](../vision/visual-direction.md).
 
-**Early start of Phase 2 (2026-12-26).** The owner approved merging the research into `main` and starting Phase 2 while M1 is still open. M1 is **not**
-complete: the tests on the minimum tested PC are missing (RQ-018), and the owner runs them later. The guitar
-(RQ-039) is not tested there. The results are documented on the
-branch `phase-1-research` and merged again. Until then, [these decisions wait](../research/risk-assessment.md#what-phase-2-can-decide-without-them).
+**Early start of Phase 2 (2026-12-26).** The owner approved merging the research into `main` and starting Phase 2 while M1 was still open. M1 was **not**
+complete at that time: the tests on the minimum tested PC were missing (RQ-018), and
+[some decisions waited for them](../research/risk-assessment.md#what-phase-2-can-decide-without-them).
+
+**Status on 2026-12-28: every criterion is met. It waits for the owner's approval.**
+
+| Criterion | State |
+| --- | --- |
+| P1 questions answered, or waiting for a spike with a hypothesis | Met: [backlog](../research/research-backlog.md). The guitar on Linux stays an untested hypothesis, which the owner accepted on 2026-12-26 |
+| P2 questions have findings | Met: [findings](../research/findings/README.md) |
+| Five high-risk questions assessed | Met: [risk assessment](../research/risk-assessment.md) |
+| Browsers and hardware agreed | Met on 2026-12-25: [RES-001](../research/findings/RES-001-target-browsers.md), [reference environment](../testing/performance-budgets.md#reference-environment) |
 
 ## M2: Candidate architecture agreed
 
