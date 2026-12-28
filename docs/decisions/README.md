@@ -69,3 +69,4 @@ fine at any time.
 | [ADR-0015](0015-serving-and-privacy.md) | Serve static files with headers that block uploads | Accepted | 2026-12-26 |
 | [ADR-0016](0016-project-license.md) | License the project under GPL-3.0 or later | Accepted | 2026-12-26 |
 | [ADR-0017](0017-rendering.md) | Draw the game with Three.js on WebGL 2, at a resolution that adapts to the computer | Accepted | 2026-12-26 |
+| [ADR-0018](0018-shared-folder.md) | Keep helpers that know nothing about the game in `src/shared` | Proposed | 2026-12-28 |

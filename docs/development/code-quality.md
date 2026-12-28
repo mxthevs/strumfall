@@ -59,7 +59,7 @@ in order:
 | --- | --- |
 | One folder of `src/` | A module in that folder, named after what it does |
 | Several folders, and it belongs to a domain | That domain, if [ADR-0005](../decisions/0005-component-boundaries.md) allows the imports. Otherwise `app` passes it or its result along |
-| Several folders, and it knows nothing about the game | **No home yet.** ADR-0005 has no folder for it. Stop, and bring the case to the owner with a proposed ADR. Do not add a copy, and do not go around the borders |
+| Several folders, and it knows nothing about the game | **No home yet.** ADR-0005 has no folder for it. [ADR-0018](../decisions/0018-shared-folder.md) proposes one. Until it is accepted, stop and bring the case to the owner. Do not add a copy, and do not go around the borders |
 | Several test files | A helper module in `tests/` |
 | Several scripts | A module in `scripts/` |
 
@@ -76,7 +76,7 @@ On 2026-12-28, the feasibility application defines the same one-line `wait(ms)` 
 
 - **Same knowledge?** Yes. All of them mean "continue after this many milliseconds".
 - **Needed?** To be asked for each use. Waiting for an event, where there is one, is better.
-- **Home?** The two in `checks/` can share a module today. `app` could import one from `input`, but it has nothing to do with input. A home for several domains needs the decision above.
+- **Home?** The two in `checks/` can share a module today. `app` could import one from `input`, but it has nothing to do with input. A home for several domains waits for ADR-0018.
 
 So five files should not each define it, and copying it to `src/` as it is would repeat the problem there.
 
