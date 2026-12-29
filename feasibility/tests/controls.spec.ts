@@ -130,6 +130,21 @@ for (const { way, reader, redAndStrum } of [
   });
 }
 
+test("a browser that refuses to look for the guitar is no unexpected failure", async ({ browser }) => {
+  const page = await browser.newPage({ userAgent: agents.hid });
+  await page.addInitScript(() => {
+    const refuse = () => Promise.reject(new DOMException("Not allowed here", "SecurityError"));
+    const value = Object.assign(new EventTarget(), { getDevices: refuse });
+    Object.defineProperty(navigator, "hid", { value, configurable: true });
+  });
+  await page.goto(server.url);
+  await expect(page.getByRole("button", { name: "Choose the guitar" })).toBeVisible();
+  const text = await report(page);
+  expect(text).toContain("Reading ended with SecurityError: 1");
+  expect(text).toContain("Errors\n  None");
+  await page.close();
+});
+
 test("reads a guitar through the Gamepad API, and then offers no other way", async ({ browser }) => {
   const page = await open(browser, server.url, "hid");
   await page.evaluate(() => {

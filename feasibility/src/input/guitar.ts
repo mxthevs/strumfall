@@ -97,8 +97,14 @@ export function createGuitar(emit: Emit, onChange: (state: GuitarState) => void)
 
   /** Reads the guitar without a question if the browser remembers it. */
   async function readRemembered() {
-    const known = (await devices?.getDevices()) ?? [];
-    if (chosenReader && known.some(isGuitar)) readInWorker(chosenReader);
+    try {
+      const known = (await devices?.getDevices()) ?? [];
+      if (chosenReader && known.some(isGuitar)) readInWorker(chosenReader);
+    } catch (error) {
+      // A page inside another one may not be allowed to look. The player can still try to choose the guitar
+      const name = error instanceof Error ? error.name : "an unknown error";
+      failures.set(name, (failures.get(name) ?? 0) + 1);
+    }
   }
 
   return {
