@@ -181,6 +181,9 @@ steps of the audio clock if they are larger.
 
 **Increment 11 approved to start (2026-12-28),** after the owner found the way back after a pause right: final measurements, the playtest, and the decision to go on or not.
 
+**Measured and played (2026-12-29).** The whole game meets all limits on the typical PC, the MacBook, and the minimum tested PC. The owner [playtested it](../specifications/features/SPEC-001-feasibility-application.md#playtest-by-the-owner-ac-27) on the typical PC, found
+timing and feel right, and saw nothing that stands in the way of production. **M4 is still open:** one song in Safari with the last change of the sound, and the owner's formal decision.
+
 ## M5: Production foundation ready
 
 **Objective:** features can be added safely and routinely.

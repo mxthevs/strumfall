@@ -375,6 +375,7 @@ followed a jump about every eight seconds, so one or two minutes at 44.1 kHz sho
 | Does a hosted page run the game on the minimum tested PC? | AC-26 on the minimum tested PC | Owner, with the check page |
 | **For the full game:** how can calibration be shorter, such as one test of each kind? See the [third run](#third-run-by-the-owner) | Nothing here; the calibration specification in Phase 5. A single song per kind would also change ADR-0011 | Agent proposes, owner approves |
 | **For the full game:** how does a removed song stay away when its folder is read again (FR-016, FR-031), and how does the player get it back? | Nothing here; the library specification in Phase 5 | Agent proposes, owner approves |
+| **For the full game:** when should a kept resolution be measured again, so that one slow moment does not lower it for good? See the [playtest](#playtest-by-the-owner-ac-27) | Nothing here; F-33 works as approved | Agent proposes, owner approves |
 | Do the guitar on Linux and other guitar models work? | Nothing; not claimed | Open: no hardware |
 
 ## Implementation plan
@@ -506,7 +507,7 @@ adds its own checks here.
 1. **Minimum tested PC,** plugged in, Chrome and Firefox: the hosted [measurement page](#the-measurement-page-ac-26), full screen, "Automatic", two minutes in each (AC-24, AC-26). done. Every limit holds, in Chrome [since songs play at the rate of the sound device](#the-song-clock-in-chrome-on-the-minimum-tested-pc).
 2. **MacBook,** Chrome and Safari: [done](#the-measurement-page-ac-26).
 3. **Typical PC,** Edge and Firefox: [done](#the-measurement-page-ac-26). A person must start it there, because Windows opens the window of a script behind the others.
-4. **Playtest (AC-27),** where the owner prefers to play: one `.chart` song and one MIDI song, each with the guitar and with the keyboard. Four songs, at least one of them with fast parts, and the report after each device. Questions:
+4. **Playtest (AC-27):** [done on the typical PC](#playtest-by-the-owner-ac-27), except that the formats of the songs are still to be confirmed. A song in Safari on the MacBook, where the change of F-11 is untested, is still open. The plan was: one `.chart` song and one MIDI song, each with the guitar and with the keyboard. Four songs, at least one of them with fast parts, and the report after each device. Questions:
    - Do the notes feel in sync with the music, and does a hit count when it should? Is 70 ms too strict or too loose?
    - Are strums, chords, hammer-ons, taps, open notes, and sustains right? Does the guitar feel different from the keyboard?
    - Is the highway easy to read in fast parts? Does anything distract or stutter?
@@ -772,6 +773,26 @@ No sound was lost, so what is heard should stay even (**inferred**, not measured
 - **Open:** Safari with a device at another rate than the song.
 - **Open: sound devices at 96 or 192 kHz.** Our conversion takes work in proportion to the rate of the device. For eight stereo files at 44.1 kHz, measured in Node.js on the typical PC: 117 ms for each second of sound at 48 kHz, 236 ms at 96 kHz, and 471 ms at 192 kHz.
   A slower computer may then miss pieces. None of our three computers was tested with such a rate. The report shows the rate and the late pieces.
+
+### Playtest by the owner (AC-27)
+
+On 2026-12-29, on the typical PC, in Firefox 162 at 180 Hz, build `1b0d7ba`, sound output at 48 kHz, with four songs of the owner, two with each device.
+
+**The owner's judgment:** the notes feel in sync, and the window of 70 ms is right. Every kind of note worked as expected. The guitar feels exactly like the keyboard. The highway is easy to read, and nothing stutters. **Nothing stands in the way of production.**
+
+| | Keyboard | Guitar (Gamepad API) |
+| --- | --- | --- |
+| Hits and misses of each song | 1352 and 49, 1583 and 106 | 428 and 8, 128 and 85 |
+| Average of the presses, scatter | 6.2 ms early, 25.8 ms; 7.0 ms early, 28.4 ms | 15.2 ms early, 21.1 ms; 22.5 ms early, 31.1 ms |
+| Clock error: 99% below, longest (N-3) | 0.20 ms, 0.48 ms | 0.20 ms, 0.45 ms |
+| Frames per second, longest frame (N-5) | 180.0, 11.12 ms | 180.0, 11.12 ms |
+| Pauses, late pieces, missing samples | 0 | 0 |
+
+- **The guitar was played 9 to 16 ms earlier than the keyboard.** The only calibration was made with the keyboard, -27 ms. The songs also differed, so the device alone may not explain it. The owner did not feel it.
+- **The many misses in the second song with the guitar are not mainly a matter of timing.** With its average and scatter, about 6% of the presses would fall outside the window (**calculated,** for a normal distribution), and 40% of the notes were missed.
+- **The guitar disconnected once,** outside of a song, and was found again. Its readings also paused once for 1.04 s. No song paused. The reason is unknown.
+- **The picture had 900 lines, and the page was as large as 1920×1080 at the end.** With the keyboard nothing was measured, because a resolution was already kept for that width (F-33). A window of 901 pixels in height allows no more than 900 lines, and the picture only grows with the next song.
+  A resolution that went down once is also kept, even if its reason is gone, until the player chooses "Automatic" again.
 
 ### Slow frames in Firefox
 
