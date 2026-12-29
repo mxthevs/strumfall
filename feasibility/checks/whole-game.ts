@@ -149,7 +149,10 @@ start.onclick = () => {
 length.onchange = () => void prepare();
 
 installPlayer();
-await import("../src/app/main");
+await import("../src/app/main").catch((error: Error) => {
+  state.textContent = `The game did not start: ${error.message}`;
+  throw error;
+});
 await prepare();
 // Set last, because the game first reads what it kept
 const choice = await find(HTMLSelectElement, "section[aria-labelledby=play-title] select");

@@ -1,18 +1,50 @@
 // The measurement page (AC-26) in Playwright's browsers, which have no graphics chip. So this shows that the page works
-// and judges, and measures nothing. The page of the private hosted copy is the same.
-import { expect, test } from "@playwright/test";
+// and judges, and measures nothing.
+import { fileURLToPath } from "node:url";
+import { expect, type Page, test } from "@playwright/test";
 import { serve } from "../scripts/serve.mjs";
 import { installNoDrawing } from "./graphics";
 import { installOutput } from "./scripted-player";
 
-let server: Awaited<ReturnType<typeof serve>>;
-test.beforeAll(async () => {
-  server = await serve();
-});
-test.afterAll(() => server.close());
+// The host of the copy serves it without our headers, and may put names of WebRTC there that cannot be removed. The game
+// itself must refuse to start then, so the copy leaves that protection out
+const kinds = [
+  { kind: "on our server", isHosted: false },
+  { kind: "as a hosted copy", isHosted: true },
+];
+for (const { kind, isHosted } of kinds) {
+  test(`plays a whole song by itself, judges the report, and saves it, ${kind} (AC-26)`, async ({ page }) => {
+    test.setTimeout(60_000);
+    const folder = fileURLToPath(new URL("../dist-hosted", import.meta.url));
+    const server = await serve(isHosted ? { withHeaders: false, folder } : {});
+    try {
+      if (isHosted) await page.addInitScript(keepDirectConnections);
+      await playByItself(page, `${server.url}${isHosted ? "" : "/audio-check"}/whole-game.html?seconds=12`);
+    } finally {
+      server.close();
+    }
+  });
+}
 
-test("plays a whole song by itself, judges the report, and saves it beside a hosted page (AC-26)", async ({ page }) => {
-  test.setTimeout(60_000);
+test("says what went wrong instead of preparing forever", async ({ page }) => {
+  const server = await serve();
+  try {
+    await page.addInitScript(keepDirectConnections);
+    await page.goto(`${server.url}/audio-check/whole-game.html`);
+    await expect(page.locator("#state")).toHaveText("The game did not start: This browser keeps direct connections");
+  } finally {
+    server.close();
+  }
+});
+
+/** Passed to the page, so it may use nothing from outside. */
+function keepDirectConnections() {
+  const name = "RTCPeerConnection";
+  Reflect.deleteProperty(window, name);
+  Object.defineProperty(window, name, { value: undefined, configurable: false });
+}
+
+async function playByItself(page: Page, address: string) {
   await page.addInitScript(installOutput, 1);
   await page.addInitScript(installNoDrawing);
   await page.addInitScript(() => {
@@ -20,7 +52,7 @@ test("plays a whole song by itself, judges the report, and saves it beside a hos
     const db = { doc: (path: string) => ({ set: async (value: object) => saved.push([path, value]) }) };
     Object.assign(globalThis, { saved, claude: { use: async () => db } });
   });
-  await page.goto(`${server.url}/audio-check/whole-game.html?seconds=12`);
+  await page.goto(address);
   const state = page.locator("#state");
   await expect(state).toHaveText("Ready.");
   await page.getByRole("button", { name: "2. Start" }).click();
@@ -35,4 +67,4 @@ test("plays a whole song by itself, judges the report, and saves it beside a hos
   expect(saved).toHaveLength(1);
   expect(saved[0]?.[0]).toMatch(/^runs\/\d+$/);
   expect(saved[0]?.[1].text).toContain("Strumfall diagnostic report");
-});
+}

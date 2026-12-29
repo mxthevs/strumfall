@@ -14,7 +14,7 @@
     "verify": "pnpm run \"/^verify:/\"",
     "verify:check": "pnpm run check",
     "verify:test": "pnpm run test",
-    "verify:smoke": "pnpm run build && pnpm run smoke",
+    "verify:smoke": "pnpm run build && pnpm run build:hosted && pnpm run smoke",
     "prove": "pnpm run \"/^prove:/\"",
     "prove:checks": "node scripts/violations.mjs",
     "prove:privacy": "node scripts/protections.mjs"

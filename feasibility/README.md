@@ -16,7 +16,7 @@ Run them in this folder, after `pnpm install`.
 | `pnpm run test` | Tests in Node.js and in Chromium, with Vitest |
 | `pnpm run build` | Builds into `dist/`, and refuses a build that mentions WebRTC |
 | `pnpm run build:hosted` | Builds only the measurement page into `dist-hosted/`, for a private hosted copy |
-| `pnpm run smoke` | Tests the build in Playwright's Chromium and Firefox. Needs a build |
+| `pnpm run smoke` | Tests the build in Playwright's Chromium and Firefox. Needs a build, also of the hosted copy |
 | `pnpm run prove` | Makes deliberate mistakes in a copy, to prove that the checks and protections notice them. For changes to the checks |
 | `pnpm run dev` | Development server. It has the isolation headers, but not the security policy |
 | `pnpm run serve` | Serves the build at `http://localhost:4300/` with all headers. `/check` also tries every way to send data out |

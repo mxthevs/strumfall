@@ -714,6 +714,9 @@ Hidden windows passed too, with build `1de38b7`. A window behind another one is 
 
 The hosted copy also passed in both with a song of 20 seconds, served without isolation. The timer steps are then 0.1 ms in Edge and 1 ms in Firefox.
 
+**The hosted copy leaves one protection out:** the removal of WebRTC ([ADR-0015](../../decisions/0015-serving-and-privacy.md)). On 2026-12-29 the owner opened it, and the game refused to start, because names of WebRTC there cannot be removed. The refusal is right for the game,
+so the game keeps it. The copy may go without it, since it plays only the synthetic song and is never offered as the game. A test runs the copy under the same condition.
+
 ### Slow frames in Firefox
 
 **Found and solved on 2026-12-28 with the measurement page.** When extra work keeps the page busy for 30 ms in every frame, Firefox 162 on Windows paused the song after about a second, because "the audio clock jumped" by 30 to 36 ms: in 10 of 10 runs. No sound is lost. Edge does not do it.
