@@ -722,7 +722,7 @@ The hosted copy also passed in both with a song of 20 seconds, served without is
 | Edge 159 | 0 ms | 0 ms | −0.4 ms | 0 ms | 0 ms |
 
 - **Why it matters:** the resolution should go down when frames are slow. In Firefox, the song can pause before that happens.
-- **How likely it is:** only if the browser's main thread is busy nearly all the time. The longest work of the game in a single frame was 12.2 ms so far, and 99% of frames stayed below 2.4 ms. A slow graphics chip alone was not examined.
+- **How likely it is:** only if the browser's main thread is busy nearly all the time. The longest work of the game in a single frame was 12.2 ms so far, and 99% of frames stayed below 2.6 ms in every run. A slow graphics chip alone was not examined.
 - **Proposal, for the owner:** while half of the frames take longer than 20 ms, a jump counts only if it is longer than one and a half frames. Tried without keeping it: none of 5 runs in Firefox paused, the resolution went down in all 3 with "Automatic", and all tests of the clock still pass.
 - **Its price:** while the game is that slow, a real loss of up to one and a half frames is not noticed, and notes can be up to 27 ms off until it recovers. At 50 frames per second and more nothing changes.
 
