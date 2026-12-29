@@ -26,6 +26,32 @@ for (const { kind, isHosted } of kinds) {
   });
 }
 
+test("plays the song at 48 kHz, and records the audio clock at two rates (N-3)", async ({ page }) => {
+  test.setTimeout(60_000);
+  const server = await serve();
+  try {
+    await prepare(page, `${server.url}/audio-check/whole-game.html?seconds=6`);
+    await page.getByLabel("Most files at").selectOption("48000");
+    await expect(page.locator("#state")).toHaveText("Ready.");
+    await page.getByRole("button", { name: "2. Start" }).click();
+    await expect(page.locator("#state")).toContainText("Finished.", { timeout: 30_000 });
+    expect(await page.locator("#result").innerText()).toContain("Sample rate: 48000 Hz");
+    await page.reload();
+    await expect(page.locator("#state")).toHaveText("Ready.");
+    await page.getByRole("button", { name: "Record the audio clock" }).click();
+    await expect(page.locator("#state")).toContainText("Recorded. The result was saved.", { timeout: 20_000 });
+    const [place, { text }] = await page.evaluate(() => {
+      return (globalThis as unknown as { saved: [[string, { text: string }]] }).saved[0];
+    });
+    expect(place).toMatch(/^clocks\/\d+$/);
+    const { ownRate, runs } = JSON.parse(text);
+    expect(runs.map((run: { rate: number }) => run.rate)).toEqual([44100, ownRate]);
+    for (const { readings } of runs) expect(readings.length).toBeGreaterThan(20);
+  } finally {
+    server.close();
+  }
+});
+
 test("says what went wrong instead of preparing forever", async ({ page }) => {
   const server = await serve();
   try {
@@ -44,7 +70,7 @@ function keepDirectConnections() {
   Object.defineProperty(window, name, { value: undefined, configurable: false });
 }
 
-async function playByItself(page: Page, address: string) {
+async function prepare(page: Page, address: string) {
   await page.addInitScript(installOutput, 1);
   await page.addInitScript(installNoDrawing);
   await page.addInitScript(() => {
@@ -53,6 +79,10 @@ async function playByItself(page: Page, address: string) {
     Object.assign(globalThis, { saved, claude: { use: async () => db } });
   });
   await page.goto(address);
+}
+
+async function playByItself(page: Page, address: string) {
+  await prepare(page, address);
   const state = page.locator("#state");
   await expect(state).toHaveText("Ready.");
   await page.getByRole("button", { name: "2. Start" }).click();

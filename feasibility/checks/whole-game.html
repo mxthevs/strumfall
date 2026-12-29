@@ -37,6 +37,13 @@
             <option>1440</option>
           </select>
         </label>
+        <label>
+          Most files at
+          <select id="rate">
+            <option value="44100">44.1 kHz</option>
+            <option value="48000">48 kHz</option>
+          </select>
+        </label>
       </p>
       <p>
         <label>
@@ -47,6 +54,7 @@
       <p>
         <button id="full" type="button">1. Full screen</button>
         <button id="start" type="button" disabled>2. Start</button>
+        <button id="record" type="button" disabled>Record the audio clock (80 seconds)</button>
       </p>
       <p id="state" role="status">Preparing...</p>
       <pre id="result"></pre>

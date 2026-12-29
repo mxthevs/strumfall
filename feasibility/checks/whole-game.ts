@@ -9,6 +9,7 @@ import opusUrl from "../tests/fixtures/audio/guitar.opus?url";
 import { installPlayer, type PlayerWindow, type Script } from "../tests/scripted-player";
 import { makeDenseSong, stems } from "./dense-song";
 import { judgeReport, type Kind } from "./judge-report";
+import { recordClock } from "./record-clock";
 
 type Database = { doc: (path: string) => { set: (value: object) => Promise<unknown> } };
 type Host = { use?: (name: string) => Promise<Database | null> };
@@ -23,9 +24,11 @@ function element<T extends HTMLElement>(id: string, kind: new () => T) {
 }
 const length = element("length", HTMLSelectElement);
 const resolution = element("resolution", HTMLSelectElement);
+const rate = element("rate", HTMLSelectElement);
 const disturb = element("disturb", HTMLInputElement);
 const full = element("full", HTMLButtonElement);
 const start = element("start", HTMLButtonElement);
+const record = element("record", HTMLButtonElement);
 const state = element("state", HTMLElement);
 const result = element("result", HTMLElement);
 const copy = element("copy", HTMLButtonElement);
@@ -43,7 +46,7 @@ const button = (name: string) => find(HTMLButtonElement, "button", name);
 const change = (target: HTMLElement) => target.dispatchEvent(new Event("change", { bubbles: true }));
 const playText = () => document.querySelector("#app .play-text")?.textContent ?? "";
 
-/** Most files at 44.1 kHz, the rate of most songs, and three that are converted to it. */
+/** Five files at the chosen rate, which the song then has (F-11), and three that are converted to it. */
 async function makeFiles(seconds: number, chart: string) {
   const [mp3, opus] = await Promise.all([mp3Url, opusUrl].map(async (url) => (await fetch(url)).blob()));
   if (!mp3 || !opus) throw new Error("The sounds are missing");
@@ -51,7 +54,10 @@ async function makeFiles(seconds: number, chart: string) {
   const files = new DataTransfer();
   files.items.add(new File([chart], "notes.chart"));
   for (const [i, stem] of stems.entries()) {
-    const file = i < 5 ? new File([long.file], `${stem}.mp3`) : new File([converted.file], `${stem}.opus`);
+    const file =
+      i < 5 === (rate.value === "44100")
+        ? new File([long.file], `${stem}.mp3`)
+        : new File([converted.file], `${stem}.opus`);
     files.items.add(file);
   }
   return files.files;
@@ -76,6 +82,7 @@ async function prepare() {
   volume.dispatchEvent(new Event("input", { bubbles: true })); // Only for now: "change" would keep it
   await button("Play");
   start.disabled = false;
+  record.disabled = false;
   state.textContent = "Ready.";
 }
 
@@ -95,16 +102,22 @@ function disturbFrames(ms: number, isWanted: () => boolean) {
   requestAnimationFrame(frame);
 }
 
-async function save(text: string) {
+async function save(collection: "runs" | "clocks", text: string) {
   const host = (globalThis as { claude?: Host }).claude;
   const db = await host?.use?.("db").catch(() => null);
   if (!db) return "";
   try {
-    await db.doc(`runs/${Date.now()}`).set({ text });
+    await db.doc(`${collection}/${Date.now()}`).set({ text });
     return " The result was saved.";
   } catch {
     return " The result could not be saved. Copy it.";
   }
+}
+
+function offer(text: string) {
+  result.textContent = text;
+  copy.hidden = false;
+  copy.onclick = () => void navigator.clipboard.writeText(text).then(() => (copy.textContent = "Copied"));
 }
 
 async function follow(kind: Kind) {
@@ -116,11 +129,9 @@ async function follow(kind: Kind) {
   const verdicts = judgeReport(report, hits, kind);
   const lines = verdicts.map(({ what, holds }) => `${holds ? "ok  " : "FAIL"} ${what}`);
   const text = `${lines.join("\n")}\n\n${report}`;
-  result.textContent = text;
-  copy.hidden = false;
-  copy.onclick = () => void navigator.clipboard.writeText(text).then(() => (copy.textContent = "Copied"));
+  offer(text);
   const allHold = verdicts.every(({ holds }) => holds);
-  state.textContent = `Finished. ${allHold ? "Every limit holds." : "Not every limit holds."}${await save(text)} Load the page again before another run.`;
+  state.textContent = `Finished. ${allHold ? "Every limit holds." : "Not every limit holds."}${await save("runs", text)} Load the page again before another run.`;
   scrollTo(0, 0);
 }
 
@@ -135,6 +146,7 @@ start.onclick = () => {
   });
   play?.click(); // Directly on the click, or Safari stays silent (F-9)
   start.disabled = true;
+  record.disabled = true;
   state.textContent = "Playing...";
   void navigator.wakeLock?.request("screen").catch(() => {}); // Nobody touches the computer for minutes
   const begun = performance.now();
@@ -146,7 +158,17 @@ start.onclick = () => {
   if (!busy && !disturb.checked) void follow("steady");
   else void follow(isFixed ? "slowed at a fixed step" : "slowed");
 };
+record.onclick = async () => {
+  start.disabled = true;
+  record.disabled = true;
+  state.textContent = "Recording the audio clock. Do not touch the computer.";
+  void navigator.wakeLock?.request("screen").catch(() => {});
+  const text = await recordClock(Number(query.get("seconds") ?? 80) / 2);
+  offer(text);
+  state.textContent = `Recorded.${await save("clocks", text)} Load the page again before a run.`;
+};
 length.onchange = () => void prepare();
+rate.onchange = () => void prepare();
 
 installPlayer();
 await import("../src/app/main").catch((error: Error) => {

@@ -502,7 +502,7 @@ adds its own checks here.
 
 **None is open for increments 1 to 10.** The results are below. **Open for increment 11,** in one session:
 
-1. **Minimum tested PC,** plugged in, Chrome and Firefox: the hosted [measurement page](#the-measurement-page-ac-26), full screen, "Automatic", two minutes in each (AC-24, AC-26). Not longer: see [Testing strategy](#testing-strategy).
+1. **Minimum tested PC,** plugged in, Chrome and Firefox: the hosted [measurement page](#the-measurement-page-ac-26), full screen, "Automatic", two minutes in each (AC-24, AC-26). Firefox: done. Chrome: [the song clock fails](#the-song-clock-in-chrome-on-the-minimum-tested-pc). Open there: "Record the audio clock", and a song at 48 kHz.
 2. **MacBook,** Chrome and Safari: [done](#the-measurement-page-ac-26).
 3. **Typical PC,** Edge and Firefox: [done](#the-measurement-page-ac-26). A person must start it there, because Windows opens the window of a script behind the others.
 4. **Playtest (AC-27),** where the owner prefers to play: one `.chart` song and one MIDI song, each with the guitar and with the keyboard. Four songs, at least one of them with fast parts, and the report after each device. Questions:
@@ -733,6 +733,24 @@ The hosted copy also passed in both browsers of the typical PC with a song of 20
 
 **The hosted copy leaves one protection out:** the removal of WebRTC ([ADR-0015](../../decisions/0015-serving-and-privacy.md)). On 2026-12-29 the owner opened it, and the game refused to start, because names of WebRTC there cannot be removed. The refusal is right for the game,
 so the game keeps it. The copy may go without it, since it plays only the synthetic song and is never offered as the game. A test runs the copy under the same condition.
+
+### The song clock in Chrome on the minimum tested PC
+
+**Found on 2026-12-29, not solved. AC-26 fails there in Chrome.** Runs of two minutes by the owner with the hosted copy, full screen, build `816236b`:
+
+| | Firefox 161 | Chrome 159, first run | Chrome 159, second run |
+| --- | --- | --- | --- |
+| Verdict | Every limit holds | **N-3 fails** | **N-3 fails, and a false pause** after 88.9 s, jump of −12.2 ms |
+| Song clock: median, 99%, longest error | 0.20, 0.60, 0.82 ms | 0.70, **4.30**, 5.00 ms | 0.75, **4.40**, 5.17 ms |
+| Lasting changes of the reported output delay | 0 | 30, between 32 and 56 ms | 11, between 32 and 48 ms |
+| Frames per second at 1920×1080, frames longer than 25 ms | 60.0, 0 | 60.0, 0 | 60.0, 0 |
+| 99% of frames below, longest gap at the start | 17.15 ms, 17.2 ms | 16.80 ms, 16.8 ms | 16.80 ms, 16.8 ms |
+| Late pieces, missing samples | 0 | 0 | 0 |
+
+- **It is not chance.** The song at 44.1 kHz of [SPK-018](../../../prototypes/SPK-018-minimum-pc/README.md) failed there in Chrome with nearly the same numbers: median 0.66 ms, 99% below 4.19 ms. So three of three runs at 44.1 kHz fail.
+- **The limit for jumps is not the cause,** as SPK-018 assumed. The error is as large without a single jump. The higher limit only hides most of the jumps.
+- **Hypothesis: the sample rate.** The only song at 48 kHz in Chrome there passed, with 0.40 ms. If the computer's output runs at 48 kHz, the browser converts 44.1 kHz, and its clock may move unevenly. One song is little evidence, and the typical PC does not show it.
+- **Next:** the measurement page now also records the raw audio clock at both rates, with the browser's `getOutputTimestamp()`, and can play the song at 48 kHz. Playing every song at the computer's own rate would change F-11 and [ADR-0010](../../decisions/0010-audio-playback.md), so it needs the owner's approval.
 
 ### Slow frames in Firefox
 
