@@ -20,6 +20,7 @@ export async function withCopy(work) {
         "tsconfig.pure.json",
         "vite.config.ts",
         "vite.checks.config.ts",
+        "vite.hosted.config.ts",
         "vitest.config.ts",
         "playwright.config.ts",
       ],

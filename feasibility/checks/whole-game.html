@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Strumfall measurement</title>
+    <meta
+      name="claude:search"
+      content="A performance test of a browser rhythm game. It plays a synthetic song on a note highway with simulated key presses, compares frame times and sound with fixed limits, and shows a report of numbers."
+    />
+    <script type="module" src="./whole-game.ts"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Strumfall measurement</h1>
+      <p>
+        Plug the computer in and close other programs. The song plays by itself, with quiet sound. Do not touch the
+        computer until it is over.
+      </p>
+      <p>
+        <label>
+          Length
+          <select id="length">
+            <option value="120">2 minutes</option>
+            <option value="300">5 minutes</option>
+          </select>
+        </label>
+        <label>
+          Resolution
+          <select id="resolution">
+            <option value="automatic">Automatic</option>
+            <option>540</option>
+            <option>720</option>
+            <option>900</option>
+            <option>1080</option>
+            <option>1260</option>
+            <option>1440</option>
+          </select>
+        </label>
+      </p>
+      <p>
+        <label>
+          <input id="disturb" type="checkbox" />
+          Slow the game down for a moment, to see the resolution go down
+        </label>
+      </p>
+      <p>
+        <button id="full" type="button">1. Full screen</button>
+        <button id="start" type="button" disabled>2. Start</button>
+      </p>
+      <p id="state" role="status">Preparing...</p>
+      <pre id="result"></pre>
+      <p><button id="copy" type="button" hidden>Copy the result</button></p>
+    </main>
+    <div id="app"></div>
+  </body>
+</html>

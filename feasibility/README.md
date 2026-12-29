@@ -15,6 +15,7 @@ Run them in this folder, after `pnpm install`.
 | `pnpm run check` | Format, lint, file names, borders between folders, and types |
 | `pnpm run test` | Tests in Node.js and in Chromium, with Vitest |
 | `pnpm run build` | Builds into `dist/`, and refuses a build that mentions WebRTC |
+| `pnpm run build:hosted` | Builds only the measurement page into `dist-hosted/`, for a private hosted copy |
 | `pnpm run smoke` | Tests the build in Playwright's Chromium and Firefox. Needs a build |
 | `pnpm run prove` | Makes deliberate mistakes in a copy, to prove that the checks and protections notice them. For changes to the checks |
 | `pnpm run dev` | Development server. It has the isolation headers, but not the security policy |
@@ -30,8 +31,10 @@ The script ends with `/audio-check/calibration.html`, where a made-up player wit
 
 **The play check:** `node scripts/windows-play-check.mjs edge` (or `firefox`) plays a short synthetic song in the installed browser on Windows, with its real sound output, and prints the report.
 
-**The picture check:** `node scripts/windows-picture-check.mjs edge 20 1080` (or `firefox`) plays a dense synthetic song of 20 seconds with eight files on the highway, in the installed browser on Windows, and judges the frames and the song clock. Instead of `1080`, `automatic` lets the game choose. A fourth value,
-such as `30`, keeps every frame busy for that many milliseconds, so the resolution must go down. The window is hidden, unless `visible` follows as the fifth. Run one browser at a time.
+**The measurement page:** `/audio-check/whole-game.html` on the same server plays a dense synthetic song with eight files in the real game, by itself, and judges the report by the limits of SPEC-001. It uses the calibration and the resolution that this browser keeps for the game, and sets the resolution to its own choice.
+
+**The picture check:** `node scripts/windows-picture-check.mjs edge 20 1080` (or `firefox`) does this in the installed browser on Windows, for 20 seconds. Instead of `1080`, `automatic` lets the game choose. A fourth value, such as `30`, keeps every frame busy for that many milliseconds, and `once` does it for four seconds.
+The window is hidden, unless `visible` follows as the fifth. `hosted` as the sixth uses the hosted copy, without our headers. Run one browser at a time.
 
 ## Where things are
 
