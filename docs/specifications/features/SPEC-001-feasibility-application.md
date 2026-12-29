@@ -675,7 +675,23 @@ On 2026-12-28, build `ac2d026`, 60 Hz, "Automatic" and then a fixed 1080. In eac
 - **AC-24 and all other limits of N-5 are met,** with little room in Safari: 44 ms of 50. It happened once, in the first song of the session or after one of its pauses. The cause is not known.
 - **The resolution never went down,** so whether such a change blinks for a person (AC-25) is still not seen on the MacBook. The 42 to 49 FPS of an earlier spike did not come back at 1080.
 - **AC-23 is met on the MacBook:** the owner found the look right, the song in sync, and the stars turning clockwise.
-- **Not shown by these runs:** a song with many audio files together with the highway, and the way back after a pause (F-16), which is newer than this build.
+
+**A song with four audio files,** on the same day, build `6bb84a2`, "Automatic", which chose 1080 in both. Almost five minutes in each browser, with several pauses, and so with the new way back after a pause (F-16). No song folder in the owner's samples has more than four files.
+
+| | Chrome 159 | Safari 26.2 |
+| --- | --- | --- |
+| Frames per second | 60.0 | 60.0 |
+| 99% of frames below | 17.65 ms | 18.05 ms |
+| Frames longer than 25 ms, in a minute | 0 | 0.4 |
+| Longest gap in the first two seconds after a start | 17.7 ms | 28.0 ms |
+| Song clock, 99% of errors below | 0.30 ms | 0.15 ms |
+| Files ready after | 0.19 s | 0.16 s |
+| Late pieces, missing samples, pauses that the owner did not ask for | 0 | 0 |
+| Pauses by the owner | 7 | 4 |
+| Hits and misses | 857 and 34 | 830 and 49 |
+
+- **All limits hold,** also right after going back, when the pieces of four files must be there within half a second.
+- **Eight files together with the highway** were measured on the typical PC only, with a synthetic song.
 
 ### If the results of the minimum tested PC are bad
 
