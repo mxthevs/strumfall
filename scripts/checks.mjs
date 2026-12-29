@@ -1,23 +1,13 @@
 // Every check without a browser, for the game or the feasibility application.
 // Usage: node scripts/checks.mjs [feasibility]
-import { spawn } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { biomeConfigs, borders } from "./borders.mjs";
+import { runTool } from "./run.mjs";
 
-function run(cwd, tool, ...args) {
-  return new Promise((done) => {
-    const child = spawn(join(cwd, "node_modules/.bin", tool), args, { cwd });
-    let text = "";
-    for (const stream of [child.stdout, child.stderr]) {
-      stream.on("data", (part) => {
-        text += part;
-      });
-    }
-    child.on("error", (error) => done({ name: tool, failed: true, text: error.message }));
-    child.on("close", (code) => done({ name: [tool, ...args].join(" "), failed: code !== 0, text }));
-  });
+async function check(cwd, tool, ...args) {
+  return { name: [tool, ...args].join(" "), ...(await runTool(cwd, tool, ...args)) };
 }
 
 // Beside the folders, src/ of the game holds only these (SPEC-002, F-1)
@@ -37,8 +27,8 @@ export async function runChecks(root, application = ".", { maxDiagnostics = 50 }
   const cwd = join(root, application);
   const typeChecks = readdirSync(cwd).filter((name) => /^tsconfig(\.\w+)?\.json$/.test(name));
   const results = await Promise.all([
-    run(cwd, "biome", "check", "--colors=off", `--max-diagnostics=${maxDiagnostics}`, "--error-on-warnings"),
-    ...typeChecks.map((name) => run(cwd, "tsc", "-p", name, "--pretty", "false")),
+    check(cwd, "biome", "check", "--colors=off", `--max-diagnostics=${maxDiagnostics}`, "--error-on-warnings"),
+    ...typeChecks.map((name) => check(cwd, "tsc", "-p", name, "--pretty", "false")),
   ]);
   const configFile = application === "." ? "src/biome.json" : `${application}/biome.json`;
   results.push({

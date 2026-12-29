@@ -1,23 +1,10 @@
 // Takes the protections of ADR-0015 away one at a time, and expects the build or the smoke test to fail (AC-20). Also
 // bundles a package under a license that is not accepted (AC-3).
 // Usage: node scripts/protections.mjs
-import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { withCopy } from "./copy.mjs";
-
-const run = (cwd, command, ...args) => {
-  return new Promise((done) => {
-    let text = "";
-    const child = spawn(command, args, { cwd });
-    for (const stream of [child.stdout, child.stderr]) {
-      stream.on("data", (part) => {
-        text += part;
-      });
-    }
-    child.on("close", (code) => done({ failed: code !== 0, text }));
-  });
-};
+import { run, runTool } from "./run.mjs";
 
 const attempt = (what, name, change, expected, reason) => {
   return withCopy(async (copy) => {
@@ -27,8 +14,7 @@ const attempt = (what, name, change, expected, reason) => {
     if (what !== "nothing taken away" && after === before) throw new Error(`${what}: nothing changed`);
     writeFileSync(file, after);
 
-    const bin = (name) => join(copy, "node_modules/.bin", name);
-    const built = await run(copy, bin("vite"), "build");
+    const built = await runTool(copy, "vite", "build");
     if (built.failed) throw new Error(`${what}: the build itself failed`);
     let got = "build refused";
     let text = "";
@@ -39,7 +25,7 @@ const attempt = (what, name, change, expected, reason) => {
     if (refusals.length) {
       text = refusals.map((refusal) => refusal.text).join("");
     } else {
-      const test = await run(copy, bin("playwright"), "test", "-g", "with the whole game, nothing");
+      const test = await runTool(copy, "playwright", "test", "-g", "with the whole game, nothing");
       got = test.failed ? "test fails" : "passes";
       text = test.text;
     }
