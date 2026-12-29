@@ -1,0 +1,33 @@
+// What the rest of the game knows about saved data (ADR-0014; SPEC-002, F-15). Nothing here mentions how it is saved.
+
+/** Everything that can go wrong with saved data. */
+export const SAVED_DATA_CODES = [
+  "could-not-open",
+  "could-not-read",
+  "could-not-save",
+  "could-not-delete",
+  "could-not-convert",
+  "newer-data",
+  "busy-in-another-page",
+  "newer-game-in-another-page",
+  "deleted-in-another-page",
+] as const;
+export type SavedDataCode = (typeof SAVED_DATA_CODES)[number];
+
+export type SavedDataReports = {
+  onProblem: (code: SavedDataCode, versions?: { fromVersion: number; toVersion: number }) => void;
+  /** A problem that was reported before is over. */
+  onSolved: (code: SavedDataCode) => void;
+};
+
+/** No call fails: problems go to the reports instead. */
+export type SavedData = {
+  /** Undefined if nothing was saved. */
+  read: (name: string) => Promise<unknown>;
+  /** Resolves to whether the value will still be there when the page has been closed. */
+  write: (name: string, value: unknown) => Promise<boolean>;
+  /** Resolves to whether the value will still be gone when the page has been closed. */
+  remove: (name: string) => Promise<boolean>;
+  /** Resolves to whether nothing is left. */
+  deleteEverything: () => Promise<boolean>;
+};
