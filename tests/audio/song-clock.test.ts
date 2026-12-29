@@ -164,3 +164,17 @@ test("a flickering output delay hardly moves the song (F-15)", () => {
   feed(2030, 9000, 15);
   expect(used).toBeCloseTo(15, 1);
 });
+
+test("one old reading after a busy page hardly moves the song, as in Firefox (SPEC-003)", () => {
+  const clock = createSongClock();
+  const BUSY = 330;
+  let now = 0;
+  for (; now < 5000; now += 1000 / 60) clock.update(now, now);
+  now += BUSY;
+  const { time } = clock.update(now, now - BUSY);
+  expect(now - time).toBeLessThan(15);
+  for (let i = 0; i < 60; i++) {
+    now += 1000 / 60;
+    expect(clock.update(now, now).jump).toBeNull();
+  }
+});
