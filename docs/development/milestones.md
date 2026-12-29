@@ -242,7 +242,19 @@ It is on the branch `phase-5-foundation`, and completes no milestone.
 | Cleanup of the spikes | Done on 2026-12-29 |
 | [SPEC-002](../specifications/features/SPEC-002-production-foundation.md) | Implemented. Validated by the owner on 2026-12-29 |
 | Audio subsystem | [SPEC-003](../specifications/features/SPEC-003-audio-subsystem.md) approved by the owner on 2026-12-29 (G7). Built and measured on the typical PC. The [manual checks](../specifications/features/SPEC-003-audio-subsystem.md#testing-strategy) are open |
-| Rendering subsystem | [SPEC-004](../specifications/features/SPEC-004-rendering-subsystem.md) in review |
+| Rendering subsystem | [SPEC-004](../specifications/features/SPEC-004-rendering-subsystem.md) approved by the owner on 2026-12-29 (G7), in progress |
+
+#### Manual checks saved for later
+
+The owner does all of them in one round, on the typical PC and the MacBook, when work cannot go on without them (decided on 2026-12-29). Until then the criteria stay open. Each uses the current build with
+`pnpm install`, `pnpm run build`, and `pnpm run serve`.
+
+| | Where | What to do | Proves |
+| --- | --- | --- | --- |
+| 1 | Safari on the MacBook | `/checks/audio/`, buttons 1 to 5, one after the other. The fourth takes five minutes | [SPEC-003](../specifications/features/SPEC-003-audio-subsystem.md#acceptance-criteria), AC-1, AC-6, AC-7 |
+| 2 | Chrome on the MacBook | The same page, button 4 | SPEC-003, AC-6 |
+| 3 | Safari on the MacBook, with headphones | The same page, button 6. Pull the headphones out within 30 seconds | SPEC-003, AC-7 |
+| 4 | Edge or Chrome on the typical PC, with headphones | The same as 3 | SPEC-003, AC-7 |
 
 ## M6: Feature complete
 

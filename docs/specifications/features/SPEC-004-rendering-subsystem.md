@@ -1,9 +1,9 @@
 # SPEC-004: Initial rendering subsystem
 
-- **Status:** In review
+- **Status:** In progress
 - **Requirements:** NFR-101, NFR-201, NFR-202, NFR-305, NFR-401, NFR-605, NFR-606. NFR-507 in part: see [out of scope](#out-of-scope)
 - **Related ADRs:** Accepted: [0005](../../decisions/0005-component-boundaries.md), [0015](../../decisions/0015-serving-and-privacy.md), [0017](../../decisions/0017-rendering.md), [0018](../../decisions/0018-shared-folder.md)
-- **Approved:** pending
+- **Approved:** 2026-12-29, by the owner (G7), with the recommendations D-1 to D-5 as they are. The branch `phase-5-foundation` may be pushed after each increment
 
 ## Objective
 
@@ -153,14 +153,16 @@ Until the highway exists, only the check page and the feasibility application sh
 | AC-15 | Agent on the typical PC, in the installed Edge and Firefox. **Manual on the MacBook,** because no automation here reaches it |
 
 - **Speed is never judged in CI.** It has no graphics chip, so its frames say nothing about a player's computer.
-- **The manual check is one page in two browsers.** It can be done together with the open round of [SPEC-003](SPEC-003-audio-subsystem.md#testing-strategy).
+- **The manual check is one page in two browsers.** It is part of the [round for all of M5](../../development/milestones.md#manual-checks-saved-for-later).
 - **The minimum tested PC is not part of it.** It kept 60 FPS at 1080 lines with this code (SPEC-001). It is needed again only if the typical PC or the MacBook get worse.
 
 ## Open questions
 
-### For the owner
+### Decided by the owner
 
-| | Question | Recommendation | Why |
+On 2026-12-29, with the approval of this specification:
+
+| | Question | Decision | Why |
 | --- | --- | --- | --- |
 | D-1 | How much moves to `src/` now? | **Only the base described here.** The highway stays in the feasibility application until the notes are designed | The notes will change, so moving and refactoring about 1,000 lines of the highway now would partly be wasted. The price: production has no highway until its own specification. Alternative: move the highway as it is, and change it later |
 | D-2 | Are the levels of graphics quality part of this? | **No, they come with the highway** | A level is a list of effects, and the effects of the new notes are not known. ADR-0017 leaves the list to a specification. The resolution already protects the frame rate |
@@ -177,7 +179,7 @@ Until the highway exists, only the check page and the feasibility application sh
 
 ## Implementation plan
 
-Proposed, and approved together with the specification: the evaluation that the [quality standard](../../development/code-quality.md#bringing-existing-code-to-src) asks for. Paths are below `feasibility/`.
+Approved together with the specification: the evaluation that the [quality standard](../../development/code-quality.md#bringing-existing-code-to-src) asks for. Paths are below `feasibility/`.
 
 | Part | Outcome | Reason | Tests that protect its behavior |
 | --- | --- | --- | --- |
@@ -203,4 +205,4 @@ Order: measure N-1 with the code as it is; Three.js in the root; resolution and 
 
 | Date | Change | Approval |
 | --- | --- | --- |
-| 2026-12-29 | First version | Pending |
+| 2026-12-29 | First version | Approved by the owner on 2026-12-29 |
