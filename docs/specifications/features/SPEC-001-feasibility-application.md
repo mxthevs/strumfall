@@ -83,7 +83,7 @@ All of these stay requirements of the game. Leaving them out is a limit of the p
   hundreds of samples (SPK-019). MP3 in pieces has a delay of its own, which is measured with the same sounds.
 - **F-13:** Song time follows [ADR-0011](../../decisions/0011-song-clock.md). `delay` and `Offset` shift the notes against the audio, in the direction that
   [RES-002](../../research/findings/RES-002-frets-on-fire-songs.md#delay-in-songini) describes.
-- **F-14:** The song pauses, and says why, when the **audio clock jumps by 12 ms or more, or by the size of its own steps if that is larger,** when the browser reports a changed or stopped output, or when the page is hidden. Smaller errors are
+- **F-14:** The song pauses, and says why, when the **audio clock jumps by 12 ms or more, or by the size of its own steps if that is larger,** (while half of the frames take longer than 20 ms, by more than one and a half frames, see [slow frames in Firefox](#slow-frames-in-firefox)) when the browser reports a changed or stopped output, or when the page is hidden. Smaller errors are
   corrected gradually. **The limit was tested on the Windows PC only** ([SPK-020](../../../prototypes/SPK-020-playable-timing/README.md)). So each pause is counted with its cause and size, also when no
   device changed.
 - **F-15:** A lasting change of the reported output delay is also a sign of a changed device (ADR-0011). The spikes give no limit for it, and in Edge it flickers for up to 30 ms. Increment 6 records it. The limit is TBD
@@ -712,7 +712,7 @@ The hosted copy also passed in both with a song of 20 seconds, served without is
 
 ### Slow frames in Firefox
 
-**Found on 2026-12-28 with the measurement page, not solved.** When extra work keeps the page busy for 30 ms in every frame, Firefox 162 on Windows pauses the song after about a second, because "the audio clock jumped" by 30 to 36 ms: in 10 of 10 runs. No sound is lost. Edge does not do it.
+**Found and solved on 2026-12-28 with the measurement page.** When extra work keeps the page busy for 30 ms in every frame, Firefox 162 on Windows paused the song after about a second, because "the audio clock jumped" by 30 to 36 ms: in 10 of 10 runs. No sound is lost. Edge does not do it.
 
 **Measured** without the game, two seconds for each amount of work, as the newest reading of the audio clock against an idle page:
 
@@ -723,7 +723,7 @@ The hosted copy also passed in both with a song of 20 seconds, served without is
 
 - **Why it matters:** the resolution should go down when frames are slow. In Firefox, the song can pause before that happens.
 - **How likely it is:** only if the browser's main thread is busy nearly all the time. The longest work of the game in a single frame was 12.2 ms so far, and 99% of frames stayed below 2.6 ms in every run. A slow graphics chip alone was not examined.
-- **Proposal, for the owner:** while half of the frames take longer than 20 ms, a jump counts only if it is longer than one and a half frames. Tried without keeping it: none of 5 runs in Firefox paused, the resolution went down in all 3 with "Automatic", and all tests of the clock still pass.
+- **Rule, approved by the owner on 2026-12-28:** while half of the frames take longer than 20 ms, a jump counts only if it is longer than one and a half frames. None of 8 runs in Firefox paused with it, and the resolution went down in all 5 with "Automatic".
 - **Its price:** while the game is that slow, a real loss of up to one and a half frames is not noticed, and notes can be up to 27 ms off until it recovers. At 50 frames per second and more nothing changes.
 
 ### If the results of the minimum tested PC are bad
@@ -758,3 +758,4 @@ The hosted copy also passed in both with a song of 20 seconds, served without is
 | 2026-12-28 | Corrected the picture after a pause (F-16): it stays in sight, and the countdown no longer shows effects of notes that are over | Seen and reported by the owner, 2026-12-28 |
 | 2026-12-28 | After a pause, the song goes back by one second and plays again from there, as in YARG, with hit notes in gray (F-16). It replaces the silent countdown | Requested by the owner, 2026-12-28 |
 | 2026-12-28 | Corrected the place of a pause: it could be some milliseconds before what was shown, because the audio clock moves in steps (F-16) | Found by a test on a virtual sound output |
+| 2026-12-28 | Increment 11 started, with the measurement page. While frames are slow, only a jump longer than one and a half frames pauses the song (F-14), because Firefox answers late then | The start and the new limit were approved by the owner, 2026-12-28 |

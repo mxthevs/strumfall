@@ -58,6 +58,26 @@ test("a late step of a clock with a long sound buffer is no jump, but a larger l
   expect(jumps[0]?.now).toBeLessThan(5000);
 });
 
+test("a clock that answers late while every frame is slow is no jump, as in Firefox (F-14)", () => {
+  const slow = { seconds: 12, frame: (i: number) => (i > 240 ? 30 : 1000 / 60) };
+  expect(run({ ...slow, lost: (at) => (at > 4100 ? 30 : 0) }).jumps).toEqual([]);
+  // The end of the slow frames brings the clock back
+  const frame = (i: number) => (i > 240 && i < 375 ? 30 : 1000 / 60);
+  expect(run({ seconds: 12, frame, lost: (at) => (at > 4100 && at < 8000 ? 30 : 0) }).jumps).toEqual([]);
+});
+
+test("slow frames still show a loss longer than one and a half of them (F-14)", () => {
+  const { jumps } = run({ seconds: 12, frame: () => 30, lost: (at) => (at > 6000 ? 70 : 0) });
+  expect(jumps[0]?.now).toBeGreaterThan(6000);
+  expect(jumps[0]?.now).toBeLessThan(7500);
+});
+
+test("at 50 frames per second, the limit is the usual one (F-14)", () => {
+  const { jumps } = run({ seconds: 8, frame: () => 20, step: 3, lost: (at) => (at > 5000 ? 18 : 0) });
+  expect(jumps[0]?.now).toBeGreaterThan(5000);
+  expect(jumps[0]?.now).toBeLessThan(6000);
+});
+
 test("states the whole size of a loss that takes time", () => {
   const { jumps } = run({ seconds: 6, step: 3, lost: (at) => Math.min(100, Math.max(0, at - 4000)) });
   expect(jumps[0]?.jump).toBeLessThan(-90);
