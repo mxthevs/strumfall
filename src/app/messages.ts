@@ -62,7 +62,9 @@ export const MESSAGES: { readonly [P in Part]: Readonly<Record<Code<P>, MessageT
     "newer-data": {
       what: "Your saved data belongs to a newer version of the game.",
       works: `It is unchanged. ${UNTIL_CLOSED}`,
-      action: "Reload the page to get the newer version.",
+      action:
+        "Reload the page to get the newer version. If this message comes back, the newer version is not available here " +
+        'right now: try again later, or choose "Delete everything" to begin again with this one.',
       offersReload: true,
     },
     "busy-in-another-page": {

@@ -240,7 +240,7 @@ It is on the branch `phase-5-foundation`, and completes no milestone.
 | Part | State |
 | --- | --- |
 | Cleanup of the spikes | Done on 2026-12-29 |
-| [SPEC-002](../specifications/features/SPEC-002-production-foundation.md) | Built on 2026-12-29. The manual checks in Safari and the validation by the owner are open |
+| [SPEC-002](../specifications/features/SPEC-002-production-foundation.md) | Built on 2026-12-29, and checked by the owner in Safari. The validation by the owner is open |
 | Audio and rendering subsystems | Need their own specifications |
 
 ## M6: Feature complete

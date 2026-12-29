@@ -284,7 +284,7 @@ application there uses them.
 
 ### State
 
-**On 2026-12-29:** all increments are built. The manual checks in Safari and the validation by the owner are open.
+**On 2026-12-29:** all increments are built, and the owner did the manual checks in Safari 26.2. The validation by the owner is open.
 
 | Criteria | Evidence |
 | --- | --- |
@@ -296,13 +296,29 @@ application there uses them.
 | AC-7 | `tests/app/log.test.ts`, `tests/smoke/problems.spec.ts`, and `pnpm run prove` for the log that takes text |
 | AC-8 | `tests/app/log.test.ts`, `tests/smoke/problems.spec.ts` |
 | AC-9 | `tests/storage/` |
-| AC-10, AC-14, AC-17 | `tests/storage/in-browser.browser.test.ts`, `tests/smoke/saved-data.spec.ts`. **Open:** Safari |
-| AC-11, AC-12, AC-13 | `tests/storage/in-browser.browser.test.ts` |
+| AC-10, AC-14, AC-17 | `tests/storage/in-browser.browser.test.ts`, `tests/smoke/saved-data.spec.ts`. Safari: see below |
+| AC-11, AC-12 | `tests/storage/in-browser.browser.test.ts` |
+| AC-13 | `tests/storage/in-browser.browser.test.ts`, `tests/smoke/saved-data.spec.ts` |
 | AC-15, AC-16 | `tests/storage/in-browser.browser.test.ts`, `tests/app/kept-settings.test.ts`. No page can make a browser throw its data away, so the test does the same steps itself |
 | AC-18 | `tests/storage/in-browser.browser.test.ts`, `tests/smoke/saved-data.spec.ts` |
-| AC-19 | `tests/smoke/privacy.spec.ts`. **Open:** Safari |
+| AC-19 | `tests/smoke/privacy.spec.ts`. Safari: see below |
 | AC-20 | `pnpm run prove` |
-| AC-21 | `tests/smoke/start.spec.ts`. **Verified** once in the installed Edge 159, Chrome 159, and Firefox 162 on Windows, controlled from WSL2: it starts without a message, isolated, saves, takes over newer data, deletes it, and lets nothing out. **Open:** Safari |
+| AC-21 | `tests/smoke/start.spec.ts`. **Verified** once in the installed Edge 159, Chrome 159, and Firefox 162 on Windows, controlled from WSL2: it starts without a message, isolated, saves, takes over newer data, deletes it, and lets nothing out. Safari: see below |
+
+**Checks by the owner in Safari 26.2** on the MacBook, on 2026-12-29, with build `ce6a8a9`:
+
+| Check | Result |
+| --- | --- |
+| The game starts without a message about a problem (AC-21) | Passed |
+| Nothing arrives from the seven ways of sending data (AC-19) | Passed. The log counted six violations of the policy, one for each way except WebRTC, which the game removes |
+| A saved value is there after closing and opening Safari (AC-10) | Passed |
+| An old page asks to be reloaded when newer data is opened (AC-14) | Passed |
+| "Delete everything" leaves no value (AC-17) | Passed for the value on the page. The other kinds of storage were not inspected in Safari |
+
+A page that does not let go (the second half of AC-14) was not part of this round, so in Safari it is untested.
+
+**Found by the owner in that round:** the message about newer data offered only a reload. If the server has no newer version, the message comes back each time, and the player does not learn what else to do. It now names
+"Delete everything" as the way to begin again with the version that is there. F-19 stays as it is.
 
 **Repeated runs** on the typical PC: 15 runs of the tests with Vitest, and 12 of each smoke test about problems and saved data in both browsers. None failed.
 
@@ -314,6 +330,7 @@ application there uses them.
 
 ### Risks
 
+- **An old copy of the page.** A reload brings the newer version only if the browser asks the server again. Whoever chooses the host must check that it does so for `index.html`.
 - **Two applications share the tools.** A change for the game can break the feasibility application, so `verify` runs both. That makes it slower.
 - **No real setting exists yet** (D-1), so the page of the game cannot show that something was saved. A check page, which is never part of the game's build, does it with synthetic values. It also serves the manual checks in Safari.
 

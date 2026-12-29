@@ -84,6 +84,31 @@ test("an old page lets go of the data for a newer game (AC-14)", async ({ contex
   await save(newer, "saved");
 });
 
+test("newer data that a reload does not solve can be given up for this version (AC-13)", async ({
+  context,
+  page,
+  server,
+}) => {
+  const newer = await context.newPage();
+  await openCheck(newer, `${server.url}/checks/?version=2`, "none");
+  await save(newer, "saved");
+  await newer.close();
+
+  const problem = page.getByRole("listitem");
+  await page.goto(server.url);
+  await expect(problem).toContainText("belongs to a newer version");
+  await page.reload(); // The server still offers only this version
+  await expect(problem).toContainText("If this message comes back");
+  await expect(problem).toContainText('"Delete everything"');
+
+  await press(page, "Delete everything");
+  await press(page, "Yes, delete everything");
+  await expect(page.getByText("Everything that the game had saved in this browser is deleted.")).toBeVisible();
+  await expect(problem).toHaveCount(0);
+  await openCheck(page, `${server.url}/checks/`, "none");
+  await save(page, "saved");
+});
+
 test("a page that does not let go is reported, and closing it is enough (AC-14)", async ({ context, page, server }) => {
   await openCheck(page, `${server.url}/checks/`, "none");
   await save(page, "saved");
