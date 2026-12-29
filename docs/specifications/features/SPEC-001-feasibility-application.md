@@ -8,7 +8,7 @@
 - **Approved:** 2026-12-26, by the owner (G5, G6, G7), with ADR-0010 and ADR-0017 still Proposed. At first only increments 1 to 8 could start. The approval covers the
   70 ms window, the folder `feasibility/` with the listed spike code, the scope, the rules of F-8, the sync threshold of N-3, two short synthetic sounds that ship with the game,
   and five calibration songs of each kind to begin with
-- **Increments 9 and 10 approved to start:** 2026-12-28, by the owner. Increment 10 begins after the owner has seen the result of increment 9. **Increment 11 may not start yet**
+- **Increments 9 and 10 approved to start:** 2026-12-28, by the owner. Increment 10 begins after the owner has seen the result of increment 9. Increment 11 was approved to start later that day
 
 The [reference environment](../../testing/performance-budgets.md#reference-environment) describes the typical and the minimum tested PC. "Verified" and the other labels are used as in
 [AGENTS.md](../../../AGENTS.md#honesty-and-uncertainty).
@@ -362,8 +362,8 @@ followed a jump about every eight seconds, so one or two minutes at 44.1 kHz sho
 
 | Question | Blocks | Who |
 | --- | --- | --- |
-| Does the minimum tested PC keep up with audio in pieces, and at which resolution? | Increments 9 to 11 | Owner, SPK-018 and SPK-022 |
-| Does 12 ms also work on the MacBook and the minimum tested PC? A slow computer may pause without need | Nothing; measured by AC-11 and AC-26 | Agent, with the owner's runs |
+| Does the minimum tested PC keep up with audio in pieces, and at which resolution? | **Settled:** yes, at 1920×1080 ([measurements](#the-song-clock-in-chrome-on-the-minimum-tested-pc)) | |
+| Does 12 ms also work on the MacBook and the minimum tested PC? | **Settled:** no pause without need in the final runs, since F-11 changed | |
 | Which lasting change of the reported delay means a changed device? | Nothing; F-15. Increment 6 records every change of more than 1 ms that lasts a second | Agent, with the reports of AC-11 |
 | Can a slower computer convert eight files for a sound device at 96 or 192 kHz? | Nothing for the proof; F-11. A limit for the rate or a faster conversion would solve it | Agent, in the specification of the full game |
 | Does a calibration count for another sound device? All songs of one device now play at the same rate (F-11) | Nothing; F-26 | Agent, in the specification of the full game |
@@ -372,7 +372,7 @@ followed a jump about every eight seconds, so one or two minutes at 44.1 kHz sho
 | Do five short songs give a repeatable calibration? | Nothing; AC-16 | Agent, with the owner's runs |
 | Can the picture test show the delay of a display at all? This owner strums 40 to 69 ms earlier with pictures than with sound, which would hide a delay up to that size | Nothing; such a delay can be set by hand (F-28) | Agent; decide before increment 11 |
 | Is the picture value measured with the plain view right for the heavier highway? | Increment 11; calibrate again with the highway and compare | Agent |
-| Does a hosted page run the game on the minimum tested PC? | AC-26 on the minimum tested PC | Owner, with the check page |
+| Does a hosted page run the game on the minimum tested PC? | **Settled:** yes, for the measurement page, without our protection against direct connections | |
 | **For the full game:** how can calibration be shorter, such as one test of each kind? See the [third run](#third-run-by-the-owner) | Nothing here; the calibration specification in Phase 5. A single song per kind would also change ADR-0011 | Agent proposes, owner approves |
 | **For the full game:** how does a removed song stay away when its folder is read again (FR-016, FR-031), and how does the player get it back? | Nothing here; the library specification in Phase 5 | Agent proposes, owner approves |
 | **For the full game:** when should a kept resolution be measured again, so that one slow moment does not lower it for good? See the [playtest](#playtest-by-the-owner-ac-27) | Nothing here; F-33 works as approved | Agent proposes, owner approves |
@@ -415,6 +415,7 @@ do not depend on which one feeds the output.
 | 8 | Built on 2026-12-27, [manual checks](#manual-checks-saved-for-later) done on 2026-12-27 | **AC-18:** in the production build, a scripted player plays the same synthetic song as `.chart` and as MIDI to the end, with every kind of note, one miss, and one wrong strum. The course of the combo and the results equal those written by hand, in Playwright's Chromium with its own sound output, and in its Firefox with an **imitated** one, because Firefox has no sound on this WSL2. So the installed Edge 159 and Firefox 162 on Windows also played a song of 24 notes with their real output, without a window: all hit, no pause, presses on average at most 1.6 ms from their notes. **AC-28:** a session with an import, a calibration, a jump of the clock, and an error, with an imitated output: the report as shown, copied, and saved is the same, holds every topic, and is empty after a reload. **AC-17, second part:** saved values correct presses that would otherwise be 80 ms outside of the window. **Real charts,** totals only: with a simulated player whose delay is calibrated, all 286,716 notes of 595 tracks are hit, also with 2,946 pauses in between. **Not done:** everything in Safari and on the MacBook, and everything with a person. **Choices the specification did not cover:** (1) A strum during the countdown is not wrong, but notes right at the place of the pause can already be hit. (2) A song ended early shows the results so far. (3) Calibration values count from the next start or Continue. (4) Missed frames are counted against the refresh rate of the display. (5) Disconnecting any controller that is read pauses the song, also if the keyboard is used. **Not limits:** the picture is still the plain one, so its frame times say nothing about N-5 |
 | 9 | Built on 2026-12-28, [manual checks](#manual-checks-saved-for-later) done on the same day | **AC-22 on the typical PC, in the installed Edge 159 and Firefox 162** without a window, final version, by `/audio-check/`. **As AC-8:** every sound of the six files within 0.01 ms at 44.1 and 48 kHz, also with one file that can only be decoded as a whole, and with a pause and Continue in between. **As AC-9:** eight files in pieces for five minutes, four of them converted to another sample rate: 99% of clock readings within 0.60 ms in Edge and 0.70 ms in Firefox, no late piece, no missing sample, no pause. With Safari's decoding imitated, the measured delays are right and assumed ones fail. **Local samples,** totals only: of 214 audio files, 213 decode to exactly the same samples as before and one differs by less than 0.001. Decoding takes about four times as long as for whole files, 0.6 s for a minute of sound, but hardly delays the start: eight files were ready after 0.7 s. **Decoded as a whole instead:** Ogg files with several streams, more than two channels, or positions that begin late, Opus with a volume correction, MP3 with damage in the middle, and everything if the browser cannot decode in pieces. **Memory:** see [below](#memory-in-a-long-session-n-6). **On the MacBook,** Chrome and Safari [passed too](#on-the-macbook). **Limit of the tests:** a file that breaks after the song began is silent from there on, and counted as damaged |
 | 10 | Built on 2026-12-28, [manual checks](#manual-checks-saved-for-later) done, the last one on 2026-12-29 | **AC-23:** AC-18 passes with the highway in Playwright's Chromium and Firefox. Unit tests check what is drawn from the state of the game, and pictures of it a note, a sustain, and a hit note. **AC-24 on the typical PC, in the installed Edge 159 and Firefox 162,** hidden windows: no gap above 22.4 ms in the first two seconds, with a limit of 50 ms, and all other limits of N-5 hold. The [owner's runs](#runs-of-the-highway-by-the-owner) in visible windows confirm it. **AC-25:** a browser test goes down one step at a time, never up, with no empty frame, and a fixed step stays. With missed frames on purpose, both installed browsers did the same. Measurements and limits are [below](#highway-and-frame-times). 17 of 17 deliberate mistakes in the rules for drawing were noticed, one of them only after its test was made stricter. The new tests gave the same result in five runs. **Limits of the tests:** the test browsers have no graphics chip, so tests of whole songs leave the drawing itself out, and only the tests of the highway draw. **On the MacBook,** all limits of N-5 [hold too](#on-the-macbook). **Not done:** seeing the resolution go down on the MacBook, and the minimum tested PC |
+| 11 | Measured and played on 2026-12-29. **The go or no-go is the owner's** | **AC-26:** all limits hold for [five minutes](#the-measurement-page-ac-26) on the typical PC and the MacBook, and for **two minutes instead of five** on the [minimum tested PC](#the-song-clock-in-chrome-on-the-minimum-tested-pc), where tests must be short. **AC-27:** the owner found [timing and feel right](#playtest-by-the-owner-ac-27). **Not examined:** whether the picture value of the calibration fits the highway, and whether the picture test shows the delay of a display |
 
 ### Memory in a long session (N-6)
 
@@ -502,12 +503,12 @@ One or two late frames in every second would miss the limit for late frames with
 The owner decided on 2026-12-26 to do the manual checks on the typical PC and the MacBook together, once the work cannot continue reliably without them. Until then, the criteria below stay open, and each increment
 adds its own checks here.
 
-**None is open for increments 1 to 10.** The results are below. **Open for increment 11,** in one session:
+**None is open.** The results are below. These were the ones of increment 11:
 
 1. **Minimum tested PC,** plugged in, Chrome and Firefox: the hosted [measurement page](#the-measurement-page-ac-26), full screen, "Automatic", two minutes in each (AC-24, AC-26). done. Every limit holds, in Chrome [since songs play at the rate of the sound device](#the-song-clock-in-chrome-on-the-minimum-tested-pc).
 2. **MacBook,** Chrome and Safari: [done](#the-measurement-page-ac-26).
 3. **Typical PC,** Edge and Firefox: [done](#the-measurement-page-ac-26). A person must start it there, because Windows opens the window of a script behind the others.
-4. **Playtest (AC-27):** [done on the typical PC](#playtest-by-the-owner-ac-27), except that the formats of the songs are still to be confirmed. A song in Safari on the MacBook, where the change of F-11 is untested, is still open. The plan was: one `.chart` song and one MIDI song, each with the guitar and with the keyboard. Four songs, at least one of them with fast parts, and the report after each device. Questions:
+4. **Playtest (AC-27):** [done](#playtest-by-the-owner-ac-27). The plan was: one `.chart` song and one MIDI song, each with the guitar and with the keyboard. Four songs, at least one of them with fast parts, and the report after each device. Questions:
    - Do the notes feel in sync with the music, and does a hit count when it should? Is 70 ms too strict or too loose?
    - Are strums, chords, hammer-ons, taps, open notes, and sustains right? Does the guitar feel different from the keyboard?
    - Is the highway easy to read in fast parts? Does anything distract or stutter?
@@ -770,13 +771,13 @@ No sound was lost, so what is heard should stay even (**inferred**, not measured
 - **Not chosen:** another source for the clock, because `getOutputTimestamp()` has the same error. A slower correction of the clock would notice real losses later, and hide the saw shape only in part.
 - **Confirmed on the minimum tested PC,** by the owner in Chrome, full screen, two minutes, build `5c032d8`, eight files at 44.1 kHz, all converted. **Every limit holds:** clock error median 0.15 ms, 99% below 0.45 ms, longest 0.54 ms; no pause; no late piece;
   60.0 frames per second at 1920×1080, 99% below 16.80 ms. The song was ready after 0.80 s. So converting eight files is affordable there.
-- **Open:** Safari with a device at another rate than the song.
+- **Open:** a whole song in Safari with a device at another rate than the song.
 - **Open: sound devices at 96 or 192 kHz.** Our conversion takes work in proportion to the rate of the device. For eight stereo files at 44.1 kHz, measured in Node.js on the typical PC: 117 ms for each second of sound at 48 kHz, 236 ms at 96 kHz, and 471 ms at 192 kHz.
   A slower computer may then miss pieces. None of our three computers was tested with such a rate. The report shows the rate and the late pieces.
 
 ### Playtest by the owner (AC-27)
 
-On 2026-12-29, on the typical PC, in Firefox 162 at 180 Hz, build `1b0d7ba`, sound output at 48 kHz, with four songs of the owner, two with each device.
+On 2026-12-29, on the typical PC, in Firefox 162 at 180 Hz, build `1b0d7ba`, sound output at 48 kHz, with four songs of the owner: with each device, one `.chart` and one MIDI song. **AC-27 is met.**
 
 **The owner's judgment:** the notes feel in sync, and the window of 70 ms is right. Every kind of note worked as expected. The guitar feels exactly like the keyboard. The highway is easy to read, and nothing stutters. **Nothing stands in the way of production.**
 
@@ -789,10 +790,24 @@ On 2026-12-29, on the typical PC, in Firefox 162 at 180 Hz, build `1b0d7ba`, sou
 | Pauses, late pieces, missing samples | 0 | 0 |
 
 - **The guitar was played 9 to 16 ms earlier than the keyboard.** The only calibration was made with the keyboard, -27 ms. The songs also differed, so the device alone may not explain it. The owner did not feel it.
-- **The many misses in the second song with the guitar are not mainly a matter of timing.** With its average and scatter, about 6% of the presses would fall outside the window (**calculated,** for a normal distribution), and 40% of the notes were missed.
+- **The many misses in the second song with the guitar are not mainly a matter of timing.** With its average and scatter, about 6% of the presses would fall outside the window (**calculated,** for a normal distribution), and 40% of the notes were missed. The owner says that this song was harder than the others, and does not think that the game was wrong.
 - **The guitar disconnected once,** outside of a song, and was found again. Its readings also paused once for 1.04 s. No song paused. The reason is unknown.
 - **The picture had 900 lines, and the page was as large as 1920×1080 at the end.** With the keyboard nothing was measured, because a resolution was already kept for that width (F-33). A window of 901 pixels in height allows no more than 900 lines, and the picture only grows with the next song.
   A resolution that went down once is also kept, even if its reason is gone, until the player chooses "Automatic" again.
+
+**One song in Safari 26.2 on the MacBook,** on the same day and with the same build, with the keyboard: 545.8 s to the end, four files, sound output at 48 kHz. **Every limit holds:**
+
+| | Result |
+| --- | --- |
+| Clock error: median, 99% below, longest (N-3) | 0.05 ms, 0.15 ms, 0.29 ms |
+| Pauses, late pieces, missing samples | 0 |
+| At 1920×1080: frames per second, 99% below, longest | 60.0, 18.05 ms, 22.00 ms |
+| Hits and misses | 1544 and 145 |
+| Average of the presses, scatter | 15.1 ms late, 29.5 ms |
+| Calibration made just before | Sound -55 ms, picture 23 ms. The five songs with sound differ by 32.4 ms |
+
+- **The late average is smaller than the differences between the calibration songs,** so it does not show a fault of the game.
+- **Not shown by this song:** Safari converting a whole song. The local samples hold a song of this length with four files at 48 kHz, so probably nothing was converted. The positions of converted files were right there in the audio check (AC-8), with the same code.
 
 ### Slow frames in Firefox
 
