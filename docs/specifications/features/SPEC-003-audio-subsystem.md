@@ -258,6 +258,9 @@ At 192 kHz in Firefox, a second song that played beside it as one whole file los
 | 150 ms | 35.6 ms | 5.3 ms | 0.1 ms or less |
 | 330 ms | 147.9 ms | 11.7 ms | 1.1 ms or less |
 
+**The five-minute check was repeated with this correction** (`5441857`), and everything passed again. In both songs, 99% of the clock errors were below 0.30 ms in both browsers. The longest was 0.44 ms in Edge. In Firefox it was 9.44 ms in the whole
+file, where it had been 151.87 ms, and 4.07 ms in the eight files.
+
 ## Change log
 
 | Date | Change | Approval |
