@@ -6,10 +6,10 @@ import { createSongSounds, type SongSound } from "../../../src/audio/song-sound"
 import { isGone } from "../../../src/audio/stem-failure";
 import { readStemInfo } from "../../../src/audio/stem-info";
 import { createClockError } from "../../../tests/audio/clock-error";
+import { createFrameTimes } from "../../../tests/rendering/frame-times";
 import { type Attempt, type Corrections, createAttempt } from "../gameplay/attempt";
 import type { Action } from "../input/action";
 import type { Playable } from "../library/read-song";
-import { createFrameTimes } from "../rendering/frame-times";
 import { type Change, createPicture, type Picture } from "../rendering/picture";
 import { type Preferences, toGain } from "../settings/preferences";
 import type { PlayView } from "../ui/play-panel";

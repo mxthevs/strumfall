@@ -1,6 +1,6 @@
 // Which resolution the highway is drawn at (SPEC-004, F-2 to F-5; ADR-0017). Nothing here needs a browser. The owner
 // approved the steps, the reserve, and what counts as repeated on 2026-12-28 (N-5).
-import { RESOLUTION_STEPS, type ResolutionStep } from "../../../src/settings/resolution-steps";
+import { RESOLUTION_STEPS, type ResolutionStep } from "../settings/resolution-steps";
 
 export type Size = { width: number; height: ResolutionStep };
 export const sizeOf = (height: ResolutionStep): Size => ({ width: Math.round((height * 16) / 9), height });

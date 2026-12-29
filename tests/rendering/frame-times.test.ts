@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { createFrameTimes } from "../../src/rendering/frame-times";
+import { createFrameTimes } from "./frame-times";
 
 test("counts missed frames, but not the time between songs", () => {
   const frames = createFrameTimes();

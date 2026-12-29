@@ -1,7 +1,7 @@
 // Which resolution is chosen and when it goes down (SPEC-004, AC-1 and AC-2).
 import { expect, test } from "vitest";
-import type { ResolutionStep } from "../../../src/settings/resolution-steps";
 import { chooseStep, createWatch, LATE_FRAMES, stepsWithin } from "../../src/rendering/resolution";
+import type { ResolutionStep } from "../../src/settings/resolution-steps";
 
 test("no step is larger than its place, but there is always one", () => {
   expect(stepsWithin(1920)).toEqual([540, 720, 900, 1080]);

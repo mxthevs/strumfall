@@ -1,12 +1,12 @@
 // The highway at a resolution that fits the computer (SPEC-001, F-32 to F-34; ADR-0017).
 
+import { chooseStep, createWatch, sizeOf, stepsWithin } from "../../../src/rendering/resolution";
 import { RESOLUTION_STEPS, type ResolutionStep } from "../../../src/settings/resolution-steps";
 import { median } from "../../../src/shared/median";
 import type { Preferences } from "../settings/preferences";
 import { createHighway } from "./highway/highway";
 import type { HighwayScene } from "./highway-state";
 import { rehearsal } from "./rehearsal";
-import { chooseStep, createWatch, sizeOf, stepsWithin } from "./resolution";
 
 /** What an earlier measurement found, for a picture with this many pixels across. */
 export type Measured = { width: number; height: ResolutionStep };
