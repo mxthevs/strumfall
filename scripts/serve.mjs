@@ -12,8 +12,8 @@ import { networkInterfaces } from "node:os";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = resolve(import.meta.dirname, "..");
-const headers = JSON.parse(readFileSync(join(root, "headers.json"), "utf8"));
+const root = resolve(import.meta.dirname, "../feasibility");
+const headers = JSON.parse(readFileSync(join(root, "../headers.json"), "utf8"));
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css" };
 const script = '<script type="module" src="/check.mjs"></script>';
 // Browsers on Windows reach UDP in WSL only at its own address, not at localhost

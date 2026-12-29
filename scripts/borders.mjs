@@ -56,5 +56,5 @@ const config = {
 export const biomeConfig = `${JSON.stringify(config, null, 2)}\n`;
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  writeFileSync(new URL("../biome.json", import.meta.url), biomeConfig);
+  writeFileSync(new URL("../feasibility/biome.json", import.meta.url), biomeConfig);
 }

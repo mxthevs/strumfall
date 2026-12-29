@@ -36,14 +36,18 @@ export async function runChecks(cwd, { maxDiagnostics = 50 } = {}) {
     run(cwd, "tsc", "-p", "tsconfig.pure.json", "--pretty", "false"),
   ]);
   const current = readFileSync(join(cwd, "biome.json"), "utf8") === biomeConfig;
-  results.push({ name: "biome.json follows borders.mjs", failed: !current, text: "Run: node scripts/borders.mjs\n" });
+  results.push({
+    name: "biome.json follows borders.mjs",
+    failed: !current,
+    text: "Run: node scripts/borders.mjs in the root\n",
+  });
   const strays = outsideTheTable(cwd);
   results.push({ name: "every file is in a folder of ADR-0005", failed: strays.length > 0, text: strays.join("") });
   return results;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const results = await runChecks(resolve(import.meta.dirname, ".."));
+  const results = await runChecks(resolve(import.meta.dirname, "../feasibility"));
   for (const { name, failed, text } of results) console.log(failed ? `FAIL ${name}\n${text}` : `ok   ${name}`);
   process.exitCode = results.some(({ failed }) => failed) ? 1 : 0;
 }

@@ -29,7 +29,7 @@ const attempt = (what, name, change, expected, reason) => {
     if (built.failed) throw new Error(`${what}: the build itself failed`);
     let got = "build refused";
     let text = "";
-    if (!(await run(copy, process.execPath, "scripts/check-build.mjs")).failed) {
+    if (!(await run(copy, process.execPath, "../scripts/check-build.mjs")).failed) {
       const test = await run(copy, bin("playwright"), "test", "-g", "with the whole game, nothing");
       got = test.failed ? "test fails" : "passes";
       text = test.text;
@@ -45,7 +45,7 @@ const results = await Promise.all([
   attempt(
     "the feature is not removed",
     "src/app/main.ts",
-    (text) => text.replace(/import "\.\/no-direct-connections".*\n/, ""),
+    (text) => text.replace(/import ".*no-direct-connections".*\n/, ""),
     "test fails",
     "webrtc",
   ),
@@ -58,7 +58,7 @@ const results = await Promise.all([
   ),
   attempt(
     "the headers allow other servers",
-    "headers.json",
+    "../headers.json",
     (text) => text.replace("connect-src 'self'", "connect-src *"),
     "test fails",
     "beacon",

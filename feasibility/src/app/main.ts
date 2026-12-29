@@ -1,4 +1,4 @@
-import "./no-direct-connections"; // First, so that nothing can keep the feature
+import "../../../src/app/no-direct-connections"; // First, so that nothing can keep the feature
 import "./style.css";
 import type { PauseCause } from "../audio/playback";
 import { createLibrary } from "../library/library";

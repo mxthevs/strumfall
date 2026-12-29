@@ -1,7 +1,7 @@
 // The audio check page in Playwright's browsers (AC-8 to AC-10). The installed browsers need
 // scripts/windows-audio-check.mjs, and Safari needs a person.
 import { expect, type Page, test } from "@playwright/test";
-import { serve } from "../scripts/serve.mjs";
+import { serve } from "../../scripts/serve.mjs";
 
 // Firefox on Linux needs a sound server. The virtual one of WSL2 really jumps by 12 ms or more, and Firefox can lock up
 // in its own audio code when several outputs open. Chromium runs without one

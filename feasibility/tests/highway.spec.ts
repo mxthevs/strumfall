@@ -2,7 +2,7 @@
 import { readFileSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
-import { serve } from "../scripts/serve.mjs";
+import { serve } from "../../scripts/serve.mjs";
 import { chart } from "./formats/build-files";
 import { installNoDrawing, isGraphicsAdvice } from "./graphics";
 import { writeFolders } from "./library/song-folders";

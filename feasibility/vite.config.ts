@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { defineConfig } from "vite";
-import headers from "./headers.json" with { type: "json" };
+import headers from "../headers.json" with { type: "json" };
 
 function currentCommit() {
   try {

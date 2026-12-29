@@ -5,16 +5,18 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-const root = resolve(import.meta.dirname, "..");
+const root = resolve(import.meta.dirname, "../feasibility");
 
 export async function withCopy(work) {
   const base = mkdtempSync(join(tmpdir(), "strumfall-copy-"));
   const copy = join(base, "feasibility");
   try {
-    for (const name of ["biome.jsonc", "biome"]) cpSync(join(root, "..", name), join(base, name), { recursive: true });
+    for (const name of ["biome.jsonc", "biome", "src", "scripts", "headers.json"]) {
+      cpSync(join(root, "..", name), join(base, name), { recursive: true });
+    }
     mkdirSync(copy);
     for (const name of [
-      ...["src", "tests", "checks", "types", "scripts", "index.html", "package.json", "headers.json", "biome.json"],
+      ...["src", "tests", "checks", "types", "scripts", "index.html", "package.json", "biome.json"],
       ...[
         "tsconfig.json",
         "tsconfig.pure.json",

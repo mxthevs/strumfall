@@ -65,7 +65,7 @@ The window is hidden, unless `visible` follows as the fifth. Click on that windo
 | `checks/` | The pages of the audio and calibration checks. They are built apart, into `dist-checks/`, and are not part of the game |
 | `scripts/make-audio.mjs` | Makes the two known sounds and the test audio. Needs ffmpeg, so the results are committed |
 | `src/app/report.ts` | The text of the diagnostic report. It takes only numbers and fixed words, never a browser's error message |
-| `src/app/no-direct-connections.ts` | Removes WebRTC. It must stay the first import of `main.ts` |
-| `scripts/borders.mjs` | The import table of ADR-0005. It writes `biome.json`: change the script, not the file. All other rules come from `biome.jsonc` in the root |
-| `headers.json` | The one copy of the security headers ([ADR-0015](../docs/decisions/0015-serving-and-privacy.md)) |
-| `scripts/attempts.mjs` | The seven ways to send data out. Only the test server offers it; the build never contains it |
+| `../src/app/no-direct-connections.ts` | Removes WebRTC. It must stay the first import of `main.ts` |
+| `../scripts/borders.mjs` | The import table of ADR-0005. It writes `biome.json`: change the script, not the file. All other rules come from `biome.jsonc` in the root |
+| `../headers.json` | The one copy of the security headers ([ADR-0015](../docs/decisions/0015-serving-and-privacy.md)) |
+| `../scripts/attempts.mjs` | The seven ways to send data out. Only the test server offers it; the build never contains it |

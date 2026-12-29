@@ -2,7 +2,7 @@
 import { readFileSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
-import { serve } from "../scripts/serve.mjs";
+import { serve } from "../../scripts/serve.mjs";
 import { expected, marker, songFolders, writeFolders } from "./library/song-folders";
 
 let server: Awaited<ReturnType<typeof serve>>;

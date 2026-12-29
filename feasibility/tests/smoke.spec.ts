@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { serve } from "../scripts/serve.mjs";
+import { serve } from "../../scripts/serve.mjs";
 
 const everyWay = "beacon fetch form picture socket webrtc xhr";
 

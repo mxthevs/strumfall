@@ -5,7 +5,7 @@
 //   visible: opens a window, which must stay in front. Only then do the frame times count as a measurement
 //   hosted: the copy of `pnpm run build:hosted`, served as its host does, without our headers
 import { join, resolve } from "node:path";
-import { serve } from "./serve.mjs";
+import { serve } from "../../scripts/serve.mjs";
 import { openBrowser } from "./windows-browser.mjs";
 
 const [name = "edge", length = "60", resolution = "automatic", busy = "0", window = "hidden", copy] =
