@@ -1,10 +1,10 @@
 // A picture at a resolution that fits the computer (SPEC-004, ADR-0017).
 
-import { chooseStep, createWatch, sizeOf, stepsWithin } from "../../../src/rendering/resolution";
-import { RESOLUTION_STEPS, type ResolutionStep } from "../../../src/settings/resolution-steps";
-import { median } from "../../../src/shared/median";
+import { RESOLUTION_STEPS, type ResolutionStep } from "../settings/resolution-steps";
+import { findStep, type MeasureStep, measureFrame, type StepTime } from "./measurement";
 import type { PictureCode } from "./picture-codes";
 import { openRenderer } from "./renderer";
+import { createWatch, sizeOf } from "./resolution";
 import { createScreen } from "./screen";
 import type { CreateView } from "./view";
 
@@ -31,11 +31,6 @@ export type PictureOptions<Moment> = {
   onProblem: (code: PictureCode, lowered?: LoweredStep) => void;
 };
 
-const BATCH_MS = 60; // Waiting for the graphics chip costs time itself, so several frames share it
-const MEASURE_MS = 300;
-const MOST_IN_A_BATCH = 30;
-const pause = () => new Promise((done) => setTimeout(done));
-
 /** Null if the browser cannot draw it, which is then also reported. */
 export function createPicture<Moment>(canvas: HTMLCanvasElement, { createView, onProblem }: PictureOptions<Moment>) {
   const renderer = openRenderer(canvas);
@@ -53,7 +48,7 @@ export function createPicture<Moment>(canvas: HTMLCanvasElement, { createView, o
   let isInSight = false; // Or the canvas shows a rehearsal
   let isOver = false; // Taken away, or given back
   let hasSaidTooSlow = false; // In this song
-  let times: { height: ResolutionStep; ms: number }[] = [];
+  let times: readonly StepTime[] = [];
   let newest = 0; // Counts up with every start and stop of preparing, so that an older one ends early
   let preparing: Promise<unknown> = Promise.resolve();
 
@@ -84,64 +79,41 @@ export function createPicture<Moment>(canvas: HTMLCanvasElement, { createView, o
     screen.resize(size.width, size.height);
   }
 
-  /** The usual milliseconds of a frame at full speed, without waiting for the display. */
-  async function measureFrame(next: ResolutionStep, isStopped: () => boolean) {
+  const measureHere: MeasureStep = (next, isStopped) => {
     resize(next);
-    rehearse(2); // The first ones also build what the new size needs
-    const found: number[] = [];
-    const begin = performance.now();
-    let count = 2;
-    while (performance.now() - begin < MEASURE_MS && !isStopped()) {
-      const before = performance.now();
-      rehearse(count);
-      const took = performance.now() - before;
-      found.push(took / count);
-      count = Math.max(1, Math.min(MOST_IN_A_BATCH, Math.round((BATCH_MS * count) / Math.max(1, took))));
-      await pause();
-    }
-    return median(found);
-  }
-  /** Null if it was stopped. */
-  async function chooseFor(width: number, isStopped: () => boolean, measure: typeof measureFrame) {
-    times = [];
-    canvas.style.visibility = "hidden"; // Or the player would see what is drawn to measure
-    try {
-      const chosen = await chooseStep(stepsWithin(width), async (next) => {
-        if (isStopped()) return 0; // Ends the search. Its result does not count
-        const ms = await measure(next, isStopped);
-        times.push({ height: next, ms });
-        return ms;
-      });
-      return isStopped() ? null : chosen;
-    } finally {
-      canvas.style.visibility = "";
-    }
+    return measureFrame(rehearse, isStopped);
+  };
+  async function measureStep(width: number, isStopped: () => boolean, measure: MeasureStep) {
+    const found = await findStep(canvas, width, { measure, isStopped });
+    times = found?.times ?? [];
+    return {
+      height: found?.height ?? RESOLUTION_STEPS[0],
+      measured: found?.isReliable ? { width, height: found.height } : null,
+    };
   }
 
+  /** Draws everything once, and leaves the picture of a paused song in sight. */
+  function rehearseAll(isPaused: boolean) {
+    rehearse(1);
+    view.forget();
+    if (isPaused && shown !== null) showInSong(shown); // Before the browser shows the rehearsal
+  }
   async function prepareNow(
     { resolution, width, known, refreshHz, isPaused = false }: PictureWish,
     isStopped: () => boolean,
-    measure: typeof measureFrame,
+    measure: MeasureStep,
   ): Promise<Measured | null> {
     if (isStopped()) return null;
-    let chosen = resolution === "automatic" ? null : resolution;
-    let measured: Measured | null = null;
-    if (chosen === null && known?.width === width) chosen = known.height;
-    if (chosen === null) {
-      const visibility = watchVisibility();
-      const found = await chooseFor(width, isStopped, measure);
-      if (isOver) return null;
-      chosen = found ?? RESOLUTION_STEPS[0];
-      if (found && !visibility.wasHidden()) measured = { width, height: found };
-    }
     isFixed = resolution !== "automatic";
-    const isReady = isPaused && isInSight && chosen === height;
-    resize(chosen);
-    if (!isReady) {
-      rehearse(1);
-      view.forget();
-      if (isPaused && shown !== null) showInSong(shown); // Before the browser shows the rehearsal
-    }
+    const kept = known?.width === width ? known.height : null;
+    const chosen = resolution === "automatic" ? kept : resolution;
+    const { height: next, measured } = chosen
+      ? { height: chosen, measured: null }
+      : await measureStep(width, isStopped, measure);
+    if (isOver) return null;
+    const isReady = isPaused && isInSight && next === height;
+    resize(next);
+    if (!isReady) rehearseAll(isPaused);
     watch = createWatch(refreshHz);
     if (!isPaused) hasSaidTooSlow = false;
     return measured;
@@ -162,7 +134,7 @@ export function createPicture<Moment>(canvas: HTMLCanvasElement, { createView, o
       return height;
     },
     /** What the last measurement found. */
-    get times(): readonly { height: ResolutionStep; ms: number }[] {
+    get times() {
       return times;
     },
     /**
@@ -170,7 +142,7 @@ export function createPicture<Moment>(canvas: HTMLCanvasElement, { createView, o
      * Gives what is worth keeping for the next song, or null. Asking again ends the one before. `measure` replaces the
      * measurement in tests.
      */
-    prepare(wish: PictureWish, measure = measureFrame): Promise<Measured | null> {
+    prepare(wish: PictureWish, measure = measureHere): Promise<Measured | null> {
       const mine = ++newest;
       const isStopped = () => isOver || mine !== newest;
       const result = preparing.then(() => prepareNow(wish, isStopped, measure));
@@ -202,19 +174,3 @@ export function createPicture<Moment>(canvas: HTMLCanvasElement, { createView, o
   };
 }
 export type Picture<Moment> = NonNullable<ReturnType<typeof createPicture<Moment>>>;
-
-/** A hidden page can be slowed down, so what is measured there may be wrong. */
-function watchVisibility() {
-  let hidden = document.hidden;
-  const note = () => {
-    hidden ||= document.hidden;
-  };
-  document.addEventListener("visibilitychange", note);
-  return {
-    /** Ends watching. */
-    wasHidden() {
-      document.removeEventListener("visibilitychange", note);
-      return hidden;
-    },
-  };
-}

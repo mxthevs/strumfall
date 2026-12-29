@@ -2,9 +2,9 @@
 // the neck, and z = 0 is the strikeline. Frets, strikeline, and notes all use z = 0, so they cannot drift apart. One lane
 // is 1 unit wide.
 import * as THREE from "three";
+import type { View } from "../../../../src/rendering/view";
 import { type HighwayScene, highwayState, speed } from "../highway-state";
 import { rehearsal } from "../rehearsal";
-import type { View } from "../view";
 import { createEffects } from "./effects";
 import { createFrets } from "./frets";
 import { createNeck } from "./neck";

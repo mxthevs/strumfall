@@ -1,7 +1,7 @@
 // Remembers which resolution suits this computer, so that not every song needs a measurement (SPEC-004, F-7).
 
+import type { Measured } from "../../../src/rendering/picture";
 import { isResolutionStep } from "../../../src/settings/resolution-steps";
-import type { Measured } from "../rendering/picture";
 import type { SettingsStore } from "../storage/settings-store";
 
 const key = "resolution";
