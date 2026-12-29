@@ -1,18 +1,24 @@
 # Prototypes
 
-Disposable technical spikes. Each one answers a specific question. They begin in Phase 3,
-or earlier if a research question needs a small experiment.
+Disposable technical spikes. Each one answers a specific question.
+
+**Only the reports are here.** The code of SPK-001 to SPK-025 left `main` on 2026-12-29, as the
+[roadmap](../docs/development/roadmap.md#cleanup-before-production-code) describes. It stays available at the tag
+[`spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes), and each report links to its folder there.
+To run a spike again, check the tag out in its own folder:
+
+```bash
+git worktree add ../strumfall-spikes spikes-final
+```
 
 ## Rules
 
 - One directory per spike: `prototypes/SPK-NNN-short-slug/`, with a `README.md` report.
 - Write the hypothesis and success criteria before the code.
 - Keep spikes isolated. They do not import from each other or from `src/`, and `src/` never
-  imports from here. The exceptions are `shared/`, which controls the Windows browsers, serves pages, packs them
-  for the MacBook, and prepares them for hosting, for all spikes, SPK-008, whose purpose is to combine earlier ones, and SPK-010, SPK-011, and
-  SPK-013, which need the highway from SPK-006.
-- Spike-only dependencies are listed in the spike's own `package.json` and installed with `pnpm install`. The licensing
-  rules still apply.
+  imports from here.
+- Spike-only dependencies are listed in the spike's own `package.json`. Add its folder to
+  `pnpm-workspace.yaml` while it runs. The licensing rules still apply.
 - Use synthetic content only. A survey of owner samples may read `local-content/` under the
   [sample rules](../docs/research/sources.md#owner-provided-samples).
 - Code is disposable. Reusing it in production needs an explicit owner decision and the
@@ -20,8 +26,7 @@ or earlier if a research question needs a small experiment.
 - Keep the report after the code is no longer useful. Negative results count.
 - Update **Last result** whenever a run or an owner check adds a result, not when only the wording changes. Git already dates every edit. A report may be outdated if the browsers,
   packages, or hardware under Environment have changed since that date. Repeat the test before relying on it for a new decision.
-- The code leaves `main` at the start of Phase 5, and the reports stay. The steps are in the
-  [roadmap](../docs/development/roadmap.md#cleanup-before-production-code).
+- When a spike is complete and nothing uses its code, remove the code and keep the report, with a link to the last commit that has it.
 
 ## Report template
 

@@ -1,4 +1,5 @@
-// Controls a Windows browser from WSL2. Measurement aid shared by spikes; see SPK-001 for how it works.
+// Controls a Windows browser from WSL2. Shared by the checks of installed browsers; see SPK-001 for how it works.
+// Disposable: production gets its own tool (ADR-0008).
 import { execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
@@ -6,25 +7,43 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 const powershellFile = "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe";
-export const powershell = (command) =>
-  execFileSync(powershellFile, ["-NoProfile", "-Command", command], { cwd: "/mnt/c", maxBuffer: 1e8 }).toString().trim();
+export const powershell = (command) => {
+  return execFileSync(powershellFile, ["-NoProfile", "-Command", command], { cwd: "/mnt/c", maxBuffer: 1e8 })
+    .toString()
+    .trim();
+};
 export const toWindows = (path) => execFileSync("wslpath", ["-w", path]).toString().trim();
 
 const browsers = {
   edge: {
     port: 9333,
     file: "/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-    args: (port, profile, headless) => [`--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run",
-      "--no-default-browser-check",
-      // Without this, Chromium suspends animation frames when another window covers this one.
-      "--disable-features=CalculateNativeWinOcclusion",
-      ...(headless ? ["--headless=new"] : []), "about:blank"],
+    args: (port, profile, headless) => {
+      return [
+        `--remote-debugging-port=${port}`,
+        `--user-data-dir=${profile}`,
+        "--no-first-run",
+        "--no-default-browser-check",
+        // Without this, Chromium suspends animation frames when another window covers this one.
+        "--disable-features=CalculateNativeWinOcclusion",
+        ...(headless ? ["--headless=new"] : []),
+        "about:blank",
+      ];
+    },
   },
   firefox: {
     port: 9334,
     file: "/mnt/c/Program Files/Mozilla Firefox/firefox.exe",
-    args: (port, profile, headless) => ["--no-remote", "--profile", profile, `--remote-debugging-port=${port}`,
-      ...(headless ? ["--headless"] : []), "about:blank"],
+    args: (port, profile, headless) => {
+      return [
+        "--no-remote",
+        "--profile",
+        profile,
+        `--remote-debugging-port=${port}`,
+        ...(headless ? ["--headless"] : []),
+        "about:blank",
+      ];
+    },
   },
 };
 
@@ -38,11 +57,17 @@ function connect(address, onEvent) {
     pending.get(message.id)?.(message);
     pending.delete(message.id);
   };
-  const send = (method, params = {}) => new Promise((resolve, reject) => {
-    id += 1;
-    pending.set(id, (m) => (m.error ? reject(new Error(`${method}: ${JSON.stringify(m.error)} ${m.message ?? ""}`)) : resolve(m.result)));
-    socket.send(JSON.stringify({ id, method, params }));
-  });
+  const send = (method, params = {}) => {
+    return new Promise((resolve, reject) => {
+      id += 1;
+      pending.set(id, (m) => {
+        return m.error
+          ? reject(new Error(`${method}: ${JSON.stringify(m.error)} ${m.message ?? ""}`))
+          : resolve(m.result);
+      });
+      socket.send(JSON.stringify({ id, method, params }));
+    });
+  };
   return new Promise((resolve, reject) => {
     socket.onopen = () => resolve(send);
     socket.onerror = () => reject(new Error(`Cannot connect to ${address}`));
@@ -51,25 +76,44 @@ function connect(address, onEvent) {
 
 async function retry(action, attempts = 20) {
   for (let attempt = 1; ; attempt += 1) {
-    try { return await action(); } catch (error) { if (attempt === attempts) throw error; await sleep(500); }
+    try {
+      return await action();
+    } catch (error) {
+      if (attempt === attempts) throw error;
+      await sleep(500);
+    }
   }
 }
 
 // profile: a Linux path below the Windows temporary folder from an earlier run, to test what survives a browser restart.
 // keepProfile: leave the profile for such a run. Whoever keeps one must remove it.
-export async function openBrowser(name, { headless = false, timeoutMs = 45000, onEvent, profile: oldProfile, keepProfile = false } = {}) {
+export async function openBrowser(
+  name,
+  { headless = false, timeoutMs = 45000, onEvent, profile: oldProfile, keepProfile = false } = {},
+) {
   const browser = browsers[name];
   if (!browser) throw new Error("The browser must be edge or firefox");
   // Several sessions use the same port. A second browser there would be controlled, and closed, by the wrong one
-  if (powershell(`@(Get-NetTCPConnection -State Listen -LocalPort ${browser.port} -ErrorAction SilentlyContinue).Count`) !== "0") throw new Error(`Port ${browser.port} is in use: another test already controls ${name}`);
-  const tempRoot = execFileSync("wslpath", ["-u", powershell("[IO.Path]::GetTempPath()")]).toString().trim();
+  if (
+    powershell(
+      `@(Get-NetTCPConnection -State Listen -LocalPort ${browser.port} -ErrorAction SilentlyContinue).Count`,
+    ) !== "0"
+  ) {
+    throw new Error(`Port ${browser.port} is in use: another test already controls ${name}`);
+  }
+  const tempRoot = execFileSync("wslpath", ["-u", powershell("[IO.Path]::GetTempPath()")])
+    .toString()
+    .trim();
   const profile = oldProfile ?? mkdtempSync(`${tempRoot}/strumfall-profile-`);
   if (name === "firefox") {
-    writeFileSync(`${profile}/user.js`, [
-      'user_pref("datareporting.policy.dataSubmissionEnabled", false);',
-      'user_pref("browser.aboutwelcome.enabled", false);',
-      'user_pref("browser.shell.checkDefaultBrowser", false);',
-    ].join("\n"));
+    writeFileSync(
+      `${profile}/user.js`,
+      [
+        'user_pref("datareporting.policy.dataSubmissionEnabled", false);',
+        'user_pref("browser.aboutwelcome.enabled", false);',
+        'user_pref("browser.shell.checkDefaultBrowser", false);',
+      ].join("\n"),
+    );
   }
 
   // Each connection gets its own PowerShell process, which is the only way in under WSL's NAT networking.
@@ -78,12 +122,17 @@ export async function openBrowser(name, { headless = false, timeoutMs = 45000, o
   const relayScript = toWindows(fileURLToPath(new URL("relay.ps1", import.meta.url)));
   const connections = new Set();
   const relay = createServer((socket) => {
-    const child = spawn(powershellFile, ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", relayScript, "-Port", browser.port],
-      { cwd: "/mnt/c", stdio: ["pipe", "pipe", "ignore"] });
+    const child = spawn(
+      powershellFile,
+      ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", relayScript, "-Port", browser.port],
+      { cwd: "/mnt/c", stdio: ["pipe", "pipe", "ignore"] },
+    );
     connections.add(child);
     // Firefox only accepts requests whose Host header names its own port
     socket.once("data", (first) => {
-      child.stdin.write(Buffer.from(first.toString("latin1").replace(/^(host: 127\.0\.0\.1):\d+/im, `$1:${browser.port}`), "latin1"));
+      child.stdin.write(
+        Buffer.from(first.toString("latin1").replace(/^(host: 127\.0\.0\.1):\d+/im, `$1:${browser.port}`), "latin1"),
+      );
       socket.pipe(child.stdin);
     });
     child.stdin.on("error", () => {});
@@ -91,7 +140,10 @@ export async function openBrowser(name, { headless = false, timeoutMs = 45000, o
     socket.on("close", () => child.kill()).on("error", () => {});
   });
   await new Promise((ready, failed) => relay.once("error", failed).listen(0, "127.0.0.1", ready));
-  const child = spawn(browser.file, browser.args(browser.port, toWindows(profile), headless), { cwd: "/mnt/c", stdio: "ignore" });
+  const child = spawn(browser.file, browser.args(browser.port, toWindows(profile), headless), {
+    cwd: "/mnt/c",
+    stdio: "ignore",
+  });
 
   let send;
   let context;
@@ -103,18 +155,34 @@ export async function openBrowser(name, { headless = false, timeoutMs = 45000, o
   }, timeoutMs);
   async function close() {
     clearTimeout(watchdog);
-    if (send) await Promise.race([send(name === "edge" ? "Browser.close" : "browser.close").catch(() => {}), sleep(3000)]);
+    if (send) {
+      await Promise.race([send(name === "edge" ? "Browser.close" : "browser.close").catch(() => {}), sleep(3000)]);
+    }
     await sleep(1500);
     child.kill();
     for (const connection of connections) connection.kill();
     relay.close();
-    if (!keepProfile) try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); } catch (error) { console.error(`Profile not removed: ${error.code}`); }
+    if (!keepProfile) {
+      try {
+        rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+      } catch (error) {
+        console.error(`Profile not removed: ${error.code}`);
+      }
+    }
   }
   try {
     const base = `127.0.0.1:${relay.address().port}`;
     if (name === "edge") {
-      const page = await retry(async () => (await (await fetch(`http://${base}/json/list`)).json()).find((t) => t.type === "page") ?? Promise.reject(new Error("No page yet")));
-      send = await connect(page.webSocketDebuggerUrl.replace(`:${browser.port}/`, `:${relay.address().port}/`), onEvent);
+      const page = await retry(async () => {
+        return (
+          (await (await fetch(`http://${base}/json/list`)).json()).find((t) => t.type === "page") ??
+          Promise.reject(new Error("No page yet"))
+        );
+      });
+      send = await connect(
+        page.webSocketDebuggerUrl.replace(`:${browser.port}/`, `:${relay.address().port}/`),
+        onEvent,
+      );
     } else {
       send = await retry(() => connect(`ws://${base}/session`, onEvent));
       await send("session.new", { capabilities: {} });
@@ -131,11 +199,21 @@ export async function openBrowser(name, { headless = false, timeoutMs = 45000, o
     stage = `evaluating ${expression.slice(0, 80)}`;
     const wrapped = `(async () => JSON.stringify(await (${expression})) ?? "null")()`;
     if (name === "edge") {
-      const { result, exceptionDetails } = await send("Runtime.evaluate", { expression: wrapped, awaitPromise: true, returnByValue: true, userGesture: gesture });
+      const { result, exceptionDetails } = await send("Runtime.evaluate", {
+        expression: wrapped,
+        awaitPromise: true,
+        returnByValue: true,
+        userGesture: gesture,
+      });
       if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
       return JSON.parse(result.value);
     }
-    const outcome = await send("script.evaluate", { expression: wrapped, target: { context }, awaitPromise: true, userActivation: gesture });
+    const outcome = await send("script.evaluate", {
+      expression: wrapped,
+      target: { context },
+      awaitPromise: true,
+      userActivation: gesture,
+    });
     if (outcome.type === "exception") throw new Error(outcome.exceptionDetails.text);
     return JSON.parse(outcome.result.value);
   }
@@ -143,17 +221,30 @@ export async function openBrowser(name, { headless = false, timeoutMs = 45000, o
     stage = "navigating";
     if (name === "edge") await send("Page.navigate", { url });
     else await send("browsingContext.navigate", { context, url, wait: "complete" });
-    await retry(async () => { if (!(await evaluate("document.readyState === 'complete' && location.href.startsWith('http')"))) throw new Error("Not loaded"); });
+    await retry(async () => {
+      if (!(await evaluate("document.readyState === 'complete' && location.href.startsWith('http')"))) {
+        throw new Error("Not loaded");
+      }
+    });
   }
   // Total bytes read from any source, and private memory, over all processes of this browser instance.
   const profileName = profile.split("/").pop();
   function processTotals() {
     const root = `Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(msedge|firefox)' }`;
-    const all = JSON.parse(powershell(`@(${root} | Select-Object ProcessId,ParentProcessId,CommandLine,@{n='Read';e={[double]$_.ReadTransferCount}},@{n='Memory';e={[double]$_.PrivatePageCount}}) | ConvertTo-Json -Compress`));
+    const all = JSON.parse(
+      powershell(
+        `@(${root} | Select-Object ProcessId,ParentProcessId,CommandLine,@{n='Read';e={[double]$_.ReadTransferCount}},@{n='Memory';e={[double]$_.PrivatePageCount}}) | ConvertTo-Json -Compress`,
+      ),
+    );
     const family = new Set(all.filter((p) => p.CommandLine?.includes(profileName)).map((p) => p.ProcessId));
-    for (let grew = true; grew;) {
+    for (let grew = true; grew; ) {
       grew = false;
-      for (const p of all) if (family.has(p.ParentProcessId) && !family.has(p.ProcessId)) { family.add(p.ProcessId); grew = true; }
+      for (const p of all) {
+        if (family.has(p.ParentProcessId) && !family.has(p.ProcessId)) {
+          family.add(p.ProcessId);
+          grew = true;
+        }
+      }
     }
     const mine = all.filter((p) => family.has(p.ProcessId));
     const sum = (key) => Math.round(mine.reduce((total, p) => total + p[key], 0) / 1e6);
@@ -161,7 +252,10 @@ export async function openBrowser(name, { headless = false, timeoutMs = 45000, o
     const kinds = {};
     for (const p of mine) {
       const line = p.CommandLine ?? "";
-      const kind = line.match(/--utility-sub-type=([\w.]+)/)?.[1] ?? line.match(/--type=([\w-]+)/)?.[1] ?? (line.includes("-contentproc") ? line.trim().split(/\s+/).at(-1) : "main");
+      const kind =
+        line.match(/--utility-sub-type=([\w.]+)/)?.[1] ??
+        line.match(/--type=([\w-]+)/)?.[1] ??
+        (line.includes("-contentproc") ? line.trim().split(/\s+/).at(-1) : "main");
       kinds[kind] = Math.round((kinds[kind] ?? 0) + p.Memory / 1e6);
     }
     return { kinds, processes: mine.length, readMB: sum("Read"), memoryMB: sum("Memory") };
@@ -172,13 +266,34 @@ export async function openBrowser(name, { headless = false, timeoutMs = 45000, o
   const isInFront = () => powershell(`${findWindow} [Win]::GetForegroundWindow() -eq $w`) === "True";
   async function focus() {
     // Windows refuses a direct request for focus from a background program, but restoring a window grants it
-    powershell(`${findWindow} [void][Win]::ShowWindow($w, 6); Start-Sleep -Milliseconds 300; [void][Win]::ShowWindow($w, 9)`);
+    powershell(
+      `${findWindow} [void][Win]::ShowWindow($w, 6); Start-Sleep -Milliseconds 300; [void][Win]::ShowWindow($w, 9)`,
+    );
     await sleep(500);
     if (!isInFront()) throw new Error("The window did not come to the front");
   }
   const minimize = () => powershell(`${findWindow} [void][Win]::ShowWindow($w, 6)`);
   const restore = () => powershell(`${findWindow} [void][Win]::ShowWindow($w, 9)`);
   // Address for other tools that speak the Chrome DevTools Protocol, such as Playwright
-  const cdpAddress = async () => (await (await fetch(`http://127.0.0.1:${relay.address().port}/json/version`)).json()).webSocketDebuggerUrl.replace(/:\d+\//, `:${relay.address().port}/`);
-  return { name, profile, cdpAddress, profileName, send, context, evaluate, navigate, focus, isInFront, minimize, restore, processTotals, close };
+  const cdpAddress = async () => {
+    return (
+      await (await fetch(`http://127.0.0.1:${relay.address().port}/json/version`)).json()
+    ).webSocketDebuggerUrl.replace(/:\d+\//, `:${relay.address().port}/`);
+  };
+  return {
+    name,
+    profile,
+    cdpAddress,
+    profileName,
+    send,
+    context,
+    evaluate,
+    navigate,
+    focus,
+    isInFront,
+    minimize,
+    restore,
+    processTotals,
+    close,
+  };
 }

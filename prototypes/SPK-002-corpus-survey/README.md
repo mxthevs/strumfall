@@ -2,6 +2,7 @@
 
 - **Status:** Complete
 - **Last result:** 2026-12-25
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-002-corpus-survey). The commands below work only there
 - **Questions:** RQ-001, RQ-002, RQ-006, RQ-008, RQ-013
 - **Informs:** [RES-003](../../docs/research/findings/RES-003-chart-formats.md)
 

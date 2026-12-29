@@ -2,6 +2,7 @@
 
 - **Status:** Completed (2026-12-26)
 - **Last result:** 2026-12-28
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-017-moving-interface). The commands below work only there
 - **Questions:** RQ-043
 - **Informs:** The specifications of the HUD and menus
 

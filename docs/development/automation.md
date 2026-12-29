@@ -31,11 +31,11 @@ script with such a name. Run it after `pnpm install`. The [browsers of Playwrigh
 
 | Script | Checks |
 | --- | --- |
-| `verify:audit` | Known vulnerabilities, with `pnpm audit`. **Any severity in any package fails,** packages of spikes included. An exception needs the owner's approval, and is written with its reason under `audit.ignore` in `pnpm-workspace.yaml` |
+| `verify:audit` | Known vulnerabilities, with `pnpm audit`. **Any severity in any package fails.** An exception needs the owner's approval, and is written with its reason under `audit.ignore` in `pnpm-workspace.yaml` |
 | `verify:docs` | [The documentation](#documentation-check) |
 | `verify:feasibility` | `pnpm run verify` of the [feasibility application](../../feasibility/README.md): style, borders, types, tests, the build, and the smoke tests with the privacy checks |
 | `verify:licenses` | The licenses that packages state about themselves, against [the accepted ones](../licensing/policy.md#dependencies). `pnpm licenses` lists only packages installed for the current operating system |
-| `verify:style` | Format and lint of all code except spikes. In `src/` also the [complexity limit](code-quality.md#the-complexity-limit) |
+| `verify:style` | Format and lint of all code. In `src/` also the [complexity limit](code-quality.md#the-complexity-limit) |
 
 A new advisory can make `verify` fail although nothing changed here.
 

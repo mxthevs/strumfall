@@ -1,6 +1,0 @@
-{
-  "name": "spk-022-adaptive-resolution",
-  "private": true,
-  "description": "Disposable spike. These packages are not adopted by the project.",
-  "dependencies": { "three": "0.188.0" }
-}

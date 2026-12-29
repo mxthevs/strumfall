@@ -8,9 +8,7 @@
       "tests/**",
       "*.json",
       // Must be listed although it has its own file: otherwise, import cycles and forgotten promises there go unnoticed
-      "feasibility/**",
-      // Finished experiments. They stay as they were measured
-      "!!prototypes"
+      "feasibility/**"
     ]
   },
   "formatter": { "indentStyle": "space", "lineWidth": 120 },

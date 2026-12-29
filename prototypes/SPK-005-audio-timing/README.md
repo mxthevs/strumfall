@@ -2,6 +2,7 @@
 
 - **Status:** Complete
 - **Last result:** 2026-12-25
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-005-audio-timing). The commands below work only there
 - **Questions:** RQ-014, RQ-015; partly RQ-013, RQ-017, and RQ-034
 - **Informs:** [RES-005](../../docs/research/findings/RES-005-audio-and-input-timing.md)
 

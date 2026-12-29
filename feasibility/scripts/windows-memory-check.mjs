@@ -3,9 +3,9 @@
 // Usage: node scripts/windows-memory-check.mjs edge|firefox [songs] [seconds of each]
 import { readFileSync } from "node:fs";
 import { setTimeout as wait } from "node:timers/promises";
-import { openBrowser } from "../../prototypes/shared/windows-browser.mjs";
 import { chart } from "../tests/formats/build-files.ts";
 import { serve } from "./serve.mjs";
+import { openBrowser } from "./windows-browser.mjs";
 
 const [name = "edge", songs = "20", seconds = "75"] = process.argv.slice(2);
 const stems = ["song", "guitar", "rhythm", "bass", "keys", "crowd", "vocals", "drums"];

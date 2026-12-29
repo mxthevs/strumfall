@@ -1,6 +1,0 @@
-{
-  "name": "spk-006-note-highway",
-  "private": true,
-  "description": "Disposable spike. These packages are not adopted by the project.",
-  "dependencies": { "babylonjs": "9.40.0", "three": "0.188.0" }
-}

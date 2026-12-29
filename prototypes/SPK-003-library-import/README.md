@@ -2,6 +2,7 @@
 
 - **Status:** Complete
 - **Last result:** 2026-12-25
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-003-library-import). The commands below work only there
 - **Questions:** RQ-009, RQ-010, RQ-011
 - **Informs:** [RES-004](../../docs/research/findings/RES-004-library-access.md)
 
@@ -16,7 +17,7 @@ first run. No time limit was set in advance.
 ## Environment
 
 2026-12-25: Windows 11, Ryzen 5 5600X, 32 GB RAM, libraries on drive C. Edge 159 and
-Firefox 162.0.2, both headless and controlled through [`shared/`](../shared/windows-browser.mjs).
+Firefox 162.0.2, both headless and controlled through [`shared/`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/shared).
 Node.js 26.15.1 on WSL2.
 
 ## Implementation

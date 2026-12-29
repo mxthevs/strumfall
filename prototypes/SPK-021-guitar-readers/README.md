@@ -2,6 +2,7 @@
 
 - **Status:** Complete
 - **Last result:** 2026-12-26
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-021-guitar-readers). The commands below work only there
 - **Questions:** RQ-016, RQ-039
 - **Informs:** [ADR-0012](../../docs/decisions/0012-input.md)
 

@@ -219,7 +219,7 @@ timing and feel right, and saw nothing that stands in the way of production. A s
 2. The missing sections of the finished spike reports (SPK-019, SPK-020, and SPK-021)
 3. The specification of the production foundation
 
-This is **not** the go decision for production (G8), and it approves no production code: `src/` stays empty, and nothing is moved or removed from `prototypes/` or `feasibility/`.
+This was **not** the go decision for production (G8), and it approved no production code: `src/` stayed empty, and nothing was moved or removed from `prototypes/` or `feasibility/`.
 Building what the specification describes needs its approval (G7) and, unless the owner says otherwise, also the go decision. Results from the minimum tested PC take priority over this work.
 It is on the branch `phase-5-foundation`, and completes no milestone.
 
@@ -228,6 +228,19 @@ It is on the branch `phase-5-foundation`, and completes no milestone.
 **Quality standard (2026-12-28).** The owner also approved NFR-606 and the [standard for production code](code-quality.md), written before the go decision so that it can inform which code is promoted.
 
 **Status on 2026-12-27: not complete.** The three items are done, and the checks pass on GitHub ([first runs](automation.md#first-runs)). The owner approved merging them into `main` while M1 to M4 are still open.
+
+**Production started (2026-12-29).** The owner approved the plan for the cleanup and for SPEC-002, with these decisions:
+
+- The feasibility application keeps running, and stays in the checks, until each of its parts is promoted or removed. It uses the tools and files that move to
+  the root. Of the files that SPEC-002 rewrites or leaves out, the old version stays there until nothing uses it any more. This is an exception to the
+  [rule against two copies](roadmap.md#cleanup-before-production-code).
+- `windows-browser.mjs` and `relay.ps1` move from the spikes to `feasibility/scripts/`, and stay disposable.
+- The tags `spikes-final` and `feasibility-final` are published, and `phase-5-foundation` is pushed after each increment. Each merge into `main` is still asked for.
+
+| Part | State |
+| --- | --- |
+| Cleanup of the spikes | Done on 2026-12-29 |
+| [SPEC-002](../specifications/features/SPEC-002-production-foundation.md) | Next |
 
 ## M6: Feature complete
 

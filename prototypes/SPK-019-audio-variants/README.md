@@ -2,6 +2,7 @@
 
 - **Status:** Complete
 - **Last result:** 2026-12-26
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-019-audio-variants). The commands below work only there
 - **Questions:** RQ-013
 - **Informs:** [ADR-0010](../../docs/decisions/0010-audio-playback.md)
 

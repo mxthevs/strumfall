@@ -2,6 +2,7 @@
 
 - **Status:** Complete
 - **Last result:** 2026-12-25
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-013-webgpu). The commands below work only there
 - **Questions:** RQ-020
 - **Informs:** [RES-006](../../docs/research/findings/RES-006-rendering-options.md)
 

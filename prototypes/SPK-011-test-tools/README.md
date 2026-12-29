@@ -2,6 +2,7 @@
 
 - **Status:** Complete
 - **Last result:** 2026-12-25
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-011-test-tools). The commands below work only there
 - **Questions:** RQ-027, RQ-031, RQ-032, RQ-033
 - **Informs:** [RES-010](../../docs/research/findings/RES-010-application-stack.md)
 

@@ -2,6 +2,7 @@
 
 - **Status:** Complete
 - **Last result:** 2026-12-26
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-004-owner-checks). The commands below work only there
 - **Questions:** RQ-009, RQ-011, RQ-016
 - **Informs:** [RES-004](../../docs/research/findings/RES-004-library-access.md),
   [RES-005](../../docs/research/findings/RES-005-audio-and-input-timing.md)

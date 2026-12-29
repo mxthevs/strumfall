@@ -2,6 +2,7 @@
 
 - **Status:** Completed (2026-12-25)
 - **Last result:** 2026-12-25
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-016-interface-mockups). The commands below work only there
 - **Questions:** RQ-043
 - **Informs:** The specifications of the HUD and menus
 

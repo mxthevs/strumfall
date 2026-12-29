@@ -2,6 +2,7 @@
 
 - **Status:** Complete
 - **Last result:** 2026-12-26
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-020-playable-timing). The commands below work only there
 - **Questions:** RQ-015, RQ-017
 - **Informs:** [ADR-0011](../../docs/decisions/0011-song-clock.md), and part 3 of [SPK-021](../SPK-021-guitar-readers/README.md)
 

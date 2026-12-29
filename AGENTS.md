@@ -116,10 +116,10 @@ deviations disclosed, and required approvals recorded.
 
 | Purpose | Command |
 | --- | --- |
-| Install packages, including those of spikes | `pnpm install` |
+| Install packages | `pnpm install` |
 | **Run every check,** as [CI](docs/development/automation.md) does | `pnpm run verify` |
 | Validate documentation links and structure | `node scripts/check-docs.mjs` |
-| Check format, style, and likely mistakes in all code except spikes, or fix what can be fixed | `pnpm run check:style`, `pnpm run fix:style` |
+| Check format, style, and likely mistakes in all code, or fix what can be fixed | `pnpm run check:style`, `pnpm run fix:style` |
 | Check, test, build, and smoke test the [feasibility application](feasibility/README.md) | `pnpm run verify` in `feasibility/` |
 
 **Use pnpm for npm packages, never npm, npx, or Yarn** (owner's decision, 2026-12-25). Run package tools with

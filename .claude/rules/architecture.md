@@ -1,7 +1,6 @@
 ---
 paths:
   - "src/**"
-  - "prototypes/**"
   - "docs/architecture/**"
   - "docs/decisions/**"
 ---
@@ -24,7 +23,7 @@ folders are free of browser interfaces are in `docs/decisions/0005-component-bou
 - File access and persistence sit behind the library side. Other parts do not touch file
   handles.
 - No circular dependencies between domains.
-- Production code never imports from `prototypes/`.
+- Production code never imports from `feasibility/` or `prototypes/`.
 
 ## Decisions
 

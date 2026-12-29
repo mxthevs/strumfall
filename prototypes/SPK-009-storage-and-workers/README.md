@@ -2,6 +2,7 @@
 
 - **Status:** Complete
 - **Last result:** 2026-12-25
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-009-storage-and-workers). The commands below work only there
 - **Questions:** RQ-023, RQ-024
 - **Informs:** [RES-009](../../docs/research/findings/RES-009-storage-and-workers.md)
 

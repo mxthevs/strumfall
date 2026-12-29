@@ -26,5 +26,5 @@ function check(what, accepted, ...args) {
 }
 
 check("All installed packages", forTools, "--recursive", "licenses", "list");
-// Spikes ship nothing, so only the application counts here
+// Only the application ships to players
 check("Shipped to players", forPlayers, "--filter", "strumfall-feasibility", "licenses", "list", "--prod");

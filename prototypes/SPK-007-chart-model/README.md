@@ -2,6 +2,7 @@
 
 - **Status:** Complete for five-fret tracks
 - **Last result:** 2026-12-25
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-007-chart-model). The commands below work only there
 - **Questions:** RQ-006, RQ-007
 - **Informs:** [RES-007](../../docs/research/findings/RES-007-chart-model.md)
 

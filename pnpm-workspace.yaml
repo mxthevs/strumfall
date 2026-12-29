@@ -1,10 +1,6 @@
-# Spikes are listed so that they share one lockfile. Their packages are not adopted by the project.
 packages:
-  - prototypes/*
   # The application of SPEC-001
   - feasibility
 # Refuse to install with a Node version outside "engines"
 engineStrict: true
-# Install scripts run only if approved here
-allowBuilds:
-  babylonjs: false
+# Install scripts run only if approved here, under allowBuilds. None is

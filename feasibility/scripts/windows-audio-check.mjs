@@ -2,8 +2,9 @@
 // AC-10), and lets a made-up player calibrate (AC-15).
 // Playwright cannot control these. Usage: node scripts/windows-audio-check.mjs edge|firefox [seconds of the long song]
 // With 0 seconds, only the calibration runs.
-import { openBrowser } from "../../prototypes/shared/windows-browser.mjs";
+
 import { serve } from "./serve.mjs";
+import { openBrowser } from "./windows-browser.mjs";
 
 const [name = "edge", seconds = "300"] = process.argv.slice(2);
 const server = await serve();

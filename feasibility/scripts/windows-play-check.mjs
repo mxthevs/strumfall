@@ -2,10 +2,10 @@
 // (SPEC-001, AC-18 in the browsers that Playwright cannot control). Needs a build.
 // Usage: node scripts/windows-play-check.mjs edge|firefox
 import { readFileSync } from "node:fs";
-import { openBrowser } from "../../prototypes/shared/windows-browser.mjs";
 import { chart } from "../tests/formats/build-files.ts";
 import { installPlayer } from "../tests/scripted-player.ts";
 import { serve } from "./serve.mjs";
+import { openBrowser } from "./windows-browser.mjs";
 
 const beats = 24; // At 120 BPM, on green and red in turns
 const notes = Array.from({ length: beats }, (_, i) => `${(i + 1) * 192} = N ${i % 2} 0`).join("\n");

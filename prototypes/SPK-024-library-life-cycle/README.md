@@ -2,6 +2,7 @@
 
 - **Status:** Complete. Part 1 is refuted in Firefox; the rest is confirmed
 - **Last result:** 2026-12-26
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-024-library-life-cycle). The commands below work only there
 - **Questions:** RQ-010, RQ-011, RQ-041
 - **Informs:** checks [ADR-0013](../../docs/decisions/0013-library-access.md) and [ADR-0014](../../docs/decisions/0014-local-storage.md)
 

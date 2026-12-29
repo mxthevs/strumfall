@@ -2,6 +2,7 @@
 
 - **Status:** Complete for the typical PC
 - **Last result:** 2026-12-25
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-008-whole-game). The commands below work only there
 - **Questions:** RQ-036; partly RQ-013, RQ-015, RQ-021
 - **Informs:** [RES-008](../../docs/research/findings/RES-008-whole-game-load.md)
 

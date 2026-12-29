@@ -313,7 +313,7 @@ A new folder `feasibility/` in the root, as its own package in the workspace, wi
 | SPK-020 | `calibration.mjs`, `clock.mjs`, `detect.mjs`, the simulated player in `simulate.mjs` | Clock and calibration |
 | SPK-018 | `make-audio.mjs`, `game/chart.mjs`, `game/verdict.mjs` | Measurements |
 | SPK-017, SPK-022 | `highway.mjs`, `adapt.mjs`, and the change without a blink in `seamless.mjs` | Highway |
-| `prototypes/shared` | Nothing. [ADR-0008](../../decisions/0008-test-tools.md) says that the measuring tool is written anew | |
+| `prototypes/shared` | Nothing for the game. Its `windows-browser.mjs` and `relay.ps1` later moved to `feasibility/scripts/`, for the checks of installed browsers. [ADR-0008](../../decisions/0008-test-tools.md) says that the measuring tool is written anew | |
 
 ## Testing strategy
 

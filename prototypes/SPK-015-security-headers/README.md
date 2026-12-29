@@ -2,6 +2,7 @@
 
 - **Status:** Complete
 - **Last result:** 2026-12-25
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-015-security-headers). The commands below work only there
 - **Questions:** RQ-034
 - **Informs:** [RES-012](../../docs/research/findings/RES-012-serving-and-security-headers.md)
 

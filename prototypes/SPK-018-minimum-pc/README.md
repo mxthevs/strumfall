@@ -2,6 +2,7 @@
 
 - **Status:** Complete
 - **Last result:** 2026-12-28
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-018-minimum-pc). The commands below work only there
 - **Questions:** RQ-018, RQ-036
 - **Informs:** [ADR-0010](../../docs/decisions/0010-audio-playback.md), [ADR-0017](../../docs/decisions/0017-rendering.md);
   checks [ADR-0001](../../docs/decisions/0001-typescript.md)

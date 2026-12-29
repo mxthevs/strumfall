@@ -2,6 +2,7 @@
 
 - **Status:** Complete
 - **Last result:** 2026-12-25
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-012-vorbis-and-mp3). The commands below work only there
 - **Questions:** RQ-013
 - **Informs:** [RES-008](../../docs/research/findings/RES-008-whole-game-load.md)
 

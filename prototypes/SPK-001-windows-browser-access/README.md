@@ -2,6 +2,7 @@
 
 - **Status:** Complete
 - **Last result:** 2026-12-25
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-001-windows-browser-access). The commands below work only there
 - **Questions:** RQ-037
 - **Informs:** RQ-027, RQ-031, and the test tooling decision in Phase 2
 
@@ -22,7 +23,7 @@ networking, and Node.js 26.15.1.
 
 - `run.mjs` serves `probe.html`, starts the browser with a temporary profile, controls it, and
   removes the profile. It uses only Node.js built-in modules. The control code now lives in
-  [`shared/`](../shared/windows-browser.mjs), so later spikes can use it.
+  [`shared/`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/shared), so later spikes can use it.
 - Edge is controlled through the Chrome DevTools Protocol and Firefox through WebDriver BiDi.
 - Windows can open servers running in WSL2 through `localhost`. Under NAT the reverse is not
   true, so `relay.ps1` passes the debugging connection through a PowerShell process. The

@@ -48,21 +48,15 @@ coverage/
 !tests/fixtures/**/*.m4a
 !tests/fixtures/**/*.sng
 
-# Results of manual checks, written by the check pages
+# Results and builds of the spikes. Their code is gone (tag spikes-final), but these may still lie in a working folder,
+# and raw results can hold details of a computer
 /prototypes/*/results/
-
-# Copied from SPK-019 by run-check.mjs
 /prototypes/SPK-018-minimum-pc/check/stems.mjs
-
-# Made by prepare.mjs in SPK-022
 /prototypes/SPK-022-adaptive-resolution/built/
-
-# Made by prepare.mjs in SPK-018
 /prototypes/SPK-018-minimum-pc/game/built/
-
-# Builds and test output of SPK-025
 /prototypes/SPK-025-tool-skeleton/dist-two/
 /prototypes/SPK-025-tool-skeleton/test-results/
+/prototypes/*/hosted/
 
 # Test output of the feasibility application
 /feasibility/test-results/
@@ -74,6 +68,3 @@ coverage/
 # Synthetic sounds of the feasibility application, made by its scripts/make-audio.mjs
 !/feasibility/src/audio/known-sound.*
 !/feasibility/tests/fixtures/audio/*
-
-# Copies of spike pages for hosting, made by prototypes/shared/host.mjs
-/prototypes/*/hosted/

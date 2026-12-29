@@ -2,6 +2,7 @@
 
 - **Status:** Complete
 - **Last result:** 2026-12-28
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-006-note-highway). The commands below work only there
 - **Questions:** RQ-018, RQ-019; partly RQ-031
 - **Informs:** [RES-006](../../docs/research/findings/RES-006-rendering-options.md)
 

@@ -1,8 +1,7 @@
 # Third-party notices
 
 **No build has been published yet.** The [feasibility application](../../feasibility/README.md) contains Preact and Three.js. Before a build is published, it must also carry
-their license texts. Packages used only by spikes are listed in their own
-`package.json` and are not adopted.
+their license texts. Packages used only by spikes were never adopted, and left with the [code of the spikes](../../prototypes/README.md).
 
 Add an entry in the same change that introduces a component, after the
 [policy](policy.md) review and approval.

@@ -2,6 +2,7 @@
 
 - **Status:** Complete
 - **Last result:** 2026-12-28
+- **Code:** [at the tag `spikes-final`](https://github.com/mxthevs/strumfall/tree/spikes-final/prototypes/SPK-022-adaptive-resolution). The commands below work only there
 - **Questions:** RQ-018
 - **Informs:** [ADR-0017](../../docs/decisions/0017-rendering.md)
 

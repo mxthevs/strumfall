@@ -100,7 +100,7 @@ in Phase 1 if documentation alone cannot answer a question.
 
 ### Cleanup before production code
 
-Agreed with the owner on 2026-12-26. It is the first work of Phase 5, after the go decision (G8). Nothing is removed before then, because Phase 4 still builds on the spikes.
+Agreed with the owner on 2026-12-26. It is the first work of Phase 5, after the go decision (G8). Nothing was removed before then, because Phase 4 still built on the spikes.
 
 **Why the code does not stay.** Its size is not the problem. Its upkeep is:
 
@@ -109,7 +109,8 @@ Agreed with the owner on 2026-12-26. It is the first work of Phase 5, after the 
 - **Confusion:** a search finds several clocks, highways, and chart readers. A person or an agent can read or copy the wrong one.
 - **Decay:** spikes stop working as browsers and tools change, unless someone maintains them.
 
-**Spikes: keep the documentation, remove the code.**
+**Spikes: keep the documentation, remove the code. Done on 2026-12-29.** Two files of `prototypes/shared/` moved to `feasibility/scripts/`, because its checks of the
+installed browsers use them: `windows-browser.mjs` and `relay.ps1`. They stay disposable ([ADR-0008](../decisions/0008-test-tools.md)).
 
 1. Merge every branch that still holds spike work, so that the history of `main` contains all of it.
 2. Complete the [reports](../../prototypes/README.md): every section of the template, and a correct **Last result**. Take missing content from the code, the history, and
