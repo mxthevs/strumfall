@@ -107,6 +107,7 @@ function openSong(options: SongOptions, getDelays: () => Promise<DecoderDelays |
     run++;
     playback?.stop();
     playback = null;
+    gain = null;
     if (output) closeOutput(output);
     output = null;
   }

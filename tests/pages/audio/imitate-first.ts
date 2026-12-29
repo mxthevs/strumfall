@@ -1,3 +1,3 @@
 import { imitateSafari } from "./safari-decoding";
 
-imitateSafari();
+imitateSafari({ alsoWhenMeasuring: true });

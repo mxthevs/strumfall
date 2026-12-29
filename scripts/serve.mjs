@@ -4,6 +4,7 @@
 //   /check   the game, then every way of sending data out, tried by attempts.mjs
 //   /bare    the same attempts without the game
 //   /checks/ a page that saves synthetic values with the code of the game (tests/pages/saved-data.ts)
+//   /checks/audio/  a page that judges the audio of the game (tests/pages/audio/)
 // Usage: node scripts/serve.mjs   (port 4300)
 import { createSocket } from "node:dgram";
 import { readFileSync } from "node:fs";
@@ -101,7 +102,8 @@ export async function serve({ port = 0, withHeaders = true, folder = join(root, 
     const page = pages[path];
     if (page) return { extension: page[0], content: page[1]() };
     const build = builds.find(({ address }) => path.startsWith(address));
-    const name = path.slice(build.address.length) || build.start;
+    const within = path.slice(build.address.length);
+    const name = within === "" || within.endsWith("/") ? within + build.start : within;
     return { extension: extname(name), content: readInside(build.folder, name) };
   };
   const web = createServer((request, response) => {
@@ -128,6 +130,6 @@ export async function serve({ port = 0, withHeaders = true, folder = join(root, 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { url } = await serve({ port: 4300 });
   console.log(
-    `The game: ${url}/\nThe privacy check: ${url}/check\nThe check of saved data: ${url}/checks/\nPress Ctrl+C to stop`,
+    `The game: ${url}/\nThe privacy check: ${url}/check\nThe check of saved data: ${url}/checks/\nThe audio check: ${url}/checks/audio/\nPress Ctrl+C to stop`,
   );
 }

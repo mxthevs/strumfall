@@ -13,6 +13,12 @@ The production code of the game. One folder per domain, and what each may import
 | `storage/saved-data.ts` | The one interface for saved data, and its problem codes |
 | `storage/in-browser.ts`, `storage/database.ts` | Saved data in IndexedDB. **A new version adds a step** to `STEPS`, and never changes one that was published |
 | `storage/in-memory.ts` | The same interface for tests, and for browsers that refuse to save |
+| `audio/song-sound.ts` | **The only way into the audio:** starts, plays, pauses, and ends the sound of a song ([SPEC-003](../docs/specifications/features/SPEC-003-audio-subsystem.md)). Whoever uses it gets positions and codes, never errors |
+| `audio/audio-codes.ts` | Every problem of the audio |
+| `audio/playback.ts`, `audio/song-clock.ts`, `audio/clock-jumps.ts`, `audio/output-delay.ts` | Song time, and the pauses that a song makes by itself ([ADR-0011](../docs/decisions/0011-song-clock.md)) |
+| `audio/sound.ts` | Chooses for each file: in pieces (`pieces.ts`, its worker, and its worklet), or as a whole (`whole-stems.ts`) ([ADR-0010](../docs/decisions/0010-audio-playback.md)) |
+| `audio/ogg-stem.ts`, `audio/mp3-stem.ts`, `audio/stem-info.ts` | Read audio files |
+| `audio/decoder-delays.ts`, `audio/known-sound.*` | Measure what this browser's decoders add. [`scripts/make-audio.mjs`](../scripts/make-audio.mjs) makes the two sounds |
 | `ui/` | The page: messages, the log, and "Delete everything" |
 | `biome.json` | Written by [`scripts/borders.mjs`](../scripts/borders.mjs), which holds the import tables: change the script, not the file |
 

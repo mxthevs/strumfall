@@ -22,8 +22,8 @@ Run them in this folder, after `pnpm install`.
 
 Playwright needs its browsers once: `pnpm exec playwright install chromium firefox`. On Linux, its Firefox also needs the system package `libpulse0` for sound. Without it, the tests of the sound itself are skipped in Firefox, and those of whole songs get an imitated sound output. Its WebGL 2 needs a display. Without one, use `xvfb-run pnpm run smoke`, or every test with the highway fails there.
 
-**The audio check:** `/audio-check/` on the same server plays test sounds with the game's own code and judges them: positions, interruptions, a busy page, and a song of five minutes. From WSL2,
-`node scripts/windows-audio-check.mjs edge` (or `firefox`) does this in the installed browsers on Windows and takes about seven minutes. A second number, such as `30`, shortens the long song. It must be at least 12, because parts of 10 seconds are compared.
+**The audio check** is part of the game now: `/checks/audio/` on [its server](../docs/development/automation.md#commands-of-the-game). From WSL2, `node scripts/windows-audio-check.mjs edge` (or `firefox`) runs it in the installed browsers on Windows and takes about seven minutes. It needs both builds.
+A second number, such as `30`, shortens the long song. It must be at least 12, because parts of 10 seconds are compared. `60 96000` plays only the long song, as on a sound device with that rate.
 The script ends with `/audio-check/calibration.html`, where a made-up player with known delays calibrates the game. With `0` as the second number, only that runs, in about two minutes.
 
 **The memory check:** `node scripts/windows-memory-check.mjs edge 20 75` (or `firefox`) plays 20 synthetic songs of 75 seconds in one session, with eight files each, and reads the memory of all processes of the browser. It takes about half an hour.
@@ -48,8 +48,7 @@ The window is hidden, unless `visible` follows as the fifth. Click on that windo
 | `src/input/check.ts` | The guided check of the guitar, started from the page |
 | `src/library/` | Finds and reads the songs of the chosen folder, in a worker. `read-song.ts` turns every problem into a message for the player |
 | `tests/library/song-folders.ts` | The synthetic folder tree, with the expected list written by hand |
-| `src/audio/` | Loads and plays the sound, measures the decoder delays with two known sounds, and keeps the song clock. `playback.ts` plays until the song pauses |
-| `src/audio/sound.ts` | Chooses for each file: in pieces (`pieces.ts`, its worker, and its worklet), or as a whole (`stems.ts`) |
+| `../src/audio/` | The sound is production code already, and this application uses it ([SPEC-003](../docs/specifications/features/SPEC-003-audio-subsystem.md), D-4) |
 | `src/app/player.ts` | Loads and plays the chosen song with its notes, and says why it paused |
 | `tests/scripted-player.ts` | The scripted player of whole songs, and the imitated sound output |
 | `src/settings/calibration.ts` | The arithmetic of calibration. `src/app/calibrator.ts` leads through the songs |
@@ -61,8 +60,7 @@ The window is hidden, unless `visible` follows as the fifth. Click on that windo
 | `src/rendering/rehearsal.ts` | A made-up moment with every kind of note and effect, drawn before a song to prepare and measure |
 | `types/three.d.ts` | Our own types for the parts of Three.js that are used, because it brings none |
 | `tests/graphics.ts` | Leaves the drawing out where a test is about something else: test computers have no graphics chip |
-| `checks/` | The pages of the audio and calibration checks. They are built apart, into `dist-checks/`, and are not part of the game |
-| `scripts/make-audio.mjs` | Makes the two known sounds and the test audio. Needs ffmpeg, so the results are committed |
+| `checks/` | The pages of the calibration check and of the measurement. They are built apart, into `dist-checks/`, and are not part of the game |
 | `src/app/report.ts` | The text of the diagnostic report. It takes only numbers and fixed words, never a browser's error message |
 | `../src/app/no-direct-connections.ts` | Removes WebRTC. It must stay the first import of `main.ts` |
 | `../scripts/borders.mjs` | The import table of ADR-0005. It writes `biome.json`: change the script, not the file |

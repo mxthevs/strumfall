@@ -18,6 +18,14 @@ test("holds the time, the part, the code, and the numbers of an entry", () => {
   expect(text).toMatch(/ {2}1\.23[45] s {2}page: unexpected-error fromVersion=1 toVersion=2\n/);
 });
 
+test("rounds measured numbers, so that an entry stays readable", () => {
+  const log = makeLog();
+  log.add("audio", "clock-jumped", { jumpMs: -30.0499 });
+  log.add("audio", "sound-had-gaps", { late: 1, missing: 48000 });
+  expect(log.text()).toContain("audio: clock-jumped jumpMs=-30\n");
+  expect(log.text()).toContain("audio: sound-had-gaps late=1 missing=48000\n");
+});
+
 test("says so when nothing happened", () => {
   expect(makeLog().text().match(/None/g)).toHaveLength(2);
 });

@@ -92,4 +92,58 @@ export const MESSAGES: { readonly [P in Part]: Readonly<Record<Code<P>, MessageT
       action: "Choose the setting once more to replace it.",
     },
   },
+  audio: {
+    "output-did-not-start": {
+      what: "The browser did not start the sound.",
+      works: "Your song is still chosen.",
+      action: "Check that speakers or headphones are connected, and try again.",
+    },
+    "could-not-measure-decoders": {
+      what: "The game could not measure how this browser decodes sound, so the notes would not fit the music.",
+      works: "Your song is still chosen.",
+      action: "Try again. If that does not help, reload the page.",
+      offersReload: true,
+    },
+    "could-not-load-player": {
+      what: "The game could not load the part that plays the sound.",
+      works: "Your songs and files are safe.",
+      action: "Reload the page.",
+      offersReload: true,
+    },
+    "file-gone": {
+      what: "An audio file of this song can no longer be read.",
+      works: "The other songs can still be played.",
+      action: "Choose the folder again. The file may have been moved, changed, or deleted.",
+    },
+    "file-silent": {
+      what: "An audio file of this song cannot be played, so it is silent.",
+      works: "The rest of the song plays.",
+      action: "Play on, or replace the file. It may be damaged.",
+    },
+    "no-file-playable": {
+      what: "None of the audio files of this song can be played.",
+      works: "The other songs can still be played.",
+      action: "Choose another song, or replace the files. They may be damaged.",
+    },
+    "sound-had-gaps": {
+      what: "The sound of the last song had gaps, because the computer was too busy.",
+      works: "The notes stayed in time with the music.",
+      action: "Close other programs and pages before the next song.",
+    },
+    "clock-jumped": {
+      what: "The sound was interrupted, so the song is paused.",
+      works: "The song goes on from the same place.",
+      action: "Check your headphones or speakers, and go on.",
+    },
+    "output-stopped": {
+      what: "The browser stopped the sound, so the song is paused.",
+      works: "The song goes on from the same place.",
+      action: "Check your headphones or speakers, and go on.",
+    },
+    "devices-changed": {
+      what: "A sound device was connected or removed, so the song is paused.",
+      works: "The song goes on from the same place.",
+      action: "Check your headphones or speakers, and go on.",
+    },
+  },
 };

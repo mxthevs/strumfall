@@ -1,6 +1,7 @@
 // The log of the current session (SPEC-002, F-12 to F-14). It lives in memory only and is never sent. It holds codes and
 // numbers from the fixed lists below, and has no field for text: an error message of the browser may contain a path.
 
+import { AUDIO_CODES } from "../audio/audio-codes";
 import { SAVED_DATA_CODES } from "../storage/saved-data";
 
 /** Every code that the log accepts, by part of the game. */
@@ -9,11 +10,12 @@ export const CODES = {
   log: ["copy-refused"],
   storage: SAVED_DATA_CODES,
   settings: ["not-understood"],
+  audio: AUDIO_CODES,
 } as const;
 export type Part = keyof typeof CODES;
 export type Code<P extends Part> = (typeof CODES)[P][number];
 
-const NUMBERS = ["fromVersion", "toVersion"] as const;
+const NUMBERS = ["fromVersion", "toVersion", "late", "missing", "jumpMs"] as const;
 export type Numbers = Partial<Record<(typeof NUMBERS)[number], number>>;
 
 const MOST_ENTRIES = 200;
@@ -23,7 +25,7 @@ const UNKNOWN = "unknown";
 const known = (list: readonly string[], value: unknown) => list.find((item) => item === value) ?? UNKNOWN;
 const knownNumbers = (numbers: Numbers) => {
   const pairs = Object.entries(numbers).map(([name, value]) => {
-    return `${known(NUMBERS, name)}=${typeof value === "number" ? value : UNKNOWN}`;
+    return `${known(NUMBERS, name)}=${typeof value === "number" ? Number(value.toFixed(1)) : UNKNOWN}`;
   });
   return [...new Set(pairs)].join(" ");
 };
