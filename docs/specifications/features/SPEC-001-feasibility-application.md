@@ -500,19 +500,16 @@ One or two late frames in every second would miss the limit for late frames with
 The owner decided on 2026-12-26 to do the manual checks on the typical PC and the MacBook together, once the work cannot continue reliably without them. Until then, the criteria below stay open, and each increment
 adds its own checks here.
 
-**None is open for increments 1 to 8.** The results are below: three runs on the typical PC and two on the MacBook.
+**None is open for increments 1 to 10,** except seeing the resolution go down on the MacBook. The results are below. **Open for increment 11,** in one session:
 
-**Open for increment 9,** on the MacBook, together with those of increment 10:
-
-1. Safari and Chrome: `/audio-check/`, buttons 1 and 4 (AC-22). Safari has never decoded in pieces with this code. An imitated Safari passes.
-2. Safari and Chrome: one whole song of the owner's, with a pause in the middle, and the report. It says how many files were decoded in pieces.
-
-**Open for increment 10,** on the MacBook, with the report of each browser. On the typical PC they are [done](#runs-of-the-highway-by-the-owner):
-
-1. One whole song on the highway in full screen, with "Automatic" (AC-23, AC-24). Does it look right, does it feel in sync, and do star notes turn clockwise?
-2. The same song at a fixed step, and with another one. Does the picture stay in place?
-3. MacBook only: when the resolution goes down during a song, is there a blink (AC-25)? The report says when it happened.
-4. The part of AC-24 for the minimum tested PC waits for increment 11.
+1. **Minimum tested PC,** plugged in, Chrome and Firefox: the hosted [measurement page](#the-measurement-page-ac-26), full screen, "Automatic", two minutes in each (AC-24, AC-26). Not longer: see [Testing strategy](#testing-strategy).
+2. **MacBook,** Chrome and Safari: `/audio-check/whole-game.html` on the local server, five minutes in each (AC-26). Then two minutes with "Slow the game down for a moment": is there a blink when the resolution goes down (AC-25)?
+3. **Typical PC,** Edge and Firefox: the same five minutes in a visible window that stays in front. An agent can start it, but nobody may use the computer meanwhile.
+4. **Playtest (AC-27),** where the owner prefers to play: one `.chart` song and one MIDI song, each with the guitar and with the keyboard. Four songs, at least one of them with fast parts, and the report after each device. Questions:
+   - Do the notes feel in sync with the music, and does a hit count when it should? Is 70 ms too strict or too loose?
+   - Are strums, chords, hammer-ons, taps, open notes, and sustains right? Does the guitar feel different from the keyboard?
+   - Is the highway easy to read in fast parts? Does anything distract or stutter?
+   - Is anything so wrong that production should not start before it is solved?
 
 ### First runs by the owner
 
@@ -699,6 +696,20 @@ On 2026-12-28, build `ac2d026`, 60 Hz, "Automatic" and then a fixed 1080. In eac
 `/audio-check/whole-game.html` is the real game with a dense synthetic song of two or five minutes, eight files, and a made-up player. It judges its own report by N-3 to N-5. A private hosted copy brings the same page to the minimum tested PC and the MacBook, and saves
 the text of the report beside the page. It holds no content of the owner. The game itself still sends nothing. The page can also slow the game down for four seconds, so that a person can see the resolution go down (AC-25).
 
+**Five minutes on the typical PC,** 2026-12-28, build `1de38b7`, hidden windows drawn at 1920×1080, one run each. Runs in a visible window in front are still open, so these do not decide AC-26:
+
+| | Edge 159 | Firefox 162 |
+| --- | --- | --- |
+| Verdict | Every limit holds | Every limit holds |
+| Frames per second | 178.3 | 178.1 |
+| 99% of frames below, longest gap at the start | 5.65 ms, 5.6 ms | 5.55 ms, 11.1 ms |
+| Frames longer than 25 ms | 0 | 0 |
+| Song clock, 99% of errors below | 0.25 ms | 0.35 ms |
+| Late pieces, missing samples, pauses | 0 | 0 |
+| Notes hit | 1850 of 1850 | 1850 of 1850 |
+
+The hosted copy also passed in both with a song of 20 seconds, served without isolation. The timer steps are then 0.1 ms in Edge and 1 ms in Firefox.
+
 ### Slow frames in Firefox
 
 **Found on 2026-12-28 with the measurement page, not solved.** When extra work keeps the page busy for 30 ms in every frame, Firefox 162 on Windows pauses the song after about a second, because "the audio clock jumped" by 30 to 36 ms: in 10 of 10 runs. No sound is lost. Edge does not do it.
@@ -711,7 +722,7 @@ the text of the report beside the page. It holds no content of the owner. The ga
 | Edge 159 | 0 ms | 0 ms | −0.4 ms | 0 ms | 0 ms |
 
 - **Why it matters:** the resolution should go down when frames are slow. In Firefox, the song can pause before that happens.
-- **How likely it is:** only if the browser's main thread is busy nearly all the time. The game's own work was at most 7 ms in any frame so far. A slow graphics chip alone was not examined.
+- **How likely it is:** only if the browser's main thread is busy nearly all the time. The longest work of the game in a single frame was 12.2 ms so far, and 99% of frames stayed below 2.4 ms. A slow graphics chip alone was not examined.
 - **Proposal, for the owner:** while half of the frames take longer than 20 ms, a jump counts only if it is longer than one and a half frames. Tried without keeping it: none of 5 runs in Firefox paused, the resolution went down in all 3 with "Automatic", and all tests of the clock still pass.
 - **Its price:** while the game is that slow, a real loss of up to one and a half frames is not noticed, and notes can be up to 27 ms off until it recovers. At 50 frames per second and more nothing changes.
 
