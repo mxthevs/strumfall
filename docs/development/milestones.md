@@ -9,8 +9,8 @@ This is the canonical record of project status. Only the owner can mark a milest
 | M1 Research sufficient for decisions | 1 | **Complete** | 2026-12-28, by the owner |
 | M2 Candidate architecture agreed | 2 | **Complete** | 2026-12-28, by the owner |
 | M3 Key risks tested | 3 | **Complete** | 2026-12-28, by the owner, with two conditions |
-| M4 Feasibility proven | 4 | **In progress** since 2026-12-26, by the owner's [early start](#m4-feasibility-proven) | |
-| M5 Production foundation ready | 5 | **Limited early start** on 2026-12-27, for [three items](#m5-production-foundation-ready). The phase itself has not started | |
+| M4 Feasibility proven | 4 | **Complete** | 2026-12-29, by the owner |
+| M5 Production foundation ready | 5 | **Approved to start** on 2026-12-29, by the owner's [go decision](#m4-feasibility-proven) | |
 | M6 Feature complete | 6 | Not started | |
 | M7 Release quality | 7 | Not started | |
 
@@ -182,7 +182,25 @@ steps of the audio clock if they are larger.
 **Increment 11 approved to start (2026-12-28),** after the owner found the way back after a pause right: final measurements, the playtest, and the decision to go on or not.
 
 **Measured and played (2026-12-29).** The whole game meets all limits on the typical PC, the MacBook, and the minimum tested PC. The owner [playtested it](../specifications/features/SPEC-001-feasibility-application.md#playtest-by-the-owner-ac-27) with the guitar and the keyboard, found
-timing and feel right, and saw nothing that stands in the way of production. A song in Safari met the limits too. **M4 is still open** until the owner decides to go on or not (G8).
+timing and feel right, and saw nothing that stands in the way of production. A song in Safari met the limits too.
+
+**Approval record (2026-12-29): complete, and go for production.** The owner approved four items (G8):
+
+1. **Phase 4 is complete, and production starts.** [SPEC-002](../specifications/features/SPEC-002-production-foundation.md) may be built, beginning with the [cleanup](roadmap.md#cleanup-before-production-code).
+2. **What is promoted:** the files that [SPEC-002 lists](../specifications/features/SPEC-002-production-foundation.md#what-feasibility-could-serve-as-a-base) may move to `src/` and its tools, one part at a time, reviewed and to the
+   [standard for production code](code-quality.md). The rest, such as audio, the highway, and hits, stays in `feasibility/` until the specification of each part decides.
+3. **Deviations:** the minimum tested PC was measured for two minutes instead of five (AC-26), and the open points below move to later specifications.
+4. **The merge** of `phase-4-feasibility` into `main`.
+
+| Criterion | State |
+| --- | --- |
+| Every capability of Phase 4 | Met: [progress](../specifications/features/SPEC-001-feasibility-application.md#progress) |
+| Automated smoke tests | Met: they pass on the typical PC and on GitHub |
+| Frame time and synchronization against agreed thresholds | Met on all three computers: [measurements](../specifications/features/SPEC-001-feasibility-application.md#the-measurement-page-ac-26) |
+| Playtest by the owner | Met on 2026-12-29: [playtest](../specifications/features/SPEC-001-feasibility-application.md#playtest-by-the-owner-ac-27) |
+
+**Open points for later specifications:** whether the picture value of the calibration fits the highway and shows the delay of a display, a shorter calibration, sound devices at 96 or 192 kHz, and when a kept resolution is measured again. They are among the
+[open questions](../specifications/features/SPEC-001-feasibility-application.md#open-questions). The guitar on Linux and other guitar models stay untested.
 
 ## M5: Production foundation ready
 
@@ -205,7 +223,7 @@ This is **not** the go decision for production (G8), and it approves no producti
 Building what the specification describes needs its approval (G7) and, unless the owner says otherwise, also the go decision. Results from the minimum tested PC take priority over this work.
 It is on the branch `phase-5-foundation`, and completes no milestone.
 
-**Specification approved (2026-12-27).** The owner approved [SPEC-002](../specifications/features/SPEC-002-production-foundation.md). Building it still waits for the go decision.
+**Specification approved (2026-12-27).** The owner approved [SPEC-002](../specifications/features/SPEC-002-production-foundation.md). Building it waited for the go decision, which came on 2026-12-29.
 
 **Quality standard (2026-12-28).** The owner also approved NFR-606 and the [standard for production code](code-quality.md), written before the go decision so that it can inform which code is promoted.
 

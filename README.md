@@ -2,8 +2,8 @@
 
 A browser-based rhythm game that plays the charts you already have. Working title.
 
-> **Status: Phase 4, feasibility.** There is nothing to play yet. A small application that
-> proves the chosen technology together is being built. See the [milestones](docs/development/milestones.md) for progress.
+> **Status: Phase 5, production foundation.** There is no game to play yet. A small application
+> has shown that the chosen technology works together. See the [milestones](docs/development/milestones.md) for progress.
 
 ## What it aims to be
 

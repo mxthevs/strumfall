@@ -6,8 +6,8 @@
   [0009](../../decisions/0009-biome.md), [0014](../../decisions/0014-local-storage.md) to [0016](../../decisions/0016-project-license.md), [0018](../../decisions/0018-shared-folder.md)
 - **Approved:** 2026-12-27, by the owner (G7), with the recommendations D-1 to D-6 as they are
 
-**The approval does not start the work.** Unless the owner says otherwise, building it also needs the go decision for production
-([M4](../../development/milestones.md#m4-feasibility-proven), G8).
+**The work may start.** The go decision for production
+([M4](../../development/milestones.md#m4-feasibility-proven), G8) came on 2026-12-29.
 
 ## Objective
 
@@ -183,7 +183,7 @@ A **problem** is anything that keeps the game from doing what the player asked f
 
 ### What `feasibility/` could serve as a base
 
-**A list, not a decision.** The owner decides at the go or no-go what is promoted. Until then, nothing is moved or copied. Paths are below `feasibility/`.
+**Approved by the owner on 2026-12-29:** these files may be promoted, one part at a time, reviewed and to the [standard for production code](../../development/code-quality.md). Each one moves, so there are never two copies. Paths are below `feasibility/`.
 
 | Files | For | What is missing or different |
 | --- | --- | --- |
