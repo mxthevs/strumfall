@@ -36,6 +36,7 @@ class PiecesProcessor extends AudioWorkletProcessor {
   private isChanged = false;
   private blocks = 0;
   private isOver = false;
+  private next = 0; // The place of the next block, if none is left out
   private decoder: MessagePort | null = null;
   private readonly start: number;
   private readonly from: number;
@@ -84,9 +85,12 @@ class PiecesProcessor extends AudioWorkletProcessor {
   process(_: Float32Array[][], [output = []]: Float32Array[][]) {
     if (this.isOver) return false;
     this.report();
-    const silent = Math.max(0, this.start - currentFrame); // Frames of this block before the song begins or continues
+    // Under load, Chromium sometimes names the last block's place again, although this is the next one (SPEC-003)
+    const place = Math.max(currentFrame, this.next);
+    this.next = place + BLOCK;
+    const silent = Math.max(0, this.start - place); // Frames of this block before the song begins or continues
     if (silent >= BLOCK) return true;
-    const at = currentFrame - this.start + this.from;
+    const at = place - this.start + this.from;
     for (const [stem, queue] of this.queues.entries()) {
       this.giveBack(stem, queue, at);
       const wanted = Math.min(BLOCK, queue.end - at) - Math.max(silent, -at);
