@@ -1,7 +1,7 @@
 # Third-party notices
 
-**No build has been published yet.** The [feasibility application](../../feasibility/README.md) contains Preact and Three.js. Before a build is published, it must also carry
-their license texts. Packages used only by spikes were never adopted, and left with the [code of the spikes](../../prototypes/README.md).
+**No build has been published yet.** The game contains Preact, and the [feasibility application](../../feasibility/README.md) also Three.js. Every build carries the license texts
+of its packages in `licenses.txt`, with that of Vite. Packages used only by spikes were never adopted, and left with the [code of the spikes](../../prototypes/README.md).
 
 Add an entry in the same change that introduces a component, after the
 [policy](policy.md) review and approval.
@@ -11,7 +11,7 @@ Add an entry in the same change that introduces a component, after the
 | pnpm | Development tool | 12.30.1 | [pnpm/pnpm](https://github.com/pnpm/pnpm) | MIT | See its license file | No | Installing packages; not shipped | 2026-12-25, by the owner |
 | `actions/checkout` | GitHub action | 7.0.1, `3d3c42e` | [actions/checkout](https://github.com/actions/checkout/tree/3d3c42e5aac5ba805825da76410c181273ba90b1) | MIT | 2018 GitHub, Inc. and contributors | No | [CI](../development/automation.md#ci); not shipped | 2026-12-27, by the owner |
 | `pnpm/setup` | GitHub action | 3.2.0, `731dfb6` | [pnpm/setup](https://github.com/pnpm/setup/tree/731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1) | MIT | See its license file | No | [CI](../development/automation.md#ci); not shipped | 2026-12-27, by the owner |
-| Preact | Library | 11.3.0 | [preactjs/preact](https://github.com/preactjs/preact) | MIT | 2015-present Jason Miller | No | Menus of the feasibility application | 2026-12-26, [ADR-0003](../decisions/0003-preact-for-menus.md) |
+| Preact | Library | 11.3.0 | [preactjs/preact](https://github.com/preactjs/preact) | MIT | 2015-present Jason Miller | No | Menus of the game and of the feasibility application | 2026-12-26, [ADR-0003](../decisions/0003-preact-for-menus.md) |
 | Three.js | Library | 0.188.0 | [mrdoob/three.js](https://github.com/mrdoob/three.js) | MIT | 2010-2026 three.js authors | No | The highway of the feasibility application | 2026-12-28, [ADR-0017](../decisions/0017-rendering.md) |
 | TypeScript | Development tool | 7.1.2 | [microsoft/TypeScript](https://github.com/microsoft/TypeScript) | Apache-2.0 | See its license file | No | Type checking; not shipped | 2026-12-26, [ADR-0001](../decisions/0001-typescript.md) |
 | Vite | Development tool | 8.4.6 | [vitejs/vite](https://github.com/vitejs/vite) | MIT | See its license file | No | Build; a little of its helper code may be shipped | 2026-12-26, [ADR-0002](../decisions/0002-vite.md) |

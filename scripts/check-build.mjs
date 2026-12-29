@@ -1,5 +1,5 @@
 // Refuses a build that mentions WebRTC, because the security headers do not stop it (ADR-0015).
-// Usage: node scripts/check-build.mjs, after vite build
+// Usage: node scripts/check-build.mjs, after vite build, in the folder that holds dist/
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 

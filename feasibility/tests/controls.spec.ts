@@ -1,6 +1,6 @@
 // The three ways to read the guitar, in the real build with a made-up guitar. The guitar itself needs a person (AC-13).
 import { type Browser, expect, type Page, test } from "@playwright/test";
-import { serve } from "../../scripts/serve.mjs";
+import { serve } from "../scripts/serve.mjs";
 
 type Way = "hid" | "usb";
 const agents = {

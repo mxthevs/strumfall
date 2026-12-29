@@ -1,4 +1,5 @@
-// Takes the protections of ADR-0015 away one at a time, and expects the build or the smoke test to fail.
+// Takes the protections of ADR-0015 away one at a time, and expects the build or the smoke test to fail (AC-20). Also
+// bundles a package under a license that is not accepted (AC-3).
 // Usage: node scripts/protections.mjs
 import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -9,9 +10,11 @@ const run = (cwd, command, ...args) => {
   return new Promise((done) => {
     let text = "";
     const child = spawn(command, args, { cwd });
-    child.stdout.on("data", (part) => {
-      text += part;
-    });
+    for (const stream of [child.stdout, child.stderr]) {
+      stream.on("data", (part) => {
+        text += part;
+      });
+    }
     child.on("close", (code) => done({ failed: code !== 0, text }));
   });
 };
@@ -29,7 +32,13 @@ const attempt = (what, name, change, expected, reason) => {
     if (built.failed) throw new Error(`${what}: the build itself failed`);
     let got = "build refused";
     let text = "";
-    if (!(await run(copy, process.execPath, "../scripts/check-build.mjs")).failed) {
+    const refusals = [
+      await run(copy, process.execPath, "scripts/write-licenses.mjs"),
+      await run(copy, process.execPath, "scripts/check-build.mjs"),
+    ].filter(({ failed }) => failed);
+    if (refusals.length) {
+      text = refusals.map((refusal) => refusal.text).join("");
+    } else {
       const test = await run(copy, bin("playwright"), "test", "-g", "with the whole game, nothing");
       got = test.failed ? "test fails" : "passes";
       text = test.text;
@@ -45,7 +54,7 @@ const results = await Promise.all([
   attempt(
     "the feature is not removed",
     "src/app/main.ts",
-    (text) => text.replace(/import ".*no-direct-connections".*\n/, ""),
+    (text) => text.replace(/import "\.\/no-direct-connections".*\n/, ""),
     "test fails",
     "webrtc",
   ),
@@ -54,11 +63,18 @@ const results = await Promise.all([
     "src/app/main.ts",
     (text) => `${text}\nObject.assign(window, { connect: () => new RTCPeerConnection() });\n`,
     "build refused",
-    "",
+    "WebRTC is not allowed",
+  ),
+  attempt(
+    "a package has another license",
+    "scripts/accepted-licenses.mjs",
+    (text) => text.replace('forPlayers = ["MIT", ', "forPlayers = ["),
+    "build refused",
+    'preact: license "MIT" is not accepted',
   ),
   attempt(
     "the headers allow other servers",
-    "../headers.json",
+    "headers.json",
     (text) => text.replace("connect-src 'self'", "connect-src *"),
     "test fails",
     "beacon",

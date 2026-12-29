@@ -6,9 +6,14 @@
       "scripts/**",
       "src/**",
       "tests/**",
+      "types/**",
+      "*.ts",
+      "*.html",
       "*.json",
       // Must be listed although it has its own file: otherwise, import cycles and forgotten promises there go unnoticed
-      "feasibility/**"
+      "feasibility/**",
+      // check-docs.mjs checks these
+      "!**/*.md"
     ]
   },
   "formatter": { "indentStyle": "space", "lineWidth": 120 },

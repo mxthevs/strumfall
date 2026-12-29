@@ -24,6 +24,65 @@
     },
     {
       "includes": [
+        "src/shared/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/chart",
+                      "**/chart/**",
+                      "**/formats",
+                      "**/formats/**",
+                      "**/gameplay",
+                      "**/gameplay/**",
+                      "**/settings",
+                      "**/settings/**",
+                      "**/storage",
+                      "**/storage/**",
+                      "**/library",
+                      "**/library/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "shared may import only: nothing (ADR-0005, ADR-0018)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
         "src/chart/**"
       ],
       "linter": {
@@ -56,7 +115,7 @@
                       "**/app",
                       "**/app/**"
                     ],
-                    "message": "chart may import only: nothing (ADR-0005)"
+                    "message": "chart may import only: shared (ADR-0005, ADR-0018)"
                   },
                   {
                     "group": [
@@ -111,7 +170,7 @@
                       "**/app",
                       "**/app/**"
                     ],
-                    "message": "formats may import only: chart (ADR-0005)"
+                    "message": "formats may import only: shared, chart (ADR-0005, ADR-0018)"
                   },
                   {
                     "group": [
@@ -166,7 +225,7 @@
                       "**/app",
                       "**/app/**"
                     ],
-                    "message": "gameplay may import only: chart (ADR-0005)"
+                    "message": "gameplay may import only: shared, chart (ADR-0005, ADR-0018)"
                   },
                   {
                     "group": [
@@ -223,7 +282,7 @@
                       "**/app",
                       "**/app/**"
                     ],
-                    "message": "settings may import only: nothing (ADR-0005)"
+                    "message": "settings may import only: shared (ADR-0005, ADR-0018)"
                   },
                   {
                     "group": [
@@ -280,7 +339,7 @@
                       "**/app",
                       "**/app/**"
                     ],
-                    "message": "storage may import only: nothing (ADR-0005)"
+                    "message": "storage may import only: shared (ADR-0005, ADR-0018)"
                   },
                   {
                     "group": [
@@ -331,7 +390,7 @@
                       "**/app",
                       "**/app/**"
                     ],
-                    "message": "library may import only: chart, formats, storage (ADR-0005)"
+                    "message": "library may import only: shared, chart, formats, storage (ADR-0005, ADR-0018)"
                   },
                   {
                     "group": [
@@ -388,7 +447,7 @@
                       "**/app",
                       "**/app/**"
                     ],
-                    "message": "audio may import only: nothing (ADR-0005)"
+                    "message": "audio may import only: shared (ADR-0005, ADR-0018)"
                   },
                   {
                     "group": [
@@ -443,7 +502,7 @@
                       "**/app",
                       "**/app/**"
                     ],
-                    "message": "input may import only: settings (ADR-0005)"
+                    "message": "input may import only: shared, settings (ADR-0005, ADR-0018)"
                   },
                   {
                     "group": [
@@ -494,7 +553,7 @@
                       "**/app",
                       "**/app/**"
                     ],
-                    "message": "rendering may import only: chart, gameplay, settings (ADR-0005)"
+                    "message": "rendering may import only: shared, chart, gameplay, settings (ADR-0005, ADR-0018)"
                   },
                   {
                     "group": [
@@ -540,7 +599,7 @@
                       "**/app",
                       "**/app/**"
                     ],
-                    "message": "ui may import only: library, settings (ADR-0005)"
+                    "message": "ui may import only: shared, settings, library (ADR-0005, ADR-0018)"
                   },
                   {
                     "group": [

@@ -1,9 +1,8 @@
-// Serves the build with the headers of ADR-0015, and listens for data that should not arrive. It is not part of the
-// game, and uses only Node.js, so that it also runs on the MacBook.
+// Serves a build with the headers of ADR-0015, and listens for data that should not arrive. It is not part of the game,
+// and uses only Node.js, so that it also runs on a computer without the packages.
 //   /        the game
 //   /check   the game, then every way of sending data out, tried by attempts.mjs
 //   /bare    the same attempts without the game
-//   /audio-check/   judges the sound and the song clock in this browser (checks/audio.ts)
 // Usage: node scripts/serve.mjs   (port 4300)
 import { createSocket } from "node:dgram";
 import { readFileSync } from "node:fs";
@@ -12,15 +11,15 @@ import { networkInterfaces } from "node:os";
 import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = resolve(import.meta.dirname, "../feasibility");
-const headers = JSON.parse(readFileSync(join(root, "../headers.json"), "utf8"));
-const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css" };
-const script = '<script type="module" src="/check.mjs"></script>';
-// Browsers on Windows reach UDP in WSL only at its own address, not at localhost
-const ownAddress =
-  Object.values(networkInterfaces())
-    .flat()
-    .find((net) => net?.family === "IPv4" && !net.internal)?.address ?? "127.0.0.1";
+const root = resolve(import.meta.dirname, "..");
+const headers = JSON.parse(readFileSync(join(root, "headers.json"), "utf8"));
+const types = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".txt": "text/plain; charset=utf-8",
+};
+const attempts = '<script type="module" src="/check.mjs"></script>';
 
 const listen = (server, port) => {
   return new Promise((ready, failed) => {
@@ -28,84 +27,103 @@ const listen = (server, port) => {
   });
 };
 
-export async function serve({ port = 0, withHeaders = true, folder = join(root, "dist") } = {}) {
+// Browsers on Windows reach UDP in WSL only at its own address, not at localhost
+const ownAddress = () => {
+  const addresses = Object.values(networkInterfaces()).flat();
+  return addresses.find((net) => net?.family === "IPv4" && !net.internal)?.address ?? "127.0.0.1";
+};
+
+/** A second server and a UDP port, which stand for the rest of the internet. */
+async function listenOutside() {
   const arrived = new Set();
-  const other = createServer((request, response) => {
+  const web = createServer((request, response) => {
     const name = request.url.split("?")[0].slice(1);
     if (name !== "favicon.ico") arrived.add(name);
     response.end();
   });
-  other.on("upgrade", (request, socket) => {
+  web.on("upgrade", (request, socket) => {
     arrived.add(request.url.slice(1));
     socket.destroy();
   });
   const udp = createSocket("udp4", () => arrived.add("webrtc"));
-  const otherPort = await listen(other, 0);
-  await new Promise((ready) => udp.bind(0, "0.0.0.0", ready));
+  await new Promise((ready, failed) => udp.once("error", failed).bind(0, "0.0.0.0", ready));
+  const port = await listen(web, 0);
+  return {
+    arrived,
+    targets: { web: `http://localhost:${port}`, udp: `${ownAddress()}:${udp.address().port}` },
+    close() {
+      web.closeAllConnections();
+      web.close();
+      udp.close();
+    },
+  };
+}
 
-  const pages = {
+/** The pages and answers that are not files of a build. */
+function specialPages(folder, outside) {
+  return {
     "/check.mjs": [".js", () => readFileSync(join(import.meta.dirname, "attempts.mjs"))],
-    "/bare": [".html", () => `<!doctype html><title>Without the game</title><p>Trying...</p>${script}`],
+    "/bare": [".html", () => `<!doctype html><title>Without the game</title><p>Trying...</p>${attempts}`],
     "/check": [
       ".html",
-      () => readFileSync(join(folder, "index.html"), "utf8").replace("</body>", () => `${script}</body>`),
+      () => readFileSync(join(folder, "index.html"), "utf8").replace("</body>", () => `${attempts}</body>`),
     ],
     "/targets": [
       ".json",
       () => {
-        arrived.clear(); // A new check begins, and must not show what an earlier page sent
-        return JSON.stringify({ web: `http://localhost:${otherPort}`, udp: `${ownAddress}:${udp.address().port}` });
+        outside.arrived.clear(); // A new check begins, and must not show what an earlier page sent
+        return JSON.stringify(outside.targets);
       },
     ],
-    "/arrived": [".json", () => JSON.stringify([...arrived].sort())],
+    "/arrived": [".json", () => JSON.stringify([...outside.arrived].sort())],
+  };
+}
+
+/** Undefined if there is no such file inside of the folder. */
+function readInside(folder, name) {
+  const file = join(folder, name);
+  if (!file.startsWith(folder + sep)) return undefined;
+  try {
+    return readFileSync(file);
+  } catch {
+    return undefined;
+  }
+}
+
+/** More builds can be offered, each below its own address: { address: "/checks/", folder, start: "index.html" }. */
+export async function serve({ port = 0, withHeaders = true, folder = join(root, "dist"), more = [] } = {}) {
+  const outside = await listenOutside();
+  const pages = specialPages(folder, outside);
+  const builds = [...more, { address: "/", folder, start: "index.html" }];
+  const find = (path) => {
+    const page = pages[path];
+    if (page) return { extension: page[0], content: page[1]() };
+    const build = builds.find(({ address }) => path.startsWith(address));
+    const name = path.slice(build.address.length) || build.start;
+    return { extension: extname(name), content: readInside(build.folder, name) };
   };
   const web = createServer((request, response) => {
-    const path = new URL(request.url, "http://localhost").pathname;
-    const send = (extension, content) => {
-      return response
-        .writeHead(200, {
-          "content-type": types[extension] ?? "application/octet-stream",
-          "cache-control": "no-store",
-          ...(withHeaders ? headers : {}),
-        })
-        .end(content);
-    };
-    const page = pages[path];
-    if (page) {
-      send(page[0], page[1]());
-      return;
-    }
-    const isCheck = path.startsWith("/audio-check/");
-    const from = isCheck ? join(root, "dist-checks") : folder;
-    const inside = isCheck ? path.slice("/audio-check/".length) || "audio.html" : path.slice(1) || "index.html";
-    const file = join(from, inside);
-    let content;
-    try {
-      if (!file.startsWith(from + sep)) throw new Error("Outside of the build");
-      content = readFileSync(file);
-    } catch {
+    const { extension, content } = find(new URL(request.url, "http://localhost").pathname);
+    if (content === undefined) {
       response.writeHead(404).end();
       return;
     }
-    send(extname(file), content);
+    const about = { "content-type": types[extension] ?? "application/octet-stream", "cache-control": "no-store" };
+    response.writeHead(200, { ...about, ...(withHeaders ? headers : {}) }).end(content);
   });
   const used = await listen(web, port);
   return {
     url: `http://localhost:${used}`,
-    arrived,
+    arrived: outside.arrived,
     close() {
-      for (const server of [web, other]) {
-        server.closeAllConnections();
-        server.close();
-      }
-      udp.close();
+      web.closeAllConnections();
+      web.close();
+      outside.close();
     },
   };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { url } = await serve({ port: 4300 });
-  console.log(
-    `The game: ${url}/\nThe privacy check: ${url}/check\nThe audio check: ${url}/audio-check/\nPress Ctrl+C to stop`,
-  );
+  console.log(`The game: ${url}/\nThe privacy check: ${url}/check\nPress Ctrl+C to stop`);
 }

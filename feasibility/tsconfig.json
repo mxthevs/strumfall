@@ -1,19 +1,4 @@
 {
-  "compilerOptions": {
-    "target": "ES2024",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "lib": ["ES2024", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "isolatedModules": true,
-    "allowJs": true,
-    "resolveJsonModule": true,
-    "jsx": "react-jsx",
-    "jsxImportSource": "preact",
-    "types": ["node", "vite/client"],
-    "noEmit": true,
-    "skipLibCheck": true
-  },
-  "include": ["src", "tests", "checks", "types/build.d.ts", "types/devices.d.ts", "types/three.d.ts", "*.config.ts"]
+  "extends": "../tsconfig.json",
+  "include": ["src", "tests", "checks", "../types/build.d.ts", "types", "*.config.ts"]
 }

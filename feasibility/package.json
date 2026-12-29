@@ -5,19 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "check": "node ../scripts/checks.mjs",
+    "check": "node ../scripts/checks.mjs feasibility",
     "test": "vitest run",
-    "build": "vite build && node ../scripts/check-build.mjs && vite build --config vite.checks.config.ts",
+    "build": "vite build && node ../scripts/write-licenses.mjs && node ../scripts/check-build.mjs && vite build --config vite.checks.config.ts",
     "build:hosted": "vite build --config vite.hosted.config.ts",
     "smoke": "playwright test",
-    "serve": "node ../scripts/serve.mjs",
+    "serve": "node scripts/serve.mjs",
     "verify": "pnpm run \"/^verify:/\"",
     "verify:check": "pnpm run check",
     "verify:test": "pnpm run test",
-    "verify:smoke": "pnpm run build && pnpm run build:hosted && pnpm run smoke",
-    "prove": "pnpm run \"/^prove:/\"",
-    "prove:checks": "node ../scripts/violations.mjs",
-    "prove:privacy": "node ../scripts/protections.mjs"
+    "verify:smoke": "pnpm run build && pnpm run build:hosted && pnpm run smoke"
   },
   "dependencies": {
     "preact": "11.3.0",

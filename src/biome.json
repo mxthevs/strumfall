@@ -2,11 +2,21 @@
   "$schema": "../node_modules/@biomejs/biome/configuration_schema.json",
   "root": false,
   "extends": "//",
-  "files": { "includes": ["**"] },
+  "files": {
+    "includes": [
+      "**",
+      "!**/*.md"
+    ]
+  },
   "linter": {
     "rules": {
       "complexity": {
-        "noExcessiveCognitiveComplexity": { "level": "error", "options": { "maxAllowedComplexity": 15 } }
+        "noExcessiveCognitiveComplexity": {
+          "level": "error",
+          "options": {
+            "maxAllowedComplexity": 15
+          }
+        }
       },
       "style": {
         "useNamingConvention": {
@@ -15,15 +25,666 @@
             "strictCase": false,
             "conventions": [
               {
-                "selector": { "kind": "const", "scope": "global" },
-                "formats": ["CONSTANT_CASE", "camelCase", "PascalCase"]
+                "selector": {
+                  "kind": "const",
+                  "scope": "global"
+                },
+                "formats": [
+                  "CONSTANT_CASE",
+                  "camelCase",
+                  "PascalCase"
+                ]
               },
-              { "selector": { "kind": "const" }, "formats": ["camelCase"] },
-              { "match": ".*" }
+              {
+                "selector": {
+                  "kind": "const"
+                },
+                "formats": [
+                  "camelCase"
+                ]
+              },
+              {
+                "match": ".*"
+              }
             ]
           }
         }
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "biome.json"
+      ],
+      "formatter": {
+        "enabled": false
+      }
+    },
+    {
+      "includes": [
+        "shared/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/chart",
+                      "**/chart/**",
+                      "**/formats",
+                      "**/formats/**",
+                      "**/gameplay",
+                      "**/gameplay/**",
+                      "**/settings",
+                      "**/settings/**",
+                      "**/storage",
+                      "**/storage/**",
+                      "**/library",
+                      "**/library/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "shared may import only: nothing (ADR-0005, ADR-0018)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "chart/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/formats",
+                      "**/formats/**",
+                      "**/gameplay",
+                      "**/gameplay/**",
+                      "**/settings",
+                      "**/settings/**",
+                      "**/storage",
+                      "**/storage/**",
+                      "**/library",
+                      "**/library/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "chart may import only: shared (ADR-0005, ADR-0018)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "formats/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/gameplay",
+                      "**/gameplay/**",
+                      "**/settings",
+                      "**/settings/**",
+                      "**/storage",
+                      "**/storage/**",
+                      "**/library",
+                      "**/library/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "formats may import only: shared, chart (ADR-0005, ADR-0018)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "gameplay/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/formats",
+                      "**/formats/**",
+                      "**/settings",
+                      "**/settings/**",
+                      "**/storage",
+                      "**/storage/**",
+                      "**/library",
+                      "**/library/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "gameplay may import only: shared, chart (ADR-0005, ADR-0018)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "settings/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/chart",
+                      "**/chart/**",
+                      "**/formats",
+                      "**/formats/**",
+                      "**/gameplay",
+                      "**/gameplay/**",
+                      "**/storage",
+                      "**/storage/**",
+                      "**/library",
+                      "**/library/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "settings may import only: shared (ADR-0005, ADR-0018)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "storage/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/chart",
+                      "**/chart/**",
+                      "**/formats",
+                      "**/formats/**",
+                      "**/gameplay",
+                      "**/gameplay/**",
+                      "**/settings",
+                      "**/settings/**",
+                      "**/library",
+                      "**/library/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "storage may import only: shared (ADR-0005, ADR-0018)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "library/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/gameplay",
+                      "**/gameplay/**",
+                      "**/settings",
+                      "**/settings/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "library may import only: shared, chart, formats, storage (ADR-0005, ADR-0018)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "audio/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/chart",
+                      "**/chart/**",
+                      "**/formats",
+                      "**/formats/**",
+                      "**/gameplay",
+                      "**/gameplay/**",
+                      "**/settings",
+                      "**/settings/**",
+                      "**/storage",
+                      "**/storage/**",
+                      "**/library",
+                      "**/library/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "audio may import only: shared (ADR-0005, ADR-0018)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "input/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/chart",
+                      "**/chart/**",
+                      "**/formats",
+                      "**/formats/**",
+                      "**/gameplay",
+                      "**/gameplay/**",
+                      "**/storage",
+                      "**/storage/**",
+                      "**/library",
+                      "**/library/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "input may import only: shared, settings (ADR-0005, ADR-0018)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "rendering/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/formats",
+                      "**/formats/**",
+                      "**/storage",
+                      "**/storage/**",
+                      "**/library",
+                      "**/library/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/ui",
+                      "**/ui/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "rendering may import only: shared, chart, gameplay, settings (ADR-0005, ADR-0018)"
+                  },
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "ui/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/chart",
+                      "**/chart/**",
+                      "**/formats",
+                      "**/formats/**",
+                      "**/gameplay",
+                      "**/gameplay/**",
+                      "**/storage",
+                      "**/storage/**",
+                      "**/audio",
+                      "**/audio/**",
+                      "**/input",
+                      "**/input/**",
+                      "**/rendering",
+                      "**/rendering/**",
+                      "**/app",
+                      "**/app/**"
+                    ],
+                    "message": "ui may import only: shared, settings, library (ADR-0005, ADR-0018)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "app/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "preact",
+                      "preact/**"
+                    ],
+                    "message": "Only ui may import Preact (ADR-0003)"
+                  },
+                  {
+                    "group": [
+                      "three",
+                      "three/**"
+                    ],
+                    "message": "Only rendering may import Three.js (ADR-0017)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

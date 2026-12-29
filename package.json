@@ -8,8 +8,21 @@
     "verify:audit": "pnpm audit",
     "verify:docs": "pnpm run check:docs",
     "verify:feasibility": "pnpm --filter strumfall-feasibility run verify",
+    "verify:game": "pnpm run \"/^game:/\"",
     "verify:licenses": "pnpm run check:licenses",
     "verify:style": "pnpm run check:style",
+    "game:check": "pnpm run check",
+    "game:test": "pnpm run test",
+    "game:smoke": "pnpm run build && pnpm run smoke",
+    "dev": "vite",
+    "check": "node scripts/checks.mjs",
+    "test": "vitest run",
+    "build": "vite build && node scripts/write-licenses.mjs && node scripts/check-build.mjs",
+    "smoke": "playwright test",
+    "serve": "node scripts/serve.mjs",
+    "prove": "pnpm run \"/^prove:/\"",
+    "prove:checks": "node scripts/violations.mjs",
+    "prove:privacy": "node scripts/protections.mjs",
     "check:docs": "node scripts/check-docs.mjs",
     "check:licenses": "node scripts/check-licenses.mjs",
     "check:style": "biome check --error-on-warnings",
@@ -19,7 +32,17 @@
     "node": ">=26 <27"
   },
   "packageManager": "pnpm@12.30.1",
+  "dependencies": {
+    "preact": "11.3.0"
+  },
   "devDependencies": {
-    "@biomejs/biome": "2.6.12"
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@vitest/browser-playwright": "5.1.2",
+    "playwright": "1.66.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
   }
 }

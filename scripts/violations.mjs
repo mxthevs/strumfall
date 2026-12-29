@@ -1,10 +1,10 @@
 // Proves that the checks notice mistakes. Each deliberate mistake has its own file, and all of them go into one copy of
-// the package: every file must be reported for the expected reason, and the copy without mistakes must pass.
+// the game: every file must be reported for the expected reason, and the copy without mistakes must pass.
 // Usage: node scripts/violations.mjs
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { borders, pure } from "./borders.mjs";
+import { borders, isAllowed, pure } from "./borders.mjs";
 import { runChecks } from "./checks.mjs";
 import { withCopy } from "./copy.mjs";
 
@@ -12,22 +12,30 @@ const border = "lint/style/noRestrictedImports";
 const cycle = "lint/suspicious/noImportCycles";
 const fileName = "lint/style/useFilenamingConvention";
 const promise = "lint/nursery/noFloatingPromises";
-const noFolder = "not in a folder of ADR-0005";
+const constantCase = "lint/style/useNamingConvention";
+const noFolder = "not in a folder of ADR-0005 or ADR-0018";
 const braces = " plugin "; // Biome names no single plugin, and braces.grit is the only one
 const wrongType = "error TS2322";
+const noTimer = "error TS2304"; // "Cannot find name"
 const unknownName = "error TS2584"; // "Cannot find name", with the advice to add the browser's types
 
 // [file below src, content, expected reason]
 const mistakes = [];
-for (const [folder, allowed] of Object.entries(borders)) {
-  if (!allowed) continue;
+for (const folder of Object.keys(borders)) {
   for (const other of Object.keys(borders)) {
-    if (other === folder || allowed.includes(other)) continue;
+    if (isAllowed(folder, other)) continue;
     mistakes.push([`${folder}/uses-${other}.ts`, `export { stub } from "../${other}/stub";\n`, border]);
   }
 }
-for (const folder of pure) {
+for (const folder of [...pure, "shared"]) {
   mistakes.push([`${folder}/uses-page.ts`, "export const title = () => document.title;\n", unknownName]);
+}
+for (const folder of pure) {
+  mistakes.push([
+    `${folder}/uses-timer.ts`,
+    "export const later = (work: () => void) => setTimeout(work, 1);\n",
+    noTimer,
+  ]);
 }
 mistakes.push(
   ["audio/deep/er/uses-storage.ts", 'export { stub } from "../../../storage/stub";\n', border],
@@ -43,6 +51,7 @@ mistakes.push(
   ["chart/wrongName.ts", "export const fine = 1;\n", fileName],
   ["chart/wrong_name.ts", "export const fine = 1;\n", fileName],
   ["ui/WrongName.tsx", "export const Fine = () => <p>Synthetic</p>;\n", fileName],
+  ["storage/constant.ts", "export function wrong() {\n  const MOST = 5;\n  return MOST;\n}\n", constantCase],
   ["chart/wrong-type.ts", 'export const wrong: number = "text";\n', wrongType],
   ["chart/missing-item.ts", "export const first = (list: number[]): number => list[0];\n", wrongType],
   ["storage/forgotten.ts", "const save = async () => {};\n\nexport function wrong() {\n  save();\n}\n", promise],
@@ -89,12 +98,13 @@ await withCopy(async (copy) => {
     write(`${folder}/stub.ts`, "export const stub = 1;\nexport type Stub = typeof stub;\n");
   }
   write("app/bodies.ts", shortBodies);
+  write("shared/uses-timer.ts", "export const later = (work: () => void) => setTimeout(work, 1);\n"); // Allowed there
   const before = await runChecks(copy);
   const clean = before.every(({ failed }) => !failed);
   if (!clean) console.log(before.map(({ text }) => text).join("\n"));
 
   for (const [file, content] of mistakes) write(file, content);
-  const lines = (await runChecks(copy, { maxDiagnostics: "none" })).flatMap(({ text }) => text.split("\n"));
+  const lines = (await runChecks(copy, ".", { maxDiagnostics: "none" })).flatMap(({ text }) => text.split("\n"));
   const missed = mistakes.filter(
     ([file, , reason]) => !lines.some((line) => line.startsWith(`src/${file}`) && line.includes(reason)),
   );

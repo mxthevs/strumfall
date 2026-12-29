@@ -78,7 +78,7 @@ changing later costs a configuration and one reformatting.
 - **Positive:** one command checks style, names, and borders.
 - **Negative:** starting a worker from another folder's file is not detected by any tool tried, so review must catch it.
 - **Negative:** the plugin depends on how Biome formats code and on the names of its syntax parts, so an update of Biome may break it. The deliberate mistakes in
-  [`violations.mjs`](../../feasibility/scripts/violations.mjs) check the rule and its fix.
+  [`violations.mjs`](../../scripts/violations.mjs) check the rule and its fix.
 - **Revisit if:** Biome misses mistakes that rules with full type information would catch, or falls behind TypeScript.
 
 ## Supporting evidence

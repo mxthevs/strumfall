@@ -1,5 +1,4 @@
 {
-  "extends": "./tsconfig.json",
-  "compilerOptions": { "lib": ["ES2024"], "types": [] },
-  "include": ["src/chart", "src/formats", "src/gameplay", "src/settings", "types/pure.d.ts"]
+  "extends": "../tsconfig.pure.json",
+  "include": ["src/chart", "src/formats", "src/gameplay", "src/settings", "../types/pure.d.ts"]
 }

@@ -3,15 +3,9 @@
 // Usage: node scripts/check-licenses.mjs, after pnpm install
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
+import { forPlayers, forTools, isAccepted } from "./accepted-licenses.mjs";
 
 const root = resolve(import.meta.dirname, "..");
-// A change of these lists needs the owner's approval (G9)
-const forPlayers = ["MIT", "Apache-2.0"];
-const forTools = [...forPlayers, "ISC", "BSD-3-Clause", "MPL-2.0"];
-
-// "MIT OR Apache-2.0" leaves us the choice. Any other combination is refused until somebody has looked at it
-const isAccepted = (license, accepted) => license.split(" OR ").some((choice) => accepted.includes(choice));
-
 function check(what, accepted, ...args) {
   const output = execFileSync("pnpm", [...args, "--json"], { cwd: root, encoding: "utf8", maxBuffer: 1e8 });
   const packages = Object.values(JSON.parse(output)).flat();
@@ -26,5 +20,6 @@ function check(what, accepted, ...args) {
 }
 
 check("All installed packages", forTools, "--recursive", "licenses", "list");
-// Only the application ships to players
-check("Shipped to players", forPlayers, "--filter", "strumfall-feasibility", "licenses", "list", "--prod");
+for (const name of ["strumfall", "strumfall-feasibility"]) {
+  check(`Shipped to players by ${name}`, forPlayers, "--filter", name, "licenses", "list", "--prod");
+}

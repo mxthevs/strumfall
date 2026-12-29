@@ -2,7 +2,7 @@
 // and judges, and measures nothing.
 import { fileURLToPath } from "node:url";
 import { expect, type Page, test } from "@playwright/test";
-import { serve } from "../../scripts/serve.mjs";
+import { serve } from "../scripts/serve.mjs";
 import { installNoDrawing } from "./graphics";
 import { installOutput } from "./scripted-player";
 

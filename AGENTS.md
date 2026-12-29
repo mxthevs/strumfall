@@ -120,11 +120,11 @@ deviations disclosed, and required approvals recorded.
 | **Run every check,** as [CI](docs/development/automation.md) does | `pnpm run verify` |
 | Validate documentation links and structure | `node scripts/check-docs.mjs` |
 | Check format, style, and likely mistakes in all code, or fix what can be fixed | `pnpm run check:style`, `pnpm run fix:style` |
+| Develop, check, test, build, or serve the game | [Commands of the game](docs/development/automation.md#commands-of-the-game) |
 | Check, test, build, and smoke test the [feasibility application](feasibility/README.md) | `pnpm run verify` in `feasibility/` |
 
 **Use pnpm for npm packages, never npm, npx, or Yarn** (owner's decision, 2026-12-25). Run package tools with
 `pnpm exec` or `pnpm <script>`. The repository is one pnpm workspace with one lockfile, `pnpm-lock.yaml`. Install scripts
 stay off unless they are approved in `pnpm-workspace.yaml`.
 
-There is no build or test command for `src/` yet, because it holds no code. What is chosen so far is in the
-[decision index](docs/decisions/README.md). Add commands here when they exist.
+The chosen technologies are in the [decision index](docs/decisions/README.md).

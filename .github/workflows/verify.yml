@@ -33,8 +33,8 @@ jobs:
           cache: true
           require-lockfile: true
       - name: Install the browsers of Playwright
-        run: pnpm --filter strumfall-feasibility exec playwright install --with-deps chromium firefox
+        run: pnpm exec playwright install --with-deps chromium firefox
       # Firefox offers WebGL 2 only if there is a display, so it gets a virtual one. Playwright brings Xvfb along
       - run: xvfb-run --auto-servernum pnpm run verify
       - if: inputs.prove
-        run: xvfb-run --auto-servernum pnpm --filter strumfall-feasibility run prove
+        run: xvfb-run --auto-servernum pnpm run prove

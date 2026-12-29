@@ -133,8 +133,8 @@ Biome reports every function in `src/` with a cognitive complexity above **15**,
 - An exception needs a `biome-ignore` comment with the reason, and review judges the reason. A flat table of cases can be a good one.
 - Staying under it proves nothing about responsibilities, names, or repetition. No tool used here finds repeated code either, so review searches for it.
 
-The limit is in [`src/biome.json`](../../src/biome.json), because the feasibility application would inherit it from the root and is not held to it. Patterns in that file are relative to `src/`.
-When the checks for the borders of ADR-0005 are set up ([SPEC-002](../specifications/features/SPEC-002-production-foundation.md), F-3), they go there too, or the limit moves to the root once `feasibility/` is gone.
+The limit is in [`src/biome.json`](../../src/biome.json), because the feasibility application would inherit it from the root and is not held to it. That file is written by
+[`scripts/borders.mjs`](../../scripts/borders.mjs), together with the borders of ADR-0005: change the script, not the file.
 
 **Verified** on 2026-12-28 with Biome 2.6.12 and temporary files in `src/`: a function at 15 passed, one at 18 failed, passed with a reason in its comment, and failed without one. The rules of the
 root still applied: file names, braces, format, import cycles, and forgotten promises.

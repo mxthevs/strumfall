@@ -1,21 +1,20 @@
 # Automation plan
 
-Prefer one reproducible command over a manual procedure. Tools are chosen with the stack in
-Phase 2 and set up in Phase 5, unless spikes need them sooner. Nothing below is installed
-unless its status says so. The [feasibility application](../../feasibility/README.md) of Phase 4 already uses several of them. That does not set them up for `src/`.
+Prefer one reproducible command over a manual procedure. Nothing below is installed unless its status says so. The game and the
+[feasibility application](../../feasibility/README.md) use the same tools and scripts.
 
 | Check | Purpose | Choose | Introduce | Status |
 | --- | --- | --- | --- | --- |
 | Documentation validation | Broken links and anchors, unlisted documents, undefined IDs | Phase 0 | Phase 0 | **Available** |
-| Formatting | Consistent style without review effort | Phase 2 | Phase 5 | **Available** since Phase 4 for `scripts/` and the feasibility application, with Biome ([ADR-0009](../decisions/0009-biome.md)) |
-| Linting | Likely defects; import rules between domains; file name casing; braces | Phase 2 | Phase 5 | **Available** since Phase 4 for `scripts/` and the feasibility application, with Biome ([ADR-0009](../decisions/0009-biome.md)) |
-| Type checking | Contract errors | Phase 2 | Phase 5 | **Available** for the feasibility application, with TypeScript ([ADR-0001](../decisions/0001-typescript.md)) |
-| Unit and integration tests | Logic and component behavior | Phase 2 | Phase 5 | **Available** for the feasibility application, with Vitest ([ADR-0008](../decisions/0008-test-tools.md)) |
-| Browser and smoke tests | The real application works | Phase 2 | Phase 4 | **Available** for the feasibility application, with Vitest and Playwright ([ADR-0008](../decisions/0008-test-tools.md)) |
-| Build verification | The production build succeeds | Phase 2 | Phase 5 | **Available** for the feasibility application, with Vite ([ADR-0002](../decisions/0002-vite.md)) |
+| Formatting | Consistent style without review effort | Phase 2 | Phase 5 | **Available** for all code, with Biome ([ADR-0009](../decisions/0009-biome.md)) |
+| Linting | Likely defects; import rules between domains; file name casing; braces | Phase 2 | Phase 5 | **Available** for all code, with Biome ([ADR-0009](../decisions/0009-biome.md)) |
+| Type checking | Contract errors | Phase 2 | Phase 5 | **Available,** with TypeScript ([ADR-0001](../decisions/0001-typescript.md)) |
+| Unit and integration tests | Logic and component behavior | Phase 2 | Phase 5 | **Available,** with Vitest ([ADR-0008](../decisions/0008-test-tools.md)) |
+| Browser and smoke tests | The real application works | Phase 2 | Phase 4 | **Available,** with Vitest and Playwright ([ADR-0008](../decisions/0008-test-tools.md)) |
+| Build verification | The production build succeeds | Phase 2 | Phase 5 | **Available,** with Vite ([ADR-0002](../decisions/0002-vite.md)) |
 | Dependency auditing | Known vulnerabilities | Phase 2 | Phase 5 | **Available** for all packages, with `pnpm audit` ([ADR-0009](../decisions/0009-biome.md)) |
 | License auditing | Incompatible or missing licenses | Phase 2 | Phase 5 | **Available** for all packages, with `pnpm licenses` ([ADR-0009](../decisions/0009-biome.md)) |
-| Network isolation test | No unexpected requests during import and play | Phase 2 | Phase 5 | **Available** for the feasibility application, with Playwright ([ADR-0008](../decisions/0008-test-tools.md)) |
+| Network isolation test | No unexpected requests during import and play | Phase 2 | Phase 5 | **Available,** with Playwright ([ADR-0008](../decisions/0008-test-tools.md)) |
 | Performance regression | Budget violations | Phase 2 | Phase 6 | Planned, with our own tool ([ADR-0008](../decisions/0008-test-tools.md)); see RQ-033 |
 | Graphics regression | Unintended visual changes | Phase 2 | Phase 6 | Planned; see RQ-032 |
 | CI | Run all of the above on every change | Phase 2 | Phase 5 | **Proven** on 2026-12-27: it passes, and notices a mistake ([first runs](#first-runs)) |
@@ -27,17 +26,32 @@ pnpm run verify
 ```
 
 Runs every script of the root `package.json` whose name begins with `verify:`, one after the other, and goes on after a failure so that all problems show at once. A new check needs only a new
-script with such a name. Run it after `pnpm install`. The [browsers of Playwright](../../feasibility/README.md#commands) and a network connection are needed too.
+script with such a name. Run it after `pnpm install`. A network connection and the browsers of Playwright are needed too: `pnpm exec playwright install chromium firefox`, once.
 
 | Script | Checks |
 | --- | --- |
 | `verify:audit` | Known vulnerabilities, with `pnpm audit`. **Any severity in any package fails.** An exception needs the owner's approval, and is written with its reason under `audit.ignore` in `pnpm-workspace.yaml` |
 | `verify:docs` | [The documentation](#documentation-check) |
 | `verify:feasibility` | `pnpm run verify` of the [feasibility application](../../feasibility/README.md): style, borders, types, tests, the build, and the smoke tests with the privacy checks |
+| `verify:game` | [The game](#commands-of-the-game): borders, types, tests, the build, and the smoke tests with the privacy checks |
 | `verify:licenses` | The licenses that packages state about themselves, against [the accepted ones](../licensing/policy.md#dependencies). `pnpm licenses` lists only packages installed for the current operating system |
 | `verify:style` | Format and lint of all code. In `src/` also the [complexity limit](code-quality.md#the-complexity-limit) |
 
 A new advisory can make `verify` fail although nothing changed here.
+
+## Commands of the game
+
+Run them in the root, after `pnpm install`.
+
+| Command | Does |
+| --- | --- |
+| `pnpm run dev` | Development server. It has the isolation headers, but not the security policy |
+| `pnpm run check` | Format, lint, file names, borders between folders, and types |
+| `pnpm run test` | Tests in Node.js and in Chromium, with Vitest |
+| `pnpm run build` | Builds into `dist/`, with the licenses of its packages. Refuses a license that is [not accepted](../licensing/policy.md#dependencies), and code that mentions WebRTC |
+| `pnpm run smoke` | Tests the build in Playwright's Chromium and Firefox. Needs a build |
+| `pnpm run serve` | Serves the build at `http://localhost:4300/` with all headers. `/check` also tries every way to send data out |
+| `pnpm run prove` | Makes deliberate mistakes in a copy, to prove that the checks and protections notice them. For changes to the checks |
 
 ## Documentation check
 
@@ -55,7 +69,7 @@ check external links or whether the content is correct.
 
 **Status: approved by the owner on 2026-12-27 (G3). Proven on the same day:** it passes, and notices a mistake ([first runs](#first-runs)). The option for `prove` has not run on GitHub yet.
 
-[`verify.yml`](../../.github/workflows/verify.yml) runs `pnpm run verify` on GitHub Actions for every push to any branch, and on demand. On demand, it can also run `pnpm run prove` of the feasibility application, which makes deliberate mistakes.
+[`verify.yml`](../../.github/workflows/verify.yml) runs `pnpm run verify` on GitHub Actions for every push to any branch, and on demand. On demand, it can also run `pnpm run prove`, which makes deliberate mistakes.
 
 - **No pull request trigger for now.** Every branch is pushed to this repository, so it would run everything twice. Add it when somebody contributes from a fork.
 - **Actions are pinned** to a full commit and listed in the [notices](../licensing/third-party-notices.md). The workflow may only read the repository, and uses no secrets.

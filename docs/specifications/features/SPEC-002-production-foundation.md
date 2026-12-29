@@ -237,7 +237,7 @@ On the same day, with the plan for this work: the log lives in memory only, only
 
 | Question | Blocks | Who |
 | --- | --- | --- |
-| Does Vite's [license file](https://github.com/vitejs/vite/blob/main/docs/config/build-options.md#buildlicense) also name Vite's own helper code in the build? Its documentation does not say. ADR-0002 asks for this check | Nothing. If not, our script adds it (AC-3) | Agent, in the first increment |
+| Does Vite's [license file](https://github.com/vitejs/vite/blob/main/docs/config/build-options.md#buildlicense) also name Vite's own helper code in the build? Its documentation does not say. ADR-0002 asks for this check | Nothing. If not, our script adds it (AC-3) | **Answered on 2026-12-29: no.** Vite 8.4.6 lists only Preact, although the build holds Vite's code for loading modules. `scripts/write-licenses.mjs` adds Vite's license |
 | Can every target browser list the databases and files that a site has saved, so that AC-17 can look for leftovers? | Nothing. Where it cannot, the test looks for the names that the game uses | Agent |
 
 ## Implementation plan

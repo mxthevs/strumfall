@@ -58,8 +58,8 @@ coverage/
 /prototypes/SPK-025-tool-skeleton/test-results/
 /prototypes/*/hosted/
 
-# Test output of the feasibility application
-/feasibility/test-results/
+# Test output
+test-results/
 
 # The check pages of the feasibility application, built apart from the game
 /feasibility/dist-checks/

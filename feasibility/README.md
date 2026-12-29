@@ -17,7 +17,6 @@ Run them in this folder, after `pnpm install`.
 | `pnpm run build` | Builds into `dist/`, and refuses a build that mentions WebRTC |
 | `pnpm run build:hosted` | Builds only the measurement page into `dist-hosted/`, for a private hosted copy |
 | `pnpm run smoke` | Tests the build in Playwright's Chromium and Firefox. Needs a build, also of the hosted copy |
-| `pnpm run prove` | Makes deliberate mistakes in a copy, to prove that the checks and protections notice them. For changes to the checks |
 | `pnpm run dev` | Development server. It has the isolation headers, but not the security policy |
 | `pnpm run serve` | Serves the build at `http://localhost:4300/` with all headers. `/check` also tries every way to send data out |
 
@@ -66,6 +65,6 @@ The window is hidden, unless `visible` follows as the fifth. Click on that windo
 | `scripts/make-audio.mjs` | Makes the two known sounds and the test audio. Needs ffmpeg, so the results are committed |
 | `src/app/report.ts` | The text of the diagnostic report. It takes only numbers and fixed words, never a browser's error message |
 | `../src/app/no-direct-connections.ts` | Removes WebRTC. It must stay the first import of `main.ts` |
-| `../scripts/borders.mjs` | The import table of ADR-0005. It writes `biome.json`: change the script, not the file. All other rules come from `biome.jsonc` in the root |
+| `../scripts/borders.mjs` | The import table of ADR-0005. It writes `biome.json`: change the script, not the file |
 | `../headers.json` | The one copy of the security headers ([ADR-0015](../docs/decisions/0015-serving-and-privacy.md)) |
 | `../scripts/attempts.mjs` | The seven ways to send data out. Only the test server offers it; the build never contains it |
