@@ -17,6 +17,7 @@ CLAUDE.local.md
 # Generic output (stack-specific entries will follow the stack decision)
 node_modules/
 dist/
+dist-checks/
 coverage/
 *.log
 
@@ -62,7 +63,6 @@ coverage/
 test-results/
 
 # The check pages of the feasibility application, built apart from the game
-/feasibility/dist-checks/
 /feasibility/dist-hosted/
 
 # Synthetic sounds of the feasibility application, made by its scripts/make-audio.mjs

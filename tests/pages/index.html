@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Strumfall check of saved data</title>
+    <script type="module" src="./saved-data.ts"></script>
+  </head>
+  <body>
+    <h1>Check of saved data</h1>
+    <p>Saves a synthetic value where the game saves its settings. It is not part of the game.</p>
+    <p>Version of the data: <output id="version"></output></p>
+    <p>Value: <output id="value">not read yet</output></p>
+    <p>
+      <button type="button" id="save">Save a new value</button>
+      <button type="button" id="delete">Delete everything</button>
+      <button type="button" id="hold">Hold the data and do not let go</button>
+    </p>
+    <p>Last change: <output id="result">none</output></p>
+    <p>Problems:</p>
+    <ol id="problems"></ol>
+    <p>
+      <a href="?" target="_blank">Another page like this</a>
+      <a href="?version=2" target="_blank">Another page with newer data</a>
+    </p>
+  </body>
+</html>

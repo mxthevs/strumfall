@@ -3,6 +3,7 @@
 //   /        the game
 //   /check   the game, then every way of sending data out, tried by attempts.mjs
 //   /bare    the same attempts without the game
+//   /checks/ a page that saves synthetic values with the code of the game (tests/pages/saved-data.ts)
 // Usage: node scripts/serve.mjs   (port 4300)
 import { createSocket } from "node:dgram";
 import { readFileSync } from "node:fs";
@@ -12,6 +13,7 @@ import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(import.meta.dirname, "..");
+const checks = { address: "/checks/", folder: join(root, "dist-checks"), start: "index.html" };
 const headers = JSON.parse(readFileSync(join(root, "headers.json"), "utf8"));
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -91,7 +93,7 @@ function readInside(folder, name) {
 }
 
 /** More builds can be offered, each below its own address: { address: "/checks/", folder, start: "index.html" }. */
-export async function serve({ port = 0, withHeaders = true, folder = join(root, "dist"), more = [] } = {}) {
+export async function serve({ port = 0, withHeaders = true, folder = join(root, "dist"), more = [checks] } = {}) {
   const outside = await listenOutside();
   const pages = specialPages(folder, outside);
   const builds = [...more, { address: "/", folder, start: "index.html" }];
@@ -125,5 +127,7 @@ export async function serve({ port = 0, withHeaders = true, folder = join(root, 
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { url } = await serve({ port: 4300 });
-  console.log(`The game: ${url}/\nThe privacy check: ${url}/check\nPress Ctrl+C to stop`);
+  console.log(
+    `The game: ${url}/\nThe privacy check: ${url}/check\nThe check of saved data: ${url}/checks/\nPress Ctrl+C to stop`,
+  );
 }
