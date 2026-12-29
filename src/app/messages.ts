@@ -146,4 +146,26 @@ export const MESSAGES: { readonly [P in Part]: Readonly<Record<Code<P>, MessageT
       action: "Check your headphones or speakers, and go on.",
     },
   },
+  rendering: {
+    "could-not-draw": {
+      what: "The browser cannot draw the notes, because it offers no WebGL 2.",
+      works: "Your songs and files are safe.",
+      action: "Turn on graphics acceleration in the settings of your browser, update it, or use another browser.",
+    },
+    "picture-lost": {
+      what: "The browser stopped drawing, so the song is paused.",
+      works: "The song goes on from the same place, with a new picture.",
+      action: "Go on. If it happens again, close other programs, or update the driver of your graphics chip.",
+    },
+    "resolution-lowered": {
+      what: "The picture is less sharp now, because the computer could not keep up in the last song.",
+      works: "The notes stay smooth and in time with the music.",
+      action: "Close other programs and pages. The next time you open the game, it chooses the sharpness again.",
+    },
+    "too-slow": {
+      what: "The computer cannot draw the notes smoothly, even with the least sharp picture.",
+      works: "The notes stayed in time with the music.",
+      action: "Check that graphics acceleration is turned on in your browser, and close other programs.",
+    },
+  },
 };

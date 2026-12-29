@@ -22,7 +22,9 @@ test("rounds measured numbers, so that an entry stays readable", () => {
   const log = makeLog();
   log.add("audio", "clock-jumped", { jumpMs: -30.0499 });
   log.add("audio", "sound-had-gaps", { late: 1, missing: 48000 });
+  log.add("rendering", "resolution-lowered", { fromLines: 1080, toLines: 900 });
   expect(log.text()).toContain("audio: clock-jumped jumpMs=-30\n");
+  expect(log.text()).toContain("rendering: resolution-lowered fromLines=1080 toLines=900\n");
   expect(log.text()).toContain("audio: sound-had-gaps late=1 missing=48000\n");
 });
 

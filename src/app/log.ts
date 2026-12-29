@@ -2,6 +2,7 @@
 // numbers from the fixed lists below, and has no field for text: an error message of the browser may contain a path.
 
 import { AUDIO_CODES } from "../audio/audio-codes";
+import { PICTURE_CODES } from "../rendering/picture-codes";
 import { SAVED_DATA_CODES } from "../storage/saved-data";
 
 /** Every code that the log accepts, by part of the game. */
@@ -11,11 +12,12 @@ export const CODES = {
   storage: SAVED_DATA_CODES,
   settings: ["not-understood"],
   audio: AUDIO_CODES,
+  rendering: PICTURE_CODES,
 } as const;
 export type Part = keyof typeof CODES;
 export type Code<P extends Part> = (typeof CODES)[P][number];
 
-const NUMBERS = ["fromVersion", "toVersion", "late", "missing", "jumpMs"] as const;
+const NUMBERS = ["fromVersion", "toVersion", "late", "missing", "jumpMs", "fromLines", "toLines"] as const;
 export type Numbers = Partial<Record<(typeof NUMBERS)[number], number>>;
 
 const MOST_ENTRIES = 200;
