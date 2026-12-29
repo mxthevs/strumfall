@@ -23,7 +23,7 @@ Run them in this folder, after `pnpm install`.
 Playwright needs its browsers once: `pnpm exec playwright install chromium firefox`. On Linux, its Firefox also needs the system package `libpulse0` for sound. Without it, the tests of the sound itself are skipped in Firefox, and those of whole songs get an imitated sound output.
 
 **The audio check:** `/audio-check/` on the same server plays test sounds with the game's own code and judges them: positions, interruptions, a busy page, and a song of five minutes. From WSL2,
-`node scripts/windows-audio-check.mjs edge` (or `firefox`) does this in the installed browsers on Windows and takes about seven minutes. A second number, such as `10`, shortens the long song.
+`node scripts/windows-audio-check.mjs edge` (or `firefox`) does this in the installed browsers on Windows and takes about seven minutes. A second number, such as `30`, shortens the long song. It must be at least 12, because parts of 10 seconds are compared.
 The script ends with `/audio-check/calibration.html`, where a made-up player with known delays calibrates the game. With `0` as the second number, only that runs, in about two minutes.
 
 **The memory check:** `node scripts/windows-memory-check.mjs edge 20 75` (or `firefox`) plays 20 synthetic songs of 75 seconds in one session, with eight files each, and reads the memory of all processes of the browser. It takes about half an hour.

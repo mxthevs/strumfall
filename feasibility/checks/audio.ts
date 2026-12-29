@@ -123,20 +123,27 @@ async function checkPositions(how: How, rate: number): Promise<Result> {
       });
     }
   };
-  const first: Block[] = [];
-  const before = await play(outputs[0], sound, 0, (block) => first.push(block));
-  while ((before.playback.update(performance.now()) ?? 0) < pausedAt) await wait(5);
-  const reported = `${((outputs[0].context.outputLatency || 0) * 1000).toFixed(1)} ms`;
-  before.playback.pause("the player");
-  const at = before.paused()?.at ?? 0;
-  keep(first, before.playback.startFrame);
-  const second: Block[] = [];
-  const after = await play(outputs[1], sound, at, (block) => second.push(block));
-  await wait((countdown + fileSeconds - at + 0.5) * 1000);
-  after.playback.stop();
-  keep(second, after.playback.startFrame);
+  const faults: number[] = [];
+  let reported = 0;
+  let jumps = 0;
+  /** Plays up to this place, and gives the place where the song goes on. */
+  const playPart = async (output: ReturnType<typeof openOutput>, from: number, until: number) => {
+    const blocks: Block[] = [];
+    const part = await play(output, sound, from, (block) => blocks.push(block));
+    while ((part.playback.update(performance.now()) ?? Number.POSITIVE_INFINITY) < until) await wait(5);
+    reported ||= (output.context.outputLatency || 0) * 1000;
+    if (part.paused()) jumps++;
+    else part.playback.pause("the player");
+    keep(blocks, part.playback.startFrame);
+    faults.push(part.faults.late + part.faults.missing);
+    return part.paused()?.at ?? from;
+  };
+  const at = await playPart(outputs[0], 0, pausedAt);
+  // On a busy computer, the clock of the output can really jump, and the song pauses by itself. Its sounds must still
+  // be in their places when it goes on. The other checks judge the pauses
+  let place = await playPart(outputs[1], at, fileSeconds + 0.5);
+  while (place < fileSeconds && jumps < 10) place = await playPart(openOutput(rate), place, fileSeconds + 0.5);
   sound.pieces?.close();
-  const faults = [before, after].map(({ faults: { late, missing } }) => late + missing);
   let passed = faults.every((count) => count === 0);
   const lines = audioFiles.map(({ name, channels }, slot) => {
     const found = heard.flatMap((samples, channel) => {
@@ -149,9 +156,9 @@ async function checkPositions(how: How, rate: number): Promise<Result> {
   });
   const { untaggedMp3, vorbis, mp3InPieces } = delays;
   const measured = `  Delays used: MP3 ${untaggedMp3} and ${mp3InPieces} in pieces, Vorbis ${vorbis} samples`;
-  const pause = `  Paused at ${at.toFixed(3)} s and continued. Late or missing: ${faults.join(" and ")}`;
+  const pause = `  Paused at ${at.toFixed(3)} s and continued. Pauses because the clock jumped: ${jumps}. Late or missing: ${faults.join(" and ")}`;
   const title = `Positions at ${rate} Hz, ${how}`;
-  return { passed, lines: [title, measured, `  Reported output delay: ${reported}`, pause, ...lines] };
+  return { passed, lines: [title, measured, `  Reported output delay: ${reported.toFixed(1)} ms`, pause, ...lines] };
 }
 
 // Each sample states its own place, exactly, so that a missing one is noticed. It is far too quiet to hear
