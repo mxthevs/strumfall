@@ -12,3 +12,4 @@ Feature specifications are expected from Phase 5 onward. SPEC-001 comes earlier,
 | --- | --- | --- | --- |
 | [SPEC-001](SPEC-001-feasibility-application.md) | Feasibility application | Implemented | FR-002 to FR-004, FR-007 to FR-011, FR-019, FR-020, FR-024, and others in part |
 | [SPEC-002](SPEC-002-production-foundation.md) | Production foundation | In progress | FR-013, NFR-101, NFR-301 to NFR-306, NFR-308, NFR-401, and others in part |
+| [SPEC-003](SPEC-003-audio-subsystem.md) | Initial audio subsystem | In review | FR-008, NFR-203, NFR-205, and others in part |
