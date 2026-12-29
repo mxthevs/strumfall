@@ -124,3 +124,4 @@ Metrics and thresholds are in [performance-budgets.md](../testing/performance-bu
 | NFR-603 | Cover features with automated tests where practical | Confirmed |
 | NFR-604 | Record the provenance and license of all third-party material | Confirmed |
 | NFR-605 | Keep game logic independent of the interface, so every component can be tested on its own, without a browser or renderer | Confirmed 2026-12-25 |
+| NFR-606 | Keep production code readable and easy to change: one responsibility per part, no repeated knowledge, and no structure without a present need ([standard](../development/code-quality.md)) | Confirmed 2026-12-28 |

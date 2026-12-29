@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date proposed:** 2026-12-26
 - **Decided:** 2026-12-26, accepted by the owner
-- **Supersedes / superseded by:** None
+- **Supersedes / superseded by:** None. [ADR-0018](0018-shared-folder.md) adds the folder `shared` to the table
 
 ## Context
 

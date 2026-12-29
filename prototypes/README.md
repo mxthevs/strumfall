@@ -15,8 +15,8 @@ or earlier if a research question needs a small experiment.
   rules still apply.
 - Use synthetic content only. A survey of owner samples may read `local-content/` under the
   [sample rules](../docs/research/sources.md#owner-provided-samples).
-- Code is disposable. Reusing it in production needs an explicit owner decision and the normal
-  quality bar.
+- Code is disposable. Reusing it in production needs an explicit owner decision and the
+  [evaluation for production code](../docs/development/code-quality.md#bringing-existing-code-to-src).
 - Keep the report after the code is no longer useful. Negative results count.
 - Update **Last result** whenever a run or an owner check adds a result, not when only the wording changes. Git already dates every edit. A report may be outdated if the browsers,
   packages, or hardware under Environment have changed since that date. Repeat the test before relying on it for a new decision.

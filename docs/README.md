@@ -50,6 +50,7 @@ Agent and contributor instructions live in [AGENTS.md](../AGENTS.md).
 | [milestones.md](development/milestones.md) | Current status and exit criteria |
 | [definition-of-ready.md](development/definition-of-ready.md) | When implementation may start |
 | [definition-of-done.md](development/definition-of-done.md) | When implementation is complete |
+| [code-quality.md](development/code-quality.md) | The standard for production code, and how existing code gets to `src/` |
 | [automation.md](development/automation.md) | Planned checks and when each arrives |
 
 ## Testing

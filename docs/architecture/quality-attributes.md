@@ -9,7 +9,7 @@
 | 2 | Compatibility | Charts play as their authors intended | FR-101 to FR-108 |
 | 3 | Performance consistency | Steady frame times matter more than a high average | NFR-201, NFR-202 |
 | 4 | Visual quality | The game looks polished, not merely functional | NFR-501 to NFR-509 |
-| 5 | Maintainability | People and agents can change it safely | NFR-601 to NFR-605 |
+| 5 | Maintainability | People and agents can change it safely | NFR-601 to NFR-606 |
 | 6 | Usability | Import and play are understandable, and failures are explained | NFR-401 to NFR-403 |
 | 7 | Scalability | Large libraries remain manageable | NFR-206, NFR-207 |
 

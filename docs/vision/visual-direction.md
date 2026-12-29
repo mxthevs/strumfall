@@ -22,6 +22,27 @@ The owner supplied five screenshots. They show other games, so they are describe
 - **Every screen feels like a game, not a website** (NFR-509): main menu, library, settings, and pause.
 - Notes stay readable whatever effects are active (NFR-506), and colors are never the only cue (NFR-403).
 
+## Kinds of notes
+
+Asked for by the owner on 2026-12-28: players of Clone Hero should recognize each kind of note at once. The notes are still our own, made from
+scratch, and not a copy of its pictures. **This is a direction, not a final design.** The versions to choose from come
+[before the specification of the highway](../development/roadmap.md#note-design-before-the-highway).
+
+It applies to the main preset. The reference is the page [How to play](https://wiki.clonehero.net/books/clone-hero-manual/page/how-to-play) of Clone Hero's
+manual, whose pictures were looked at on 2026-12-28 and are not stored here.
+
+| Kind | In the reference | In the feasibility application on 2026-12-28 | Direction |
+| --- | --- | --- | --- |
+| Strum | White cap, black ring, and full color with reflections that move | The same parts, but the color does not move | Keep the parts, and let the reflections move |
+| Hammer-on or pull-off (HOPO) | A strong white glow around the cap | Almost the same as a strum: only the cap is a little brighter | A glow that sets it apart from a strum at full speed |
+| Tap | White cap and black ring. The color is only an edge around a transparent middle | The opposite: full color and a black cap | A hollow, transparent middle with a colored edge |
+| Any kind in a star power phrase | A turning star with a glowing cyan outline. The differences between the kinds stay | A turning star with a blue outline that does not glow | The outline glows, and the kinds stay as easy to tell apart |
+
+- The kinds differ in shape and light, not only in color (NFR-403), and stay readable with every effect active (NFR-506).
+- With reduced motion, they can be told apart without their movement (NFR-403).
+- Transparency and glow cost frame time. Each version is measured before one is chosen.
+- Still open: how the same differences look on open notes and in the rectangular preset.
+
 ## Choosing with prototypes
 
 The owner requires mockups and prototypes before any interface is settled:

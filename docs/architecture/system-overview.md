@@ -1,7 +1,8 @@
 # System overview
 
 **Status: agreed** on 2026-12-26, except where a linked decision is still Proposed. This page says what each domain is responsible for.
-Folders and allowed imports are in [ADR-0005](../decisions/0005-component-boundaries.md).
+Folders and allowed imports are in [ADR-0005](../decisions/0005-component-boundaries.md). Helpers that belong to no domain are in
+`shared` ([ADR-0018](../decisions/0018-shared-folder.md)).
 
 ## Domains
 
