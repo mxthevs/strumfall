@@ -55,6 +55,7 @@ async function play(
   from: number,
   onBlock: (block: Block) => void,
   eachFrame: (time: number) => void = () => {},
+  lead?: number,
 ) {
   const { context } = output;
   if ((await output.started) === null) throw new Error("The sound output did not start");
@@ -72,7 +73,7 @@ async function play(
     pause = { ...happened, now: performance.now() };
   };
   const faults: Faults = { late: 0, missing: 0 };
-  const playback = startPlayback({ context, sound, from, error, delay, faults, onPause, to: through });
+  const playback = startPlayback({ context, sound, from, lead, error, delay, faults, onPause, to: through });
   const frame = () => {
     const time = playback.update(performance.now());
     if (time === null) return;
@@ -127,16 +128,19 @@ async function checkPositions(how: How, rate: number): Promise<Result> {
   let reported = 0;
   let jumps = 0;
   /** Plays up to this place, and gives the place where the song goes on. */
-  const playPart = async (output: ReturnType<typeof openOutput>, from: number, until: number) => {
+  const playPart = async (output: ReturnType<typeof openOutput>, paused: number, until: number) => {
     const blocks: Block[] = [];
-    const part = await play(output, sound, from, (block) => blocks.push(block));
+    // As the game does: a second is played again, and its pieces must be there within half a second
+    const from = Math.max(0, paused - 1);
+    const lead = paused > 0 ? 0.5 : undefined;
+    const part = await play(output, sound, from, (block) => blocks.push(block), undefined, lead);
     while ((part.playback.update(performance.now()) ?? Number.POSITIVE_INFINITY) < until) await wait(5);
     reported ||= (output.context.outputLatency || 0) * 1000;
     if (part.paused()) jumps++;
     else part.playback.pause("the player");
     keep(blocks, part.playback.startFrame);
     faults.push(part.faults.late + part.faults.missing);
-    return part.paused()?.at ?? from;
+    return Math.max(paused, part.paused()?.at ?? 0);
   };
   const at = await playPart(outputs[0], 0, pausedAt);
   // On a busy computer, the clock of the output can really jump, and the song pauses by itself. Its sounds must still

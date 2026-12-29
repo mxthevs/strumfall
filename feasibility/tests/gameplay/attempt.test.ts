@@ -53,22 +53,28 @@ test("begins before the audio if a note does, and ends after the last sustain", 
   expect(attempt.end).toBeCloseTo(4.22);
 });
 
-test("goes on after a pause: frets are taken over, and the countdown is free of wrong strums", () => {
-  const attempt = createAttempt([note(1, 1), note(1.5, 2), note(2, 3)], 0);
+test("goes on after a pause: presses count from its place, and only the frets are taken over before (F-16)", () => {
+  const attempt = createAttempt([note(1, 1), note(1.5, 2), { ...note(2, 3), type: "tap" }], 0);
   attempt.start(0, none, [true]);
   attempt.press(strum, 1);
   attempt.update(1.45);
   // Paused at 1.45, inside the window of the second note, and the frets changed meanwhile
   attempt.start(1.45, none, [false, true]);
-  attempt.update(-1.5);
-  attempt.press(strum, 0.2);
-  attempt.press(strum, 1);
+  attempt.update(0.45);
+  for (const at of [0.5, 1, 1.44]) attempt.press(strum, at);
   expect(attempt.state).toEqual({ combo: 1, hits: 1, misses: 0, wrongStrums: 0 });
-  attempt.press(strum, 1.44);
+  attempt.press(strum, 1.46);
   expect(attempt.state).toEqual({ combo: 2, hits: 2, misses: 0, wrongStrums: 0 });
-  attempt.press(strum, 1.7); // After the countdown it is wrong
+  attempt.press(strum, 1.7); // Wrong as always
   attempt.update(1.9);
   expect(attempt.state).toEqual({ combo: 0, hits: 2, misses: 0, wrongStrums: 1 });
+  // Paused right before the tap: its fret goes down too early to hit, but it is down
+  attempt.start(1.98, none, []);
+  attempt.press({ kind: "fret down", fret: 3 }, 1.97);
+  attempt.update(1.99);
+  expect(attempt.state.hits).toBe(2);
+  attempt.press(strum, 2);
+  expect(attempt.state.hits).toBe(3);
 });
 
 test("remembers when each verdict was first shown", () => {
@@ -82,7 +88,7 @@ test("remembers when each verdict was first shown", () => {
   expect(attempt.verdicts).toEqual(["hit"]);
 });
 
-test("the countdown after a pause does not show the notes before it again", () => {
+test("hits from before a pause are not shown again when the song goes back", () => {
   const attempt = createAttempt([note(1), note(2)], 0);
   attempt.start(0, { sound: 0, picture: 20 }, []);
   expect(attempt.continued).toBeNull();

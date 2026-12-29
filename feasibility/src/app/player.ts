@@ -102,6 +102,18 @@ type Options = {
   refreshHz: () => number | null;
 };
 
+// After a pause, as in YARG (RES-015)
+const rewindSeconds = 1;
+const glideSeconds = 0.5;
+type Places = { begin: number; start: number | null };
+
+/** The place in the picture. Before the sound begins at `start`, it glides back from the place of the pause. */
+function goBack(time: number, paused: number, start: number) {
+  if (time >= start) return time;
+  const done = Math.max(0, 1 - (start - time) / glideSeconds);
+  return paused + (start - paused) * done * (2 - done);
+}
+
 /** The picture fills the window as far as 16:9 allows. In pixels of the display. */
 const pictureWidth = () => Math.round(Math.min(innerWidth, (innerHeight * 16) / 9) * devicePixelRatio);
 
@@ -114,7 +126,8 @@ export function createPlayer(options: Options) {
   let playback: Playback | null = null;
   let volume: GainNode | null = null;
   let attempt: Attempt | null = null; // Goes on after a pause
-  let from: number | null = null; // Where it continues. Null if the song begins
+  let from: number | null = null; // Where it was paused. Null if the song begins
+  let backTo = 0; // Where it plays again from there
   let toHeard: number | null = null; // Milliseconds from the clock of the page to what is heard
   let place: HTMLCanvasElement | null = null;
   let picture: Picture | null = null; // Kept from song to song, because its shaders are slow to build
@@ -177,10 +190,14 @@ export function createPlayer(options: Options) {
   function onPause(pause: Pause) {
     playback = null;
     toHeard = null;
-    from = pause.at;
+    if (from === null || pause.at > from) {
+      // Pausing again before that place is reached, or right after it, does not go back any further (F-16)
+      backTo = Math.max(pause.at - rewindSeconds, from === null ? (attempt?.begin ?? 0) : backTo);
+      from = pause.at;
+    }
     const isHidden = pause.cause === "the page was hidden";
     const unfocusedMs = isHidden && unfocusedAt !== null ? performance.now() - unfocusedAt : null;
-    if (pauses.length < pauseLimit) pauses.push({ ...pause, unfocusedMs });
+    if (pauses.length < pauseLimit) pauses.push({ ...pause, at: from, unfocusedMs });
     else pausesLeft++;
     showPaused(pauseTexts[pause.cause]);
   }
@@ -233,9 +250,10 @@ export function createPlayer(options: Options) {
     else show({ text: "Ready.", begin: "Play" });
   }
 
-  function follow(current: Playback, now: Attempt, begin: number, { loaded, playable }: Ready) {
+  /** `begin` is where the song begins, or where it was paused. It then plays from `start`, a little earlier. */
+  function follow(current: Playback, now: Attempt, { begin, start }: Places, { loaded, playable }: Ready) {
     now.start(begin, corrections(), held());
-    if (begin === 0) frames.beginSong();
+    if (start === null) frames.beginSong();
     frames.restart();
     picture?.restart();
     const { stars, beats } = playable;
@@ -256,7 +274,7 @@ export function createPlayer(options: Options) {
       }
       const { notes, verdicts, shownAt } = now;
       const scene = {
-        seconds: now.drawn(time),
+        seconds: now.drawn(start === null ? time : goBack(time, begin, start)),
         notes,
         verdicts,
         shownAt,
@@ -274,7 +292,8 @@ export function createPlayer(options: Options) {
       const { damaged } = loaded;
       damagedFiles = damaged;
       const note = damaged ? ` ${damaged} damaged audio ${damaged === 1 ? "file is" : "files are"} silent.` : "";
-      const place = time < begin ? `Starts in ${Math.min(countdown, Math.ceil(begin - time))}...` : clockText(time);
+      const left = Math.min(countdown, Math.ceil(begin - time));
+      const place = left > 0 ? `${start === null ? "Starts" : "Goes on"} in ${left}...` : clockText(time);
       const text = `${place} of ${clockText(length)}.${note}`;
       const next = score();
       const isSame = next?.combo === view.score?.combo && next?.hits === view.score?.hits;
@@ -366,9 +385,11 @@ export function createPlayer(options: Options) {
     const begin = from ?? attempt.begin;
     volume = new GainNode(context, { gain: toGain(preferences().volume) });
     volume.connect(context.destination);
-    playback = startPlayback({ context, sound: ready, from: begin, error, delay, faults, onPause, to: volume });
+    const start = begin > attempt.begin ? backTo : null;
+    const played = start === null ? { from: begin } : { from: start, lead: glideSeconds };
+    playback = startPlayback({ context, sound: ready, ...played, error, delay, faults, onPause, to: volume });
     if (document.hidden) playback.pause("the page was hidden");
-    else follow(playback, attempt, begin, { loaded, playable: chosen.playable });
+    else follow(playback, attempt, { begin, start }, { loaded, playable: chosen.playable });
   }
 
   addEventListener("blur", () => {

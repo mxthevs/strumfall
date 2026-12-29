@@ -20,7 +20,7 @@ export type Pause = {
   at: number;
   jumpMs: number | null;
 };
-/** Seconds of silence before the song starts or continues, an assumption (F-16). */
+/** Seconds of silence before the song starts, an assumption (F-16). */
 export const countdown = 3;
 
 type Options = {
@@ -30,6 +30,8 @@ type Options = {
   sound: Sound;
   /** Where the song begins, in seconds. */
   from: number;
+  /** Seconds of silence before that. */
+  lead?: number;
   error: ClockError;
   delay: OutputDelay;
   /** Counts up what was wrong with the pieces (N-4). */
@@ -43,9 +45,9 @@ type Options = {
  * Plays from one place until the song pauses or ends. Continuing makes a new one with a new output, which also finds a
  * device that was changed.
  */
-export function startPlayback({ context, sound, from, error, delay, faults, onPause, to }: Options) {
+export function startPlayback({ context, sound, from, lead = countdown, error, delay, faults, onPause, to }: Options) {
   const rate = context.sampleRate;
-  const startFrame = Math.ceil((context.currentTime + countdown) * rate);
+  const startFrame = Math.ceil((context.currentTime + lead) * rate);
   const fromFrame = Math.round(from * rate);
   scheduleStems(sound.whole, to, startFrame, fromFrame);
   const before = { ...faults };
@@ -58,6 +60,7 @@ export function startPlayback({ context, sound, from, error, delay, faults, onPa
   delay.restart();
   let over = false;
   let delayMs = 0;
+  let place = from; // As shown last
 
   const played = () => context.currentTime + (fromFrame - startFrame) / rate;
   function stop() {
@@ -69,8 +72,9 @@ export function startPlayback({ context, sound, from, error, delay, faults, onPa
   }
   function pause(cause: PauseCause, jumpMs: number | null = null) {
     if (over) return;
-    // The clock itself is wrong after a jump. During the countdown, the song has not moved yet
-    const at = Math.max(from, played() - delayMs / 1000);
+    // The clock itself is wrong after a jump. Otherwise its reading can only be too old, so the song never goes back
+    // behind what was shown. During the silence, it has not moved yet
+    const at = Math.max(from, played() - delayMs / 1000, jumpMs === null ? place : from);
     stop();
     onPause({ cause, at, jumpMs });
   }
@@ -87,7 +91,7 @@ export function startPlayback({ context, sound, from, error, delay, faults, onPa
     startFrame: startFrame - fromFrame,
     /**
      * Once in every frame. Gives the place in the song that is heard now, in seconds, or null if it paused. It is
-     * before `from` during the countdown.
+     * before `from` during the silence.
      */
     update(now: number): number | null {
       if (over) return null;
@@ -99,7 +103,8 @@ export function startPlayback({ context, sound, from, error, delay, faults, onPa
       }
       error.add(now, audio, time);
       delayMs = delay.update(now, (context.outputLatency || 0) * 1000);
-      return (time - delayMs) / 1000;
+      place = (time - delayMs) / 1000;
+      return place;
     },
     pause,
     stop,

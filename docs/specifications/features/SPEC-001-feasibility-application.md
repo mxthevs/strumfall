@@ -88,8 +88,9 @@ All of these stay requirements of the game. Leaving them out is a limit of the p
   device changed.
 - **F-15:** A lasting change of the reported output delay is also a sign of a changed device (ADR-0011). The spikes give no limit for it, and in Edge it flickers for up to 30 ms. Increment 6 records it. The limit is TBD
   until then, and the proof does not pause for it before.
-- **F-16:** The player can pause. A paused song continues from the same position after a countdown, or ends. Three seconds is an assumption. During the
-  countdown the picture goes back by that time and the song is silent. The paused picture stays in sight until then, notes and hits from before the pause do not appear again, and a sustain that was being played shows its rest.
+- **F-16:** The player can pause. A paused song continues or ends. The paused picture stays in sight until it continues.
+  A song begins after three seconds of silence, an assumption. **After a pause, it goes on as in YARG** (owner, 2026-12-28, [RES-015](../../research/findings/RES-015-player-aids-in-reference-games.md#after-a-pause)): the picture glides back by one second within half a second, and the music plays again from there. Until the place of the pause is reached, strums do nothing, and only the frets that are held are taken over. Pausing again before that does not go back any further.
+  Notes that were hit before the pause come back in gray and without effects, those that were missed do not come back, and a sustain that was being played shows its rest.
 
 ### Input
 
@@ -248,7 +249,7 @@ Requested by the owner on 2026-12-26. Agents cannot reach the MacBook or the min
 - **AC-10:** Given a recorded or simulated clock that jumps by 18 ms or more, then the song pauses within one second and continues from the same position, within 10 ms. Given busy frames without a changed device, then it does not pause, on the
   typical PC.
 - **AC-11:** Given real headphones that are unplugged during a song, on the typical PC and the MacBook, then the song pauses and says why. All pauses in normal songs on the MacBook are reported.
-- **AC-12:** Given a page that is hidden and shown again, then the song has paused, and continues from the same position after the countdown.
+- **AC-12:** Given a page that is hidden and shown again, then the song has paused, and continues from the same position, after the second before it was played again (F-16).
 - **AC-13:** Given the owner's guitar in Edge on Windows, Chrome on macOS, and Firefox on Windows, when each fret, five chords, and both strums are played, then exactly these actions arrive, each once. In Safari the message of F-18 appears.
 - **AC-14:** Given a page that is busy for 10 ms in every frame, then 99% of readings in the WebHID and WebUSB workers wait less than 4 ms.
 - **AC-15:** Given a simulated player with known delays, when they calibrate, then the values are within 5 ms of these delays. Given a player who strums earlier with pictures than with sound, then the picture value stays zero.
@@ -366,7 +367,6 @@ followed a jump about every eight seconds, so one or two minutes at 44.1 kHz sho
 | Which lasting change of the reported delay means a changed device? | Nothing; F-15. Increment 6 records every change of more than 1 ms that lasts a second | Agent, with the reports of AC-11 |
 | Does a calibration count for songs with another sample rate? 192 of the 198 Vorbis files in the samples have 44.1 kHz and 6 have 48 kHz | Nothing; F-26. The reported delay at 48 kHz was 20.7 ms in one run and 2.0 ms in the next | Agent, if songs with 48 kHz feel wrong |
 | Why did the audio clock lose 93 ms in Safari with a busy page? | Nothing; it did not come back in three runs | Agent, if a report shows it again |
-| Should the song sound again for a moment before it goes on after a pause, as in YARG? See [RES-015](../../research/findings/RES-015-player-aids-in-reference-games.md#after-a-pause) | Nothing; F-16 stays silent until decided | Owner |
 | Why did Edge need 3.3 and 5.5 s to make two files ready, and 1.9 s to import 49 songs? See the [runs of the highway](#runs-of-the-highway-by-the-owner) | Nothing here; matters for the full game | Agent, with the next reports |
 | Do five short songs give a repeatable calibration? | Nothing; AC-16 | Agent, with the owner's runs |
 | Can the picture test show the delay of a display at all? This owner strums 40 to 69 ms earlier with pictures than with sound, which would hide a delay up to that size | Nothing; such a delay can be set by hand (F-28) | Agent; decide before increment 11 |
@@ -684,3 +684,5 @@ On 2026-12-28, on the typical PC, build `978b80d`, in visible windows at 1920×1
 | 2026-12-28 | Increment 9 is built. Added the measured memory, and a proposal for the limit of F-14 | The proposal was approved by the owner, 2026-12-28, and is in use since then |
 | 2026-12-28 | Increment 10 is built. Added F-41 and the wait of F-32, both needed for the highway, when a step is measured again (F-33), and proposed limits for N-5 | The start and the limits were approved by the owner, 2026-12-28 |
 | 2026-12-28 | Corrected the picture after a pause (F-16): it stays in sight, and the countdown no longer shows effects of notes that are over | Seen and reported by the owner, 2026-12-28 |
+| 2026-12-28 | After a pause, the song goes back by one second and plays again from there, as in YARG, with hit notes in gray (F-16). It replaces the silent countdown | Requested by the owner, 2026-12-28 |
+| 2026-12-28 | Corrected the place of a pause: it could be some milliseconds before what was shown, because the audio clock moves in steps (F-16) | Found by a test on a virtual sound output |

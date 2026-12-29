@@ -51,7 +51,7 @@ test("a hit note leaves, also an early one, and a missed one stays", () => {
     return stateOf({ notes: [note(at, [3])], verdicts: [verdict], shownAt: [10] }).notes;
   };
   for (const at of [9.95, 10, 10.05]) expect(judged("hit", at)).toEqual([]);
-  expect(judged("missed", 9.95)).toMatchObject([{ lane: 3, isMissed: true, isHit: false }]);
+  expect(judged("missed", 9.95)).toMatchObject([{ lane: 3, isGray: true, isHit: false }]);
 });
 
 test("a played sustain begins at the strikeline, and burns while its fret is down", () => {
@@ -77,7 +77,7 @@ test("a played sustain begins at the strikeline, and burns while its fret is dow
     burning: Array(6).fill(false),
   });
   const missed = sustain({ verdicts: ["missed"] });
-  expect(missed.notes).toMatchObject([{ z: 0.5 * speed, length: 2 * speed, isMissed: true }]);
+  expect(missed.notes).toMatchObject([{ z: 0.5 * speed, length: 2 * speed, isGray: true }]);
   expect(missed.burning).not.toContain(true);
   expect(sustain({ notes: [note(10, [0], "strum", 2)], held: [] }).burning[0]).toBe(true);
 });
@@ -106,26 +106,33 @@ test("only the beats on the neck are drawn", () => {
   ]);
 });
 
-test("in the countdown after a pause, notes from before it are over, and a sustain keeps its rest (F-16)", () => {
-  const sustain = note(9, [1], "strum", 3);
-  const coming = note(10.5, [4]);
+test("after a pause, hit notes come back in gray, missed ones do not, and a sustain keeps its rest (F-16)", () => {
   const scene = {
-    notes: [note(8.5, [3]), note(8.8, [2]), sustain, coming],
+    notes: [note(9.4, [3]), note(9.5, [2]), note(9.6, [1], "strum", 3), note(10.5, [4])],
     verdicts: ["missed", "hit", "hit"] as const,
     shownAt: Array(3).fill(Number.NEGATIVE_INFINITY),
     held: [true],
     continued: { seconds: 10, judged: 3 },
   };
-  const back = stateOf({ ...scene, seconds: 8.5 });
+  const back = stateOf({ ...scene, seconds: 9 });
+  const z = (seconds: number) => expect.closeTo((9 - seconds) * speed);
+  const length = (seconds: number) => expect.closeTo(seconds * speed);
   expect(back.notes).toMatchObject([
-    { lane: 1, z: expect.closeTo(-1.5 * speed), length: 2 * speed },
-    { lane: 4, z: expect.closeTo(-2 * speed) },
+    { lane: 2, z: z(9.5), length: 0, isGray: true, isHit: false },
+    { lane: 1, z: z(9.6), length: length(0.4), isGray: true, isHit: false },
+    { lane: 1, z: z(10), length: length(2.6), isGray: false, isHit: true },
+    { lane: 4, z: z(10.5), isGray: false },
   ]);
-  expect(back.burning).not.toContain(true);
-  expect(stateOf({ ...scene, seconds: 9.5 }).burning).not.toContain(true);
-  expect(Math.max(...back.flames.map(({ power }) => power))).toBe(0);
+  for (const seconds of [9, 9.55, 9.9]) {
+    const { burning, flames } = stateOf({ ...scene, seconds });
+    expect(burning).not.toContain(true);
+    expect(Math.max(...flames.map(({ power }) => power))).toBe(0);
+  }
   expect(stateOf({ ...scene, seconds: 10.2 }).burning[1]).toBe(true);
-  // A note that is missed after the pause stays in sight as always
-  const missed = { ...scene, verdicts: ["missed", "hit", "hit", "missed"] as const, seconds: 10.6 };
-  expect(stateOf(missed).notes).toMatchObject([{ lane: 1 }, { lane: 4, isMissed: true }]);
+  // The gray ones leave like all others, and a note that is missed after the pause stays in sight as always
+  const later = stateOf({ ...scene, verdicts: ["missed", "hit", "hit", "missed"] as const, seconds: 10.6 });
+  expect(later.notes).toMatchObject([
+    { lane: 1, isHit: true },
+    { lane: 4, isGray: true },
+  ]);
 });

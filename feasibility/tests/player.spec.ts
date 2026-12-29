@@ -80,7 +80,7 @@ test("plays, pauses with Escape, continues, and ends, with Safari's rule for sou
   await page.keyboard.press("Escape");
   await expect(text(page)).toHaveText("Paused. At 0:01.");
   await button(page, "Continue").click();
-  await expect(text(page)).toContainText("Starts in");
+  await seePassingText(page, "Goes on in 1... of 0:03.");
   await seePassingText(page, "0:01 of 0:03.");
   await expect(text(page)).toHaveText("The song is over.");
   const shown = await report(page);
@@ -126,6 +126,45 @@ test("says so if the player of the sound cannot be loaded, and leaves no decoder
   await expect.poll(() => page.workers().filter((worker) => worker.url().includes("pieces")).length).toBe(0);
 });
 
+test("goes back one second after a pause and plays again from there, but not further after another one (F-16)", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const parts: { from: number; lead: number }[] = [];
+    Object.assign(globalThis, { parts });
+    const Original = AudioWorkletNode;
+    globalThis.AudioWorkletNode = class extends Original {
+      constructor(context: BaseAudioContext, name: string, options?: AudioWorkletNodeOptions) {
+        super(context, name, options);
+        const { from, start } = options?.processorOptions ?? {};
+        parts.push({ from: from / context.sampleRate, lead: start / context.sampleRate - context.currentTime });
+      }
+    };
+  });
+  await open(page);
+  await button(page, "Play").click();
+  await seePassingText(page, "0:01 of 0:03.");
+  await page.keyboard.press("Escape");
+  await button(page, "Continue").click();
+  await seePassingText(page, "Goes on in 1...");
+  await page.keyboard.press("Escape");
+  await expect(text(page)).toHaveText("Paused. At 0:01.");
+  await button(page, "Continue").click();
+  await expect(text(page)).toHaveText("The song is over.");
+  const parts = await page.evaluate(() => (globalThis as unknown as { parts: { from: number; lead: number }[] }).parts);
+  const written = await report(page);
+  const places = [...written.matchAll(/At ([\d.]+) s: the player/g)].map(([, place]) => Number(place));
+  expect(places).toHaveLength(2);
+  expect(places[1]).toBe(places[0]);
+  const [first, second, third] = parts;
+  expect(first?.from).toBe(0);
+  expect(first?.lead).toBeCloseTo(3, 1);
+  expect(Math.abs((second?.from ?? 0) - ((places[0] ?? 0) - 1))).toBeLessThan(0.06); // The report has one digit
+  expect(second?.lead).toBeCloseTo(0.5, 1);
+  expect(third?.from).toBe(second?.from);
+  expect(written).toContain("Late pieces: 0, missing samples: 0");
+});
+
 test("a hidden page pauses, and the song continues from its place (AC-12)", async ({ page }) => {
   await open(page);
   await button(page, "Play").click();
@@ -141,12 +180,12 @@ test("a hidden page pauses, and the song continues from its place (AC-12)", asyn
   await setHidden(false);
   await expect(text(page)).toContainText("Paused");
   await button(page, "Continue").click();
-  await expect(text(page)).toContainText("Starts in 3...");
+  await seePassingText(page, "Goes on in");
   await page.evaluate(async () => {
     dispatchEvent(new Event("blur"));
     await new Promise((done) => setTimeout(done, 200));
   });
-  await setHidden(true); // During the countdown, the place stays the same
+  await setHidden(true); // Before that place is reached, it stays the same
   await expect(text(page)).toHaveText("Paused, because the page was hidden. At 0:01.");
   const written = await report(page);
   expect(Number(written.match(/hidden, (\d+) ms after it lost the focus/)?.[1])).toBeGreaterThanOrEqual(199);
@@ -172,7 +211,7 @@ test("a stopped output and a changed device pause the song", async ({ page }) =>
   await page.evaluate(() => (globalThis as unknown as { output: AudioContext }).output.suspend());
   await expect(text(page)).toContainText("because the browser stopped the sound");
   await button(page, "Continue").click();
-  await expect(text(page)).toContainText("Starts in");
+  await expect(text(page)).toContainText(/ of 0:03/);
   await page.evaluate(() => navigator.mediaDevices.dispatchEvent(new Event("devicechange")));
   await expect(text(page)).toContainText("because a sound device was connected or removed");
   await button(page, "End the song").click();

@@ -134,28 +134,28 @@ export function createNotes(scene: THREE.Scene) {
   const missedColor = new THREE.Color(missed);
   const tapColor = new THREE.Color("#101212");
 
-  function putOpen({ z, needsStrum, isTap, isMissed, isStar }: DrawnNote) {
-    const isFlowing = isStar && !isMissed;
+  function putOpen({ z, needsStrum, isTap, isGray, isStar }: DrawnNote) {
+    const isFlowing = isStar && !isGray;
     parts.barBase.put(0, z, isFlowing ? starColor : plain);
     if (needsStrum) parts.barLine.put(0, z, plain);
     if (isFlowing) parts.barFlow.put(0, z, plain);
-    else parts.barTop.put(0, z, isMissed ? missedColor : paintOf(0));
-    if (!needsStrum && !isMissed) parts.barCore.put(0, z, isTap ? tapColor : bright);
+    else parts.barTop.put(0, z, isGray ? missedColor : paintOf(0));
+    if (!needsStrum && !isGray) parts.barCore.put(0, z, isTap ? tapColor : bright);
   }
   function put(note: DrawnNote, seconds: number) {
-    const { lane, z, needsStrum, isTap, isMissed, isStar } = note;
+    const { lane, z, needsStrum, isTap, isGray, isStar } = note;
     const x = laneX(lane);
-    const color = isMissed ? missedColor : paintOf(lane);
+    const color = isGray ? missedColor : paintOf(lane);
     if (isStar) {
       const turn = starTurn(seconds);
-      parts.border.put(x, z, isMissed ? missedColor : starColor, turn);
+      parts.border.put(x, z, isGray ? missedColor : starColor, turn);
       parts.star.put(x, z, color, turn);
     } else {
       parts.base.put(x, z, plain);
       parts.dome.put(x, z, color);
     }
     if (needsStrum) parts.collar.put(x, z, plain);
-    parts.cap.put(x, z, isTap ? tapColor : needsStrum || isMissed ? plain : bright);
+    parts.cap.put(x, z, isTap ? tapColor : needsStrum || isGray ? plain : bright);
   }
 
   return {

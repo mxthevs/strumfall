@@ -98,7 +98,7 @@ export function createSustains(scene: THREE.Scene) {
     draw(notes: readonly DrawnNote[], burning: readonly boolean[]) {
       let usedTubes = 0;
       let usedBands = 0;
-      for (const { lane, z, length, isHit, isMissed } of notes) {
+      for (const { lane, z, length, isHit, isGray } of notes) {
         if (length <= 0.05) continue;
         const mesh = lane === 0 ? bands[usedBands++] : tubes[usedTubes++];
         if (!mesh) continue; // More at once than any hand can hold: the farthest are left out
@@ -106,10 +106,10 @@ export function createSustains(scene: THREE.Scene) {
         mesh.visible = true;
         mesh.position.set(laneX(lane), lane === 0 ? 0.05 : 0.07, z);
         mesh.scale.set(lane === 0 ? 4.4 : 1, 1, length);
-        color.value.copy(isMissed ? missedColor : paintOf(lane));
+        color.value.copy(isGray ? missedColor : paintOf(lane));
         held.value = isHit && burning[lane] ? 1 : 0;
         size.value = length;
-        dead.value = isMissed ? 1 : 0;
+        dead.value = isGray ? 1 : 0;
       }
       for (const mesh of tubes.slice(usedTubes)) mesh.visible = false;
       for (const mesh of bands.slice(usedBands)) mesh.visible = false;

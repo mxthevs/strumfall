@@ -9,7 +9,7 @@ export type HighwayScene = PlainScene & {
   stars: readonly boolean[];
   /** In the order of time. */
   beats: readonly Beat[];
-  /** After a pause: where the song goes on, and how many notes were judged before it. */
+  /** After a pause: its place, and how many notes were judged before it. */
   continued: { seconds: number; judged: number } | null;
 };
 
@@ -28,7 +28,8 @@ export type DrawnNote = {
   length: number;
   /** A sustain that is played keeps only its rest, which begins at the strikeline. */
   isHit: boolean;
-  isMissed: boolean;
+  /** Missed, or judged before a pause. */
+  isGray: boolean;
   needsStrum: boolean;
   isTap: boolean;
   isStar: boolean;
@@ -61,9 +62,11 @@ export function highwayState(scene: HighwayScene): HighwayState {
   for (const [i, note] of notes.entries()) {
     if (note.seconds > far) break;
     const isHit = verdicts[i] === "hit";
-    // In the countdown after a pause, the notes before it come back into sight, but they are over (F-16)
-    if (continued && i < continued.judged && !isHit) continue;
-    const since = seconds - (shownAt[i] ?? Number.POSITIVE_INFINITY); // Negative in the countdown after a pause
+    // After a pause the song goes back a little. Notes that were judged before come into sight again, but they are over:
+    // those that were hit are gray, and those that were missed stay away (F-16)
+    const isOver = continued !== null && i < continued.judged;
+    if (isOver && !isHit) continue;
+    const since = seconds - (shownAt[i] ?? Number.POSITIVE_INFINITY); // Never for a note that is over
     if (isHit && since >= 0) {
       const power = burstPower - since * fadePerSecond;
       for (const { fret } of note.frets) {
@@ -75,17 +78,27 @@ export function highwayState(scene: HighwayScene): HighwayState {
     }
     for (const { fret, end } of note.frets) {
       const isSustain = end.seconds > note.seconds;
-      if (isHit ? !isSustain || end.seconds <= seconds : end.seconds < near) continue;
-      const from = isHit ? Math.max(note.seconds, seconds, continued?.seconds ?? seconds) : note.seconds;
-      drawn.push({
+      const kind = {
         lane: fret,
-        z: zOf(from),
-        length: (end.seconds - from) * speed,
-        isHit,
-        isMissed: verdicts[i] === "missed",
         needsStrum: note.type === "strum",
         isTap: note.type === "tap",
         isStar: stars[i] ?? false,
+      };
+      if (isOver) {
+        const until = Math.min(end.seconds, Math.max(note.seconds, continued.seconds));
+        if (until >= near) {
+          const length = (until - note.seconds) * speed;
+          drawn.push({ ...kind, z: zOf(note.seconds), length, isHit: false, isGray: true });
+        }
+      }
+      if (isHit ? !isSustain || end.seconds <= seconds : end.seconds < near) continue;
+      const from = isHit ? Math.max(note.seconds, seconds, continued?.seconds ?? seconds) : note.seconds;
+      drawn.push({
+        ...kind,
+        z: zOf(from),
+        length: (end.seconds - from) * speed,
+        isHit,
+        isGray: verdicts[i] === "missed",
       });
       if (isHit && from <= seconds && (fret === 0 || held[fret - 1])) burning[fret] = true;
     }

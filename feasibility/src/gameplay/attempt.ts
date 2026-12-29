@@ -16,25 +16,28 @@ export function createAttempt(notes: readonly Note[], offsetMs: number) {
   const shownAt: number[] = [];
   /** Where the song goes on after a pause, in the picture, and how many notes were judged before it. */
   let continued: { seconds: number; judged: number } | null = null;
-  let from = 0;
+  let from: number | null = null;
   let sound = 0;
   let picture = 0;
   const pressed = (heard: number) => heard - offset - sound; // Where the player meant to press
   const drawn = (heard: number) => heard - offset + picture;
 
+  const begin = Math.min(0, (notes[0]?.seconds ?? 0) + offset);
+
   return {
     notes,
     /** Where the song begins: earlier than its audio if a note comes before that. */
-    begin: Math.min(0, (notes[0]?.seconds ?? 0) + offset),
+    begin,
 
     /** Before the song starts or continues at this place. The frets may have moved since the pause. */
     start(place: number, corrections: Corrections, held: readonly boolean[]) {
+      const isFirst = from === null || place <= begin;
       from = place;
       sound = corrections.sound / 1000;
       picture = corrections.picture / 1000;
       const judged = judge.verdicts.length;
-      continued = judged ? { seconds: drawn(place), judged } : null;
-      shownAt.fill(Number.NEGATIVE_INFINITY); // The countdown goes back, and must not show these hits again
+      continued = isFirst ? null : { seconds: drawn(place), judged };
+      shownAt.fill(Number.NEGATIVE_INFINITY); // The song goes back, and must not show these hits again
       for (const fret of [1, 2, 3, 4, 5] as const) {
         // Before every note, so that it cannot hit one
         judge.press({ kind: held[fret - 1] ? "fret down" : "fret up", fret, seconds: Number.NEGATIVE_INFINITY });
@@ -43,8 +46,14 @@ export function createAttempt(notes: readonly Note[], offsetMs: number) {
 
     press(move: Move, heard: number) {
       const seconds = pressed(heard);
+      const isEarly = heard < (from ?? 0);
+      if (isEarly && continued) {
+        // The song plays again up to the place of the pause. Until then only the frets are taken over (F-16)
+        if (move.kind !== "strum") judge.press({ ...move, seconds: Number.NEGATIVE_INFINITY });
+        return;
+      }
       // A strum in the countdown is not wrong, but the first notes can already be hit
-      if (move.kind === "strum" && heard < from && !judge.canHitAt(seconds)) return;
+      if (move.kind === "strum" && isEarly && !judge.canHitAt(seconds)) return;
       judge.press({ ...move, seconds });
     },
 
