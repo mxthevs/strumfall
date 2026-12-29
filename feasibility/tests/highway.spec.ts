@@ -16,7 +16,11 @@ let folder: string;
 test.beforeAll(async () => {
   server = await serve();
   folder = writeFolders({
-    "Song/notes.chart": new TextEncoder().encode(chart({ ExpertSingle: "0 = N 0 0\n192 = N 7 192\n384 = N 2 0" })),
+    // The last note comes after two minutes. A song that ends by itself takes its buttons away, and a computer that
+    // draws slowly may only then click them
+    "Song/notes.chart": new TextEncoder().encode(
+      chart({ ExpertSingle: "0 = N 0 0\n192 = N 7 192\n384 = N 2 0\n46080 = N 0 0" }),
+    ),
     "Song/song.ogg": new Uint8Array(readFileSync(new URL("fixtures/audio/song.ogg", import.meta.url))),
   });
 });
