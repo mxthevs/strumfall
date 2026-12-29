@@ -1,7 +1,7 @@
 // The page's side of decoding in pieces (ADR-0010): a worker decodes, and an audio worklet plays.
 import type { FromDecoder, FromPage, Gaps, ToDecoder, WorkletOptions } from "./piece-messages";
 import workletUrl from "./pieces.worklet.ts?worker&url";
-import type { StemInfo } from "./stem-info";
+import type { InPieces } from "./stem-info";
 
 export type Pieces = {
   /** The length of each file, or null if it can only be decoded as a whole. */
@@ -18,7 +18,7 @@ export type Pieces = {
 export const preparePieces = ({ audioWorklet }: BaseAudioContext) => audioWorklet.addModule(workletUrl);
 
 type OpenOptions = {
-  files: { file: Blob; info: StemInfo }[];
+  files: { file: Blob; info: InPieces }[];
   rate: number;
   mp3DecoderDelay: number;
   /** A file turned out to be damaged or gone after the song began. It is silent from there on. */

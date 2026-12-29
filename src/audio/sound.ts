@@ -2,10 +2,10 @@
 import type { DecoderDelays } from "./decoder-delays";
 import { openPieces, type Pieces } from "./pieces";
 import { isGone, type StemFailure } from "./stem-failure";
-import { readStemInfo, type StemInfo } from "./stem-info";
+import { type InPieces, readStemInfo, type StemInfo } from "./stem-info";
 import { decodeStem, lengthOf, type WholeStem } from "./whole-stems";
 
-type Source = { index: number; file: Blob; info: StemInfo };
+type Source<Info = StemInfo> = { index: number; file: Blob; info: Info };
 export type Sound = {
   /** Files that are in memory as a whole. */
   whole: readonly WholeStem[];
@@ -53,7 +53,10 @@ export async function loadSound({ files, rate, delays, onFailed }: LoadOptions):
     files.map((file, index) => ({ index, file })),
     recognize,
   );
-  const sources = recognized.good.filter(({ info }) => info.kind !== "mp3" || delays.mp3InPieces !== null);
+  const isForPieces = (source: Source): source is Source<InPieces> => {
+    return source.info.kind !== "wav" && (source.info.kind !== "mp3" || delays.mp3InPieces !== null);
+  };
+  const sources = recognized.good.filter(isForPieces);
   const pieces = sources.length
     ? await openPieces({
         files: sources,
@@ -62,7 +65,7 @@ export async function loadSound({ files, rate, delays, onFailed }: LoadOptions):
         onFailed: (stem, isGoneNow) => onFailed({ file: sources[stem]?.index ?? 0, isGone: isGoneNow }),
       })
     : null;
-  const inPieces = new Set(sources.filter((_, stem) => (pieces?.seconds[stem] ?? null) !== null));
+  const inPieces = new Set<Source>(sources.filter((_, stem) => (pieces?.seconds[stem] ?? null) !== null));
   const decoded = await forEachFile(
     recognized.good.filter((source) => !inPieces.has(source)),
     ({ file, info }) => decodeStem(file, info, rate, delays),

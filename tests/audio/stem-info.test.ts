@@ -4,6 +4,7 @@ import { KNOWN_PULSES } from "../../src/audio/known-sounds";
 import { findPulses } from "../../src/audio/pulses";
 import { readStemInfo } from "../../src/audio/stem-info";
 import { makePulses } from "./make-pulses";
+import { makeWav } from "./wav";
 
 const read = (name: string) => new Uint8Array(readFileSync(new URL(`../fixtures/audio/${name}`, import.meta.url)));
 
@@ -16,6 +17,10 @@ test.each([
   ["keys.mp3", { kind: "mp3", sampleRate: 22050, tagged: false }],
 ])("reads the start of %s", async (name, expected) => {
   expect(await readStemInfo(new Blob([read(name)]))).toEqual(expected);
+});
+
+test("recognizes a WAV file", async () => {
+  expect(await readStemInfo(makeWav(44100, [new Float32Array(10)]))).toEqual({ kind: "wav" });
 });
 
 test("a tag that does not name an encoder says nothing about silence", async () => {
@@ -41,8 +46,8 @@ test("finds the sound behind a large picture and other data", async () => {
 });
 
 test("refuses everything else, also files that are cut off", async () => {
-  const wav = new TextEncoder().encode("RIFF....WAVEfmt ");
-  const files = [new Uint8Array(), wav, new Uint8Array(5000), new Uint8Array(5000).fill(0xff)];
+  const video = new TextEncoder().encode("RIFF....AVI LIST");
+  const files = [new Uint8Array(), video, new Uint8Array(5000), new Uint8Array(5000).fill(0xff)];
   files.push(read("song.ogg").slice(0, 38), read("guitar.opus").slice(0, 30), read("bass.mp3").slice(0, 100));
   for (const bytes of files) expect(await readStemInfo(new Blob([bytes]))).toBeNull();
 });

@@ -6,6 +6,7 @@ import { findPulses } from "../../src/audio/pulses";
 import { createSongSounds, type ReadySong, type SongSound } from "../../src/audio/song-sound";
 import { pulseTimes } from "../fixtures/audio/files";
 import { replaceOutputs } from "./test-output";
+import { makeWav } from "./wav";
 
 const addresses = import.meta.glob<string>("../fixtures/audio/*.{ogg,opus,mp3}", {
   query: "?url",
@@ -225,4 +226,34 @@ test("twenty songs leave no output and no worker behind (AC-10)", async () => {
   expect(outputs).toHaveLength(20);
   await expect.poll(() => outputs.filter(({ context }) => context.state !== "closed")).toHaveLength(0);
   await expect.poll(() => running.size).toBe(0);
+});
+
+test("plays WAV files beside the others, decoded as a whole (F-1)", async () => {
+  const { song, silent } = open([makeWav(44100, [new Float32Array(4 * 44100)]), await load("song.ogg")]);
+  const ready = await start(song);
+  expect(silent).toEqual([]);
+  expect(ready.wholeFiles).toBe(1);
+  expect(ready.seconds).toBeCloseTo(4, 2);
+});
+
+test("the volume falls without a step, and to nothing (AC-11)", async () => {
+  const { outputs, device } = useTestOutputs();
+  device.rate = 48000;
+  const { song } = open([makeWav(48000, [new Float32Array(3 * 48000).fill(0.5)])]);
+  const ready = await start(song);
+  const [output] = outputs;
+  if (!output) throw new Error("There is no output");
+  await output.isListening;
+  const heard: number[] = [];
+  output.onBlock = ({ channels: [samples] }) => heard.push(...(samples ?? []));
+  const { playback } = await play(ready);
+  await reach(playback, 0.5);
+  song.setVolume(0);
+  await reach(playback, 1.5);
+  song.stop();
+  const first = heard.findIndex((sample) => sample > 0.4);
+  const steps = heard.slice(first + 1).map((sample, i) => Math.abs(sample - (heard[first + i] ?? 0)));
+  expect(first).toBeGreaterThan(-1);
+  expect(Math.max(...steps.slice(0, 48000))).toBeLessThan(0.001);
+  expect(heard.at(-1)).toBeLessThan(0.0001);
 });

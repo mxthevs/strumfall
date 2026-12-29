@@ -28,7 +28,7 @@ const addresses = import.meta.glob<string>("../fixtures/audio/*.{ogg,opus,mp3}",
 const load = async (name: string) => (await fetch(addresses[`../fixtures/audio/${name}`] ?? "")).blob();
 const withInfo = async (file: Blob) => {
   const info = await readStemInfo(file);
-  if (!info) throw new Error("not recognized");
+  if (!info || info.kind === "wav") throw new Error("not recognized");
   return { file, info };
 };
 const delays = await measureDecoderDelays();
