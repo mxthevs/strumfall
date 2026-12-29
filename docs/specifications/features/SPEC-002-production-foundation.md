@@ -1,6 +1,6 @@
 # SPEC-002: Production foundation
 
-- **Status:** In progress
+- **Status:** Implemented. Validated by the owner on 2026-12-29
 - **Requirements:** FR-013, NFR-101, NFR-301 to NFR-306, NFR-308, NFR-401, NFR-601, NFR-603 to NFR-605. Most are covered only in part: see [scope](#scope)
 - **Related ADRs:** Accepted: [0001](../../decisions/0001-typescript.md) to [0005](../../decisions/0005-component-boundaries.md), [0008](../../decisions/0008-test-tools.md),
   [0009](../../decisions/0009-biome.md), [0014](../../decisions/0014-local-storage.md) to [0016](../../decisions/0016-project-license.md), [0018](../../decisions/0018-shared-folder.md)
@@ -284,7 +284,7 @@ application there uses them.
 
 ### State
 
-**On 2026-12-29:** all increments are built, and the owner did the manual checks in Safari 26.2. The validation by the owner is open.
+**On 2026-12-29:** all increments are built, and the owner did the manual checks in Safari 26.2 and validated the result.
 
 | Criteria | Evidence |
 | --- | --- |
@@ -341,3 +341,4 @@ A page that does not let go (the second half of AC-14) was not part of this roun
 | 2026-12-27 | First version | Approved by the owner on 2026-12-27 |
 | 2026-12-28 | F-1, F-3, and AC-1 include the folder `shared`. F-1 also allows the configuration of the checks, such as `src/biome.json` | With ADR-0018, by the owner on 2026-12-28 |
 | 2026-12-28 | F-3 includes the case of constants inside functions | The owner asked for the rule on 2026-12-28 |
+| 2026-12-29 | Implemented. The message about newer data names a second way out | Validated by the owner on 2026-12-29 |

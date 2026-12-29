@@ -240,8 +240,8 @@ It is on the branch `phase-5-foundation`, and completes no milestone.
 | Part | State |
 | --- | --- |
 | Cleanup of the spikes | Done on 2026-12-29 |
-| [SPEC-002](../specifications/features/SPEC-002-production-foundation.md) | Built on 2026-12-29, and checked by the owner in Safari. The validation by the owner is open |
-| Audio subsystem | [SPEC-003](../specifications/features/SPEC-003-audio-subsystem.md) waits for approval (G7) |
+| [SPEC-002](../specifications/features/SPEC-002-production-foundation.md) | Implemented. Validated by the owner on 2026-12-29 |
+| Audio subsystem | [SPEC-003](../specifications/features/SPEC-003-audio-subsystem.md) approved by the owner on 2026-12-29 (G7), in progress |
 | Rendering subsystem | Needs its own specification |
 
 ## M6: Feature complete

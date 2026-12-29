@@ -55,7 +55,8 @@ Use option A:
 
 - **The picture value starts at zero and is never negative by itself.** A negative one would draw notes later, which no display delay explains. The player can still set any value by hand.
 - **Hiding the page pauses the song.** It returns through the pause menu and a short countdown.
-- **If the audio device changes or stops,** the game pauses and says so. Browsers may send no event, so a sudden jump of the audio clock and a changed output delay count as signs too.
+- **If the audio device changes or stops,** the game pauses and says so. Browsers may send no event, so a sudden jump of the audio clock counts as a sign too. Until 2026-12-29, a changed output delay
+  counted as well. The owner approved leaving it out on that day, because browsers changed the reported delay without a changed device ([SPEC-003](../specifications/features/SPEC-003-audio-subsystem.md#decided-by-the-owner), D-2).
 
 The exact constants, such as how quickly errors are corrected, how many calibration songs there are, and which jump pauses the game, are tuning and not part of this decision.
 

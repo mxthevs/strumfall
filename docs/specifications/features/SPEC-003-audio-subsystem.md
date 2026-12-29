@@ -1,10 +1,10 @@
 # SPEC-003: Initial audio subsystem
 
-- **Status:** In review
+- **Status:** In progress
 - **Requirements:** FR-008, NFR-203, NFR-205, NFR-301, NFR-305, NFR-401, NFR-605, NFR-606. FR-032 and FR-108 in part: see [scope](#scope)
 - **Related ADRs:** Accepted: [0005](../../decisions/0005-component-boundaries.md), [0010](../../decisions/0010-audio-playback.md), [0011](../../decisions/0011-song-clock.md),
   [0015](../../decisions/0015-serving-and-privacy.md), [0018](../../decisions/0018-shared-folder.md)
-- **Approved:** pending
+- **Approved:** 2026-12-29, by the owner (G7), with the recommendations D-1 to D-5 as they are. The branch `phase-5-foundation` may be pushed after each increment
 
 ## Objective
 
@@ -168,9 +168,11 @@ Until the library exists, only the check page and the feasibility application sh
 
 ## Open questions
 
-### For the owner
+### Decided by the owner
 
-| | Question | Recommendation | Why |
+On 2026-12-29, with the approval of this specification:
+
+| | Question | Decision | Why |
 | --- | --- | --- | --- |
 | D-1 | Should WAV files play? The [chart documentation](../../research/findings/RES-003-chart-formats.md#sources) recommends only Opus, Vorbis, and MP3, and no sample has one | **Yes, decoded as a whole** | [RES-013](../../research/findings/RES-013-format-coverage-and-matching.md) lists it as a gap. All target browsers decoded WAV correctly in SPK-019, so only recognizing it is new. The price is memory. Reading it in pieces can follow if somebody uses it |
 | D-2 | Should a lasting change of the reported output delay pause the song? ADR-0011 counts it as a sign of a changed device | **No.** This adds a note to ADR-0011 | It changed without any new device: twice in Edge on the typical PC, and up to 30 times in two minutes in Chrome on the minimum tested PC, while the browser still converted the rate there. Every pause for it there would have been wrong. The jump of the clock and the browser's events stay |
@@ -187,7 +189,7 @@ Until the library exists, only the check page and the feasibility application sh
 
 ## Implementation plan
 
-**Preliminary,** and part of the approval: the evaluation that the [quality standard](../../development/code-quality.md#bringing-existing-code-to-src) asks for. Paths are below `feasibility/`.
+Approved with the specification: the evaluation that the [quality standard](../../development/code-quality.md#bringing-existing-code-to-src) asks for. Paths are below `feasibility/`.
 
 | Part | Outcome | Reason | Tests that protect its behavior |
 | --- | --- | --- | --- |
@@ -215,4 +217,4 @@ Order: first the tests that are missing, on the old code; then files and decodin
 
 | Date | Change | Approval |
 | --- | --- | --- |
-| 2026-12-29 | First version | Pending |
+| 2026-12-29 | First version | Approved by the owner on 2026-12-29 |
