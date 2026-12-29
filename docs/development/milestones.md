@@ -177,7 +177,7 @@ Increment 11 is not approved yet. The limits for frame time stay TBD: they are p
 **Increment 9 accepted (2026-12-28).** The owner approved going on with increment 10, and a [new limit for jumps of the song clock](../specifications/features/SPEC-001-feasibility-application.md#false-jumps-with-long-sound-buffers): 12 ms, or the
 steps of the audio clock if they are larger.
 
-**Increment 10 built (2026-12-28), not accepted yet.** The manual checks on the typical PC are done, and those on the MacBook meet all limits. Open there: the look, which the owner judges, and a resolution that goes down during a song. **The owner approved the [limits for frame times](../specifications/features/SPEC-001-feasibility-application.md#limits-for-n-5) on 2026-12-28.** Increment 11 may still not start.
+**Increment 10 built (2026-12-28), not accepted yet.** The manual checks on the typical PC are done, and those on the MacBook meet all limits. The owner found the look right there too. Open there: the new way back after a pause, and a resolution that goes down during a song. **The owner approved the [limits for frame times](../specifications/features/SPEC-001-feasibility-application.md#limits-for-n-5) on 2026-12-28.** Increment 11 may still not start.
 
 ## M5: Production foundation ready
 

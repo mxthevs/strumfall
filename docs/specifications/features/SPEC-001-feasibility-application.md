@@ -674,7 +674,8 @@ On 2026-12-28, build `ac2d026`, 60 Hz, "Automatic" and then a fixed 1080. In eac
 - **AC-22 is met in Chrome and Safari.** No sample was missing, no piece was late, and nothing paused by itself.
 - **AC-24 and all other limits of N-5 are met,** with little room in Safari: 44 ms of 50. It happened once, in the first song of the session or after one of its pauses. The cause is not known.
 - **The resolution never went down,** so whether such a change blinks for a person (AC-25) is still not seen on the MacBook. The 42 to 49 FPS of an earlier spike did not come back at 1080.
-- **Not shown by these runs:** a song with many audio files together with the highway, and what the owner thought of the look, because the reports hold only numbers.
+- **AC-23 is met on the MacBook:** the owner found the look right, the song in sync, and the stars turning clockwise.
+- **Not shown by these runs:** a song with many audio files together with the highway, and the way back after a pause (F-16), which is newer than this build.
 
 ### If the results of the minimum tested PC are bad
 
