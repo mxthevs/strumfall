@@ -88,7 +88,8 @@ All of these stay requirements of the game. Leaving them out is a limit of the p
   device changed.
 - **F-15:** A lasting change of the reported output delay is also a sign of a changed device (ADR-0011). The spikes give no limit for it, and in Edge it flickers for up to 30 ms. Increment 6 records it. The limit is TBD
   until then, and the proof does not pause for it before.
-- **F-16:** The player can pause. A paused song continues from the same position after a countdown, or ends. Three seconds is an assumption.
+- **F-16:** The player can pause. A paused song continues from the same position after a countdown, or ends. Three seconds is an assumption. During the
+  countdown the picture goes back by that time and the song is silent. The paused picture stays in sight until then, notes and hits from before the pause do not appear again, and a sustain that was being played shows its rest.
 
 ### Input
 
@@ -365,6 +366,8 @@ followed a jump about every eight seconds, so one or two minutes at 44.1 kHz sho
 | Which lasting change of the reported delay means a changed device? | Nothing; F-15. Increment 6 records every change of more than 1 ms that lasts a second | Agent, with the reports of AC-11 |
 | Does a calibration count for songs with another sample rate? 192 of the 198 Vorbis files in the samples have 44.1 kHz and 6 have 48 kHz | Nothing; F-26. The reported delay at 48 kHz was 20.7 ms in one run and 2.0 ms in the next | Agent, if songs with 48 kHz feel wrong |
 | Why did the audio clock lose 93 ms in Safari with a busy page? | Nothing; it did not come back in three runs | Agent, if a report shows it again |
+| Should the song sound again for a moment before it goes on after a pause, as in YARG? See [RES-015](../../research/findings/RES-015-player-aids-in-reference-games.md#after-a-pause) | Nothing; F-16 stays silent until decided | Owner |
+| Why did Edge need 3.3 and 5.5 s to make two files ready, and 1.9 s to import 49 songs? See the [runs of the highway](#runs-of-the-highway-by-the-owner) | Nothing here; matters for the full game | Agent, with the next reports |
 | Do five short songs give a repeatable calibration? | Nothing; AC-16 | Agent, with the owner's runs |
 | Can the picture test show the delay of a display at all? This owner strums 40 to 69 ms earlier with pictures than with sound, which would hide a delay up to that size | Nothing; such a delay can be set by hand (F-28) | Agent; decide before increment 11 |
 | Is the picture value measured with the plain view right for the heavier highway? | Increment 11; calibrate again with the highway and compare | Agent |
@@ -409,7 +412,7 @@ do not depend on which one feeds the output.
 | 7 | Built on 2026-12-26, [manual checks](#manual-checks-saved-for-later) done on 2026-12-27 | **AC-15:** a simulated player with known delays, who hears by the clock of the output and sees what is painted, plays shortened calibrations (three songs of each kind, eight beats). In the installed Edge 159 and Firefox 162 without a window, and in Playwright's Chromium, every value is within 5 ms of the known delays; in the two installed browsers within 1 ms. For the player who strums earlier with pictures, the picture value stays zero. This covers the game's own arithmetic and clocks, not a real display or real headphones. **AC-17, first part:** values set by hand survive a restart of Playwright's Chromium and Firefox, and are zero after they are deleted. If the browser saves nothing, zeros and values set by hand still work. **Not done:** AC-16, AC-17 in Safari, and everything with a person. **Left for increment 8:** presses and notes do not use the values yet, because nothing can be hit before then. That completes AC-17. **Choices the specification did not cover:** songs with sound and with pictures take turns, the results stay hidden until the end so that they do not influence the player, and a finished calibration saves its values at once. **Assumptions:** besides the five songs of 24 beats, the 0.6 s between beats |
 | 8 | Built on 2026-12-27, [manual checks](#manual-checks-saved-for-later) done on 2026-12-27 | **AC-18:** in the production build, a scripted player plays the same synthetic song as `.chart` and as MIDI to the end, with every kind of note, one miss, and one wrong strum. The course of the combo and the results equal those written by hand, in Playwright's Chromium with its own sound output, and in its Firefox with an **imitated** one, because Firefox has no sound on this WSL2. So the installed Edge 159 and Firefox 162 on Windows also played a song of 24 notes with their real output, without a window: all hit, no pause, presses on average at most 1.6 ms from their notes. **AC-28:** a session with an import, a calibration, a jump of the clock, and an error, with an imitated output: the report as shown, copied, and saved is the same, holds every topic, and is empty after a reload. **AC-17, second part:** saved values correct presses that would otherwise be 80 ms outside of the window. **Real charts,** totals only: with a simulated player whose delay is calibrated, all 286,716 notes of 595 tracks are hit, also with 2,946 pauses in between. **Not done:** everything in Safari and on the MacBook, and everything with a person. **Choices the specification did not cover:** (1) A strum during the countdown is not wrong, but notes right at the place of the pause can already be hit. (2) A song ended early shows the results so far. (3) Calibration values count from the next start or Continue. (4) Missed frames are counted against the refresh rate of the display. (5) Disconnecting any controller that is read pauses the song, also if the keyboard is used. **Not limits:** the picture is still the plain one, so its frame times say nothing about N-5 |
 | 9 | Built on 2026-12-28, [manual checks](#manual-checks-saved-for-later) open | **AC-22 on the typical PC, in the installed Edge 159 and Firefox 162** without a window, final version, by `/audio-check/`. **As AC-8:** every sound of the six files within 0.01 ms at 44.1 and 48 kHz, also with one file that can only be decoded as a whole, and with a pause and Continue in between. **As AC-9:** eight files in pieces for five minutes, four of them converted to another sample rate: 99% of clock readings within 0.60 ms in Edge and 0.70 ms in Firefox, no late piece, no missing sample, no pause. With Safari's decoding imitated, the measured delays are right and assumed ones fail. **Local samples,** totals only: of 214 audio files, 213 decode to exactly the same samples as before and one differs by less than 0.001. Decoding takes about four times as long as for whole files, 0.6 s for a minute of sound, but hardly delays the start: eight files were ready after 0.7 s. **Decoded as a whole instead:** Ogg files with several streams, more than two channels, or positions that begin late, Opus with a volume correction, MP3 with damage in the middle, and everything if the browser cannot decode in pieces. **Memory:** see [below](#memory-in-a-long-session-n-6). **Not done:** Safari, and everything on the MacBook. **Limit of the tests:** a file that breaks after the song began is silent from there on, and counted as damaged |
-| 10 | Built on 2026-12-28, [manual checks](#manual-checks-saved-for-later) open | **AC-23:** AC-18 passes with the highway in Playwright's Chromium and Firefox. Unit tests check what is drawn from the state of the game, and pictures of it a note, a sustain, and a hit note. **AC-24 on the typical PC, in the installed Edge 159 and Firefox 162,** hidden windows: no gap above 22.4 ms in the first two seconds, with a limit of 50 ms, and all other limits of N-5 hold. **AC-25:** a browser test goes down one step at a time, never up, with no empty frame, and a fixed step stays. With missed frames on purpose, both installed browsers did the same. Measurements and limits are [below](#highway-and-frame-times). 17 of 17 deliberate mistakes in the rules for drawing were noticed, one of them only after its test was made stricter. The new tests gave the same result in five runs. **Limits of the tests:** the test browsers have no graphics chip, so tests of whole songs leave the drawing itself out, and only the tests of the highway draw. **Not done:** a visible window, Safari, everything on the MacBook, and the minimum tested PC |
+| 10 | Built on 2026-12-28, [manual checks](#manual-checks-saved-for-later) open | **AC-23:** AC-18 passes with the highway in Playwright's Chromium and Firefox. Unit tests check what is drawn from the state of the game, and pictures of it a note, a sustain, and a hit note. **AC-24 on the typical PC, in the installed Edge 159 and Firefox 162,** hidden windows: no gap above 22.4 ms in the first two seconds, with a limit of 50 ms, and all other limits of N-5 hold. The [owner's runs](#runs-of-the-highway-by-the-owner) in visible windows confirm it. **AC-25:** a browser test goes down one step at a time, never up, with no empty frame, and a fixed step stays. With missed frames on purpose, both installed browsers did the same. Measurements and limits are [below](#highway-and-frame-times). 17 of 17 deliberate mistakes in the rules for drawing were noticed, one of them only after its test was made stricter. The new tests gave the same result in five runs. **Limits of the tests:** the test browsers have no graphics chip, so tests of whole songs leave the drawing itself out, and only the tests of the highway draw. **Not done:** Safari, everything on the MacBook, and the minimum tested PC |
 
 ### Memory in a long session (N-6)
 
@@ -504,7 +507,7 @@ adds its own checks here.
 1. Safari and Chrome: `/audio-check/`, buttons 1 and 4 (AC-22). Safari has never decoded in pieces with this code. An imitated Safari passes.
 2. Safari and Chrome: one whole song of the owner's, with a pause in the middle, and the report. It says how many files were decoded in pieces.
 
-**Open for increment 10,** in one session on the typical PC and one on the MacBook, with the report of each browser:
+**Open for increment 10,** on the MacBook, with the report of each browser. On the typical PC they are [done](#runs-of-the-highway-by-the-owner):
 
 1. One whole song on the highway in full screen, with "Automatic" (AC-23, AC-24). Does it look right, does it feel in sync, and do star notes turn clockwise?
 2. The same song at a fixed step, and with another one. Does the picture stay in place?
@@ -628,6 +631,29 @@ On 2026-12-27, build `fd894e8`, the same browsers.
 - **The late average that is left cannot be blamed on the game or the player.** It is far smaller than the 61 ms between the five calibration songs.
 - **The pause with busy frames did not come back,** so its cause stays unknown.
 
+### Runs of the highway by the owner
+
+On 2026-12-28, on the typical PC, build `978b80d`, in visible windows at 1920×1080 and 180 Hz. In each browser one whole song in full screen, and one that was paused to change from 1080 to 720 lines and back. Played with the keyboard. The numbers come from the diagnostic reports.
+
+| | Edge 159 | Firefox 162 |
+| --- | --- | --- |
+| Frames per second | 180 | 180 |
+| 99% of frames below | 5.65 ms | 5.55 ms |
+| Frames longer than 25 ms, in both songs that were judged | 0 | 0 |
+| Longest gap in the first two seconds | 11.1 ms | 11.1 ms |
+| Song clock, 99% of errors below | 0.20 ms | 0.25 ms |
+| Late pieces, missing samples, pauses that the owner did not ask for | 0 | 0 |
+| First song: hits and misses, timing, scatter | 308 and 0, 10.6 ms late, 21.5 ms | 306 and 2, 4.1 ms early, 20.6 ms |
+| Second song: hits and misses, timing, scatter | 1296 and 105, 19.0 ms late, 26.1 ms | 1349 and 52, 5.2 ms late, 25.8 ms |
+| Time until the files were ready | **3.3 and 5.5 s** | 0.7 and 0.9 s |
+| Import of 49 songs | **1.9 s** | 0.2 s |
+
+- **AC-23 and AC-24 are met on the typical PC,** and so are all limits of N-5. The owner found the look right, the song in sync, and the stars turning clockwise. The changes of resolution looked right too.
+- **Corrected after these runs, both seen by the owner:** the picture disappeared for a moment on Continue, and the countdown showed the flames of notes that were already hit, without the notes. The report now also judges a song only from a change of resolution that the player made in a pause.
+- **Two tests failed at random, both for the same reason,** found while checking this correction. On a busy test computer the clock of the sound output really jumps, and the song pauses. The tests of the highway then looked at a paused picture (6 of 16 runs under heavy load), and the check
+  of the positions waited forever (3 of 36). The first now use an imitated output, and the second goes on after such a pause and counts it. Afterwards none of 60 and none of 48 runs under load failed.
+- **Edge was slow to load.** The cause is not known. Its import took 0.14 and 0.19 s in earlier runs with 30 and 58 songs, so it is not always slow. A first reading of the files from the disk is one possible reason (**hypothesis**).
+
 ### If the results of the minimum tested PC are bad
 
 | Result | What changes | What stays |
@@ -657,3 +683,4 @@ On 2026-12-27, build `fd894e8`, the same browsers.
 | 2026-12-28 | Increments 9 and 10 may start, one after the other. Increment 11 still waits | Owner, 2026-12-28 |
 | 2026-12-28 | Increment 9 is built. Added the measured memory, and a proposal for the limit of F-14 | The proposal was approved by the owner, 2026-12-28, and is in use since then |
 | 2026-12-28 | Increment 10 is built. Added F-41 and the wait of F-32, both needed for the highway, when a step is measured again (F-33), and proposed limits for N-5 | The start and the limits were approved by the owner, 2026-12-28 |
+| 2026-12-28 | Corrected the picture after a pause (F-16): it stays in sight, and the countdown no longer shows effects of notes that are over | Seen and reported by the owner, 2026-12-28 |

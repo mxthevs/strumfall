@@ -73,6 +73,15 @@ Percentages are rounded down. Clone Hero also grades a solo and shows a message 
 
 The sample counts come from a small script that used the adapters of the feasibility application and printed totals only. It was not kept.
 
+### After a pause
+
+Added on 2026-12-28, when the owner asked whether YARG is silent while it goes back.
+
+- **YARG is not silent.** The picture glides back by one second within half a second, with a sound effect. Then the music plays again from there, at its usual volume [S14], [S15].
+- Until the place of the pause is reached, YARG ignores the player's presses [S14], [S16]. Pausing again does not go back any further [S14].
+- Notes that were missed before the pause are removed when it goes back [S17].
+- How Clone Hero does this was not examined.
+
 ## Alternatives
 
 Not applicable.
@@ -110,3 +119,7 @@ No code was copied from any project.
 | S11 | [Chart formats: `.chart` lyrics](https://github.com/TheNathannator/GuitarGame_ChartFormats/blob/3d3640574821e1f7f0ec4be70627893aa88fdff6/docs/Chart-File-Formats/chart-format/Tracks/Lyrics.md) | Secondary | `3d36405` | 2026-12-28 | Events and symbols |
 | S12 | [Chart formats: MIDI vocals](https://github.com/TheNathannator/GuitarGame_ChartFormats/blob/3d3640574821e1f7f0ec4be70627893aa88fdff6/docs/Chart-File-Formats/mid-format/Tracks/Vocals.md) | Secondary | `3d36405` | 2026-12-28 | Events and symbols |
 | S13 | [Clone Hero releases](https://github.com/clonehero-game/releases/releases) | Primary | 0.22.1, 1.1.0.4990, and 1.1.0.6085 | 2026-12-28 | Problems with lyrics |
+| S14 | [YARG, `GameManager.cs`](https://github.com/YARC-Official/YARG/blob/f5bfbe6996b4af35722d4204a93c6cc5c8f52a45/Assets/Script/Gameplay/GameManager.cs) | Primary | `f5bfbe6` | 2026-12-28 | `Resume` and `RewindAndResume` |
+| S15 | [YARG, `SongRunner.cs`](https://github.com/YARC-Official/YARG/blob/f5bfbe6996b4af35722d4204a93c6cc5c8f52a45/Assets/Script/Playback/SongRunner.cs) | Primary | `f5bfbe6` | 2026-12-28 | What the music does |
+| S16 | [YARG, `BasePlayer.cs`](https://github.com/YARC-Official/YARG/blob/f5bfbe6996b4af35722d4204a93c6cc5c8f52a45/Assets/Script/Gameplay/Player/BasePlayer.cs) | Primary | `f5bfbe6` | 2026-12-28 | Ignored presses |
+| S17 | [YARG, `NoteElement.cs`](https://github.com/YARC-Official/YARG/blob/f5bfbe6996b4af35722d4204a93c6cc5c8f52a45/Assets/Script/Gameplay/Visuals/TrackElements/NoteElement.cs) | Primary | `f5bfbe6` | 2026-12-28 | Missed notes |
