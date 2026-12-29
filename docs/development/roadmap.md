@@ -148,6 +148,8 @@ Agreed with the owner on 2026-12-26. It is the first work of Phase 5, after the 
   11. Compatibility improvements
   12. Performance optimization
 
+  Step 6 begins with the [design of the notes](#note-design-before-the-highway).
+
   Requested by the owner on 2026-12-28:
 
   | Requirement | Belongs to |
@@ -164,6 +166,21 @@ Agreed with the owner on 2026-12-26. It is the first work of Phase 5, after the 
 - **Dependencies:** M5.
 
 Performance optimization comes last as dedicated work, but budgets apply from Phase 4 onward.
+
+### Note design before the highway
+
+Agreed with the owner on 2026-12-28. It comes after the go decision (G8) and before the specification of the highway, so the notes of the
+feasibility application stay as they were measured.
+
+1. **Build a catalog page** for development only, which is never part of the published game. It shows every kind of note in every state, still and moving, with the
+   code that draws the game. Components of the menus can join it later. It needs no new package. Storybook was considered and left out: most of the game
+   is drawn in WebGL, the menus are few, and it would be another large dependency to maintain.
+2. **Make two or three versions** of the notes that follow the [direction](../vision/visual-direction.md#kinds-of-notes).
+3. **Measure** the frame time of each version on the reference computers.
+4. **The owner chooses** one. The choice goes into the visual direction, and its details into the specification of the highway.
+
+There is no single design specification for all screens. The [visual direction](../vision/visual-direction.md) holds what they share, and the specification of each screen
+holds its details. A short guide to colors, text, buttons, and focus is written with the first specification of a menu.
 
 ## Phase 7: Compatibility, optimization, and polish
 
