@@ -28,7 +28,17 @@ function leaveOutDrawing() {
   }
 }
 const scene = (parts: Partial<HighwayScene> = {}): HighwayScene => {
-  return { seconds: 10, notes: [], verdicts: [], shownAt: [], held: [], stars: [], beats: [], ...parts };
+  return {
+    seconds: 10,
+    notes: [],
+    verdicts: [],
+    shownAt: [],
+    held: [],
+    stars: [],
+    beats: [],
+    continued: null,
+    ...parts,
+  };
 };
 
 async function open(wish: { resolution?: Preferences["resolution"]; known?: Step } = {}) {
@@ -143,4 +153,25 @@ test("shows a note at its fret, a sustain above it, and nothing of a hit note", 
   expect(isGreen(shown({ notes: [note(10, [1])] }, above))).toBe(false);
   expect(isGreen(shown({ notes: [note(10, [2], 2)] }, above))).toBe(false);
   expect(isGreen(shown({ notes: [note(10, [1], 2)], verdicts: ["missed"], shownAt: [10] }, above))).toBe(false);
+});
+
+test("a paused song stays in sight, also at another step", { timeout: 60_000 }, async () => {
+  const { picture, at } = await open({ resolution: 540 });
+  const paused = scene({ notes: [note(10, [5], 2)] });
+  const look = () => Array.from({ length: 40 }, (_, i) => at((i + 0.5) / 40, 0.5)).flat();
+  const difference = (one: number[], other: number[]) => {
+    return one.reduce((sum, value, i) => sum + Math.abs(value - (other[i] ?? 0)), 0) / one.length;
+  };
+  picture.draw(paused, null);
+  const wish = { width: 1600, known: null, refreshHz: 60 };
+  // Read before the browser shows anything: up to its first pause, preparing does everything at once
+  void picture.prepare({ ...wish, resolution: 720, isPaused: true });
+  expect(picture.height).toBe(720);
+  const kept = look();
+  picture.draw(paused, null);
+  const expected = look();
+  void picture.prepare({ ...wish, resolution: 720 });
+  const rehearsed = difference(look(), expected);
+  expect(rehearsed).toBeGreaterThan(5);
+  expect(difference(kept, expected)).toBeLessThan(rehearsed / 10);
 });

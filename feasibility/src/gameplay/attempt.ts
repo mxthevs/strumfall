@@ -14,6 +14,8 @@ export function createAttempt(notes: readonly Note[], offsetMs: number) {
   const lastEnd = notes.reduce((last, { frets }) => Math.max(last, ...frets.map(({ end }) => end.seconds)), 0);
   /** The time in the picture at which each verdict was first shown. */
   const shownAt: number[] = [];
+  /** Where the song goes on after a pause, in the picture, and how many notes were judged before it. */
+  let continued: { seconds: number; judged: number } | null = null;
   let from = 0;
   let sound = 0;
   let picture = 0;
@@ -30,6 +32,9 @@ export function createAttempt(notes: readonly Note[], offsetMs: number) {
       from = place;
       sound = corrections.sound / 1000;
       picture = corrections.picture / 1000;
+      const judged = judge.verdicts.length;
+      continued = judged ? { seconds: drawn(place), judged } : null;
+      shownAt.fill(Number.NEGATIVE_INFINITY); // The countdown goes back, and must not show these hits again
       for (const fret of [1, 2, 3, 4, 5] as const) {
         // Before every note, so that it cannot hit one
         judge.press({ kind: held[fret - 1] ? "fret down" : "fret up", fret, seconds: Number.NEGATIVE_INFINITY });
@@ -58,6 +63,9 @@ export function createAttempt(notes: readonly Note[], offsetMs: number) {
     /** The time of the notes that belongs at the strikeline. */
     drawn,
     shownAt: shownAt as readonly number[],
+    get continued() {
+      return continued;
+    },
     get verdicts() {
       return judge.verdicts;
     },

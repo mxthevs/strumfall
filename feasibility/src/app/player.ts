@@ -161,6 +161,10 @@ export function createPlayer(options: Options) {
     const text = `${why} At ${clockText(from ?? 0)}.`;
     show({ text, score: score(), hasPicture: true, begin: "Continue", canEnd: true });
   }
+  /** Before the sound starts. A paused song stays in sight meanwhile. */
+  function showBusy(text: string) {
+    show({ text, canEnd: true, ...(from === null ? {} : { score: score(), hasPicture: true }) });
+  }
   /** Ends the attempt, and gives its results. */
   function close(end: "To the end" | "Ended early") {
     const ended = attempt;
@@ -211,8 +215,11 @@ export function createPlayer(options: Options) {
     }
     preparedWidth = pictureWidth();
     const { resolution } = preferences();
-    const wish = { resolution, width: preparedWidth, known: memory.known, refreshHz: refreshHz() };
+    const isPaused = from !== null;
+    const wish = { resolution, width: preparedWidth, known: memory.known, refreshHz: refreshHz(), isPaused };
+    const before = picture.height;
     const measured = await picture.prepare(wish);
+    if (picture.height !== before) frames.settle();
     // A hidden page or a removed canvas ends the start, and what was measured there is wrong
     if (measured && mine === run) memory.keep(measured);
     return true;
@@ -248,7 +255,16 @@ export function createPlayer(options: Options) {
         return;
       }
       const { notes, verdicts, shownAt } = now;
-      const scene = { seconds: now.drawn(time), notes, verdicts, shownAt, held: held(), stars, beats };
+      const scene = {
+        seconds: now.drawn(time),
+        notes,
+        verdicts,
+        shownAt,
+        held: held(),
+        stars,
+        beats,
+        continued: now.continued,
+      };
       const change = picture?.draw(scene, stamp);
       if (change) {
         memory.keep({ width: preparedWidth, height: change.to });
@@ -290,7 +306,7 @@ export function createPlayer(options: Options) {
     const mine = run;
     isLoading = true;
     const { context } = output;
-    show({ text: "Loading the sound...", canEnd: true });
+    showBusy("Loading the sound...");
     if (!chosen.sound) {
       const asked = performance.now();
       chosen.sound = load(chosen, delays);
@@ -318,7 +334,7 @@ export function createPlayer(options: Options) {
       });
     }
     if (mine === run && isLoaded(loaded)) {
-      show({ text: "Preparing the picture...", canEnd: true });
+      showBusy("Preparing the picture...");
       preparing = preparing.then(() => preparePicture(mine)); // One after the other, or they would measure each other
       if (!(await preparing)) loaded = new PlayError(noPictureText);
       await catchUp(context);

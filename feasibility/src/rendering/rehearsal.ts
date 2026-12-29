@@ -41,5 +41,6 @@ export const rehearsal = (frame: number): HighwayScene => {
     held: [true, false, false, false, true],
     stars,
     beats,
+    continued: null,
   };
 };

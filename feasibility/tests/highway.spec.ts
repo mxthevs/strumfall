@@ -6,9 +6,10 @@ import { serve } from "../scripts/serve.mjs";
 import { chart } from "./formats/build-files";
 import { installNoDrawing, isGraphicsAdvice } from "./graphics";
 import { writeFolders } from "./library/song-folders";
-import { imitateMissingSound } from "./sound";
+import { installOutput } from "./scripted-player";
 
-imitateMissingSound();
+// The real sound output of a busy test computer can jump, and the song would pause while a test looks at the picture
+test.beforeEach(({ page }) => page.addInitScript(installOutput, 1));
 
 let server: Awaited<ReturnType<typeof serve>>;
 let folder: string;
@@ -98,6 +99,25 @@ test("a measurement chooses a step that fits into the window, and the browser ke
     });
   };
   await expect.poll(saved).toEqual({ width: 1280, height: Number(height) });
+});
+
+test("a paused song stays in sight until it goes on", async ({ page }) => {
+  await page.addInitScript(installNoDrawing);
+  await open(page);
+  await button(page, "Play").click();
+  await expect(page.getByText("Starts in")).toBeVisible({ timeout: 20_000 });
+  await button(page, "Pause").click();
+  await page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>(".stage canvas");
+    const seen = { count: 0 };
+    Object.assign(globalThis, { seen });
+    new MutationObserver(() => {
+      if (!canvas?.isConnected || canvas.hidden || !canvas.closest(".stage")) seen.count++;
+    }).observe(document.body, { subtree: true, childList: true, attributes: true });
+  });
+  await button(page, "Continue").click();
+  await expect(page.getByText("Starts in")).toBeVisible({ timeout: 20_000 });
+  expect(await page.evaluate(() => (globalThis as unknown as { seen: { count: number } }).seen.count)).toBe(0);
 });
 
 test("a picture that the browser takes away pauses the song, and the next start draws again", async ({ page }) => {

@@ -16,6 +16,7 @@ type Wish = {
   /** From an earlier song, also of another day. */
   known: Measured | null;
   refreshHz: number | null;
+  isPaused?: boolean;
 };
 
 const batchMs = 60; // Waiting for the graphics chip costs time itself, so several frames share it
@@ -29,6 +30,7 @@ export function createPicture(canvas: HTMLCanvasElement, onLost: () => void) {
   let lower: readonly Step[] = []; // What it may go down to by itself
   let watch = createWatch(null);
   let rehearsed = 0;
+  let shown: HighwayScene | null = null; // The last one, while the song is paused
   let times: { height: Step; ms: number }[] = [];
 
   function rehearse(times: number) {
@@ -69,9 +71,13 @@ export function createPicture(canvas: HTMLCanvasElement, onLost: () => void) {
     },
     /**
      * Before a song: chooses the resolution, and draws everything once in it. Gives what is worth keeping for the next
-     * song, or null if nothing was measured. `measureStep` replaces the measurement in tests.
+     * song, or null if nothing was measured. With `isPaused`, the picture of the paused song stays in sight.
+     * `measureStep` replaces the measurement in tests.
      */
-    async prepare({ resolution, width, known, refreshHz }: Wish, measureStep = measure): Promise<Measured | null> {
+    async prepare(
+      { resolution, width, known, refreshHz, isPaused = false }: Wish,
+      measureStep = measure,
+    ): Promise<Measured | null> {
       let found: Measured | null = null;
       if (resolution === "automatic" && known?.width !== width) {
         times = [];
@@ -80,14 +86,23 @@ export function createPicture(canvas: HTMLCanvasElement, onLost: () => void) {
           times.push({ height, ms });
           return ms;
         };
-        found = { width, height: await chooseStep(stepsWithin(width), measureNext) };
+        canvas.style.visibility = "hidden"; // Or the player would see what is drawn to measure
+        try {
+          found = { width, height: await chooseStep(stepsWithin(width), measureNext) };
+        } finally {
+          canvas.style.visibility = "";
+        }
       }
       const next = resolution === "automatic" ? (found ?? known)?.height : resolution;
       const chosen = next ?? steps[0];
+      const isReady = isPaused && shown !== null && !found && chosen === height;
       resize(chosen);
       lower = resolution === "automatic" ? steps.filter((step) => step < chosen) : [];
-      rehearse(1);
-      highway.reset();
+      if (!isReady) {
+        rehearse(1);
+        highway.reset();
+        if (isPaused && shown) highway.draw(shown); // Before the browser shows the rehearsal
+      }
       watch = createWatch(refreshHz);
       return found;
     },
@@ -108,6 +123,7 @@ export function createPicture(canvas: HTMLCanvasElement, onLost: () => void) {
         }
       }
       highway.draw(scene);
+      shown = scene;
       return change;
     },
     dispose: highway.dispose,

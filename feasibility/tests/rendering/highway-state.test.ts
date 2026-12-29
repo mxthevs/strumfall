@@ -20,6 +20,7 @@ const stateOf = (scene: Partial<HighwayScene>) => {
     held: [],
     stars: [],
     beats: [],
+    continued: null,
     ...scene,
   });
 };
@@ -103,4 +104,28 @@ test("only the beats on the neck are drawn", () => {
     { z: -0.5 * speed, isBar: false },
     { z: -speed, isBar: true },
   ]);
+});
+
+test("in the countdown after a pause, notes from before it are over, and a sustain keeps its rest (F-16)", () => {
+  const sustain = note(9, [1], "strum", 3);
+  const coming = note(10.5, [4]);
+  const scene = {
+    notes: [note(8.5, [3]), note(8.8, [2]), sustain, coming],
+    verdicts: ["missed", "hit", "hit"] as const,
+    shownAt: Array(3).fill(Number.NEGATIVE_INFINITY),
+    held: [true],
+    continued: { seconds: 10, judged: 3 },
+  };
+  const back = stateOf({ ...scene, seconds: 8.5 });
+  expect(back.notes).toMatchObject([
+    { lane: 1, z: expect.closeTo(-1.5 * speed), length: 2 * speed },
+    { lane: 4, z: expect.closeTo(-2 * speed) },
+  ]);
+  expect(back.burning).not.toContain(true);
+  expect(stateOf({ ...scene, seconds: 9.5 }).burning).not.toContain(true);
+  expect(Math.max(...back.flames.map(({ power }) => power))).toBe(0);
+  expect(stateOf({ ...scene, seconds: 10.2 }).burning[1]).toBe(true);
+  // A note that is missed after the pause stays in sight as always
+  const missed = { ...scene, verdicts: ["missed", "hit", "hit", "missed"] as const, seconds: 10.6 };
+  expect(stateOf(missed).notes).toMatchObject([{ lane: 1 }, { lane: 4, isMissed: true }]);
 });

@@ -82,6 +82,20 @@ test("remembers when each verdict was first shown", () => {
   expect(attempt.verdicts).toEqual(["hit"]);
 });
 
+test("the countdown after a pause does not show the notes before it again", () => {
+  const attempt = createAttempt([note(1), note(2)], 0);
+  attempt.start(0, { sound: 0, picture: 20 }, []);
+  expect(attempt.continued).toBeNull();
+  attempt.press(strum, 1.01);
+  attempt.update(1.02);
+  attempt.start(1.5, { sound: 0, picture: 20 }, []);
+  expect(attempt.continued).toEqual({ seconds: 1.52, judged: 1 });
+  expect(attempt.shownAt).toEqual([Number.NEGATIVE_INFINITY]);
+  attempt.press(strum, 2);
+  attempt.update(2);
+  expect(attempt.shownAt[1]).toBeCloseTo(2.02);
+});
+
 test("a part without notes begins and ends", () => {
   const attempt = createAttempt([], 0);
   attempt.start(0, none, []);

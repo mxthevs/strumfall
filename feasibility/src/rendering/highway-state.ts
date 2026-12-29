@@ -9,6 +9,8 @@ export type HighwayScene = PlainScene & {
   stars: readonly boolean[];
   /** In the order of time. */
   beats: readonly Beat[];
+  /** After a pause: where the song goes on, and how many notes were judged before it. */
+  continued: { seconds: number; judged: number } | null;
 };
 
 export const speed = 13; // Lanes in a second, as in SPK-017
@@ -43,7 +45,7 @@ export type HighwayState = {
 };
 
 export function highwayState(scene: HighwayScene): HighwayState {
-  const { seconds, notes, verdicts, shownAt, held, stars, beats } = scene;
+  const { seconds, notes, verdicts, shownAt, held, stars, beats, continued } = scene;
   const far = seconds + farEnd / speed;
   const near = seconds - nearEnd / speed;
   const zOf = (time: number) => (seconds - time) * speed;
@@ -59,6 +61,8 @@ export function highwayState(scene: HighwayScene): HighwayState {
   for (const [i, note] of notes.entries()) {
     if (note.seconds > far) break;
     const isHit = verdicts[i] === "hit";
+    // In the countdown after a pause, the notes before it come back into sight, but they are over (F-16)
+    if (continued && i < continued.judged && !isHit) continue;
     const since = seconds - (shownAt[i] ?? Number.POSITIVE_INFINITY); // Negative in the countdown after a pause
     if (isHit && since >= 0) {
       const power = burstPower - since * fadePerSecond;
@@ -72,7 +76,7 @@ export function highwayState(scene: HighwayScene): HighwayState {
     for (const { fret, end } of note.frets) {
       const isSustain = end.seconds > note.seconds;
       if (isHit ? !isSustain || end.seconds <= seconds : end.seconds < near) continue;
-      const from = isHit ? Math.max(note.seconds, seconds) : note.seconds;
+      const from = isHit ? Math.max(note.seconds, seconds, continued?.seconds ?? seconds) : note.seconds;
       drawn.push({
         lane: fret,
         z: zOf(from),
@@ -83,7 +87,7 @@ export function highwayState(scene: HighwayScene): HighwayState {
         isTap: note.type === "tap",
         isStar: stars[i] ?? false,
       });
-      if (isHit && note.seconds <= seconds && (fret === 0 || held[fret - 1])) burning[fret] = true;
+      if (isHit && from <= seconds && (fret === 0 || held[fret - 1])) burning[fret] = true;
     }
   }
   const lines = beats.filter((beat) => beat.seconds >= near && beat.seconds <= far);
