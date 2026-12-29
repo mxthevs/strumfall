@@ -1,4 +1,4 @@
-// Remembers which resolution suits this computer, so that not every song needs a measurement (ADR-0017).
+// Remembers which resolution suits this computer, so that not every song needs a measurement (SPEC-004, F-7).
 
 import { isResolutionStep } from "../../../src/settings/resolution-steps";
 import type { Measured } from "../rendering/picture";
@@ -16,10 +16,10 @@ function toMeasured(saved: unknown): Measured | null {
 export function createResolutionMemory(store: SettingsStore, onStoreFailed: () => void) {
   let known: Measured | null = null;
   let isChanged = false; // Since the page was opened, so that what was saved before comes too late
-  function set(next: Measured | null) {
+  function set(next: Measured | null, isSaved: boolean) {
     known = next;
     isChanged = true;
-    (next ? store.write(key, next) : store.remove(key)).catch(onStoreFailed);
+    (isSaved ? store.write(key, next) : store.remove(key)).catch(onStoreFailed);
   }
   return {
     get known() {
@@ -33,9 +33,11 @@ export function createResolutionMemory(store: SettingsStore, onStoreFailed: () =
         onStoreFailed();
       }
     },
-    keep: (measured: Measured) => set(measured),
+    keep: (measured: Measured) => set(measured, true),
+    /** It went down during a song. That counts until the page is closed, and the next visit measures again. */
+    lower: (lowered: Measured) => set(lowered, false),
     /** The next song measures again. */
-    forget: () => set(null),
+    forget: () => set(null, false),
   };
 }
 export type ResolutionMemory = ReturnType<typeof createResolutionMemory>;

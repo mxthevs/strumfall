@@ -10,7 +10,10 @@ import { createFrameTimes } from "../../../tests/rendering/frame-times";
 import { type Attempt, type Corrections, createAttempt } from "../gameplay/attempt";
 import type { Action } from "../input/action";
 import type { Playable } from "../library/read-song";
-import { type Change, createPicture, type Picture } from "../rendering/picture";
+import { createHighway } from "../rendering/highway/highway";
+import type { HighwayScene } from "../rendering/highway-state";
+import { createPicture, type LoweredStep, type Picture } from "../rendering/picture";
+import type { PictureCode } from "../rendering/picture-codes";
 import { type Preferences, toGain } from "../settings/preferences";
 import type { PlayView } from "../ui/play-panel";
 import { createHitStats, resultLines } from "./hit-stats";
@@ -106,11 +109,11 @@ export function createPlayer(options: Options) {
   let backTo = 0; // Where it plays again from there
   let toHeard: number | null = null; // Milliseconds from the clock of the page to what is heard
   let place: HTMLCanvasElement | null = null;
-  let picture: Picture | null = null; // Kept from song to song, because its shaders are slow to build
+  let picture: Picture<HighwayScene> | null = null; // Kept from song to song, because its shaders are slow to build
   let canvasNumber = 0;
   let preparedWidth = 0;
-  let preparing = Promise.resolve(true);
-  const changes: Change[] = [];
+  const changes: (LoweredStep & { seconds: number })[] = [];
+  let lowered: LoweredStep | null = null; // In the frame that is drawn now
   let changesLeft = 0;
   let isLoading = false; // Between Play and the first frame
   let run = 0; // Counts up with every start and stop, so that what was still loading for an earlier one is dropped
@@ -180,6 +183,7 @@ export function createPlayer(options: Options) {
   function stop() {
     run++;
     isLoading = false;
+    picture?.stopPreparing();
     chosen?.sound.stop();
     playback = null;
     toHeard = null;
@@ -190,14 +194,15 @@ export function createPlayer(options: Options) {
     pause("the browser took the picture away");
     show(view);
   }
+  function onPictureProblem(code: PictureCode, change?: LoweredStep) {
+    if (code === "picture-lost") onPictureLost();
+    if (change) lowered = change;
+  }
   /** Chooses the resolution and prepares every effect (F-32, F-33). False if this browser cannot draw the highway. */
   async function preparePicture(mine: number) {
     if (!place || mine !== run) return true; // Without a place there is nothing to draw on, as in some tests
-    try {
-      picture ??= createPicture(place, onPictureLost);
-    } catch {
-      return false; // Three.js says why only on the console
-    }
+    picture ??= createPicture(place, { createView: createHighway, onProblem: onPictureProblem });
+    if (!picture) return false;
     preparedWidth = pictureWidth();
     const { resolution } = preferences();
     const isPaused = from !== null;
@@ -205,8 +210,7 @@ export function createPlayer(options: Options) {
     const before = picture.height;
     const measured = await picture.prepare(wish);
     if (picture.height !== before) frames.settle();
-    // A hidden page or a removed canvas ends the start, and what was measured there is wrong
-    if (measured && mine === run) memory.keep(measured);
+    if (measured) memory.keep(measured);
     return true;
   }
 
@@ -224,7 +228,6 @@ export function createPlayer(options: Options) {
     now.start(begin, corrections(), held());
     if (start === null) frames.beginSong();
     frames.restart();
-    picture?.restart();
     const { stars, beats } = song.playable;
     const length = Math.max(seconds, now.end);
     const frame = (stamp: number | null) => {
@@ -252,10 +255,12 @@ export function createPlayer(options: Options) {
         beats,
         continued: now.continued,
       };
-      const change = picture?.draw(scene, stamp);
+      lowered = null;
+      picture?.draw(scene, stamp);
+      const change = lowered as LoweredStep | null; // Set while drawing
       if (change) {
-        memory.keep({ width: preparedWidth, height: change.to });
-        if (changes.length < changeLimit) changes.push(change);
+        memory.lower({ width: preparedWidth, height: change.toLines });
+        if (changes.length < changeLimit) changes.push({ ...change, seconds: scene.seconds });
         else changesLeft++;
       }
       const { damaged } = song;
@@ -305,8 +310,7 @@ export function createPlayer(options: Options) {
     loading.last = performance.now() - asked;
     loading.longest = Math.max(loading.longest, loading.last);
     showBusy("Preparing the picture...");
-    preparing = preparing.then(() => preparePicture(mine)); // One after the other, or they would measure each other
-    if (!(await preparing)) {
+    if (!(await preparePicture(mine))) {
       if (mine === run) fail(noPictureText);
       return;
     }
@@ -467,7 +471,9 @@ export function createPlayer(options: Options) {
               `Work of the game in a frame: ${times(drawn.work)}`,
               `Measured to choose it: ${picture?.times.map(({ height, ms: each }) => `${height} lines ${ms(each, 2)}`).join(", ") || "nothing in this session"}`,
               `Changes of resolution: ${changes.length + changesLeft}`,
-              ...changes.map(({ seconds, from, to }) => `  At ${seconds.toFixed(1)} s: ${from} to ${to}`),
+              ...changes.map(
+                ({ seconds, fromLines, toLines }) => `  At ${seconds.toFixed(1)} s: ${fromLines} to ${toLines}`,
+              ),
               ...(changesLeft ? [`  ${changesLeft} more were left out`] : []),
             ]
           : ["Nothing drawn in a song yet"],

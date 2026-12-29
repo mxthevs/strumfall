@@ -2,13 +2,9 @@
 // the neck, and z = 0 is the strikeline. Frets, strikeline, and notes all use z = 0, so they cannot drift apart. One lane
 // is 1 unit wide.
 import * as THREE from "three";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { FXAAPass } from "three/addons/postprocessing/FXAAPass.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { FullScreenQuad, Pass } from "three/addons/postprocessing/Pass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { CopyShader } from "three/addons/shaders/CopyShader.js";
 import { type HighwayScene, highwayState, speed } from "../highway-state";
+import { rehearsal } from "../rehearsal";
+import type { View } from "../view";
 import { createEffects } from "./effects";
 import { createFrets } from "./frets";
 import { createNeck } from "./neck";
@@ -19,13 +15,6 @@ import { createSustains } from "./sustains";
 
 const sparkSeconds = 0.1; // After a hit. Hits from before a pause set off nothing
 const longestStep = 0.05; // Seconds that the effects move on at once, also after a pause
-
-// Edges are smoothed before colors are brought into the range of the screen. A reflection many times brighter than white
-// would win every pixel that it touches and look jagged, so all built-in materials are limited
-THREE.ShaderChunk.opaque_fragment = (THREE.ShaderChunk.opaque_fragment ?? "").replace(
-  "vec4( outgoingLight,",
-  "vec4( min( outgoingLight, vec3( 1.6 ) ),",
-);
 
 /** A dark hall with a few bright panels, so that metal has something to reflect. */
 function reflections(renderer: THREE.WebGLRenderer) {
@@ -48,55 +37,7 @@ function reflections(renderer: THREE.WebGLRenderer) {
   return texture;
 }
 
-/** Draws stage and neck into a buffer of their own. Smoothing the later passes as well took over 40% of the time. */
-class ScenePass extends Pass {
-  readonly #buffer = new THREE.WebGLRenderTarget(1, 1, {
-    samples: 4,
-    type: THREE.HalfFloatType,
-    resolveDepthBuffer: false,
-  });
-  readonly #copy = new FullScreenQuad(
-    new THREE.ShaderMaterial({
-      ...CopyShader,
-      uniforms: { tDiffuse: { value: this.#buffer.texture }, opacity: { value: 1 } },
-      depthTest: false,
-      depthWrite: false,
-    }),
-  );
-  readonly #layers: { scene: THREE.Scene; camera: THREE.Camera }[];
-
-  constructor(...layers: { scene: THREE.Scene; camera: THREE.Camera }[]) {
-    super();
-    this.needsSwap = false;
-    this.#layers = layers;
-  }
-  override setSize(width: number, height: number) {
-    this.#buffer.setSize(width, height);
-  }
-  override render(renderer: THREE.WebGLRenderer, _: THREE.WebGLRenderTarget, to: THREE.WebGLRenderTarget) {
-    const { autoClear } = renderer;
-    renderer.autoClear = false;
-    renderer.setRenderTarget(this.#buffer);
-    renderer.clear();
-    for (const { scene, camera } of this.#layers) {
-      renderer.clearDepth();
-      renderer.render(scene, camera);
-    }
-    renderer.setRenderTarget(to);
-    this.#copy.render(renderer);
-    renderer.autoClear = autoClear;
-  }
-}
-
-/**
- * Fails if the browser cannot draw with WebGL 2. It can also stop later, for example when the graphics driver starts
- * again. `onLost` then says so, and a new highway needs a new canvas.
- */
-export function createHighway(canvas: HTMLCanvasElement, onLost: () => void) {
-  const renderer = new THREE.WebGLRenderer({ canvas, powerPreference: "high-performance" });
-  canvas.addEventListener("webglcontextlost", onLost);
-  renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.setPixelRatio(1);
+export function createHighway(renderer: THREE.WebGLRenderer): View<HighwayScene> {
   const scene = new THREE.Scene();
   scene.environment = reflections(renderer);
   const camera = new THREE.PerspectiveCamera(52, 16 / 9, 0.1, 100);
@@ -114,27 +55,16 @@ export function createHighway(canvas: HTMLCanvasElement, onLost: () => void) {
   const sustains = createSustains(scene);
   const effects = createEffects(scene);
 
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }));
-  composer.setPixelRatio(1);
-  composer.addPass(new ScenePass(stage, { scene, camera }));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.2, 0.3, 1.5));
-  composer.addPass(new OutputPass());
-  composer.addPass(new FXAAPass());
-
   let last = 0;
   let judged = 0; // Notes whose sparks already flew
-  const gl = renderer.getContext();
   return {
-    /** Before another attempt: nothing of the one before may still fly around. */
-    reset() {
+    layers: [stage, { scene, camera }],
+    rehearsal,
+    forget() {
       judged = 0;
       effects.reset();
     },
-    resize(width: number, height: number) {
-      renderer.setSize(width, height, false);
-      composer.setSize(width, height);
-    },
-    draw(now: HighwayScene) {
+    show(now) {
       const { seconds, verdicts, held } = now;
       const step = Math.min(longestStep, Math.max(0, seconds - last)); // The song goes back after a pause
       last = seconds;
@@ -156,18 +86,6 @@ export function createHighway(canvas: HTMLCanvasElement, onLost: () => void) {
       notes.draw(state.notes, seconds);
       sustains.draw(state.notes, state.burning);
       effects.draw(state, frets.draw(held, state.isLifted, step), step);
-      composer.render(step);
-    },
-    /** Waits until the graphics chip has drawn everything. */
-    finish() {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-    },
-    dispose() {
-      canvas.removeEventListener("webglcontextlost", onLost); // It is given back on purpose here
-      renderer.dispose();
-      renderer.forceContextLoss();
     },
   };
 }
-export type Highway = ReturnType<typeof createHighway>;

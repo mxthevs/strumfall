@@ -178,6 +178,11 @@ declare module "three" {
     constructor(options: { canvas: HTMLCanvasElement; powerPreference?: string });
     autoClear: boolean;
     toneMapping: number;
+    readonly debug: {
+      onShaderError:
+        | ((gl: WebGL2RenderingContext, program: WebGLProgram, vertex: WebGLShader, fragment: WebGLShader) => void)
+        | null;
+    };
     getContext(): WebGL2RenderingContext;
     setPixelRatio(ratio: number): void;
     setSize(width: number, height: number, updateStyle: boolean): void;
@@ -194,6 +199,7 @@ declare module "three" {
     dispose(): void;
   }
 
+  export function setConsoleFunction(write: (type: string, message: string) => void): void;
   export const ShaderChunk: Record<string, string>;
   export const MathUtils: { degToRad(degrees: number): number };
   export const AdditiveBlending: number;
