@@ -32,7 +32,8 @@ export function openOutput(sampleRate?: number): Output {
 }
 
 export function closeOutput(context: AudioContext) {
-  if (context.state !== "closed") void context.close();
+  // Firefox takes a moment to say that it is closed, and refuses a second time. There is nothing left to do then
+  if (context.state !== "closed") context.close().catch(() => {});
 }
 
 /**

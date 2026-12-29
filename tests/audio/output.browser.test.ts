@@ -1,6 +1,6 @@
 // The song waits for the clocks after the page was busy, because the next reading is too old (SPEC-001, F-32).
 import { expect, test, vi } from "vitest";
-import { catchUp } from "../../src/audio/output";
+import { catchUp, closeOutput } from "../../src/audio/output";
 
 /** An audio clock whose readings stay behind until this moment. */
 const lagging = (until: () => boolean) => {
@@ -42,4 +42,20 @@ test("goes on without frames, and without a clock that moves", async () => {
   vi.spyOn(globalThis, "requestAnimationFrame").mockReturnValue(0);
   await catchUp(lagging(() => false));
   vi.restoreAllMocks();
+});
+
+test("an output that is closed twice is no error, also in Firefox, which refuses the second time", async () => {
+  const unhandled = vi.fn((event: Event) => event.preventDefault());
+  addEventListener("unhandledrejection", unhandled);
+  let closed = 0;
+  // No mock of Vitest, because that handles the rejection itself
+  const close = () => {
+    closed++;
+    return Promise.reject(new DOMException("twice", "InvalidStateError"));
+  };
+  closeOutput({ state: "running", close } as unknown as AudioContext);
+  await new Promise((done) => setTimeout(done, 50)); // The browser tells it after the current work
+  removeEventListener("unhandledrejection", unhandled);
+  expect(closed).toBe(1);
+  expect(unhandled).not.toHaveBeenCalled();
 });
