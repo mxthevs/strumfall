@@ -12,16 +12,28 @@ export const STEPS: readonly Step[] = [
   },
 ];
 
+// Each of these is over once the data is open
+const CONNECTION_CODES: readonly SavedDataCode[] = [
+  "could-not-open",
+  "could-not-convert",
+  "newer-data",
+  "newer-game-in-another-page",
+  "deleted-in-another-page",
+];
+
 type Values = Omit<SavedData, "deleteEverything">;
 type Connection = { values: Values; close: () => void };
 
-function valuesIn(database: IDBDatabase, onProblem: SavedDataReports["onProblem"]): Values {
-  async function change(code: SavedDataCode, work: (store: IDBObjectStore) => IDBRequest) {
+/** The names of changes that could not be saved are kept in `unsaved`, which the caller owns. */
+function valuesIn(database: IDBDatabase, unsaved: Set<string>, { onProblem, onSolved }: SavedDataReports): Values {
+  async function change(name: string, work: (store: IDBObjectStore) => IDBRequest) {
     try {
       await inTransaction(database, SETTINGS, "readwrite", work);
+      if (unsaved.delete(name) && !unsaved.size) onSolved("could-not-save");
       return true;
     } catch {
-      onProblem(code);
+      unsaved.add(name);
+      onProblem("could-not-save");
       return false;
     }
   }
@@ -34,8 +46,8 @@ function valuesIn(database: IDBDatabase, onProblem: SavedDataReports["onProblem"
         return undefined;
       }
     },
-    write: (name, value) => change("could-not-save", (store) => store.put(value, name)),
-    remove: (name) => change("could-not-save", (store) => store.delete(name)),
+    write: (name, value) => change(name, (store) => store.put(value, name)),
+    remove: (name) => change(name, (store) => store.delete(name)),
   };
 }
 
@@ -44,6 +56,7 @@ export type InBrowserOptions = SavedDataReports & { name?: string; steps?: reado
 /** Keeps data in this browser. Where that is impossible, it keeps it until the page is closed, and reports why. */
 export function keepInBrowser({ name = DATABASE, steps = STEPS, ...reports }: InBrowserOptions): SavedData {
   const memory = keepInMemory();
+  const unsaved = new Set<string>();
   const withoutSaving: Connection = { values: memory, close: () => {} };
 
   async function connect(): Promise<Connection> {
@@ -52,6 +65,7 @@ export function keepInBrowser({ name = DATABASE, steps = STEPS, ...reports }: In
       reports.onProblem(opened.code, opened.versions);
       return withoutSaving;
     }
+    for (const code of CONNECTION_CODES) reports.onSolved(code);
     // Another page needs a newer version, or has deleted everything. This page must not bring its old values back
     opened.onversionchange = ({ newVersion }) => {
       opened.close();
@@ -63,7 +77,7 @@ export function keepInBrowser({ name = DATABASE, steps = STEPS, ...reports }: In
     opened.onclose = () => {
       connection = connect();
     };
-    return { values: valuesIn(opened, reports.onProblem), close: () => opened.close() };
+    return { values: valuesIn(opened, unsaved, reports), close: () => opened.close() };
   }
 
   let connection = connect();
@@ -78,6 +92,9 @@ export function keepInBrowser({ name = DATABASE, steps = STEPS, ...reports }: In
         await memory.deleteEverything();
         try {
           await deleteDatabase(name, reports);
+          unsaved.clear();
+          reports.onSolved("could-not-save");
+          reports.onSolved("could-not-delete");
           return true;
         } catch {
           reports.onProblem("could-not-delete");

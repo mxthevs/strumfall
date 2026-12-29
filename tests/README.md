@@ -8,6 +8,7 @@ Automated tests of the game and their fixtures. The folders mirror `src/`, and t
 | `*.test.ts` | Node.js |
 | `*.browser.test.ts`, `*.browser.test.tsx` | Chromium, with Vitest |
 | `smoke/*.spec.ts` | Playwright's Chromium and Firefox, with the real build |
+| `pages/` | Nowhere on its own: a check page that saves synthetic values with the code of the game. Smoke tests use it, and a person in Safari. It is never part of the game |
 
 - What to test, and at which level: [testing strategy](../docs/testing/strategy.md)
 - Fixtures: [fixtures/](fixtures/README.md)

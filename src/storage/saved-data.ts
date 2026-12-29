@@ -16,7 +16,7 @@ export type SavedDataCode = (typeof SAVED_DATA_CODES)[number];
 
 export type SavedDataReports = {
   onProblem: (code: SavedDataCode, versions?: { fromVersion: number; toVersion: number }) => void;
-  /** A problem that was reported before is over. */
+  /** This problem is over, if it was reported at all. */
   onSolved: (code: SavedDataCode) => void;
 };
 

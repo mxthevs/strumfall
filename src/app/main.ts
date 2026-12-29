@@ -13,9 +13,13 @@ function findPlace() {
   return place;
 }
 
+const draw = (messages: readonly Message[]) => {
+  showPage(place, { messages, onClose: problems.close, onReload: () => location.reload(), log: logPanel, deletion });
+};
+
 function show(messages: readonly Message[]) {
   try {
-    showPage(place, { messages, onClose: problems.close, onReload: () => location.reload(), log: logPanel, deletion });
+    draw(messages);
   } catch {
     log.add("page", "unexpected-error"); // Only counted: another message would fail in the same way, without an end
   }
@@ -32,5 +36,5 @@ const saved = keepInBrowser({
 const settings = createKeptSettings(saved, () => problems.report("settings", "not-understood"));
 const deletion = { deleteEverything: settings.deleteEverything };
 watchPage(problems);
-show([]);
+draw([]); // If this fails, the game has not started, and the page goes on saying so
 document.getElementById("not-started")?.remove();

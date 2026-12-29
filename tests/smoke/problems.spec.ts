@@ -76,6 +76,23 @@ test("the page says that the game did not start (AC-6)", async ({ page, server }
   await expect(page.getByRole("alert")).toContainText("The game did not start");
 });
 
+test("the page says so too if the game cannot draw itself (AC-6)", async ({ page, server }) => {
+  await page.addInitScript(() => {
+    // Only the title of the page, so that the game itself gets as far as drawing
+    for (const name of ["createElement", "createElementNS"] as const) {
+      const create = document[name] as (...values: unknown[]) => Element;
+      Object.assign(document, {
+        [name]: (...values: unknown[]) => {
+          if (values.includes("h1")) throw new Error("Synthetic");
+          return create.apply(document, values);
+        },
+      });
+    }
+  });
+  await page.goto(server.url);
+  await expect(page.getByRole("alert")).toBeVisible();
+});
+
 test("a game that starts does not say that it did not", async ({ page, server }) => {
   await page.goto(server.url);
   await expect(page.getByRole("status")).toContainText("The game is ready");

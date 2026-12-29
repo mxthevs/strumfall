@@ -50,8 +50,8 @@ Run them in the root, after `pnpm install`.
 | `pnpm run test` | Tests in Node.js and in Chromium, with Vitest |
 | `pnpm run build` | Builds into `dist/`, with the licenses of its packages. Refuses a license that is [not accepted](../licensing/policy.md#dependencies), and code that mentions WebRTC |
 | `pnpm run smoke` | Tests the build in Playwright's Chromium and Firefox. Needs a build |
-| `pnpm run serve` | Serves the build at `http://localhost:4300/` with all headers. `/check` also tries every way to send data out |
-| `pnpm run prove` | Makes deliberate mistakes in a copy, to prove that the checks and protections notice them. For changes to the checks |
+| `pnpm run serve` | Serves the build at `http://localhost:4300/` with all headers. `/check` also tries every way to send data out, and `/checks/` saves synthetic values |
+| `pnpm run prove` | Makes deliberate mistakes in a copy, to prove that the checks, the protections, and the test of the log notice them. For changes to the checks |
 
 ## Documentation check
 

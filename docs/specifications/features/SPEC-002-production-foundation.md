@@ -282,6 +282,36 @@ application there uses them.
 | The error handlers in `src/app/main.ts` | Rewrite | They tell the player nothing | The smoke test that counts errors serves as a reference |
 | `src/app/environment.ts` | Leave out | The log needs only the build and the browser. The measurements served the feasibility decision | None |
 
+### State
+
+**On 2026-12-29:** all increments are built. The manual checks in Safari and the validation by the owner are open.
+
+| Criteria | Evidence |
+| --- | --- |
+| AC-1 | `pnpm run prove`: 135 of 135 mistakes are noticed for the expected reason, and the checks pass without them |
+| AC-2 | `pnpm run verify` runs tests in Node.js, in Chromium, and with the build in Chromium and Firefox. A failing test of each kind, tried once in a copy, made its part fail |
+| AC-3 | `tests/smoke/start.spec.ts`, and `pnpm run prove` for the refused license |
+| AC-4 | `tests/app/problems.test.ts`, and `pnpm run prove` for the code without a message |
+| AC-5, AC-6 | `tests/smoke/problems.spec.ts` |
+| AC-7 | `tests/app/log.test.ts`, `tests/smoke/problems.spec.ts`, and `pnpm run prove` for the log that takes text |
+| AC-8 | `tests/app/log.test.ts`, `tests/smoke/problems.spec.ts` |
+| AC-9 | `tests/storage/` |
+| AC-10, AC-14, AC-17 | `tests/storage/in-browser.browser.test.ts`, `tests/smoke/saved-data.spec.ts`. **Open:** Safari |
+| AC-11, AC-12, AC-13 | `tests/storage/in-browser.browser.test.ts` |
+| AC-15, AC-16 | `tests/storage/in-browser.browser.test.ts`, `tests/app/kept-settings.test.ts`. No page can make a browser throw its data away, so the test does the same steps itself |
+| AC-18 | `tests/storage/in-browser.browser.test.ts`, `tests/smoke/saved-data.spec.ts` |
+| AC-19 | `tests/smoke/privacy.spec.ts`. **Open:** Safari |
+| AC-20 | `pnpm run prove` |
+| AC-21 | `tests/smoke/start.spec.ts`. **Verified** once in the installed Edge 159, Chrome 159, and Firefox 162 on Windows, controlled from WSL2: it starts without a message, isolated, saves, takes over newer data, deletes it, and lets nothing out. **Open:** Safari |
+
+**Repeated runs** on the typical PC: 15 runs of the tests with Vitest, and 12 of each smoke test about problems and saved data in both browsers. None failed.
+
+### Differences from the text above
+
+- **The check page** in `tests/pages/` is one more kind of file than F-2 names.
+- **A message that names a file or song** (F-8) has no use yet. The library brings the first one.
+- **The approved tools moved first and were refactored after that,** in two commits, because both applications had to keep working in between.
+
 ### Risks
 
 - **Two applications share the tools.** A change for the game can break the feasibility application, so `verify` runs both. That makes it slower.

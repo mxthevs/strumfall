@@ -35,7 +35,10 @@ function openPage(steps: readonly Step[] = STEPS) {
     onProblem: (code, versions) => {
       return problems.push(versions ? `${code} ${versions.fromVersion}-${versions.toVersion}` : code);
     },
-    onSolved: (code) => problems.push(`solved ${code}`),
+    onSolved(code) {
+      // Like the game, which has nothing to take back for a problem that was not reported
+      if (problems.some((problem) => problem.startsWith(code))) problems.push(`solved ${code}`);
+    },
   });
   return { saved, problems };
 }
@@ -73,7 +76,10 @@ test("a refused change is reported, never said to be saved, and leaves the old v
   expect(problems).toEqual(["could-not-save"]);
   vi.restoreAllMocks();
   expect(await saved.read("one")).toBe(1);
+  expect(await saved.write("two", 2)).toBe(true);
+  expect(problems).toEqual(["could-not-save"]); // The first change is still not saved
   expect(await saved.write("one", 3)).toBe(true);
+  expect(problems).toEqual(["could-not-save", "solved could-not-save"]);
 });
 
 test("a browser that refuses to open a database leaves a working game (AC-18)", async () => {
@@ -95,6 +101,9 @@ test("a deletion that the browser refuses is not called done", async () => {
   expect(await saved.deleteEverything()).toBe(false);
   expect(problems).toEqual(["could-not-delete"]);
   expect(await saved.read("one")).toBe(1);
+  vi.restoreAllMocks();
+  expect(await saved.deleteEverything()).toBe(true);
+  expect(problems).toEqual(["could-not-delete", "solved could-not-delete"]);
 });
 
 test("the next change is saved after the browser threw the data away (AC-15)", async () => {
@@ -170,6 +179,7 @@ test("newer data stays unchanged (AC-13)", async () => {
   // Only the player can want it gone
   expect(await saved.deleteEverything()).toBe(true);
   expect(await saved.write("one", 1)).toBe(true);
+  expect(problems).toEqual(["newer-data", "solved newer-data"]);
 });
 
 test("an older page lets go of the data for a newer one (AC-14)", async () => {
