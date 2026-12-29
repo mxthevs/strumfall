@@ -2,7 +2,8 @@
 // pulses at known times over a hum. Needs ffmpeg, so the results are committed. Usage: node scripts/make-audio.mjs [ffmpeg]
 import { execFileSync } from "node:child_process";
 import { join, resolve } from "node:path";
-import { knownPulses, makePulses } from "../src/audio/pulses.ts";
+import { KNOWN_PULSES, KNOWN_RATE } from "../src/audio/known-sounds.ts";
+import { makePulses } from "../tests/audio/make-pulses.ts";
 import { audioFiles, pulseTimes, seconds } from "../tests/fixtures/audio/files.ts";
 
 const root = resolve(import.meta.dirname, "..");
@@ -23,12 +24,12 @@ function encode(path, rate, channels, options) {
   console.log(`made ${path}`);
 }
 
-const known = [makePulses(48000, 1, knownPulses)];
+const known = [makePulses(KNOWN_RATE, 1, KNOWN_PULSES)];
 const untagged = ["-write_xing", "0", "-id3v2_version", "0"];
-encode("src/audio/known-sound.mp3", 48000, known, ["-c:a", "libmp3lame", "-b:a", "64k", ...untagged]);
+encode("src/audio/known-sound.mp3", KNOWN_RATE, known, ["-c:a", "libmp3lame", "-b:a", "64k", ...untagged]);
 // Several pages, as in any song. Safari cuts 576 samples more from the start of a file with only one (SPEC-001)
 const pages = ["-page_duration", 250_000];
-encode("src/audio/known-sound.ogg", 48000, known, ["-c:a", "libvorbis", "-q:a", "4", ...pages]);
+encode("src/audio/known-sound.ogg", KNOWN_RATE, known, ["-c:a", "libvorbis", "-q:a", "4", ...pages]);
 for (const [slot, { name, rate, channels, options }] of audioFiles.entries()) {
   const stem = Array.from({ length: channels }, (_, channel) => {
     return makePulses(rate, seconds, pulseTimes(slot, channel), 220 + 40 * slot);

@@ -1,112 +1,109 @@
-import type { ClockError } from "./clock-error";
+import type { InterruptionCode } from "./audio-codes";
 import { closeOutput } from "./output";
-import type { OutputDelay } from "./output-delay";
-import type { Faults } from "./piece-messages";
+import { createOutputDelay } from "./output-delay";
+import type { Gaps } from "./piece-messages";
 import { createSongClock } from "./song-clock";
 import type { Sound } from "./sound";
-import { scheduleStems } from "./stems";
+import { scheduleStems } from "./whole-stems";
 
-export type PauseCause =
-  | "the player"
-  | "the page was hidden"
-  | "the audio clock jumped"
-  | "the sound output stopped"
-  | "the sound devices changed"
-  | "the guitar was disconnected"
-  | "the browser took the picture away";
-export type Pause = {
-  cause: PauseCause;
+export type Interruption = {
+  code: InterruptionCode;
   /** Where the song continues, in seconds. */
   at: number;
+  /** Null if the clock did not jump. */
   jumpMs: number | null;
 };
-/** Seconds of silence before the song starts, an assumption (F-16). */
-export const countdown = 3;
 
-type Options = {
+export type PlayOptions = {
+  /** Where the song begins, in seconds. */
+  from: number;
+  /** Seconds before that. */
+  silence: number;
+  /** The song has paused by itself. */
+  onInterrupted: (interruption: Interruption) => void;
+  /** To judge the song clock: both clocks at the same moment, in milliseconds of the song. */
+  onReading?: (now: number, audio: number, clock: number) => void;
+};
+type PlaybackOptions = PlayOptions & {
   /** A running output. It belongs to this playback, which closes it. */
   context: AudioContext;
   /** The output must be prepared if any of it is in pieces. */
   sound: Sound;
-  /** Where the song begins, in seconds. */
-  from: number;
-  /** Seconds of silence before that. */
-  lead?: number;
-  error: ClockError;
-  delay: OutputDelay;
-  /** Counts up what was wrong with the pieces (N-4). */
-  faults: Faults;
-  onPause: (pause: Pause) => void;
-  /** Where the sound of the song goes: its volume, or a test that listens. */
+  /** Where the sound goes: the volume of the song, or a test that listens. */
   to: AudioNode;
+  /** The totals of this playback. */
+  onGaps: (gaps: Gaps) => void;
 };
 
 /**
  * Plays from one place until the song pauses or ends. Continuing makes a new one with a new output, which also finds a
  * device that was changed.
  */
-export function startPlayback({ context, sound, from, lead = countdown, error, delay, faults, onPause, to }: Options) {
+export function startPlayback(options: PlaybackOptions) {
+  const { context, sound, from, silence, to, onInterrupted, onGaps, onReading } = options;
   const rate = context.sampleRate;
-  const startFrame = Math.ceil((context.currentTime + lead) * rate);
+  const startFrame = Math.ceil((context.currentTime + silence) * rate);
   const fromFrame = Math.round(from * rate);
   scheduleStems(sound.whole, to, startFrame, fromFrame);
-  const before = { ...faults };
-  const player = sound.pieces?.play(to, { start: startFrame, from: fromFrame }, ({ late, missing }) => {
-    faults.late = before.late + late;
-    faults.missing = before.missing + missing;
-  });
+  const pieces = sound.pieces?.play(to, { start: startFrame, from: fromFrame }, onGaps);
   const clock = createSongClock();
-  error.restart();
-  delay.restart();
-  let over = false;
+  const smoothDelay = createOutputDelay();
+  let isOver = false;
   let delayMs = 0;
-  let place = from; // As shown last
+  let shown = from; // The place that was given last
 
   const played = () => context.currentTime + (fromFrame - startFrame) / rate;
+  const heard = () => played() - delayMs / 1000;
   function stop() {
-    over = true;
+    if (isOver) return;
+    isOver = true;
     context.removeEventListener("statechange", onState);
     navigator.mediaDevices?.removeEventListener("devicechange", onDevices);
-    player?.stop();
+    pieces?.stop();
     closeOutput(context);
   }
-  function pause(cause: PauseCause, jumpMs: number | null = null) {
-    if (over) return;
+  function interrupt(code: InterruptionCode, jumpMs: number | null = null) {
+    if (isOver) return;
     // The clock itself is wrong after a jump. Otherwise its reading can only be too old, so the song never goes back
     // behind what was shown. During the silence, it has not moved yet
-    const at = Math.max(from, played() - delayMs / 1000, jumpMs === null ? place : from);
+    const at = Math.max(from, heard(), jumpMs === null ? shown : from);
     stop();
-    onPause({ cause, at, jumpMs });
+    onInterrupted({ code, at, jumpMs });
   }
   const onState = () => {
-    if (context.state !== "running") pause("the sound output stopped");
+    if (context.state !== "running") interrupt("output-stopped");
   };
-  const onDevices = () => pause("the sound devices changed");
+  const onDevices = () => interrupt("devices-changed");
   context.addEventListener("statechange", onState);
   navigator.mediaDevices?.addEventListener("devicechange", onDevices);
 
   return {
-    seconds: sound.seconds,
-    /** The frame of the output at which the song's beginning is or would be heard, for the check page. */
-    startFrame: startFrame - fromFrame,
+    /** The frame of the output at which the song's beginning is or would be heard. */
+    beginFrame: startFrame - fromFrame,
     /**
-     * Once in every frame. Gives the place in the song that is heard now, in seconds, or null if it paused. It is
+     * Once in every frame. Gives the place in the song that is heard now, in seconds, or null if it is over. It is
      * before `from` during the silence.
      */
     update(now: number): number | null {
-      if (over) return null;
+      if (isOver) return null;
       const audio = played() * 1000;
       const { time, jump } = clock.update(now, audio);
       if (jump !== null) {
-        pause("the audio clock jumped", jump);
+        interrupt("clock-jumped", jump);
         return null;
       }
-      error.add(now, audio, time);
-      delayMs = delay.update(now, (context.outputLatency || 0) * 1000);
-      place = (time - delayMs) / 1000;
-      return place;
+      onReading?.(now, audio, time);
+      delayMs = smoothDelay(now, (context.outputLatency || 0) * 1000);
+      shown = (time - delayMs) / 1000;
+      return shown;
     },
-    pause,
+    /** Stops, and gives the place where the song continues. Null if it was over already. */
+    pause(): number | null {
+      if (isOver) return null;
+      const at = Math.max(from, heard(), shown);
+      stop();
+      return at;
+    },
     stop,
   };
 }

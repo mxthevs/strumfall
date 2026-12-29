@@ -48,9 +48,10 @@ export function imitateSafari() {
   const { decodeAudioData } = OfflineAudioContext.prototype;
   OfflineAudioContext.prototype.decodeAudioData = async function (bytes: ArrayBuffer) {
     const info = await readStemInfo(new Blob([bytes]));
+    const rate = info && "sampleRate" in info ? info.sampleRate : 1;
     const buffer = await decodeAudioData.call(this, bytes);
     const early = info?.kind === "vorbis" ? 128 : info?.kind === "mp3" && !info.tagged ? 529 : 0;
-    const by = Math.round((early * buffer.sampleRate) / (info?.sampleRate ?? 1));
+    const by = Math.round((early * buffer.sampleRate) / rate);
     for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
       const moved = new Float32Array(buffer.length);
       moved.set(buffer.getChannelData(channel).subarray(by));

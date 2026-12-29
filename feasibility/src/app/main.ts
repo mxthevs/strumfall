@@ -1,6 +1,5 @@
 import "../../../src/app/no-direct-connections"; // First, so that nothing can keep the feature
 import "./style.css";
-import type { PauseCause } from "../audio/playback";
 import { createLibrary } from "../library/library";
 import type { Preferences } from "../settings/preferences";
 import { openSettings } from "../storage/settings-store";
@@ -9,7 +8,7 @@ import { type StartView, showStart } from "../ui/start";
 import { createCalibrator } from "./calibrator";
 import { createControls } from "./controls";
 import { measureEnvironment } from "./environment";
-import { createPlayer } from "./player";
+import { createPlayer, type PauseCause } from "./player";
 import { createPreferences } from "./preferences";
 import { createReport } from "./report";
 import { createResolutionMemory } from "./resolution-memory";

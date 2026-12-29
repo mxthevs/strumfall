@@ -7,7 +7,9 @@ export type ToDecoder =
   | { kind: "stop" };
 export type FromDecoder =
   /** Length of each file in seconds, or null if it cannot be decoded in pieces. The first seconds are ready. */
-  { kind: "opened"; seconds: (number | null)[] } | { kind: "failed" };
+  | { kind: "opened"; seconds: (number | null)[] }
+  /** This file is silent from here on. */
+  | { kind: "failed"; stem: number; isGone: boolean };
 
 export type Piece = { stem: number; from: number; piece: Float32Array[] };
 export type ToWorklet = Piece | { stem: number; end: number };
@@ -21,5 +23,5 @@ export type WorkletOptions = {
   start: number;
   from: number;
 };
-/** Totals since the player of this output began (N-4). */
-export type Faults = { late: number; missing: number };
+/** Pieces that came too late, and samples that were not there in time. */
+export type Gaps = { late: number; missing: number };

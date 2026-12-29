@@ -44,12 +44,12 @@ async function decoder(blobs: readonly Blob[], rate: number) {
   const worker = new Worker(new URL("../../src/audio/pieces.worker.ts", import.meta.url), { type: "module" });
   open.push({ stop: () => worker.terminate() });
   const send = (message: ToDecoder, memory: Transferable[] = []) => worker.postMessage(message, memory);
-  let failed = 0;
+  const failed: { stem: number; isGone: boolean }[] = [];
   const files = await Promise.all(blobs.map(withInfo));
   const seconds = await new Promise<(number | null)[]>((done) => {
     worker.onmessage = ({ data }: MessageEvent<FromDecoder>) => {
       if (data.kind === "opened") done(data.seconds);
-      else failed++;
+      else failed.push({ stem: data.stem, isGone: data.isGone });
     };
     send({ kind: "open", files, rate, mp3DecoderDelay });
   });
@@ -71,7 +71,7 @@ async function decoder(blobs: readonly Blob[], rate: number) {
       },
     };
   };
-  return { seconds, play, stop: () => send({ kind: "stop" }), failed: () => failed };
+  return { seconds, play, stop: () => send({ kind: "stop" }), failed };
 }
 const same = (a: Float32Array[], b: Float32Array[]) => {
   return a.every((samples, i) => samples.every((x, at) => x === b[i]?.[at]));
@@ -133,9 +133,8 @@ test("a paused song continues with the same samples, and an earlier place is dec
 });
 
 test("a file with two streams is decoded as a whole beside the others (AC-22)", async () => {
-  const song = await withInfo(withSecondStream(await load("song.ogg")));
-  const sources = [song, await withInfo(await load("guitar.opus"))];
-  const { sound, failures } = await loadSound({ sources, rate: 44100, delays, onFailed: () => {} });
+  const files = [withSecondStream(await load("song.ogg")), await load("guitar.opus")];
+  const { sound, failures } = await loadSound({ files, rate: 44100, delays, onFailed: () => {} });
   open.push({ stop: () => sound.pieces?.close() });
   expect(failures).toEqual([]);
   expect(sound.whole).toHaveLength(1);
@@ -166,16 +165,16 @@ test("a file that fails in the middle of the song is silent from there, and the 
   const page = bytes.findIndex((_, i) => i > from && String.fromCharCode(...bytes.subarray(i, i + 4)) === "OggS");
   const segments = bytes[page + 26] ?? 0;
   bytes.fill(0xff, page + 27 + segments, page + 27 + segments + 5000);
-  const { play, failed } = await decoder([new Blob([bytes])], 48000);
+  const { play, failed } = await decoder([await load("song.ogg"), new Blob([bytes])], 48000);
   const player = play(0);
-  for (let i = 0; failed() === 0 && i < 20; i++) {
-    await expect.poll(() => failed() > 0 || player.pieces().length > i).toBe(true);
-    const next = player.pieces()[i];
+  for (let i = 0; !failed.length && i < 20; i++) {
+    await expect.poll(() => failed.length > 0 || player.pieces(1).length > i).toBe(true);
+    const next = player.pieces(1)[i];
     if (next) player.giveBack(next);
   }
-  expect(failed()).toBe(1);
-  await expect.poll(() => player.end()).toBeGreaterThan(3 * 48000);
-  expect(player.end()).toBeLessThan(15 * 48000);
+  expect(failed).toEqual([{ stem: 1, isGone: false }]);
+  await expect.poll(() => player.end(1)).toBeGreaterThan(3 * 48000);
+  expect(player.end(1)).toBeLessThan(15 * 48000);
 });
 
 test("a stopped player closes its message port, which would keep its pieces in memory (SPK-018)", async () => {
@@ -230,7 +229,7 @@ test.each(["song.ogg", "guitar.opus"])("%s, cut from a longer file, is left to t
     if (position > 0n) page.setBigInt64(6, position + 480_000n, true);
   });
   await expect(openOgg(cut)).rejects.toThrow("do not begin at zero");
-  const { sound } = await loadSound({ sources: [await withInfo(cut)], rate: 48000, delays, onFailed: () => {} });
+  const { sound } = await loadSound({ files: [cut], rate: 48000, delays, onFailed: () => {} });
   expect(sound.whole).toHaveLength(1);
   expect(sound.seconds).toBeCloseTo(3, 1);
 });

@@ -1,6 +1,6 @@
 // Mixes the pieces of all files. Each piece says where in the song it belongs, so a late one leaves silence and never
 // shifts the song (ADR-0010). Adapted from our own SPK-019.
-import type { Faults, FromPage, FromWorklet, Piece, ToWorklet, WorkletOptions } from "./piece-messages";
+import type { FromPage, FromWorklet, Gaps, Piece, ToWorklet, WorkletOptions } from "./piece-messages";
 
 // TypeScript describes only the page
 declare const currentFrame: number;
@@ -9,14 +9,30 @@ declare class AudioWorkletProcessor {
 }
 declare function registerProcessor(name: string, processor: new (options: never) => AudioWorkletProcessor): void;
 
-const block = 128; // Frames
-const reportEvery = 64; // Blocks, so that a bad moment does not send hundreds of messages
+const BLOCK = 128; // Frames
+const REPORT_EVERY = 64; // Blocks, so that a bad moment does not send hundreds of messages
 
 type Queue = { pieces: Piece[]; end: number };
 
+/** Adds what this file sounds like at this place to the output. Gives the number of frames for which it had pieces. */
+function mix({ pieces }: Queue, at: number, silent: number, output: readonly Float32Array[]) {
+  let covered = 0;
+  for (const { from, piece } of pieces) {
+    const first = Math.max(silent, from - at);
+    const last = Math.min(BLOCK, from + (piece[0]?.length ?? 0) - at);
+    if (last <= first) continue;
+    covered += last - first;
+    for (const [channel, mixed] of output.entries()) {
+      const samples = piece[channel % piece.length] ?? new Float32Array();
+      for (let i = first; i < last; i++) mixed[i] = (mixed[i] ?? 0) + (samples[at + i - from] ?? 0);
+    }
+  }
+  return covered;
+}
+
 class PiecesProcessor extends AudioWorkletProcessor {
   private readonly queues: Queue[];
-  private readonly faults: Faults = { late: 0, missing: 0 };
+  private readonly gaps: Gaps = { late: 0, missing: 0 };
   private isChanged = false;
   private blocks = 0;
   private isOver = false;
@@ -39,7 +55,7 @@ class PiecesProcessor extends AudioWorkletProcessor {
     };
   }
 
-  /** Gives all memory back at once. Firefox would otherwise keep it until it is idle for a while (SPEC-001, N-6). */
+  /** Gives all memory back at once. Firefox would otherwise keep it until it is idle for a while (SPEC-003, F-14). */
   private stop() {
     this.isOver = true;
     for (const [stem, queue] of this.queues.entries()) {
@@ -59,7 +75,7 @@ class PiecesProcessor extends AudioWorkletProcessor {
       return;
     }
     if (message.from + (message.piece[0]?.length ?? 0) <= currentFrame - this.start + this.from) {
-      this.faults.late++;
+      this.gaps.late++;
       this.isChanged = true;
     }
     queue.pieces.push(message);
@@ -67,32 +83,25 @@ class PiecesProcessor extends AudioWorkletProcessor {
 
   process(_: Float32Array[][], [output = []]: Float32Array[][]) {
     if (this.isOver) return false;
-    if (this.isChanged && ++this.blocks % reportEvery === 0) {
-      this.port.postMessage(this.faults);
-      this.isChanged = false;
-    }
+    this.report();
     const silent = Math.max(0, this.start - currentFrame); // Frames of this block before the song begins or continues
-    if (silent >= block) return true;
+    if (silent >= BLOCK) return true;
     const at = currentFrame - this.start + this.from;
     for (const [stem, queue] of this.queues.entries()) {
       this.giveBack(stem, queue, at);
-      let covered = 0;
-      for (const { from, piece } of queue.pieces) {
-        const first = Math.max(silent, from - at);
-        const last = Math.min(block, from + (piece[0]?.length ?? 0) - at);
-        if (last <= first) continue;
-        covered += last - first;
-        for (const [channel, mixed] of output.entries()) {
-          const samples = piece[channel % piece.length] ?? new Float32Array();
-          for (let i = first; i < last; i++) mixed[i] = (mixed[i] ?? 0) + (samples[at + i - from] ?? 0);
-        }
-      }
-      const wanted = Math.min(block, queue.end - at) - Math.max(silent, -at);
-      if (covered >= wanted) continue;
-      this.faults.missing += wanted - covered;
+      const wanted = Math.min(BLOCK, queue.end - at) - Math.max(silent, -at);
+      const missing = wanted - mix(queue, at, silent, output);
+      if (missing <= 0) continue;
+      this.gaps.missing += missing;
       this.isChanged = true;
     }
     return true;
+  }
+
+  private report() {
+    if (!this.isChanged || ++this.blocks % REPORT_EVERY !== 0) return;
+    this.port.postMessage(this.gaps);
+    this.isChanged = false;
   }
 
   private giveBack(stem: number, { pieces }: Queue, at: number) {

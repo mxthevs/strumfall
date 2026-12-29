@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
-import { createClockError } from "../../src/audio/clock-error";
 import { createOutputDelay } from "../../src/audio/output-delay";
 import { createSongClock } from "../../src/audio/song-clock";
+import { createClockError } from "./clock-error";
 
 /** An audio clock that moves in steps, as real ones do, and is read once per frame. */
 function run(options: {
@@ -150,24 +150,17 @@ test("the error keeps its results after a pause, and does not mix both sides", (
   expect(error.result()?.readings).toBeGreaterThan(before * 1.8);
 });
 
-test("a flickering output delay hardly moves the song, and a lasting change is recorded (F-15)", () => {
-  const delay = createOutputDelay();
-  expect(delay.facts).toBeNull();
+test("a flickering output delay hardly moves the song (F-15)", () => {
+  const smooth = createOutputDelay();
   let used = 0;
   const feed = (from: number, to: number, value: number) => {
-    for (let now = from; now < to; now += 10) used = delay.update(now, value);
+    for (let now = from; now < to; now += 10) used = smooth(now, value);
   };
   feed(0, 100, 0); // Not known yet
   feed(100, 2000, 40);
   expect(used).toBe(40);
   feed(2000, 2030, 10);
   expect(used).toBeGreaterThan(38);
-  feed(2030, 4000, 40);
-  expect(delay.facts?.changes).toEqual([]);
-  feed(4000, 9000, 15);
+  feed(2030, 9000, 15);
   expect(used).toBeCloseTo(15, 1);
-  expect(delay.facts).toMatchObject({ lowest: 0, highest: 40, kept: 15, changes: [{ from: 40, to: 15 }], left: 0 });
-  delay.restart();
-  feed(9000, 11000, 60);
-  expect(delay.facts?.changes).toHaveLength(1);
 });

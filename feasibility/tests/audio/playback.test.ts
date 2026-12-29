@@ -1,7 +1,5 @@
 import { expect, test } from "vitest";
-import { createClockError } from "../../src/audio/clock-error";
-import { createOutputDelay } from "../../src/audio/output-delay";
-import { type Pause, startPlayback } from "../../src/audio/playback";
+import { startPlayback } from "../../src/audio/playback";
 
 test("a pause is never before the place that was shown, although the audio clock moves in steps (F-16)", () => {
   const step = 0.02;
@@ -12,18 +10,13 @@ test("a pause is never before the place that was shown, although the audio clock
     state: "running",
     close: () => Promise.resolve(),
   });
-  let pause: Pause | null = null;
   const playback = startPlayback({
     context: output as unknown as AudioContext,
     sound: { whole: [], pieces: null, seconds: 3 },
     from: 0,
-    lead: 0.5,
-    error: createClockError(),
-    delay: createOutputDelay(),
-    faults: { late: 0, missing: 0 },
-    onPause: (found) => {
-      pause = found;
-    },
+    silence: 0.5,
+    onInterrupted() {},
+    onGaps() {},
     to: output as unknown as AudioNode,
   });
   let shown = 0;
@@ -33,6 +26,6 @@ test("a pause is never before the place that was shown, although the audio clock
   }
   const read = output.currentTime - 0.5;
   expect(shown).toBeGreaterThan(read + 0.005); // Or this test shows nothing
-  playback.pause("the player");
-  expect(pause).toMatchObject({ at: shown, cause: "the player" });
+  expect(playback.pause()).toBe(shown);
+  expect(playback.pause()).toBeNull(); // It is over
 });

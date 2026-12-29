@@ -1,47 +1,39 @@
-// Safari starts sound only directly in a click or key press, and otherwise waits forever without an error (SPK-019).
-const startLimit = 2000; // Milliseconds, an assumption (F-10)
+// The sound output of the browser. Safari starts one only directly in a click or key press, and otherwise waits forever
+// without an error (SPK-019).
+const START_LIMIT = 2000; // Milliseconds, an assumption (SPEC-003, F-8)
 // Below anything audible. Chromium switches a completely silent output off after 30 seconds, and its clock jumps
-const almostSilent = 1e-5;
+const ALMOST_SILENT = 1e-5;
+const CATCH_UP_LIMIT = 500; // Milliseconds
+
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+const nextFrame = () => new Promise((done) => requestAnimationFrame(done));
 
 export type Output = {
   context: AudioContext;
-  /** Milliseconds until the output ran, or null if it does not. */
-  started: Promise<number | null>;
+  /** Whether the output runs. */
+  started: Promise<boolean>;
 };
 
 /**
  * Must run first in the click or key press. The game names no rate and gets the one of the sound device: where Chrome
- * had to convert from another one, its clock went up to 10 ms wrong (SPEC-001, F-11). Only checks name one.
+ * had to convert from another one, its clock went up to 10 ms wrong (SPEC-001). Only checks name one.
  */
 export function openOutput(sampleRate?: number): Output {
-  const clicked = performance.now();
   const context = new AudioContext({ latencyHint: "interactive", ...(sampleRate && { sampleRate }) });
   const resumed = context.resume().catch(() => {});
-  const noise = new ConstantSourceNode(context, { offset: almostSilent });
+  const noise = new ConstantSourceNode(context, { offset: ALMOST_SILENT });
   noise.connect(context.destination);
   noise.start();
   const started = async () => {
-    await Promise.race([resumed, new Promise((done) => setTimeout(done, startLimit))]);
-    return context.state === "running" ? performance.now() - clicked : null;
+    await Promise.race([resumed, wait(START_LIMIT)]);
+    return context.state === "running";
   };
   return { context, started: started() };
 }
 
-/** Milliseconds that closing took, for the report. The sound can go on for that long. */
-export const closing = { last: 0, longest: 0 };
-
 export function closeOutput(context: AudioContext) {
-  if (context.state === "closed") return;
-  const asked = performance.now();
-  void context.close().then(() => {
-    closing.last = performance.now() - asked;
-    closing.longest = Math.max(closing.longest, closing.last);
-  });
+  if (context.state !== "closed") void context.close();
 }
-
-const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
-const nextFrame = () => new Promise((done) => requestAnimationFrame(done));
-const catchUpLimit = 500; // Milliseconds
 
 /**
  * Waits until the clocks are right again after the page was busy. Preparing the picture took about a second, and the
@@ -51,6 +43,6 @@ export async function catchUp(context: BaseAudioContext) {
   const old = context.currentTime;
   const begin = performance.now();
   // A hidden page gets no frames. The first one can still carry the old time
-  await Promise.race([nextFrame().then(nextFrame), wait(catchUpLimit)]);
-  while (context.currentTime === old && performance.now() - begin < catchUpLimit) await wait(5);
+  await Promise.race([nextFrame().then(nextFrame), wait(CATCH_UP_LIMIT)]);
+  while (context.currentTime === old && performance.now() - begin < CATCH_UP_LIMIT) await wait(5);
 }

@@ -1,6 +1,5 @@
 // Leads through the calibration and keeps its values (SPEC-001, F-26 to F-29).
 import { closeOutput, openOutput } from "../audio/output";
-import type { PauseCause } from "../audio/playback";
 import { drawPlainView } from "../rendering/plain-view";
 import {
   type Calibration,
@@ -15,7 +14,7 @@ import {
 import type { SettingsStore } from "../storage/settings-store";
 import type { CalibrationView } from "../ui/calibration-panel";
 import { type CalibrationSong, type Kind, leadBeats, playCalibrationSong } from "./calibration-song";
-import { noOutputText, pauseTexts } from "./player";
+import { noOutputText, type PauseCause, pauseTexts } from "./player";
 
 const key = "calibration";
 const fewest = 3; // Songs of each kind (F-26)
@@ -169,18 +168,18 @@ export function createCalibrator(options: Options) {
     const mine = ++run;
     onStart();
     let context: AudioContext | null = null;
-    let startedMs: number | null = null;
+    let isStarted = false;
     step = { ...step, text: `${what[kind]} ${lead}`, isReady: false, canFinish: false, hasPicture: kind === "picture" };
     try {
       const output = openOutput(); // Still directly in the click, or Safari stays silent (F-9)
       context = output.context;
       rate = context.sampleRate;
       view();
-      startedMs = await output.started;
+      isStarted = await output.started;
     } catch {
       // The same as an output that never starts
     }
-    if (mine !== run || startedMs === null || context?.state !== "running") {
+    if (mine !== run || !isStarted || context?.state !== "running") {
       if (context) closeOutput(context);
       if (mine === run) offer(noOutputText);
       return;

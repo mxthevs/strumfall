@@ -1,14 +1,16 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { findPulses, knownPulses, makePulses } from "../../src/audio/pulses";
+import { KNOWN_PULSES } from "../../src/audio/known-sounds";
+import { findPulses } from "../../src/audio/pulses";
 import { readStemInfo } from "../../src/audio/stem-info";
+import { makePulses } from "./make-pulses";
 
 const read = (name: string) => new Uint8Array(readFileSync(new URL(`../fixtures/audio/${name}`, import.meta.url)));
 
 test.each([
-  ["song.ogg", { kind: "vorbis", sampleRate: 44100, tagged: false }],
-  ["crowd.ogg", { kind: "vorbis", sampleRate: 48000, tagged: false }],
-  ["guitar.opus", { kind: "opus", sampleRate: 48000, tagged: false }],
+  ["song.ogg", { kind: "vorbis", sampleRate: 44100 }],
+  ["crowd.ogg", { kind: "vorbis", sampleRate: 48000 }],
+  ["guitar.opus", { kind: "opus" }],
   ["rhythm.mp3", { kind: "mp3", sampleRate: 44100, tagged: true }],
   ["bass.mp3", { kind: "mp3", sampleRate: 44100, tagged: false }],
   ["keys.mp3", { kind: "mp3", sampleRate: 22050, tagged: false }],
@@ -47,7 +49,7 @@ test("refuses everything else, also files that are cut off", async () => {
 
 test("finds pulses where they are, also between two samples, and says when one is missing", () => {
   const samples = makePulses(44100, 1, [0.2, 0.5]);
-  const late = findPulses(samples, 44100, knownPulses, 20);
+  const late = findPulses(samples, 44100, KNOWN_PULSES, 20);
   expect(late[0]).toBeCloseTo(0, 1);
   expect(late[1]).toBeCloseTo(0, 1);
   expect(late[2]).toBeNull();

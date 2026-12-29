@@ -1,17 +1,16 @@
 // Judges the game's own audio code in a real browser, and shows the result as text: SPEC-001, AC-8 to AC-10, AC-22. Automation
 // presses the same buttons as a person. Options in the address: seconds=30 shortens the long song, imitate decodes as
 // Safari does, and assume uses the delays of Edge and Firefox instead of measuring, which must then fail.
-import { createClockError } from "../src/audio/clock-error";
 import { type DecoderDelays, measureDecoderDelays } from "../src/audio/decoder-delays";
 import { openOutput } from "../src/audio/output";
-import { createOutputDelay } from "../src/audio/output-delay";
-import type { Faults } from "../src/audio/piece-messages";
+import type { Gaps } from "../src/audio/piece-messages";
 import { preparePieces } from "../src/audio/pieces";
-import { countdown, type Pause, startPlayback } from "../src/audio/playback";
+import { type Interruption, startPlayback } from "../src/audio/playback";
 import { findPulses } from "../src/audio/pulses";
 import { loadSound, type Sound } from "../src/audio/sound";
 import { readStemInfo } from "../src/audio/stem-info";
-import { decodeStem, lengthOf, type Stem } from "../src/audio/stems";
+import { decodeStem, lengthOf, type WholeStem } from "../src/audio/whole-stems";
+import { createClockError } from "../tests/audio/clock-error";
 import { repeatMp3, repeatOpus, withSecondStream } from "../tests/audio/long-files";
 import { audioFiles, seconds as fileSeconds, pulseTimes } from "../tests/fixtures/audio/files";
 import imitatingWorker from "./imitating.worker.ts?worker&url";
@@ -27,6 +26,7 @@ if (query.has("imitate")) {
     }
   };
 }
+const countdown = 3; // Seconds, as in the game
 const longSeconds = Number(query.get("seconds") ?? 300);
 const addresses = import.meta.glob<string>("../tests/fixtures/audio/*.{ogg,opus,mp3}", {
   query: "?url",
@@ -46,7 +46,7 @@ const infoOf = async (file: Blob) => {
   if (!info) throw new Error("A file was not recognized");
   return info;
 };
-const wholeSound = (whole: readonly Stem[]): Sound => ({ whole, pieces: null, seconds: lengthOf(whole) });
+const wholeSound = (whole: readonly WholeStem[]): Sound => ({ whole, pieces: null, seconds: lengthOf(whole) });
 
 /** Plays with the code of the game, passes on every block of the output, and draws nothing. */
 async function play(
@@ -55,11 +55,11 @@ async function play(
   from: number,
   onBlock: (block: Block) => void,
   eachFrame: (time: number) => void = () => {},
-  lead?: number,
+  silence = countdown,
 ) {
   const { context } = output;
-  if ((await output.started) === null) throw new Error("The sound output did not start");
-  await context.audioWorklet.addModule(new URL("./recorder.worklet.js", import.meta.url));
+  if (!(await output.started)) throw new Error("The sound output did not start");
+  await context.audioWorklet.addModule(new URL("../tests/audio/recorder.worklet.js", import.meta.url));
   await preparePieces(context);
   const recorder = new AudioWorkletNode(context, "recorder", { numberOfOutputs: 0 });
   recorder.port.onmessage = ({ data }: MessageEvent<Block>) => onBlock(data);
@@ -67,13 +67,23 @@ async function play(
   through.connect(recorder);
   through.connect(new GainNode(context, { gain: 0.05 })).connect(context.destination);
   const error = createClockError();
-  const delay = createOutputDelay();
-  let pause: (Pause & { now: number }) | null = null;
-  const onPause = (happened: Pause) => {
+  let pause: (Interruption & { now: number }) | null = null;
+  const onInterrupted = (happened: Interruption) => {
     pause = { ...happened, now: performance.now() };
   };
-  const faults: Faults = { late: 0, missing: 0 };
-  const playback = startPlayback({ context, sound, from, lead, error, delay, faults, onPause, to: through });
+  let gaps: Gaps = { late: 0, missing: 0 };
+  const playback = startPlayback({
+    context,
+    sound,
+    from,
+    silence,
+    onInterrupted,
+    onReading: error.add,
+    onGaps(found) {
+      gaps = found;
+    },
+    to: through,
+  });
   const frame = () => {
     const time = playback.update(performance.now());
     if (time === null) return;
@@ -81,7 +91,7 @@ async function play(
     requestAnimationFrame(frame);
   };
   frame();
-  return { playback, error, delay, faults, paused: () => pause };
+  return { playback, error, gaps: () => gaps, paused: () => pause };
 }
 
 const pausedAt = 1.3; // Seconds. Between two sounds of every file, and in the second piece
@@ -90,17 +100,16 @@ const assumed: DecoderDelays = { untaggedMp3: 1105, vorbis: 0, mp3InPieces: 529 
 type How = "in pieces" | "mixed" | "as whole files";
 
 async function loadFixtures(how: How, rate: number, delays: DecoderDelays) {
-  const sources = await Promise.all(
+  const files = await Promise.all(
     audioFiles.map(async ({ name }) => {
       const plain = await load(name);
-      const file = how === "mixed" && name === "crowd.ogg" ? withSecondStream(plain) : plain;
-      return { file, info: await infoOf(file) };
+      return how === "mixed" && name === "crowd.ogg" ? withSecondStream(plain) : plain;
     }),
   );
   if (how === "as whole files") {
-    return wholeSound(await Promise.all(sources.map(({ file, info }) => decodeStem(file, info, rate, delays))));
+    return wholeSound(await Promise.all(files.map(async (file) => decodeStem(file, await infoOf(file), rate, delays))));
   }
-  const { sound, failures } = await loadSound({ sources, rate, delays, onFailed: () => {} });
+  const { sound, failures } = await loadSound({ files, rate, delays, onFailed: () => {} });
   const expected = how === "mixed" ? 1 : 0;
   if (failures.length || sound.whole.length !== expected) {
     throw new Error(`${sound.whole.length} files were decoded as a whole, and ${failures.length} failed`);
@@ -132,15 +141,15 @@ async function checkPositions(how: How, rate: number): Promise<Result> {
     const blocks: Block[] = [];
     // As the game does: a second is played again, and its pieces must be there within half a second
     const from = Math.max(0, paused - 1);
-    const lead = paused > 0 ? 0.5 : undefined;
+    const lead = paused > 0 ? 0.5 : countdown;
     const part = await play(output, sound, from, (block) => blocks.push(block), undefined, lead);
     while ((part.playback.update(performance.now()) ?? Number.POSITIVE_INFINITY) < until) await wait(5);
     reported ||= (output.context.outputLatency || 0) * 1000;
     if (part.paused()) jumps++;
-    else part.playback.pause("the player");
-    keep(blocks, part.playback.startFrame);
-    faults.push(part.faults.late + part.faults.missing);
-    return Math.max(paused, part.paused()?.at ?? 0);
+    const stoppedAt = part.playback.pause();
+    keep(blocks, part.playback.beginFrame);
+    faults.push(part.gaps().late + part.gaps().missing);
+    return Math.max(paused, stoppedAt ?? part.paused()?.at ?? 0);
   };
   const at = await playPart(outputs[0], 0, pausedAt);
   // On a busy computer, the clock of the output can really jump, and the song pauses by itself. Its sounds must still
@@ -167,7 +176,7 @@ async function checkPositions(how: How, rate: number): Promise<Result> {
 
 // Each sample states its own place, exactly, so that a missing one is noticed. It is far too quiet to hear
 const unit = 2 ** -30;
-function makeRamp(rate: number, seconds: number, silent = 0): Stem {
+function makeRamp(rate: number, seconds: number, silent = 0): WholeStem {
   const buffer = new AudioBuffer({ sampleRate: rate, length: Math.round(seconds * rate) });
   const samples = buffer.getChannelData(0);
   for (let i = Math.round(silent * rate); i < samples.length; i++) samples[i] = (i + 1) * unit;
@@ -234,8 +243,8 @@ async function checkLoss(gapMs: number, outputs: ReturnType<typeof openOutput>[]
   const position = Math.max(Math.abs(continued - pause.at), Math.abs(pause.at - expected)) * 1000;
   const lost = -(pause.jumpMs ?? 0);
   if (lost < 18) return { passed: false, lines: [`Output stopped for ${gapMs} ms: only ${lost} ms were lost`] };
-  const passed = pause.cause === "the audio clock jumped" && took < 1000 && position <= 10 && !ramp.state.wrong;
-  const how = `paused after ${took.toFixed(0)} ms, because ${pause.cause} by ${pause.jumpMs?.toFixed(1)} ms`;
+  const passed = pause.code === "clock-jumped" && took < 1000 && position <= 10 && !ramp.state.wrong;
+  const how = `paused after ${took.toFixed(0)} ms, because ${pause.code} by ${pause.jumpMs?.toFixed(1)} ms`;
   return { passed, lines: [`Output stopped for ${gapMs} ms: ${how}, position off by ${position.toFixed(1)} ms`] };
 }
 
@@ -288,7 +297,7 @@ async function checkBusy(output: ReturnType<typeof openOutput>): Promise<Result>
     await wait(1000);
     const lost = ahead(pause.now - 1200, pause.now - 700) - ahead(pause.now + 500, Infinity);
     what =
-      `paused at ${pause.at.toFixed(1)} s, because ${pause.cause} by ${pause.jumpMs?.toFixed(1)} ms. ` +
+      `paused at ${pause.at.toFixed(1)} s, because ${pause.code} by ${pause.jumpMs?.toFixed(1)} ms. ` +
       `One second later the clock was ${lost.toFixed(1)} ms behind`;
   }
   clearInterval(reading);
@@ -302,7 +311,7 @@ async function checkClock(output: ReturnType<typeof openOutput>, loaded: Promise
   const rate = output.context.sampleRate;
   const ramp = followRamp();
   const silent = longSeconds > 60 ? 45 : 0;
-  const { playback, error, delay, paused } = await play(
+  const { playback, error, paused } = await play(
     output,
     wholeSound([makeRamp(rate, longSeconds, silent)]),
     0,
@@ -319,10 +328,9 @@ async function checkClock(output: ReturnType<typeof openOutput>, loaded: Promise
   return {
     passed,
     lines: [
-      `Song of ${longSeconds} s: ${pause ? `paused at ${pause.at.toFixed(1)} s, because ${pause.cause} by ${pause.jumpMs} ms` : "no pause"}`,
+      `Song of ${longSeconds} s: ${pause ? `paused at ${pause.at.toFixed(1)} s, because ${pause.code} by ${pause.jumpMs} ms` : "no pause"}`,
       `  Clock error: median ${result?.medianMs.toFixed(2)}, 99% below ${result?.p99Ms.toFixed(2)}, longest ${result?.longestMs.toFixed(2)} ms, ${result?.readings} readings`,
       `  Samples: ${state.heard} heard, ${state.wrong} missing or misplaced`,
-      `  Output delay: ${JSON.stringify(delay.facts)}`,
     ],
   };
 }
@@ -334,16 +342,14 @@ async function loadLongPieces(rate: number) {
     repeatMp3(await load("bass.mp3"), longSeconds),
   ]);
   const kinds = [
-    { ...opus, slot: 1, info: await infoOf(opus.file) },
-    { ...mp3, slot: 3, info: await infoOf(mp3.file) },
+    { ...opus, slot: 1 },
+    { ...mp3, slot: 3 },
   ];
-  const sources = kinds.flatMap(({ file, info }) => {
-    return new Array<{ file: Blob; info: typeof info }>(4).fill({ file, info });
-  });
+  const files = kinds.flatMap(({ file }) => new Array<Blob>(4).fill(file));
   const asked = performance.now();
   const delays = await measureDecoderDelays();
   const failed = { count: 0 };
-  const { sound } = await loadSound({ sources, rate, delays, onFailed: () => failed.count++ });
+  const { sound } = await loadSound({ files, rate, delays, onFailed: () => failed.count++ });
   return { sound, kinds, failed, readyMs: performance.now() - asked };
 }
 
@@ -361,7 +367,7 @@ async function checkLongPieces(
     return { start, channels: [0, 1].map(() => new Float32Array(span * rate)) };
   });
   const long = await play(output, sound, 0, ({ at, channels }) => {
-    const place = at - long.playback.startFrame;
+    const place = at - long.playback.beginFrame;
     for (const part of parts) {
       const inPart = place - part.start;
       if (inPart < 0 || inPart + 128 > span * rate) continue;
@@ -370,7 +376,7 @@ async function checkLongPieces(
       });
     }
   });
-  const { playback, error, faults, paused } = long;
+  const { playback, error, gaps, paused } = long;
   const end = performance.now() + (countdown + longSeconds - 0.5) * 1000;
   while (!paused() && performance.now() < end) await wait(100);
   playback.stop();
@@ -393,14 +399,14 @@ async function checkLongPieces(
   const result = error.result();
   const pause = paused();
   const isWhole = sound.whole.length > 0;
-  const isRight = worst <= 1 && !faults.late && !faults.missing && !failed.count && !isWhole;
+  const isRight = worst <= 1 && !gaps().late && !gaps().missing && !failed.count && !isWhole;
   return {
     passed: !pause && isRight && result !== null && result.p99Ms <= 2,
     lines: [
-      `Song of ${longSeconds} s, eight files in pieces: ${pause ? `paused at ${pause.at.toFixed(1)} s, because ${pause.cause} by ${pause.jumpMs} ms` : "no pause"}`,
+      `Song of ${longSeconds} s, eight files in pieces: ${pause ? `paused at ${pause.at.toFixed(1)} s, because ${pause.code} by ${pause.jumpMs} ms` : "no pause"}`,
       `  Ready after ${readyMs.toFixed(0)} ms, ${sound.whole.length} decoded as a whole, ${failed.count} failed later`,
       `  Clock error: median ${result?.medianMs.toFixed(2)}, 99% below ${result?.p99Ms.toFixed(2)}, longest ${result?.longestMs.toFixed(2)} ms`,
-      `  Late pieces: ${faults.late}, missing samples: ${faults.missing}, worst position ${worst.toFixed(3)} ms of ${errors.length} sounds`,
+      `  Late pieces: ${gaps().late}, missing samples: ${gaps().missing}, worst position ${worst.toFixed(3)} ms of ${errors.length} sounds`,
     ],
   };
 }

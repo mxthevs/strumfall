@@ -1,8 +1,8 @@
 // One short song of the calibration (SPEC-001, F-26): clicks without a picture, or notes without a sound.
-import { createClockError } from "../audio/clock-error";
 import { createOutputDelay } from "../audio/output-delay";
-import { type Pause, startPlayback } from "../audio/playback";
+import { startPlayback } from "../audio/playback";
 import type { Note } from "../chart/chart";
+import { countdown, type Pause, type PauseCause } from "./player";
 
 export type Kind = "sound" | "picture";
 /** Beats before the first one that counts. */
@@ -44,23 +44,23 @@ export function playCalibrationSong({ context, kind, beats, beatSeconds, onFrame
     return { ...place, type: "strum", frets: [{ fret: 0, end: place }] };
   });
   const strums: number[] = [];
-  const delay = createOutputDelay();
+  const smoothDelay = createOutputDelay();
+  let outputDelay: number | null = null;
   let toSong: number | null = null; // Milliseconds from the clock of the page to the song
   const playback = startPlayback({
     context,
     sound: { whole: [{ buffer, late: 0 }], pieces: null, seconds: buffer.duration },
     from: 0,
-    error: createClockError(), // The report is about the songs that are played
-    delay,
-    faults: { late: 0, missing: 0 },
-    onPause,
+    silence: countdown,
+    onInterrupted: ({ code, ...where }) => onPause({ cause: code, ...where }),
+    onGaps() {}, // Its sound is in memory as a whole
     to: context.destination,
   });
   const frame = () => {
     const now = performance.now();
     const time = playback.update(now);
     if (time === null) return; // It paused or was stopped
-    if (time >= playback.seconds) {
+    if (time >= seconds) {
       playback.stop();
       onEnd(
         strums,
@@ -69,6 +69,7 @@ export function playCalibrationSong({ context, kind, beats, beatSeconds, onFrame
       return;
     }
     toSong = time * 1000 - now;
+    outputDelay = smoothDelay(now, (context.outputLatency || 0) * 1000);
     if (kind === "picture") onFrame(time, notes);
     requestAnimationFrame(frame);
   };
@@ -78,10 +79,13 @@ export function playCalibrationSong({ context, kind, beats, beatSeconds, onFrame
     strum(time: number) {
       if (toSong !== null) strums.push(time + toSong);
     },
-    pause: playback.pause,
+    pause(cause: PauseCause) {
+      const at = playback.pause();
+      if (at !== null) onPause({ cause, at, jumpMs: null });
+    },
     /** Milliseconds, as the browser reported it. */
     get outputDelay() {
-      return delay.facts?.kept ?? null;
+      return outputDelay;
     },
     stop: playback.stop,
   };

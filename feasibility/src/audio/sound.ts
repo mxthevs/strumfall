@@ -1,36 +1,72 @@
 // Everything that sounds in one song: in pieces if possible, and otherwise as whole files (ADR-0010).
 import type { DecoderDelays } from "./decoder-delays";
 import { openPieces, type Pieces } from "./pieces";
-import type { StemInfo } from "./stem-info";
-import { decodeStem, lengthOf, type Stem } from "./stems";
+import { isGone, type StemFailure } from "./stem-failure";
+import { readStemInfo, type StemInfo } from "./stem-info";
+import { decodeStem, lengthOf, type WholeStem } from "./whole-stems";
 
-export type Source = { file: File | Blob; info: StemInfo };
+type Source = { index: number; file: Blob; info: StemInfo };
 export type Sound = {
   /** Files that are in memory as a whole. */
-  whole: readonly Stem[];
+  whole: readonly WholeStem[];
   pieces: Pieces | null;
   seconds: number;
 };
 type Loaded = {
   sound: Sound;
-  /** Why files could not be decoded at all. They are silent (F-6). */
-  failures: unknown[];
+  /** Files that cannot be played at all. They are silent (SPEC-003, F-4). */
+  failures: readonly StemFailure[];
 };
 
-type Options = { sources: readonly Source[]; rate: number; delays: DecoderDelays; onFailed: () => void };
+type LoadOptions = {
+  files: readonly Blob[];
+  /** The one of the output. */
+  rate: number;
+  delays: DecoderDelays;
+  /** A file turned out to be damaged after the song began. It is silent from there on. */
+  onFailed: (failure: StemFailure) => void;
+};
 
-export async function loadSound({ sources, rate, delays, onFailed }: Options): Promise<Loaded> {
-  const { mp3InPieces } = delays;
-  const isPossible = ({ info }: Source) => info.kind !== "mp3" || mp3InPieces !== null;
-  const files = sources.filter(isPossible);
-  const pieces = files.length ? await openPieces({ files, rate, mp3DecoderDelay: mp3InPieces ?? 0, onFailed }) : null;
-  const others = sources.filter((source) => {
-    const place = files.indexOf(source);
-    return place < 0 || (pieces?.seconds[place] ?? null) === null;
-  });
-  const results = await Promise.allSettled(others.map(({ file, info }) => decodeStem(file, info, rate, delays)));
-  const whole = results.flatMap((result) => (result.status === "fulfilled" ? result.value : []));
-  const failures = results.flatMap((result) => (result.status === "rejected" ? [result.reason] : []));
-  const seconds = Math.max(lengthOf(whole), ...(pieces?.seconds ?? []).map((each) => each ?? 0));
-  return { sound: { whole, pieces, seconds }, failures };
+/** Does something with every file, and tells which ones failed. */
+async function forEachFile<From extends { index: number }, To>(
+  files: readonly From[],
+  work: (file: From) => Promise<To>,
+) {
+  const results = await Promise.allSettled(files.map(work));
+  const good: To[] = [];
+  const failures: StemFailure[] = [];
+  for (const [i, result] of results.entries()) {
+    if (result.status === "fulfilled") good.push(result.value);
+    else failures.push({ file: files[i]?.index ?? 0, isGone: isGone(result.reason) });
+  }
+  return { good, failures };
+}
+
+async function recognize({ index, file }: { index: number; file: Blob }): Promise<Source> {
+  const info = await readStemInfo(file);
+  if (!info) throw new Error("The file is of no known kind");
+  return { index, file, info };
+}
+
+export async function loadSound({ files, rate, delays, onFailed }: LoadOptions): Promise<Loaded> {
+  const recognized = await forEachFile(
+    files.map((file, index) => ({ index, file })),
+    recognize,
+  );
+  const sources = recognized.good.filter(({ info }) => info.kind !== "mp3" || delays.mp3InPieces !== null);
+  const pieces = sources.length
+    ? await openPieces({
+        files: sources,
+        rate,
+        mp3DecoderDelay: delays.mp3InPieces ?? 0,
+        onFailed: (stem, isGoneNow) => onFailed({ file: sources[stem]?.index ?? 0, isGone: isGoneNow }),
+      })
+    : null;
+  const inPieces = new Set(sources.filter((_, stem) => (pieces?.seconds[stem] ?? null) !== null));
+  const decoded = await forEachFile(
+    recognized.good.filter((source) => !inPieces.has(source)),
+    ({ file, info }) => decodeStem(file, info, rate, delays),
+  );
+  const seconds = Math.max(lengthOf(decoded.good), ...(pieces?.seconds ?? []).map((each) => each ?? 0));
+  return { sound: { whole: decoded.good, pieces, seconds }, failures: [...recognized.failures, ...decoded.failures] };
 }

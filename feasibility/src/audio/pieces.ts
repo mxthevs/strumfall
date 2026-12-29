@@ -1,41 +1,50 @@
 // The page's side of decoding in pieces (ADR-0010): a worker decodes, and an audio worklet plays.
-import type { Faults, FromDecoder, FromPage, ToDecoder, WorkletOptions } from "./piece-messages";
+import type { FromDecoder, FromPage, Gaps, ToDecoder, WorkletOptions } from "./piece-messages";
 import workletUrl from "./pieces.worklet.ts?worker&url";
 import type { StemInfo } from "./stem-info";
 
 export type Pieces = {
   /** The length of each file, or null if it can only be decoded as a whole. */
   seconds: readonly (number | null)[];
-  /** The output must have run `preparePieces`. The options say when and where the song goes on. */
-  play: (to: AudioNode, options: Omit<WorkletOptions, "stems">, onFaults: (faults: Faults) => void) => { stop(): void };
+  /**
+   * The output must have run `preparePieces`. The options say when and where the song goes on. The gaps are the totals
+   * since this call.
+   */
+  play: (to: AudioNode, options: Omit<WorkletOptions, "stems">, onGaps: (gaps: Gaps) => void) => { stop(): void };
   /** Ends the decoder and gives its memory back. */
   close: () => void;
 };
 
 export const preparePieces = ({ audioWorklet }: BaseAudioContext) => audioWorklet.addModule(workletUrl);
 
-type Options = {
+type OpenOptions = {
   files: { file: Blob; info: StemInfo }[];
   rate: number;
   mp3DecoderDelay: number;
-  /** A file turned out to be damaged after the song began. It is silent from there on. */
-  onFailed: () => void;
+  /** A file turned out to be damaged or gone after the song began. It is silent from there on. */
+  onFailed: (stem: number, isGone: boolean) => void;
 };
 
 /** Null if none of the files can be decoded in pieces. */
-export async function openPieces({ files, rate, mp3DecoderDelay, onFailed }: Options): Promise<Pieces | null> {
+export async function openPieces({ files, rate, mp3DecoderDelay, onFailed }: OpenOptions): Promise<Pieces | null> {
   const worker = new Worker(new URL("./pieces.worker.ts", import.meta.url), { type: "module" });
   const send = (message: ToDecoder, memory: Transferable[] = []) => worker.postMessage(message, memory);
   const seconds = await new Promise<(number | null)[]>((done) => {
+    let opened: (number | null)[] | null = null;
     worker.onmessage = ({ data }: MessageEvent<FromDecoder>) => {
-      if (data.kind === "opened") done(data.seconds);
-      else onFailed();
+      if (data.kind === "failed") {
+        onFailed(data.stem, data.isGone);
+        return;
+      }
+      opened = data.seconds;
+      done(opened);
     };
     worker.onerror = (event) => {
       event.preventDefault(); // Its message could name a file
-      done([]);
+      done(files.map(() => null));
+      for (const [stem, each] of (opened ?? []).entries()) if (each !== null) onFailed(stem, false);
     };
-    send({ kind: "open", files, rate, mp3DecoderDelay });
+    send({ kind: "open", files: files.map(({ file, info }) => ({ file, info })), rate, mp3DecoderDelay });
   });
   if (seconds.every((each) => each === null)) {
     worker.terminate();
@@ -43,14 +52,14 @@ export async function openPieces({ files, rate, mp3DecoderDelay, onFailed }: Opt
   }
   return {
     seconds,
-    play(to, options, onFaults) {
+    play(to, options, onGaps) {
       const processorOptions: WorkletOptions = { stems: files.length, ...options };
       const node = new AudioWorkletNode(to.context, "pieces", {
         numberOfInputs: 0,
         outputChannelCount: [2],
         processorOptions,
       });
-      node.port.onmessage = ({ data }: MessageEvent<Faults>) => onFaults(data);
+      node.port.onmessage = ({ data }: MessageEvent<Gaps>) => onGaps(data);
       const { port1, port2 } = new MessageChannel();
       const tell = (message: FromPage, memory: Transferable[] = []) => node.port.postMessage(message, memory);
       tell({ decoder: port1 }, [port1]);

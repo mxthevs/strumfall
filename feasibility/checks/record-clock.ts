@@ -28,7 +28,7 @@ export async function recordClock(secondsEach: number) {
   const first = openOutput(44100);
   const second = openOutput(ownRate);
   const started = await Promise.all([first.started, second.started]);
-  if (started.includes(null)) {
+  if (started.includes(false)) {
     for (const { context } of [first, second]) closeOutput(context);
     return null;
   }

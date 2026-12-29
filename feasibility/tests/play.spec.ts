@@ -313,9 +313,9 @@ test("the report of a whole session is complete, and the same as shown, copied, 
   const report = await page.getByRole("textbox", { name: "Diagnostic report" }).inputValue();
   for (const expected of [
     /^Environment\n {2}Build: /m,
-    /^Audio\n {2}Decoder delays: -?\d+ samples/m,
+    /^Audio\n {2}Sample rate: \d+ Hz/m,
     /^Song clock\n {2}Error: median [\d.]+ ms/m,
-    /^Pauses\n {2}Pauses: 1\n {4}At \d+\.\d s: the audio clock jumped by -(29|30)\.\d ms/m,
+    /^Pauses\n {2}Pauses: 1\n {4}At \d+\.\d s: clock-jumped by -(29|30)\.\d ms/m,
     /^Picture\n {2}Drawing: \d+ x \d+, resolution: automatic\n {2}Frames: \d+/m,
     /^Hits\n {2}To the end: Hits: \d, Misses: \d/m,
     /^Input\n {2}Reader: none/m,
