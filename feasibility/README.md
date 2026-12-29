@@ -22,7 +22,7 @@ Run them in this folder, after `pnpm install`.
 
 Playwright needs its browsers once: `pnpm exec playwright install chromium firefox`. On Linux, its Firefox also needs the system package `libpulse0` for sound. Without it, the tests of the sound itself are skipped in Firefox, and those of whole songs get an imitated sound output. Its WebGL 2 needs a display. Without one, use `xvfb-run pnpm run smoke`, or every test with the highway fails there.
 
-**The audio check** is part of the game now: `/checks/audio/` on [its server](../docs/development/automation.md#commands-of-the-game). From WSL2, `node scripts/windows-audio-check.mjs edge` (or `firefox`) runs it in the installed browsers on Windows and takes about seven minutes. It needs both builds.
+**The audio check** moved to the check pages of the game: `/checks/audio/` on [its server](../docs/development/automation.md#commands-of-the-game). From WSL2, `node scripts/windows-audio-check.mjs edge` (or `firefox`) runs it in the installed browsers on Windows and takes about seven minutes. It needs both builds.
 A second number, such as `30`, shortens the long song. It must be at least 12, because parts of 10 seconds are compared. `60 96000` plays only the long song, as on a sound device with that rate.
 The script ends with `/audio-check/calibration.html`, where a made-up player with known delays calibrates the game. With `0` as the second number, only that runs, in about two minutes.
 

@@ -241,7 +241,7 @@ It is on the branch `phase-5-foundation`, and completes no milestone.
 | --- | --- |
 | Cleanup of the spikes | Done on 2026-12-29 |
 | [SPEC-002](../specifications/features/SPEC-002-production-foundation.md) | Implemented. Validated by the owner on 2026-12-29 |
-| Audio subsystem | [SPEC-003](../specifications/features/SPEC-003-audio-subsystem.md) approved by the owner on 2026-12-29 (G7), in progress |
+| Audio subsystem | [SPEC-003](../specifications/features/SPEC-003-audio-subsystem.md) approved by the owner on 2026-12-29 (G7). Built and measured on the typical PC. The [manual checks](../specifications/features/SPEC-003-audio-subsystem.md#testing-strategy) are open |
 | Rendering subsystem | Needs its own specification |
 
 ## M6: Feature complete

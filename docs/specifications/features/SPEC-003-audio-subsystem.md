@@ -213,6 +213,51 @@ Order: first the tests that are missing, on the old code; then files and decodin
 - **The worker and the worklet are built apart from the page.** An error there may appear only in the real build, so AC-14 uses that.
 - **The feasibility application changes with it** (D-4). If its limits fail afterwards, the cause is the move, and it is found before the library builds on it.
 
+## Results
+
+**Verified** on 2026-12-29 on the typical PC, in the installed Edge 159 and Firefox 162, with [`windows-audio-check.mjs`](../../../feasibility/scripts/windows-audio-check.mjs). "Before" is the audio code of the feasibility application at `734c436`, and
+"after" is `73044de`, with the same method.
+
+| Check | Edge before | Edge after | Firefox before | Firefox after |
+| --- | --- | --- | --- | --- |
+| Worst position of a sound (AC-1) | 0.007 ms | 0.007 ms | 0.007 ms | 0.007 ms |
+| Eight files, five minutes (AC-6): 99% of clock errors below | 0.35 ms | 0.30 ms | 0.55 ms | 0.20 ms |
+| The same: longest clock error | 2.27 ms | 0.48 ms | 4.15 ms | 0.39 ms |
+| The same: late pieces, missing samples | 0, 0 | 0, 0 | 0, 0 | 0, 0 |
+| The same: ready after | 879 ms | 817 ms | 614 ms | 747 ms |
+| A whole file, five minutes: longest clock error | 0.70 ms | 0.45 ms | 4.15 ms | **151.87 ms, see below** |
+| Output lost 60 and 120 ms (AC-7): paused after | 308, 313 ms | 306, 311 ms | 306, 307 ms | 306, 301 ms |
+| The same: place off by | 3.1, 2.2 ms | 0.6, 5.5 ms | 0.7, 0.9 ms | 1.3, 3.9 ms |
+| Memory, six songs of 40 s in a row (N-4): lowest and highest | 562, 633 MB | 570, 639 MB | 1106, 1130 MB | 1093, 1132 MB |
+| 20 seconds after the last song | 489 MB | 489 MB | 980 MB | 980 MB |
+
+These are single runs, so small differences between the columns mean nothing.
+
+**Devices with a high rate** (AC-12, D-3), imitated by asking for the rate, with eight stereo files for one minute:
+
+| Rate | Edge | Firefox |
+| --- | --- | --- |
+| 96 kHz: late pieces, missing samples | 0, 0 | 0, 0 |
+| 96 kHz: 99% of clock errors below | 0.25 ms | 0.25 ms |
+| 192 kHz: late pieces, missing samples | 0, 0 | 0, 0 |
+| 192 kHz: 99% of clock errors below | 0.25 ms | 0.65 ms |
+
+At 192 kHz in Firefox, a second song that played beside it as one whole file lost no sample either, but 99% of its clock errors were only below 3.55 ms, which is over N-1. D-3 sets no limit for this rate.
+
+**Found and fixed on the way,** each with a regression test:
+
+- Under load, Playwright's Chromium sometimes names the same place for two blocks of the output. The player would have repeated 128 samples.
+- Firefox refuses to close an output a second time. Nobody handled that, so stopping a song would have shown a message about an unfinished task.
+- **The 151.87 ms above:** when the page is busy outside of a frame, the next reading of the audio clock in Firefox is as old as that work took. The song clock gave that one reading too much weight. The feasibility application did the same.
+  One reading now counts for 20 ms at most. Both clocks were recorded with deliberate stalls in the installed browsers, and the same readings then went through both versions:
+
+| Page busy for | Firefox: song time went back, before | After | Edge, before and after |
+| --- | --- | --- | --- |
+| 50 ms | 4.7 ms | 1.9 ms | 0.1 ms or less |
+| 100 ms | 17.2 ms | 3.7 ms | 0.5 ms or less |
+| 150 ms | 35.6 ms | 5.3 ms | 0.1 ms or less |
+| 330 ms | 147.9 ms | 11.7 ms | 1.1 ms or less |
+
 ## Change log
 
 | Date | Change | Approval |
