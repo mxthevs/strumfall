@@ -19,7 +19,24 @@ mistake.
 | **Testable** | Rules can be tested without a browser (NFR-605). What a function needs is passed to it: time, randomness, and storage too |
 | **No more than needed** | No option, layer, or interface without a use that exists today |
 
-These are judgments, and review makes them. Only complexity has a [limit that is checked](#the-complexity-limit).
+These are judgments, and review makes them. Only complexity has a [limit that is checked](#the-complexity-limit), and
+the [names of constants](#names-of-constants) inside functions have a rule that is checked.
+
+## Names of constants
+
+The case of a `const` shows what it is (owner's decision, 2026-12-28):
+
+| A `const` | Case | Example |
+| --- | --- | --- |
+| At the top of a module, with a fixed value that is known when the code is written: a number, a text, a list, a table | `CONSTANT_CASE` | `const FILES_AT_ONCE = 100;` |
+| At the top of a module, with something created when the code runs: a store, a worker, a connection | `camelCase` | `const store = openSettings();` |
+| Holding a function | `camelCase`, or `PascalCase` for a component | `const toGain = (volume: number) => (volume / 100) ** 2;` |
+| Inside a function or a method | `camelCase`, also when its value never changes | `const localValue = 5;` |
+
+How the value is written does not matter: `new Map([[1, "green"]])` with fixed entries is a table, so it is in `CONSTANT_CASE`.
+
+**Biome checks only the last row,** in `src/`, with its rule `useNamingConvention` in [`src/biome.json`](../../src/biome.json), and `pnpm run fix:style` can rename what it finds. The other rows depend on what a value means,
+which a tool cannot see, so whoever writes the code follows them and review checks them.
 
 ## SOLID, without more structure than needed
 
@@ -132,5 +149,6 @@ again. Then answer:
 - [ ] Can each new module be described in one sentence without "and"?
 - [ ] Did I search for existing code before adding a helper, and is nothing defined twice?
 - [ ] Could any interface, option, or layer be removed today without loss?
+- [ ] Is every fixed value of a module in `CONSTANT_CASE`, and nothing else?
 - [ ] Does each exception from the complexity limit have a good reason?
 - [ ] For code brought from elsewhere: is its outcome recorded, and is the original gone?

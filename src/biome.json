@@ -7,6 +7,22 @@
     "rules": {
       "complexity": {
         "noExcessiveCognitiveComplexity": { "level": "error", "options": { "maxAllowedComplexity": 15 } }
+      },
+      "style": {
+        "useNamingConvention": {
+          "level": "error",
+          "options": {
+            "strictCase": false,
+            "conventions": [
+              {
+                "selector": { "kind": "const", "scope": "global" },
+                "formats": ["CONSTANT_CASE", "camelCase", "PascalCase"]
+              },
+              { "selector": { "kind": "const" }, "formats": ["camelCase"] },
+              { "match": ".*" }
+            ]
+          }
+        }
       }
     }
   }

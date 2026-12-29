@@ -8,6 +8,9 @@ paths:
 The standard, with examples, is in `docs/development/code-quality.md`. Read it before the first change in `src/`.
 
 - Write for the next reader: clear names, one level of detail per function, no dense tricks.
+- Write fixed values at the top of a module (numbers, texts, lists, tables) in `CONSTANT_CASE`. Functions,
+  things created when the code runs, such as a store or a worker, and every constant inside a function stay
+  in `camelCase`, and components in `PascalCase`. Biome checks only constants inside functions.
 - Give each function and module one responsibility. If its purpose needs an "and", split it.
 - Use SOLID as questions, not as a structure to build. No class, interface, option, or layer
   without a use that exists today.

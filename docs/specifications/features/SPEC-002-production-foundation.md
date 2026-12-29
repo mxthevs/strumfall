@@ -56,7 +56,7 @@ It covers part of [M5](../../development/milestones.md#m5-production-foundation-
 | `tests/fixtures/` | Nowhere: synthetic content only ([rules](../../testing/test-fixtures.md)) |
 
 - **F-3:** The checks refuse: a forbidden import, a circle of imports, Preact outside `ui`, a browser feature in a pure folder, a file outside the folders of ADR-0005 and ADR-0018, a timer in a pure folder other than `shared`, a wrong file name, a wrong type, a
-  forgotten promise, and wrong braces.
+  forgotten promise, wrong braces, and a wrong [case of a constant](../../development/code-quality.md#names-of-constants) inside a function.
 - **F-4:** The production build consists of static files and follows the rules of [ADR-0002](../../decisions/0002-vite.md). It carries a text file with the licenses of all packages whose code it contains, and
   fails if one of them is not [accepted for players](../../licensing/policy.md#dependencies).
 - **F-5:** `pnpm run verify` in the root includes all checks and tests of the game, through one more script. So [CI](../../development/automation.md#ci) runs them too.
@@ -250,3 +250,4 @@ Written after approval.
 | --- | --- | --- |
 | 2026-12-27 | First version | Approved by the owner on 2026-12-27 |
 | 2026-12-28 | F-1, F-3, and AC-1 include the folder `shared`. F-1 also allows the configuration of the checks, such as `src/biome.json` | With ADR-0018, by the owner on 2026-12-28 |
+| 2026-12-28 | F-3 includes the case of constants inside functions | The owner asked for the rule on 2026-12-28 |
