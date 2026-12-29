@@ -1,6 +1,6 @@
 # SPEC-002: Production foundation
 
-- **Status:** Approved
+- **Status:** In progress
 - **Requirements:** FR-013, NFR-101, NFR-301 to NFR-306, NFR-308, NFR-401, NFR-601, NFR-603 to NFR-605. Most are covered only in part: see [scope](#scope)
 - **Related ADRs:** Accepted: [0001](../../decisions/0001-typescript.md) to [0005](../../decisions/0005-component-boundaries.md), [0008](../../decisions/0008-test-tools.md),
   [0009](../../decisions/0009-biome.md), [0014](../../decisions/0014-local-storage.md) to [0016](../../decisions/0016-project-license.md), [0018](../../decisions/0018-shared-folder.md)
@@ -242,7 +242,50 @@ On the same day, with the plan for this work: the log lives in memory only, only
 
 ## Implementation plan
 
-Written after approval.
+Approved by the owner on 2026-12-29, with the decisions in the [record of M5](../../development/milestones.md#m5-production-foundation-ready).
+
+### Increments
+
+Each one ends with `pnpm run verify`, a commit, and a push of the work branch. The [cleanup of the spikes](../../development/roadmap.md#cleanup-before-production-code)
+came first, and the tag `feasibility-final` marks the whole feasibility application before the first move.
+
+| | Increment | Criteria |
+| --- | --- | --- |
+| 1 | The root package becomes the game: a minimal page, the checks, the test setup, and CI | AC-1, AC-2 |
+| 2 | The build with its licenses, the headers, the removal of WebRTC, and the seven ways | AC-3, AC-19, AC-20 |
+| 3 | The log | AC-7, AC-8 |
+| 4 | Problems, messages, and a start that fails | AC-4, AC-5, AC-6 |
+| 5 | Saved data in the browser and in memory, and failures to save | AC-9, AC-10, AC-15, AC-16, AC-18 |
+| 6 | Conversion between versions, and other open pages | AC-11 to AC-14 |
+| 7 | "Delete everything", the final review, and the round of manual checks | AC-17, AC-21 |
+
+### What happens to the approved files
+
+Until nothing uses them any more, the old versions of rewritten files stay in `feasibility/`, because the application there keeps running. The tools exist once, in the root, and the
+application there uses them.
+
+| Part | Outcome | Reason | Tests that protect its behavior |
+| --- | --- | --- | --- |
+| `headers.json` | Move | It is data, and complete | The seven ways |
+| `scripts/attempts.mjs` | Move | One responsibility, and it runs in Safari as it is | It is the test. Its control without headers shows that it notices |
+| `src/app/no-direct-connections.ts` | Move | Does one thing | The seven ways, and `protections.mjs` |
+| `scripts/borders.mjs`, `checks.mjs` | Refactor, then move | They know only one package, and lack `shared` | `violations.mjs` |
+| `scripts/violations.mjs` | Refactor, then move | Lacks `shared`, timers, and the case of constants | It is the proof |
+| `scripts/copy.mjs` | Refactor, then move | Its list of files must be kept by hand | `violations.mjs` and `protections.mjs` |
+| `scripts/check-build.mjs` | Refactor, then move | Lacks the licenses, and knows only one folder | `protections.mjs` |
+| `scripts/serve.mjs` | Refactor, then move | One function does everything, and it knows the audio check | Every smoke test of both applications |
+| `scripts/protections.mjs` | Refactor, then move | Knows the old paths | It is the proof |
+| Configuration of TypeScript, Vite, Vitest, and Playwright | Refactor, then move | Holds parts for Three.js and for devices, which the game does not have yet | Both builds and all tests |
+| `src/ui/report-panel.tsx` | Refactor, then move | The behavior is right. Its names and texts speak of a report | Its browser test |
+| `src/storage/settings-store.ts` | Rewrite | No conversion, no answer to other pages, and no "Delete everything". Those decide the structure | The contract tests serve as a reference |
+| `src/app/report.ts` | Rewrite | Counts only, and only types keep text out | None: F-12 asks for something else |
+| The error handlers in `src/app/main.ts` | Rewrite | They tell the player nothing | The smoke test that counts errors serves as a reference |
+| `src/app/environment.ts` | Leave out | The log needs only the build and the browser. The measurements served the feasibility decision | None |
+
+### Risks
+
+- **Two applications share the tools.** A change for the game can break the feasibility application, so `verify` runs both. That makes it slower.
+- **No real setting exists yet** (D-1), so the page of the game cannot show that something was saved. A check page, which is never part of the game's build, does it with synthetic values. It also serves the manual checks in Safari.
 
 ## Change log
 
