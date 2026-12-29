@@ -82,12 +82,14 @@ The repository is public, and standard runners are free for public repositories.
 **Why the first one failed.** It found a real defect. The game took the sample rate of the first audio file that the browser listed, and that order depends on the disk. The test song has files of 44100 Hz and 48000 Hz, so the test of AC-7 passed on the typical PC and failed on GitHub.
 Since `45f8fab`, the rate that most of the readable files have counts, and the higher one in a tie ([SPEC-001](../specifications/features/SPEC-001-feasibility-application.md), F-11).
 
-**Why the first with the highway failed.** The same 13 tests fail on the typical PC when Firefox gets no display, and all of them pass with a virtual one. **Not yet confirmed on GitHub.**
+**Why the first with the highway failed.** The same 13 tests fail on the typical PC when Firefox gets no display, and all of them pass with a virtual one. [Build `ac2d026`](https://github.com/mxthevs/strumfall/actions/runs/52415638526) has one and **passed:** 494 tests, and 102 smoke tests with 18 skipped.
 
 ### What CI does not prove
 
 - **Safari, and the installed Edge and Firefox.** CI has only Playwright's own Chromium and Firefox.
 - **The real guitar, and real sound.** Tests that need a sound output are skipped in Playwright's Firefox where it has none. **A skipped test has not passed.** Report both numbers.
+  **A virtual sound output would let 11 of the 19 skipped tests run,** but is not in use. Tried on 2026-12-28 on the typical PC, with the system package `pulseaudio` and its `module-null-sink`. It needs `norewinds=1`, or Firefox can take 2 s to open the output instead of about 35 ms.
+  With it, 1 of 80 runs of these tests failed, because the page stopped answering. The cause is unknown: 1922 outputs opened without the game did not repeat it. Such a test would [fail at random](../testing/strategy.md#repeatable-tests). The other 8, of the audio check page, stopped in the same way more often, in 2 of 26 runs.
 - **Frame rate and timing on real computers** ([procedure](../testing/performance-budgets.md#measurement-procedure)).
 
 These stay with our own measuring tool and the owner ([ADR-0008](../decisions/0008-test-tools.md)).
