@@ -502,7 +502,7 @@ adds its own checks here.
 
 **None is open for increments 1 to 10.** The results are below. **Open for increment 11,** in one session:
 
-1. **Minimum tested PC,** plugged in, Chrome and Firefox: the hosted [measurement page](#the-measurement-page-ac-26), full screen, "Automatic", two minutes in each (AC-24, AC-26). Firefox: done. Chrome: [the song clock fails](#the-song-clock-in-chrome-on-the-minimum-tested-pc). A song at 48 kHz passes. Open there: a song at 44.1 kHz since the change of F-11.
+1. **Minimum tested PC,** plugged in, Chrome and Firefox: the hosted [measurement page](#the-measurement-page-ac-26), full screen, "Automatic", two minutes in each (AC-24, AC-26). done. Every limit holds, in Chrome [since songs play at the rate of the sound device](#the-song-clock-in-chrome-on-the-minimum-tested-pc).
 2. **MacBook,** Chrome and Safari: [done](#the-measurement-page-ac-26).
 3. **Typical PC,** Edge and Firefox: [done](#the-measurement-page-ac-26). A person must start it there, because Windows opens the window of a script behind the others.
 4. **Playtest (AC-27),** where the owner prefers to play: one `.chart` song and one MIDI song, each with the guitar and with the keyboard. Four songs, at least one of them with fast parts, and the report after each device. Questions:
@@ -736,7 +736,7 @@ so the game keeps it. The copy may go without it, since it plays only the synthe
 
 ### The song clock in Chrome on the minimum tested PC
 
-**Found on 2026-12-29. The cause is known and corrected, but the correction is not yet confirmed there. Before it, AC-26 failed there in Chrome with songs at 44.1 kHz.** Runs of two minutes by the owner with the hosted copy, full screen, build `816236b`:
+**Found, corrected, and confirmed there on 2026-12-29.** Before the correction, AC-26 failed there in Chrome with songs at 44.1 kHz. Runs of two minutes by the owner with the hosted copy, full screen, build `816236b`:
 
 | | Firefox 161 | Chrome 159, first run | Chrome 159, second run |
 | --- | --- | --- | --- |
@@ -766,7 +766,9 @@ No sound was lost, so what is heard should stay even (**inferred**, not measured
 - **A test** plays a song, changes the rate of the device in a pause, and continues. It fails if the sound is not prepared again.
 - **Price:** converting eight stereo files takes about 118 ms of work for each second of sound on the typical PC, outside the page's main thread. A song was ready after 0.47 s instead of 0.08 s. On the minimum tested PC, eight converted files are **not measured**. Three converted files made no piece late there.
 - **Not chosen:** another source for the clock, because `getOutputTimestamp()` has the same error. A slower correction of the clock would notice real losses later, and hide the saw shape only in part.
-- **Open:** a run of two minutes in Chrome on the minimum tested PC with files at 44.1 kHz, and Safari with a device at another rate than the song.
+- **Confirmed on the minimum tested PC,** by the owner in Chrome, full screen, two minutes, build `5c032d8`, eight files at 44.1 kHz, all converted. **Every limit holds:** clock error median 0.15 ms, 99% below 0.45 ms, longest 0.54 ms; no pause; no late piece;
+  60.0 frames per second at 1920×1080, 99% below 16.80 ms. The song was ready after 0.80 s. So converting eight files is affordable there.
+- **Open:** Safari with a device at another rate than the song.
 
 ### Slow frames in Firefox
 
