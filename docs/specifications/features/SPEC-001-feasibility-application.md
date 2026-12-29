@@ -504,7 +504,7 @@ adds its own checks here.
 
 1. **Minimum tested PC,** plugged in, Chrome and Firefox: the hosted [measurement page](#the-measurement-page-ac-26), full screen, "Automatic", two minutes in each (AC-24, AC-26). Not longer: see [Testing strategy](#testing-strategy).
 2. **MacBook,** Chrome and Safari: `/audio-check/whole-game.html` on the local server, five minutes in each (AC-26). Then two minutes with "Slow the game down for a moment": is there a blink when the resolution goes down (AC-25)?
-3. **Typical PC,** Edge and Firefox: the same five minutes in a visible window that stays in front. An agent can start it, but nobody may use the computer meanwhile.
+3. **Typical PC,** Edge and Firefox: [done](#the-measurement-page-ac-26). A person must start it there, because Windows opens the window of a script behind the others.
 4. **Playtest (AC-27),** where the owner prefers to play: one `.chart` song and one MIDI song, each with the guitar and with the keyboard. Four songs, at least one of them with fast parts, and the report after each device. Questions:
    - Do the notes feel in sync with the music, and does a hit count when it should? Is 70 ms too strict or too loose?
    - Are strums, chords, hammer-ons, taps, open notes, and sustains right? Does the guitar feel different from the keyboard?
@@ -696,17 +696,21 @@ On 2026-12-28, build `ac2d026`, 60 Hz, "Automatic" and then a fixed 1080. In eac
 `/audio-check/whole-game.html` is the real game with a dense synthetic song of two or five minutes, eight files, and a made-up player. It judges its own report by N-3 to N-5. A private hosted copy brings the same page to the minimum tested PC and the MacBook, and saves
 the text of the report beside the page. It holds no content of the owner. The game itself still sends nothing. The page can also slow the game down for four seconds, so that a person can see the resolution go down (AC-25).
 
-**Five minutes on the typical PC,** 2026-12-28, build `1de38b7`, hidden windows drawn at 1920×1080, one run each. Runs in a visible window in front are still open, so these do not decide AC-26:
+**Five minutes on the typical PC,** 2026-12-28, build `e06b9be`, one run each, started by the owner in full screen on a display of 180 Hz. **AC-26 holds there:**
 
 | | Edge 159 | Firefox 162 |
 | --- | --- | --- |
 | Verdict | Every limit holds | Every limit holds |
-| Frames per second | 178.3 | 178.1 |
-| 99% of frames below, longest gap at the start | 5.65 ms, 5.6 ms | 5.55 ms, 11.1 ms |
+| Drawn at, chosen by the game | 1920×1080 | 1920×1080 |
+| Frames per second | 180.0 | 180.0 |
+| 99% of frames below, longest gap at the start | 5.65 ms, 5.6 ms | 5.55 ms, 5.6 ms |
 | Frames longer than 25 ms | 0 | 0 |
-| Song clock, 99% of errors below | 0.25 ms | 0.35 ms |
+| Work of the game in a frame, 99% below, longest | 0.65 ms, 1.53 ms | 1.35 ms, 8.62 ms |
+| Song clock, 99% of errors below | 0.20 ms | 0.20 ms |
 | Late pieces, missing samples, pauses | 0 | 0 |
 | Notes hit | 1850 of 1850 | 1850 of 1850 |
+
+Hidden windows passed too, with build `1de38b7`. A window behind another one is no measurement: Edge then drew only 88 frames per second at 540 lines.
 
 The hosted copy also passed in both with a song of 20 seconds, served without isolation. The timer steps are then 0.1 ms in Edge and 1 ms in Firefox.
 
