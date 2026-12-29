@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { judgeSong, median, noCalibration, spread, toCalibration, toValues } from "../../src/settings/calibration";
+import { judgeSong, noCalibration, spread, toCalibration, toValues } from "../../src/settings/calibration";
 
 const beats = Array.from({ length: 24 }, (_, i) => 2900 + i * 600);
 /** Repeatable, and spread like a person's strums. */
@@ -52,10 +52,7 @@ test("a beat takes only its nearest strum, and strums far away do not count", ()
   expect(judgeSong([2910, 3530], beats)).toMatchObject({ median: 20, scatter: 10 });
 });
 
-test("median and spread", () => {
-  expect(median([5])).toBe(5);
-  expect(median([30, -10, 20])).toBe(20);
-  expect(median([1, 10, 2, 4])).toBe(3);
+test("spread", () => {
   expect(spread([-41.5, -21.2, -28.8])).toBeCloseTo(20.3);
 });
 

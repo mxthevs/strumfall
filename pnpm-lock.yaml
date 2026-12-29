@@ -188,6 +188,9 @@ importers:
       preact:
         specifier: 11.3.0
         version: 11.3.0
+      three:
+        specifier: 0.188.0
+        version: 0.188.0
     devDependencies:
       '@biomejs/biome':
         specifier: 2.6.12

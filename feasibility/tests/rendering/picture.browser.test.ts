@@ -1,10 +1,11 @@
 // The highway on a real canvas: AC-25, and that it shows what the state says (AC-23). The times of the frames are made
 // up, so a slow computer changes nothing.
 import { afterEach, expect, test, vi } from "vitest";
+import type { ResolutionStep } from "../../../src/settings/resolution-steps";
 import type { Fret, Note } from "../../src/chart/chart";
 import type { HighwayScene } from "../../src/rendering/highway-state";
 import { createPicture, type Picture } from "../../src/rendering/picture";
-import type { Preferences, Step } from "../../src/settings/preferences";
+import type { Preferences } from "../../src/settings/preferences";
 
 let picture: Picture | null = null;
 afterEach(() => {
@@ -41,7 +42,7 @@ const scene = (parts: Partial<HighwayScene> = {}): HighwayScene => {
   };
 };
 
-async function open(wish: { resolution?: Preferences["resolution"]; known?: Step } = {}) {
+async function open(wish: { resolution?: Preferences["resolution"]; known?: ResolutionStep } = {}) {
   const canvas = document.createElement("canvas");
   picture = createPicture(canvas, () => {});
   const { resolution = "automatic", known = 900 } = wish;
@@ -122,8 +123,8 @@ test("measures only if this place for the picture is new, and then keeps what it
   leaveOutDrawing();
   const canvas = document.createElement("canvas");
   picture = createPicture(canvas, () => {});
-  const asked: Step[] = [];
-  const measure = async (height: Step) => {
+  const asked: ResolutionStep[] = [];
+  const measure = async (height: ResolutionStep) => {
     asked.push(height);
     return height < 900 ? 5 : 14;
   };

@@ -1,7 +1,7 @@
-// Which resolution is chosen and when it goes down (SPEC-001, F-33).
+// Which resolution is chosen and when it goes down (SPEC-004, AC-1 and AC-2).
 import { expect, test } from "vitest";
-import { chooseStep, createWatch, lateFrames, stepsWithin } from "../../src/rendering/resolution";
-import type { Step } from "../../src/settings/preferences";
+import type { ResolutionStep } from "../../../src/settings/resolution-steps";
+import { chooseStep, createWatch, LATE_FRAMES, stepsWithin } from "../../src/rendering/resolution";
 
 test("no step is larger than its place, but there is always one", () => {
   expect(stepsWithin(1920)).toEqual([540, 720, 900, 1080]);
@@ -13,8 +13,8 @@ test("no step is larger than its place, but there is always one", () => {
 
 /** A computer that needs this long for each frame, and so much more for each million pixels. */
 function computer(fixed: number, perMillion: number) {
-  const measured: Step[] = [];
-  const measure = async (height: Step) => {
+  const measured: ResolutionStep[] = [];
+  const measure = async (height: ResolutionStep) => {
     measured.push(height);
     return fixed + (perMillion * height * height * 16) / 9 / 1e6;
   };
@@ -34,7 +34,7 @@ test("the largest step that leaves the reserve is chosen", async () => {
 
 test("a step that turns out slower than predicted is not kept", async () => {
   const { measure } = computer(1, 0.1);
-  const worse = async (height: Step) => (height >= 1260 ? 20 : measure(height));
+  const worse = async (height: ResolutionStep) => (height >= 1260 ? 20 : measure(height));
   expect(await chooseStep(stepsWithin(2560), worse)).toBe(1080);
 });
 
@@ -56,7 +56,7 @@ function watchSeconds(refreshHz: number, late: readonly number[]) {
 }
 
 test("only frames that are missed again and again count", () => {
-  const some = lateFrames + 1; // One more, because a second can end inside of a frame
+  const some = LATE_FRAMES + 1; // One more, because a second can end inside of a frame
   expect(watchSeconds(60, [0, 0, 0, 0, 0])).toEqual([]);
   expect(watchSeconds(60, [some, 0, 0, some, 0])).toEqual([]); // Something else kept the computer busy for a moment
   expect(watchSeconds(60, [1, 1, 1, 1, 1])).toEqual([]);
@@ -85,9 +85,9 @@ test("a pause is not a missed frame", () => {
     }).includes(true);
   };
   play(10, 1000 / 60);
-  play(lateFrames - 1, 1000 / 30); // With the pause, this would be a slow second
+  play(LATE_FRAMES - 1, 1000 / 30); // With the pause, this would be a slow second
   watch.restart();
   now += 5000;
-  expect(play(lateFrames + 1, 1000 / 30)).toBe(false);
+  expect(play(LATE_FRAMES + 1, 1000 / 30)).toBe(false);
   expect(play(60, 1000 / 60)).toBe(false); // Only one slow second
 });

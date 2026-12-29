@@ -1,6 +1,5 @@
+import { median } from "../../../src/shared/median";
 import type { Environment } from "./report";
-
-const median = (values: number[]) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)] ?? null;
 
 // The smallest step that the timer shows. Browsers make it coarser on pages without isolation
 function measureTimerStep(): number | null {

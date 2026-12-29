@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "preact/hooks";
-import { isStep, type Preferences, steps } from "../settings/preferences";
+import { isResolutionStep, RESOLUTION_STEPS } from "../../../src/settings/resolution-steps";
+import type { Preferences } from "../settings/preferences";
 
 export type PlayView = {
   /** The chosen song and part. Null hides everything. */
@@ -106,11 +107,11 @@ export function PlayPanel(props: PlayProps) {
             value={resolution}
             onChange={({ currentTarget }) => {
               const height = Number(currentTarget.value);
-              onResolution(isStep(height) ? height : "automatic");
+              onResolution(isResolutionStep(height) ? height : "automatic");
             }}
           >
             <option value="automatic">Automatic</option>
-            {steps.map((height) => {
+            {RESOLUTION_STEPS.map((height) => {
               return (
                 <option key={height} value={height}>
                   {height} lines

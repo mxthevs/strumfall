@@ -1,5 +1,7 @@
 // The arithmetic of calibration (ADR-0011, SPEC-001 F-26 to F-28). All times are in milliseconds.
 
+import { median } from "../../../src/shared/median";
+
 export type Calibration = {
   /** Subtracted from every press. Negative for a player who strums early. */
   sound: number;
@@ -21,12 +23,6 @@ const share = 18 / 24; // Of the beats need a strum, or the song is repeated (F-
 
 const mean = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
 
-export function median(values: readonly number[]): number {
-  const sorted = values.toSorted((a, b) => a - b);
-  const half = sorted.length / 2;
-  const [low = Number.NaN, high = Number.NaN] = [sorted[Math.ceil(half) - 1], sorted[Math.floor(half)]];
-  return (low + high) / 2;
-}
 export const spread = (values: readonly number[]) => Math.max(...values) - Math.min(...values);
 
 export type SongResult = {

@@ -1,13 +1,13 @@
 // Finds sudden changes of the audio clock, because no browser reports every changed or interrupted device (ADR-0011;
 // SPEC-003, F-17). All values are in milliseconds.
+import { median } from "../shared/median";
+
 const COMPARE = 300; // Two spans of this length are compared to find a jump
 // A page that stands still for longer, or a computer that sleeps, must not make the readings before it look too old
 const LONGEST_GAP = 100;
 const SMALLEST_JUMP = 12; // Every changed device cost 18 ms or more, and nothing else more than about 9 (SPK-020)
 const STEPS_KEPT = 3000;
 const SLOW_FRAME = 20; // At 50 frames per second and more, only the other limits count
-
-const median = (values: number[]) => values.sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
 
 /** With a long sound buffer, the clock moves in long steps, and one that comes late is no jump. */
 function createStepSizes() {

@@ -1,6 +1,7 @@
 // Remembers which resolution suits this computer, so that not every song needs a measurement (ADR-0017).
+
+import { isResolutionStep } from "../../../src/settings/resolution-steps";
 import type { Measured } from "../rendering/picture";
-import { isStep } from "../settings/preferences";
 import type { SettingsStore } from "../storage/settings-store";
 
 const key = "resolution";
@@ -8,7 +9,7 @@ const key = "resolution";
 function toMeasured(saved: unknown): Measured | null {
   if (typeof saved !== "object" || saved === null) return null;
   const { width, height } = saved as Partial<Record<string, unknown>>;
-  return typeof width === "number" && isStep(height) ? { width, height } : null;
+  return typeof width === "number" && isResolutionStep(height) ? { width, height } : null;
 }
 
 /** Without a working store, it remembers until the page is closed. */

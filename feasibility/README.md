@@ -58,7 +58,6 @@ The window is hidden, unless `visible` follows as the fifth. Click on that windo
 | `src/rendering/picture.ts` | The picture of a song: prepares the effects, draws each frame, and lowers the resolution. `resolution.ts` holds the rules for that |
 | `src/rendering/highway-state.ts` | What the highway shows at a moment, without drawing it. `highway/` draws it with Three.js ([ADR-0017](../docs/decisions/0017-rendering.md)) |
 | `src/rendering/rehearsal.ts` | A made-up moment with every kind of note and effect, drawn before a song to prepare and measure |
-| `types/three.d.ts` | Our own types for the parts of Three.js that are used, because it brings none |
 | `tests/graphics.ts` | Leaves the drawing out where a test is about something else: test computers have no graphics chip |
 | `checks/` | The pages of the calibration check and of the measurement. They are built apart, into `dist-checks/`, and are not part of the game |
 | `src/app/report.ts` | The text of the diagnostic report. It takes only numbers and fixed words, never a browser's error message |

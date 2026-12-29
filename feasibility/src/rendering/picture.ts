@@ -1,13 +1,16 @@
 // The highway at a resolution that fits the computer (SPEC-001, F-32 to F-34; ADR-0017).
-import { type Preferences, type Step, steps } from "../settings/preferences";
+
+import { RESOLUTION_STEPS, type ResolutionStep } from "../../../src/settings/resolution-steps";
+import { median } from "../../../src/shared/median";
+import type { Preferences } from "../settings/preferences";
 import { createHighway } from "./highway/highway";
 import type { HighwayScene } from "./highway-state";
 import { rehearsal } from "./rehearsal";
 import { chooseStep, createWatch, sizeOf, stepsWithin } from "./resolution";
 
 /** What an earlier measurement found, for a picture with this many pixels across. */
-export type Measured = { width: number; height: Step };
-export type Change = { seconds: number; from: Step; to: Step };
+export type Measured = { width: number; height: ResolutionStep };
+export type Change = { seconds: number; from: ResolutionStep; to: ResolutionStep };
 
 type Wish = {
   resolution: Preferences["resolution"];
@@ -26,25 +29,25 @@ const pause = () => new Promise((done) => setTimeout(done));
 /** Fails if the browser cannot draw the highway. After `onLost`, it draws nothing anymore. */
 export function createPicture(canvas: HTMLCanvasElement, onLost: () => void) {
   const highway = createHighway(canvas, onLost);
-  let height: Step | null = null; // Prepared for this one
-  let lower: readonly Step[] = []; // What it may go down to by itself
+  let height: ResolutionStep | null = null; // Prepared for this one
+  let lower: readonly ResolutionStep[] = []; // What it may go down to by itself
   let watch = createWatch(null);
   let rehearsed = 0;
   let shown: HighwayScene | null = null; // The last one, while the song is paused
-  let times: { height: Step; ms: number }[] = [];
+  let times: { height: ResolutionStep; ms: number }[] = [];
 
   function rehearse(times: number) {
     for (let i = 0; i < times; i++) highway.draw(rehearsal(rehearsed++));
     highway.finish();
   }
-  function resize(next: Step) {
+  function resize(next: ResolutionStep) {
     if (next === height) return;
     height = next;
     const size = sizeOf(next);
     highway.resize(size.width, size.height);
   }
   /** The usual milliseconds of a frame at full speed, without waiting for the display. */
-  async function measure(next: Step) {
+  async function measure(next: ResolutionStep) {
     resize(next);
     rehearse(2); // The first ones also build what the new size needs
     const found: number[] = [];
@@ -58,7 +61,7 @@ export function createPicture(canvas: HTMLCanvasElement, onLost: () => void) {
       count = Math.max(1, Math.min(30, Math.round((batchMs * count) / Math.max(1, took))));
       await pause();
     }
-    return found.sort((a, b) => a - b)[Math.floor(found.length / 2)] ?? Number.POSITIVE_INFINITY;
+    return median(found);
   }
 
   return {
@@ -66,7 +69,7 @@ export function createPicture(canvas: HTMLCanvasElement, onLost: () => void) {
       return height;
     },
     /** What the last measurement found, for the report. */
-    get times(): readonly { height: Step; ms: number }[] {
+    get times(): readonly { height: ResolutionStep; ms: number }[] {
       return times;
     },
     /**
@@ -81,7 +84,7 @@ export function createPicture(canvas: HTMLCanvasElement, onLost: () => void) {
       let found: Measured | null = null;
       if (resolution === "automatic" && known?.width !== width) {
         times = [];
-        const measureNext = async (height: Step) => {
+        const measureNext = async (height: ResolutionStep) => {
           const ms = await measureStep(height);
           times.push({ height, ms });
           return ms;
@@ -94,10 +97,10 @@ export function createPicture(canvas: HTMLCanvasElement, onLost: () => void) {
         }
       }
       const next = resolution === "automatic" ? (found ?? known)?.height : resolution;
-      const chosen = next ?? steps[0];
+      const chosen = next ?? RESOLUTION_STEPS[0];
       const isReady = isPaused && shown !== null && !found && chosen === height;
       resize(chosen);
-      lower = resolution === "automatic" ? steps.filter((step) => step < chosen) : [];
+      lower = resolution === "automatic" ? RESOLUTION_STEPS.filter((step) => step < chosen) : [];
       if (!isReady) {
         rehearse(1);
         highway.reset();
