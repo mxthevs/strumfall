@@ -14,8 +14,11 @@ export const SAVED_DATA_CODES = [
 ] as const;
 export type SavedDataCode = (typeof SAVED_DATA_CODES)[number];
 
+/** Of the data, before and after a conversion. */
+export type Versions = { fromVersion: number; toVersion: number };
+
 export type SavedDataReports = {
-  onProblem: (code: SavedDataCode, versions?: { fromVersion: number; toVersion: number }) => void;
+  onProblem: (code: SavedDataCode, versions?: Versions) => void;
   /** This problem is over, if it was reported at all. */
   onSolved: (code: SavedDataCode) => void;
 };

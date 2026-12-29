@@ -2,7 +2,7 @@
 // browser, a newer version, and a page that does not let go. For smoke tests, and for a person in Safari.
 import { createKeptSettings } from "../../src/app/kept-settings";
 import type { Step } from "../../src/storage/database";
-import { keepInBrowser, STEPS } from "../../src/storage/in-browser";
+import { DATABASE, keepInBrowser, STEPS } from "../../src/storage/in-browser";
 
 const NAME = "check";
 const version = Number(new URLSearchParams(location.search).get("version") ?? STEPS.length);
@@ -38,7 +38,7 @@ element("delete").onclick = async () => {
   await showValue();
 };
 element("hold").onclick = () => {
-  const request = indexedDB.open("strumfall-game");
+  const request = indexedDB.open(DATABASE);
   request.onsuccess = () => say("result", "holding"); // Without an answer to other pages, unlike the game
 };
 say("version", String(version));

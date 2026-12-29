@@ -1,10 +1,10 @@
 // IndexedDB with promises, conversion between versions, and an answer to other pages that hold the data.
-import type { SavedDataCode, SavedDataReports } from "./saved-data";
+import type { SavedDataCode, SavedDataReports, Versions } from "./saved-data";
 
 /** Converts the data from one version to the next. It may await only requests of this transaction. */
 export type Step = (database: IDBDatabase, transaction: IDBTransaction) => Promise<void> | void;
 
-export type OpenFailure = { code: SavedDataCode; versions?: { fromVersion: number; toVersion: number } };
+export type OpenFailure = { code: SavedDataCode; versions?: Versions };
 
 const PATIENCE_MS = 2000;
 
