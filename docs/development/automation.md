@@ -61,6 +61,7 @@ check external links or whether the content is correct.
 - **Actions are pinned** to a full commit and listed in the [notices](../licensing/third-party-notices.md). The workflow may only read the repository, and uses no secrets.
 - **Settings of the repository** (owner, 2026-12-27): only these two actions may run, only when pinned to a commit, and runs of outside contributors need approval.
 - GitHub now prefers a [lockfile for actions](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles) to pinned commits. It needs another tool, and its main advantage is for actions that use other actions. Our two do not.
+- **A virtual display** (`xvfb-run`). Playwright's Firefox offers WebGL 2, which the highway needs, only if there is one. Its headless mode does not help.
 
 ### Cost
 
@@ -76,9 +77,12 @@ The repository is public, and standard runners are free for public repositories.
 | [A deliberate mistake](https://github.com/mxthevs/strumfall/actions/runs/52167547060), a wrong unit test on a temporary branch | Failed, as it should, and named the test | 50 s |
 | [Build `e5c8108`](https://github.com/mxthevs/strumfall/actions/runs/52169636269), with the defect corrected | **Passed.** 451 tests passed. Smoke tests: 91 passed, 17 skipped | 179 s, of which 147 s for `pnpm run verify` |
 | [Build `e816adc`](https://github.com/mxthevs/strumfall/actions/runs/52170053359), which changed only this document | **Failed,** by an unstable test, corrected since ([repeatable tests](../testing/strategy.md#repeatable-tests)). 451 tests passed. Smoke tests: 90 passed, 1 failed, 17 skipped | Not recorded |
+| [Build `89eab1b`](https://github.com/mxthevs/strumfall/actions/runs/52413385296), the first with the highway, on 2026-12-29 | **Failed,** because Firefox had no display and so no WebGL 2. 494 tests passed. Smoke tests: 89 passed, 13 failed, 18 skipped | Not recorded |
 
 **Why the first one failed.** It found a real defect. The game took the sample rate of the first audio file that the browser listed, and that order depends on the disk. The test song has files of 44100 Hz and 48000 Hz, so the test of AC-7 passed on the typical PC and failed on GitHub.
 Since `45f8fab`, the rate that most of the readable files have counts, and the higher one in a tie ([SPEC-001](../specifications/features/SPEC-001-feasibility-application.md), F-11).
+
+**Why the first with the highway failed.** The same 13 tests fail on the typical PC when Firefox gets no display, and all of them pass with a virtual one. **Not yet confirmed on GitHub.**
 
 ### What CI does not prove
 

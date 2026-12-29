@@ -20,7 +20,7 @@ Run them in this folder, after `pnpm install`.
 | `pnpm run dev` | Development server. It has the isolation headers, but not the security policy |
 | `pnpm run serve` | Serves the build at `http://localhost:4300/` with all headers. `/check` also tries every way to send data out |
 
-Playwright needs its browsers once: `pnpm exec playwright install chromium firefox`. On Linux, its Firefox also needs the system package `libpulse0` for sound. Without it, the tests of the sound itself are skipped in Firefox, and those of whole songs get an imitated sound output.
+Playwright needs its browsers once: `pnpm exec playwright install chromium firefox`. On Linux, its Firefox also needs the system package `libpulse0` for sound. Without it, the tests of the sound itself are skipped in Firefox, and those of whole songs get an imitated sound output. Its WebGL 2 needs a display. Without one, use `xvfb-run pnpm run smoke`, or every test with the highway fails there.
 
 **The audio check:** `/audio-check/` on the same server plays test sounds with the game's own code and judges them: positions, interruptions, a busy page, and a song of five minutes. From WSL2,
 `node scripts/windows-audio-check.mjs edge` (or `firefox`) does this in the installed browsers on Windows and takes about seven minutes. A second number, such as `30`, shortens the long song. It must be at least 12, because parts of 10 seconds are compared.
