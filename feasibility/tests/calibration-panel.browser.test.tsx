@@ -22,7 +22,6 @@ function open() {
     onView: () => show(),
     onStoreFailed: () => failures++,
     onStart: () => {},
-    songRate: () => 44100,
   });
   const show = () => render(<CalibrationPanel {...calibrator} view={calibrator.view} />, root);
   show();

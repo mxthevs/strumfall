@@ -26,16 +26,15 @@ for (const { kind, isHosted } of kinds) {
   });
 }
 
-test("plays the song at 48 kHz, and records the audio clock at two rates (N-3)", async ({ page }) => {
+test("plays files at 48 kHz, and records the audio clock at two rates (N-3)", async ({ page }) => {
   test.setTimeout(60_000);
   const server = await serve();
   try {
     await prepare(page, `${server.url}/audio-check/whole-game.html?seconds=6&part=2000`);
-    await page.getByLabel("Most files at").selectOption("48000");
+    await page.getByLabel("Files at").selectOption("48000");
     await expect(page.locator("#state")).toHaveText("Ready.");
     await page.getByRole("button", { name: "2. Start" }).click();
     await expect(page.locator("#state")).toContainText("Finished.", { timeout: 30_000 });
-    expect(await page.locator("#result").innerText()).toContain("Sample rate: 48000 Hz");
     await page.reload();
     await expect(page.locator("#state")).toHaveText("Ready.");
     await page.getByRole("button", { name: "Record the audio clock" }).click();
@@ -96,7 +95,6 @@ async function playByItself(page: Page, address: string) {
   expect(result).toContain("ok   all notes hit");
   expect(result).toContain("ok   no pause");
   expect(result).toContain("Files of the last song: 8 decoded in pieces, 0 as a whole");
-  expect(result).toContain("Sample rate: 44100 Hz");
   const saved = await savedBy(page);
   expect(saved).toHaveLength(1);
   expect(saved[0]?.[0]).toMatch(/^runs\/\d+-0$/);

@@ -85,7 +85,8 @@ test("plays, pauses with Escape, continues, and ends, with Safari's rule for sou
   await expect(text(page)).toHaveText("The song is over.");
   const shown = await report(page);
   expect(shown).toMatch(/Decoder delays: -?\d+ samples for MP3 without a tag, -?\d+ for Vorbis/);
-  expect(shown).toContain("Sample rate: 48000 Hz");
+  const rate = await page.evaluate(() => new AudioContext().sampleRate);
+  expect(shown).toContain(`Sample rate: ${rate} Hz`);
   expect(shown).toContain("Files of the last song: 2 decoded in pieces, 0 as a whole");
   expect(shown).toContain("Damaged files of the last song: 2");
   expect(shown).toContain("Late pieces: 0, missing samples: 0");
@@ -93,6 +94,48 @@ test("plays, pauses with Escape, continues, and ends, with Safari's rule for sou
   expect(shown).toMatch(/Error: median [\d.]+ ms, 99% below [\d.]+ ms/);
   expect(shown).toMatch(/Pauses: 1\n {4}At 1\.\d s: the player\n/);
   expect(shown).not.toContain(marker);
+  expect(shown).toContain("Errors\n  None");
+});
+
+type Device = { deviceRate: number; preparedAt: number[] };
+
+/** Stands for the sound device, whose rate an output has if none is asked for. Notes the rates that sound is made at. */
+function installDevice() {
+  const device: Device = { deviceRate: 44100, preparedAt: [] };
+  Object.assign(globalThis, device);
+  const { postMessage } = Worker.prototype;
+  Worker.prototype.postMessage = function (message: { kind?: string; rate?: number }, ...rest: []) {
+    if (message.kind === "open" && message.rate) device.preparedAt.push(message.rate);
+    postMessage.call(this, message, ...rest);
+  };
+  const Original = AudioContext;
+  globalThis.AudioContext = class extends Original {
+    constructor(options?: AudioContextOptions) {
+      super({ sampleRate: (globalThis as unknown as Device).deviceRate, ...options });
+    }
+  };
+}
+
+test("plays at the rate of the sound device, also after another one is connected in a pause (F-11)", async ({
+  page,
+}) => {
+  await page.addInitScript(installDevice);
+  await open(page);
+  await button(page, "Play").click();
+  await seePassingText(page, "0:01 of 0:03. 2 damaged audio files are silent.");
+  await page.keyboard.press("Escape");
+  await expect(text(page)).toHaveText("Paused. At 0:01.");
+  expect(await report(page)).toContain("Sample rate: 44100 Hz");
+  await page.evaluate(() => Object.assign(globalThis, { deviceRate: 48000 }));
+  await button(page, "Continue").click();
+  await seePassingText(page, "0:01 of 0:03. 2 damaged audio files are silent.");
+  await expect(text(page)).toHaveText("The song is over.");
+  // Sound made for the first rate would play too fast
+  expect(await page.evaluate(() => (globalThis as unknown as Device).preparedAt)).toEqual([44100, 48000]);
+  const shown = await report(page);
+  expect(shown).toContain("Sample rate: 48000 Hz");
+  expect(shown).toContain("Files of the last song: 2 decoded in pieces, 0 as a whole");
+  expect(shown).toContain("Late pieces: 0, missing samples: 0");
   expect(shown).toContain("Errors\n  None");
 });
 

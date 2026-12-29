@@ -81,7 +81,6 @@ const calibrator = createCalibrator({
   onView: (state) => show({ calibration: state }),
   onStoreFailed,
   onStart: () => player.pause("the player"),
-  songRate: () => player.rate,
 });
 const props = {
   report: {

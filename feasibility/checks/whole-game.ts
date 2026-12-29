@@ -46,20 +46,14 @@ const button = (name: string) => find(HTMLButtonElement, "button", name);
 const change = (target: HTMLElement) => target.dispatchEvent(new Event("change", { bubbles: true }));
 const playText = () => document.querySelector("#app .play-text")?.textContent ?? "";
 
-/** Five files at the chosen rate, which the song then has (F-11), and three that are converted to it. */
+/** Eight files at the chosen rate. The game converts them if the sound device has another one (F-11). */
 async function makeFiles(seconds: number, chart: string) {
-  const [mp3, opus] = await Promise.all([mp3Url, opusUrl].map(async (url) => (await fetch(url)).blob()));
-  if (!mp3 || !opus) throw new Error("The sounds are missing");
-  const [long, converted] = await Promise.all([repeatMp3(mp3, seconds), repeatOpus(opus, seconds)]);
+  const isMp3 = rate.value === "44100";
+  const sound = await (await fetch(isMp3 ? mp3Url : opusUrl)).blob();
+  const long = await (isMp3 ? repeatMp3 : repeatOpus)(sound, seconds);
   const files = new DataTransfer();
   files.items.add(new File([chart], "notes.chart"));
-  for (const [i, stem] of stems.entries()) {
-    const file =
-      i < 5 === (rate.value === "44100")
-        ? new File([long.file], `${stem}.mp3`)
-        : new File([converted.file], `${stem}.opus`);
-    files.items.add(file);
-  }
+  for (const stem of stems) files.items.add(new File([long.file], `${stem}.${isMp3 ? "mp3" : "opus"}`));
   return files.files;
 }
 

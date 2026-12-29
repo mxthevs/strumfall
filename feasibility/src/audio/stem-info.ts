@@ -76,14 +76,3 @@ export async function readStemInfo(file: Blob): Promise<StemInfo | null> {
   const found = findMp3(await slice(file, id3Size(start), mp3Search));
   return found && { kind: "mp3", sampleRate: found.frame.sampleRate, tagged: found.added !== null };
 }
-
-/**
- * The rate for the output of a song: the one that most of its files have, and the higher one in a tie. The order of the
- * files must not matter, because it depends on the disk (F-11). Null without files.
- */
-export function songRate(infos: readonly StemInfo[]): number | null {
-  const counts = new Map<number, number>();
-  for (const { sampleRate } of infos) counts.set(sampleRate, (counts.get(sampleRate) ?? 0) + 1);
-  const [best] = [...counts].sort(([rate, count], [otherRate, other]) => other - count || otherRate - rate);
-  return best?.[0] ?? null;
-}

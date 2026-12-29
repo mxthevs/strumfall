@@ -7,7 +7,7 @@ import type { Faults } from "../audio/piece-messages";
 import { preparePieces } from "../audio/pieces";
 import { countdown, type Pause, type PauseCause, type Playback, startPlayback } from "../audio/playback";
 import { loadSound, type Sound, type Source } from "../audio/sound";
-import { readStemInfo, songRate } from "../audio/stem-info";
+import { readStemInfo } from "../audio/stem-info";
 import { type Attempt, type Corrections, createAttempt } from "../gameplay/attempt";
 import type { Action } from "../input/action";
 import type { Playable } from "../library/read-song";
@@ -18,7 +18,6 @@ import type { PlayView } from "../ui/play-panel";
 import { createHitStats, resultLines } from "./hit-stats";
 import type { ResolutionMemory } from "./resolution-memory";
 
-const usualRate = 44100; // Of most songs, and of the calibration while none is chosen
 const volumeSettles = 0.02; // Seconds. A sudden change of the volume would click
 const pauseLimit = 100; // Pauses that the report lists one by one
 const changeLimit = 100; // The same for changes of the resolution
@@ -34,7 +33,8 @@ type Chosen = {
   sources: Source[];
   /** Files that are none of the known kinds. */
   unknown: number;
-  rate: number;
+  /** Of the output that `sound` was made for. Null before the first one. */
+  rate: number | null;
   sound: Promise<Loaded> | null;
   playable: Playable;
 };
@@ -66,7 +66,7 @@ export const pauseTexts: Record<PauseCause, string> = {
   "the browser took the picture away": "Paused, because the browser stopped drawing.",
 };
 
-async function load({ sources, unknown, rate }: Chosen, delays: Promise<DecoderDelays>): Promise<Loaded> {
+async function load({ sources, unknown }: Chosen, rate: number, delays: Promise<DecoderDelays>): Promise<Loaded> {
   const measured = await delays.catch(() => {
     // Without them the sound could be 50 ms off, which would look like a mistake of the player
     throw new PlayError("The game could not measure how this browser decodes sound. Load the page again.");
@@ -316,7 +316,7 @@ export function createPlayer(options: Options) {
     if (!chosen || !view.begin) return;
     let output: Output;
     try {
-      output = openOutput(chosen.rate); // Before anything else, or Safari stays silent (F-9)
+      output = openOutput(); // Before anything else, or Safari stays silent (F-9)
     } catch {
       noOutput();
       return;
@@ -326,9 +326,13 @@ export function createPlayer(options: Options) {
     isLoading = true;
     const { context } = output;
     showBusy("Loading the sound...");
+    if (chosen.rate !== context.sampleRate) {
+      release(); // Another sound device can have another rate, also in the middle of a song (F-11)
+      chosen.rate = context.sampleRate;
+    }
     if (!chosen.sound) {
       const asked = performance.now();
-      chosen.sound = load(chosen, delays);
+      chosen.sound = load(chosen, context.sampleRate, delays);
       chosen.sound.then(
         () => {
           loading.last = performance.now() - asked;
@@ -406,10 +410,6 @@ export function createPlayer(options: Options) {
     get view() {
       return view;
     },
-    /** Of the chosen song. */
-    get rate() {
-      return chosen?.rate ?? usualRate;
-    },
     /** Takes over the volume at once, also in the middle of a song. */
     changeVolume() {
       volume?.gain.setTargetAtTime(toGain(preferences().volume), volume.context.currentTime, volumeSettles);
@@ -437,13 +437,12 @@ export function createPlayer(options: Options) {
           return;
         }
         const sources = infos.flatMap(({ file, info }) => (info ? { file, info } : []));
-        const rate = songRate(sources.map(({ info }) => info));
-        if (rate === null) {
+        if (!sources.length) {
           show({ text: silentText });
           return;
         }
         const unknown = infos.length - sources.length;
-        chosen = { title: song.title, sources, unknown, rate, sound: null, playable };
+        chosen = { title: song.title, sources, unknown, rate: null, sound: null, playable };
         show({ text: "Ready.", begin: "Play" });
       } catch (reason) {
         if (!isGone(reason)) throw reason;
@@ -484,7 +483,7 @@ export function createPlayer(options: Options) {
       return {
         Audio: [
           `Decoder delays: ${measured ? `${measured.untaggedMp3} samples for MP3 without a tag, ${measured.vorbis} for Vorbis, ${measured.mp3InPieces ?? "unknown"} for MP3 in pieces` : "not measured"}`,
-          `Sample rate: ${chosen ? `${chosen.rate} Hz` : "no song chosen"}`,
+          `Sample rate: ${chosen?.rate ? `${chosen.rate} Hz` : "no song played"}`,
           `Files of the last song: ${kinds ? `${kinds.pieces} decoded in pieces, ${kinds.whole} as a whole` : "none played"}`,
           `Damaged files of the last song: ${damagedFiles}`,
           `Late pieces: ${faults.late}, missing samples: ${faults.missing}`,

@@ -46,7 +46,8 @@ Use option A, and option B for any file that cannot be read in pieces:
 - **Stems stay separate** until the worklet mixes them, so each can have its own volume. Which effects use this, such as silencing the guitar after a
   miss, is decided in the gameplay specification.
 - **A late piece is skipped, not delayed.** The gap is silent, and playback continues at the right place, so the song never shifts against the notes.
-- **The audio runs at the song's own sample rate.** If stems differ, the others are converted.
+- **The audio runs at the sample rate of the sound device.** Stems with another rate are converted. Until 2026-12-29 it ran at the song's own rate. The owner approved this change on that day, because Chrome's clock was uneven on the
+  minimum tested PC when the browser converted ([SPEC-001](../specifications/features/SPEC-001-feasibility-application.md#the-song-clock-in-chrome-on-the-minimum-tested-pc)).
 - **Known decoder delays are cut off,** such as the 23 ms at the start of the MP3 sample.
 - **An empty or damaged stem counts as silence** and is reported. The song fails only if no stem can be played.
 - **The output is never completely silent** while a song runs, because Chromium then switches the device off after 30 seconds and its clock jumps.

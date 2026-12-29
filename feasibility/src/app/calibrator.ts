@@ -36,11 +36,6 @@ type Options = {
   onStoreFailed: () => void;
   /** Before a song begins, so that nothing else plays. */
   onStart: () => void;
-  /**
-   * The sample rate of the songs. Safari once reported 2 ms of output delay at 44.1 kHz and 21 ms at 48 kHz, so a
-   * calibration may count only for its own rate (SPEC-001, F-26).
-   */
-  songRate: () => number;
   /** Of each kind. Five of 24 beats are an assumption (F-26). */
   songs?: number;
   beats?: number;
@@ -48,7 +43,7 @@ type Options = {
 };
 
 export function createCalibrator(options: Options) {
-  const { store, onView, onStoreFailed, onStart, songRate, songs = 5, beats = 24, beatSeconds = 0.6 } = options;
+  const { store, onView, onStoreFailed, onStart, songs = 5, beats = 24, beatSeconds = 0.6 } = options;
   let values = noCalibration;
   let message = "";
   let changes = 0;
@@ -57,7 +52,7 @@ export function createCalibrator(options: Options) {
   let pen: CanvasRenderingContext2D | null = null;
   let song: CalibrationSong | null = null;
   let run = 0; // Counts up with every start and end, so that an output that opens too late is dropped
-  let rate = songRate(); // The same for all songs of one calibration
+  let rate = 0; // Of the last output. Songs play at the same one (F-26)
   let outputDelay: number | null = null;
   let done: Record<Kind, number[]> = { sound: [], picture: [] };
   const played: string[] = [];
@@ -177,8 +172,9 @@ export function createCalibrator(options: Options) {
     let startedMs: number | null = null;
     step = { ...step, text: `${what[kind]} ${lead}`, isReady: false, canFinish: false, hasPicture: kind === "picture" };
     try {
-      const output = openOutput(rate); // Still directly in the click, or Safari stays silent (F-9)
+      const output = openOutput(); // Still directly in the click, or Safari stays silent (F-9)
       context = output.context;
+      rate = context.sampleRate;
       view();
       startedMs = await output.started;
     } catch {
@@ -222,7 +218,6 @@ export function createCalibrator(options: Options) {
     /** Begins a new calibration. The values stay until it is finished. */
     open() {
       cancel();
-      rate = songRate();
       done = { sound: [], picture: [] };
       results = [];
       message = "";

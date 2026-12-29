@@ -77,8 +77,8 @@ All of these stay requirements of the game. Leaving them out is a limit of the p
 - **F-9:** A song starts from a click or a key press, and **the sound output is created and started directly in that click or key press,** before anything is loaded. Safari otherwise stays silent without an
   error ([SPK-019](../../../prototypes/SPK-019-audio-variants/README.md)). The guitar alone cannot start a song.
 - **F-10:** If the output does not run after 2 seconds, the game says so and offers a button that tries again. It never waits without a limit. (2 seconds is an assumption.)
-- **F-11:** The song's sample rate is known before the player can press Play, so that the output can use it. **If its files differ, the rate that most of them have counts, and the higher one in a tie.** The order in which the browser
-  lists the files does not matter, because it depends on the disk. Only files whose start can be read count. Files with another rate are converted.
+- **F-11:** Every song plays at the sample rate of the sound device, and the game converts files that have another one. If the device changes in a pause and the new one has another rate, the sound is prepared again when the player continues.
+  The rate of the songs decided until 2026-12-29 (see the [song clock in Chrome](#the-song-clock-in-chrome-on-the-minimum-tested-pc)).
 - **F-12:** **Decoder delays are measured in each browser** when the game starts, with two short sounds of our own, and cut off. They are not assumed: Safari differs from Edge and Firefox by
   hundreds of samples (SPK-019). MP3 in pieces has a delay of its own, which is measured with the same sounds.
 - **F-13:** Song time follows [ADR-0011](../../decisions/0011-song-clock.md). `delay` and `Offset` shift the notes against the audio, in the direction that
@@ -147,7 +147,7 @@ All of these stay requirements of the game. Leaving them out is a limit of the p
 ### Calibration
 
 - **F-26:** Calibration has a test with sound only and one with pictures only. **Each is several short songs, not one:** five of 24 beats to begin with, and never fewer than three. The result is the median of the
-  songs. The five are an **assumption:** single tests of 24 beats varied by 20 to 44 ms (SPK-020), and that several give a repeatable result is still untested. It runs at the sample rate of the chosen song, or at 44.1 kHz, because a browser may report another output delay at another rate
+  songs. The five are an **assumption:** single tests of 24 beats varied by 20 to 44 ms (SPK-020), and that several give a repeatable result is still untested. It runs at the sample rate of the sound device, as every song does (F-11), because a browser may report another output delay at another rate
   (see the [runs on the MacBook](#runs-on-the-macbook-by-the-owner)).
 - **F-27:** The game shows the result and how much the songs differ. A song with strums on fewer than 18 of 24 beats is repeated.
 - **F-28:** The sound value is subtracted from every press. **The picture value starts at zero.** Calibration may only raise it, and never makes it negative. The player can set both by hand to any
@@ -365,7 +365,7 @@ followed a jump about every eight seconds, so one or two minutes at 44.1 kHz sho
 | Does the minimum tested PC keep up with audio in pieces, and at which resolution? | Increments 9 to 11 | Owner, SPK-018 and SPK-022 |
 | Does 12 ms also work on the MacBook and the minimum tested PC? A slow computer may pause without need | Nothing; measured by AC-11 and AC-26 | Agent, with the owner's runs |
 | Which lasting change of the reported delay means a changed device? | Nothing; F-15. Increment 6 records every change of more than 1 ms that lasts a second | Agent, with the reports of AC-11 |
-| Does a calibration count for songs with another sample rate? 192 of the 198 Vorbis files in the samples have 44.1 kHz and 6 have 48 kHz | Nothing; F-26. The reported delay at 48 kHz was 20.7 ms in one run and 2.0 ms in the next | Agent, if songs with 48 kHz feel wrong |
+| Does a calibration count for another sound device? All songs of one device now play at the same rate (F-11) | Nothing; F-26 | Agent, in the specification of the full game |
 | Why did the audio clock lose 93 ms in Safari with a busy page? | Nothing; it did not come back in three runs | Agent, if a report shows it again |
 | Why did Edge need 3.3 and 5.5 s to make two files ready, and 1.9 s to import 49 songs? See the [runs of the highway](#runs-of-the-highway-by-the-owner) | Nothing here; matters for the full game | Agent, with the next reports |
 | Do five short songs give a repeatable calibration? | Nothing; AC-16 | Agent, with the owner's runs |
@@ -502,7 +502,7 @@ adds its own checks here.
 
 **None is open for increments 1 to 10.** The results are below. **Open for increment 11,** in one session:
 
-1. **Minimum tested PC,** plugged in, Chrome and Firefox: the hosted [measurement page](#the-measurement-page-ac-26), full screen, "Automatic", two minutes in each (AC-24, AC-26). Firefox: done. Chrome: [the song clock fails](#the-song-clock-in-chrome-on-the-minimum-tested-pc). A song at 48 kHz passes. Open there: a song at 44.1 kHz once the proposal is decided.
+1. **Minimum tested PC,** plugged in, Chrome and Firefox: the hosted [measurement page](#the-measurement-page-ac-26), full screen, "Automatic", two minutes in each (AC-24, AC-26). Firefox: done. Chrome: [the song clock fails](#the-song-clock-in-chrome-on-the-minimum-tested-pc). A song at 48 kHz passes. Open there: a song at 44.1 kHz since the change of F-11.
 2. **MacBook,** Chrome and Safari: [done](#the-measurement-page-ac-26).
 3. **Typical PC,** Edge and Firefox: [done](#the-measurement-page-ac-26). A person must start it there, because Windows opens the window of a script behind the others.
 4. **Playtest (AC-27),** where the owner prefers to play: one `.chart` song and one MIDI song, each with the guitar and with the keyboard. Four songs, at least one of them with fast parts, and the report after each device. Questions:
@@ -736,7 +736,7 @@ so the game keeps it. The copy may go without it, since it plays only the synthe
 
 ### The song clock in Chrome on the minimum tested PC
 
-**Found on 2026-12-29. The cause is known, and a proposal waits for the owner. AC-26 fails there in Chrome with songs at 44.1 kHz.** Runs of two minutes by the owner with the hosted copy, full screen, build `816236b`:
+**Found on 2026-12-29. The cause is known and corrected, but the correction is not yet confirmed there. Before it, AC-26 failed there in Chrome with songs at 44.1 kHz.** Runs of two minutes by the owner with the hosted copy, full screen, build `816236b`:
 
 | | Firefox 161 | Chrome 159, first run | Chrome 159, second run |
 | --- | --- | --- | --- |
@@ -760,12 +760,13 @@ so the game keeps it. The copy may go without it, since it plays only the synthe
 
 No sound was lost, so what is heard should stay even (**inferred**, not measured). Edge and Chrome on the typical PC, which also runs at 48 kHz, do not show the saw shape.
 
-**Proposal, for the owner: every song plays at the rate of the computer's own output,** and files with another rate are converted by our own code, as those of mixed songs already are. This changes F-11 and one line of [ADR-0010](../../decisions/0010-audio-playback.md).
+**Rule, approved by the owner on 2026-12-29: every song plays at the rate of the sound device (F-11),** and our own code converts files with another rate. It also changed one line of [ADR-0010](../../decisions/0010-audio-playback.md).
 
-- **Tried without keeping it,** with eight MP3 files at 44.1 kHz, all converted, in Edge on the typical PC: 3 of 3 runs of 25 s held every limit, without a late piece. A mixed song also passed in Firefox.
+- **Measured with the final code** on the typical PC, without a window, for 40 s with eight MP3 files at 44.1 kHz, all converted to 48 kHz. Every limit holds, and no piece was late: 99% of clock errors below 0.15 ms in Edge and 0.45 ms in Firefox.
+- **A test** plays a song, changes the rate of the device in a pause, and continues. It fails if the sound is not prepared again.
 - **Price:** converting eight stereo files takes about 118 ms of work for each second of sound on the typical PC, outside the page's main thread. A song was ready after 0.47 s instead of 0.08 s. On the minimum tested PC, eight converted files are **not measured**. Three converted files made no piece late there.
 - **Not chosen:** another source for the clock, because `getOutputTimestamp()` has the same error. A slower correction of the clock would notice real losses later, and hide the saw shape only in part.
-- **After approval:** one more run of two minutes in Chrome on the minimum tested PC.
+- **Open:** a run of two minutes in Chrome on the minimum tested PC with files at 44.1 kHz, and Safari with a device at another rate than the song.
 
 ### Slow frames in Firefox
 
@@ -816,3 +817,4 @@ No sound was lost, so what is heard should stay even (**inferred**, not measured
 | 2026-12-28 | After a pause, the song goes back by one second and plays again from there, as in YARG, with hit notes in gray (F-16). It replaces the silent countdown | Requested by the owner, 2026-12-28 |
 | 2026-12-28 | Corrected the place of a pause: it could be some milliseconds before what was shown, because the audio clock moves in steps (F-16) | Found by a test on a virtual sound output |
 | 2026-12-28 | Increment 11 started, with the measurement page. While frames are slow, only a jump longer than one and a half frames pauses the song (F-14), because Firefox answers late then | The start and the new limit were approved by the owner, 2026-12-28 |
+| 2026-12-29 | Songs and the calibration play at the sample rate of the sound device, and no longer at that of the song (F-11, F-26), because Chrome's clock was uneven on the minimum tested PC | Approved by the owner, 2026-12-29 |

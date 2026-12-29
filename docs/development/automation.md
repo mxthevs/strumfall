@@ -80,7 +80,7 @@ The repository is public, and standard runners are free for public repositories.
 | [Build `89eab1b`](https://github.com/mxthevs/strumfall/actions/runs/52413385296), the first with the highway, on 2026-12-29 | **Failed,** because Firefox had no display and so no WebGL 2. 494 tests passed. Smoke tests: 89 passed, 13 failed, 18 skipped | Not recorded |
 
 **Why the first one failed.** It found a real defect. The game took the sample rate of the first audio file that the browser listed, and that order depends on the disk. The test song has files of 44100 Hz and 48000 Hz, so the test of AC-7 passed on the typical PC and failed on GitHub.
-Since `45f8fab`, the rate that most of the readable files have counts, and the higher one in a tie ([SPEC-001](../specifications/features/SPEC-001-feasibility-application.md), F-11).
+`45f8fab` corrected it with a rule for the files. Since 2026-12-29, the rate of the sound device counts instead ([SPEC-001](../specifications/features/SPEC-001-feasibility-application.md), F-11).
 
 **Why the first with the highway failed.** The same 13 tests fail on the typical PC when Firefox gets no display, and all of them pass with a virtual one. [Build `ac2d026`](https://github.com/mxthevs/strumfall/actions/runs/52415638526) has one and **passed:** 494 tests, and 102 smoke tests with 18 skipped.
 

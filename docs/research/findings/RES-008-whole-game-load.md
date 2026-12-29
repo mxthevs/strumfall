@@ -70,6 +70,7 @@ A player looking at the game normally has it in front. Performance tests must ch
 - Take option B into Phase 2, and keep option A as a fallback for formats that cannot be read in pieces.
 - Accept nearly empty audio files as silence. Edge refuses to decode one that is in the samples.
 - Run the audio at the song's own sample rate, so that nothing has to be converted. No sample song mixes rates.
+  **Replaced on 2026-12-29:** the rate of the sound device is used ([ADR-0010](../../decisions/0010-audio-playback.md)).
 - Play the pieces in an audio worklet with reused memory. It is exact and never fell behind.
 - Make the song clock follow sudden jumps of the audio clock at once, and correct small errors slowly.
 - Never send complete silence for long while a song is running, for example in a quiet passage.

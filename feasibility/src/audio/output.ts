@@ -9,10 +9,13 @@ export type Output = {
   started: Promise<number | null>;
 };
 
-/** Must run first in the click or key press. */
-export function openOutput(sampleRate: number): Output {
+/**
+ * Must run first in the click or key press. The game names no rate and gets the one of the sound device: where Chrome
+ * had to convert from another one, its clock went up to 10 ms wrong (SPEC-001, F-11). Only checks name one.
+ */
+export function openOutput(sampleRate?: number): Output {
   const clicked = performance.now();
-  const context = new AudioContext({ sampleRate, latencyHint: "interactive" });
+  const context = new AudioContext({ latencyHint: "interactive", ...(sampleRate && { sampleRate }) });
   const resumed = context.resume().catch(() => {});
   const noise = new ConstantSourceNode(context, { offset: almostSilent });
   noise.connect(context.destination);

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { findPulses, knownPulses, makePulses } from "../../src/audio/pulses";
-import { readStemInfo, songRate } from "../../src/audio/stem-info";
+import { readStemInfo } from "../../src/audio/stem-info";
 
 const read = (name: string) => new Uint8Array(readFileSync(new URL(`../fixtures/audio/${name}`, import.meta.url)));
 
@@ -53,22 +53,4 @@ test("finds pulses where they are, also between two samples, and says when one i
   expect(late[2]).toBeNull();
   const moved = findPulses(new Float32Array([...new Float32Array(300), ...samples]), 44100, [0.2], 20);
   expect(moved[0]).toBeCloseTo(300, 1);
-});
-
-test.each([
-  ["one file", [22050], 22050],
-  ["the rate of most files, although it is lower", [44100, 48000, 44100], 44100],
-  ["the rate of most files, although it is higher", [44100, 48000, 48000], 48000],
-  ["most files without more than half of them", [96000, 44100, 48000, 44100], 44100],
-  ["the higher rate in a tie", [44100, 48000], 48000],
-  ["the higher rate in a tie of two rates above a third", [44100, 48000, 96000, 48000, 44100], 48000],
-])("the rate of a song does not depend on the order of its files: %s (F-11)", (_, rates, expected) => {
-  const infos = rates.map((sampleRate) => ({ kind: "vorbis" as const, sampleRate, tagged: false }));
-  // Every file comes first once, in both directions
-  const turned = infos.map((_info, at) => [...infos.slice(at), ...infos.slice(0, at)]);
-  for (const order of [...turned, ...turned.map((each) => each.toReversed())]) expect(songRate(order)).toBe(expected);
-});
-
-test("without readable files there is no rate", () => {
-  expect(songRate([])).toBeNull();
 });
