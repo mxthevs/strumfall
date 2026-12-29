@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { serve } from "../scripts/serve.mjs";
+import { installPlayer, type PlayerWindow } from "./scripted-player";
 import { skipWithoutSound } from "./sound";
 
 let server: Awaited<ReturnType<typeof serve>>;
@@ -94,22 +95,24 @@ test.describe("songs", () => {
 
   test("a song without enough strums is repeated, and Escape starts it again (F-27)", async ({ page }) => {
     test.setTimeout(60_000);
+    await page.addInitScript(installPlayer);
     await page.goto(server.url);
+    await page.evaluate(() => {
+      // By the clock of the sound, because an output can need a while to start. The first four beats do not count
+      const script = [4, 5, 6].map((beat) => [0.53 + beat * 0.6, "ArrowDown"]);
+      Object.assign(globalThis, { script, again: true });
+    });
     await button(page, "Calibrate").click();
     await expect(section(page)).toContainText("Song 1 of 10");
     await expect(section(page)).toContainText("Sound only");
     await expect(button(page, "Finish with the songs so far")).toBeHidden();
     await button(page, "Start this song").click();
     await expect(button(page, "Start this song")).toBeHidden();
-    await page.waitForTimeout(500);
+    // Nothing can be paused before the output runs, which can take a while
+    await page.waitForFunction(() => (globalThis as unknown as PlayerWindow).songs === 1);
     await page.keyboard.press("Escape");
     await expect(section(page)).toContainText("Paused. This song begins again.");
     await button(page, "Start this song").click();
-    await page.waitForTimeout(6500); // The countdown and the first four beats
-    for (let i = 0; i < 3; i++) {
-      await page.keyboard.press("ArrowDown");
-      await page.waitForTimeout(600);
-    }
     await expect(section(page)).toContainText("Only 3 of 24 beats had a strum, so this song is repeated.", {
       timeout: 25_000,
     });

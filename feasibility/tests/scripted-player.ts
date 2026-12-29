@@ -3,10 +3,11 @@
 
 /** Presses at seconds of the audio. "+KeyA" goes down, "-KeyA" goes up, "KeyA" does both. */
 export type Script = readonly [seconds: number, ...keys: string[]][];
-export type PlayerWindow = { script: Script; again: boolean };
+/** `songs` counts what began to play. */
+export type PlayerWindow = { script: Script; again: boolean; songs: number };
 
 export function installPlayer() {
-  Object.assign(globalThis, { script: [], again: false });
+  Object.assign(globalThis, { script: [], again: false, songs: 0 });
   const own = globalThis as unknown as PlayerWindow;
   let zero = 0; // Of the audio, on the clock of the output
   let output: AudioContext | null = null;
@@ -16,6 +17,7 @@ export function installPlayer() {
     if (!(context instanceof AudioContext)) return;
     if (own.again && output !== context) done = 0;
     output = context;
+    own.songs++;
     zero = begin;
   };
   const { start } = AudioBufferSourceNode.prototype;
