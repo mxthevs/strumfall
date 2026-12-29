@@ -1,6 +1,6 @@
 // Records the raw audio clock at the rate of most songs and at the rate of the computer's own output, to see why the
 // song clock is less exact in some browsers (SPEC-001, N-3). It plays nothing that can be heard.
-import { closeOutput, openOutput } from "../src/audio/output";
+import { closeOutput, openOutput } from "../../src/audio/output";
 
 const tenths = (ms: number) => Math.round(ms * 10);
 

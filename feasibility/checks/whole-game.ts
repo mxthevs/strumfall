@@ -3,9 +3,9 @@
 // server, and saves the result beside the page. Options in the address: seconds=20, busy=30 for extra work, in
 // milliseconds, in every frame, and part=2000 for shorter parts of a saved result.
 
-import { repeatMp3, repeatOpus } from "../tests/audio/long-files";
-import mp3Url from "../tests/fixtures/audio/bass.mp3?url";
-import opusUrl from "../tests/fixtures/audio/guitar.opus?url";
+import { repeatMp3, repeatOpus } from "../../tests/audio/long-files";
+import mp3Url from "../../tests/fixtures/audio/bass.mp3?url";
+import opusUrl from "../../tests/fixtures/audio/guitar.opus?url";
 import { installPlayer, type PlayerWindow, type Script } from "../tests/scripted-player";
 import { makeDenseSong, stems } from "./dense-song";
 import { judgeReport, type Kind } from "./judge-report";

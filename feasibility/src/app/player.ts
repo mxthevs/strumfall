@@ -1,10 +1,11 @@
 // Loads the sound of the chosen song and plays it with its notes (SPEC-001, F-6, F-9 to F-16, F-25, and F-31 to F-34).
-import { createClockError } from "../../tests/audio/clock-error";
-import type { InterruptionCode, StartFailure } from "../audio/audio-codes";
-import type { Interruption, Playback } from "../audio/playback";
-import { createSongSounds, type SongSound } from "../audio/song-sound";
-import { isGone } from "../audio/stem-failure";
-import { readStemInfo } from "../audio/stem-info";
+
+import type { InterruptionCode, StartFailure } from "../../../src/audio/audio-codes";
+import type { Interruption, Playback } from "../../../src/audio/playback";
+import { createSongSounds, type SongSound } from "../../../src/audio/song-sound";
+import { isGone } from "../../../src/audio/stem-failure";
+import { readStemInfo } from "../../../src/audio/stem-info";
+import { createClockError } from "../../../tests/audio/clock-error";
 import { type Attempt, type Corrections, createAttempt } from "../gameplay/attempt";
 import type { Action } from "../input/action";
 import type { Playable } from "../library/read-song";

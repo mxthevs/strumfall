@@ -9,7 +9,7 @@ import { openBrowser } from "./windows-browser.mjs";
 
 const [name = "edge", songs = "20", seconds = "75"] = process.argv.slice(2);
 const stems = ["song", "guitar", "rhythm", "bass", "keys", "crowd", "vocals", "drums"];
-const sound = readFileSync(new URL("../tests/fixtures/audio/bass.mp3", import.meta.url)).toString("base64");
+const sound = readFileSync(new URL("../../tests/fixtures/audio/bass.mp3", import.meta.url)).toString("base64");
 const notes = Array.from({ length: Number(seconds) * 2 - 4 }, (_, i) => `${(i + 1) * 192} = N ${i % 5} 0`).join("\n");
 
 const server = await serve();

@@ -21,7 +21,7 @@ test.beforeAll(async () => {
     "Song/notes.chart": new TextEncoder().encode(
       chart({ ExpertSingle: "0 = N 0 0\n192 = N 7 192\n384 = N 2 0\n46080 = N 0 0" }),
     ),
-    "Song/song.ogg": new Uint8Array(readFileSync(new URL("fixtures/audio/song.ogg", import.meta.url))),
+    "Song/song.ogg": new Uint8Array(readFileSync(new URL("../../tests/fixtures/audio/song.ogg", import.meta.url))),
   });
 });
 test.afterAll(() => {

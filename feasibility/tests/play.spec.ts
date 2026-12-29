@@ -13,7 +13,7 @@ import { imitateMissingSound, skipThisWithoutSound } from "./sound";
 imitateMissingSound();
 leaveOutDrawing();
 
-const sound = new Uint8Array(readFileSync(new URL("fixtures/audio/song.ogg", import.meta.url)));
+const sound = new Uint8Array(readFileSync(new URL("../../tests/fixtures/audio/song.ogg", import.meta.url)));
 const text = (value: string) => new TextEncoder().encode(value);
 // The same notes in both formats at 120 BPM: strum, chord, open, strum, strum, HOPO, tap, and a sustain after the audio
 const asChart = `192 = N 0 0

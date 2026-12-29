@@ -1,5 +1,5 @@
 // Leads through the calibration and keeps its values (SPEC-001, F-26 to F-29).
-import { closeOutput, openOutput } from "../audio/output";
+import { closeOutput, openOutput } from "../../../src/audio/output";
 import { drawPlainView } from "../rendering/plain-view";
 import {
   type Calibration,

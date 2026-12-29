@@ -13,7 +13,7 @@ const script = Array.from({ length: beats }, (_, i) => {
   const fret = i % 2 ? "KeyS" : "KeyA";
   return [(i + 1) / 2, `+${fret}`, "ArrowDown", `-${fret}`];
 });
-const sound = readFileSync(new URL("../tests/fixtures/audio/song.ogg", import.meta.url)).toString("base64");
+const sound = readFileSync(new URL("../../tests/fixtures/audio/song.ogg", import.meta.url)).toString("base64");
 
 const server = await serve();
 const browser = await openBrowser(process.argv[2] ?? "edge", { headless: true, timeoutMs: 60_000 });

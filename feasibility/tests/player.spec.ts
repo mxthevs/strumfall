@@ -12,7 +12,9 @@ import { skipWithoutSound } from "./sound";
 skipWithoutSound();
 leaveOutDrawing();
 
-const sound = (name: string) => new Uint8Array(readFileSync(new URL(`fixtures/audio/${name}`, import.meta.url)));
+const sound = (name: string) => {
+  return new Uint8Array(readFileSync(new URL(`../../tests/fixtures/audio/${name}`, import.meta.url)));
+};
 const notes = new TextEncoder().encode(chart({ ExpertSingle: "0 = N 0 0" }));
 const damaged = new TextEncoder().encode("not a sound");
 let server: Awaited<ReturnType<typeof serve>>;

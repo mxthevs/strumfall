@@ -57,6 +57,13 @@ export function createStemDecoder({ packed, stem, rate, onFailed }: StemDecoderO
   }
   const isFarEnough = () => next >= playing + AHEAD;
 
+  async function untilNeeded(isCurrent: () => boolean) {
+    while (isFarEnough() && isCurrent()) {
+      await new Promise<void>((done) => {
+        wake = done;
+      });
+    }
+  }
   async function decodeAll(isCurrent: () => boolean, onReady: () => void) {
     let frames = 0;
     for await (const piece of decodePieces(packed, rate)) {
@@ -64,11 +71,7 @@ export function createStemDecoder({ packed, stem, rate, onFailed }: StemDecoderO
       frames += piece[0]?.length ?? 0;
       keep(next++, piece);
       if (isFarEnough()) onReady();
-      while (isFarEnough() && isCurrent()) {
-        await new Promise<void>((done) => {
-          wake = done;
-        });
-      }
+      await untilNeeded(isCurrent);
       if (!isCurrent()) return;
     }
     if (!frames) throw new Error("There is no sound");

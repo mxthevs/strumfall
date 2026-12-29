@@ -1,6 +1,6 @@
 // Imitates how Safari 26.2 differs when it decodes (SPK-019). Whole files: MP3 without a tag begins 529 samples earlier
 // than elsewhere, and Vorbis 128 samples too early. In pieces: MP3 comes without the decoder's delay of 529 samples.
-import { readStemInfo } from "../src/audio/stem-info";
+import { readStemInfo } from "../../src/audio/stem-info";
 
 function imitateInPieces() {
   const Original = AudioDecoder;

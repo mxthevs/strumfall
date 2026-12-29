@@ -1,18 +1,18 @@
 // Judges the game's own audio code in a real browser, and shows the result as text: SPEC-001, AC-8 to AC-10, AC-22. Automation
 // presses the same buttons as a person. Options in the address: seconds=30 shortens the long song, imitate decodes as
 // Safari does, and assume uses the delays of Edge and Firefox instead of measuring, which must then fail.
-import { type DecoderDelays, measureDecoderDelays } from "../src/audio/decoder-delays";
-import { openOutput } from "../src/audio/output";
-import type { Gaps } from "../src/audio/piece-messages";
-import { preparePieces } from "../src/audio/pieces";
-import { type Interruption, startPlayback } from "../src/audio/playback";
-import { findPulses } from "../src/audio/pulses";
-import { loadSound, type Sound } from "../src/audio/sound";
-import { readStemInfo } from "../src/audio/stem-info";
-import { decodeStem, lengthOf, type WholeStem } from "../src/audio/whole-stems";
-import { createClockError } from "../tests/audio/clock-error";
-import { repeatMp3, repeatOpus, withSecondStream } from "../tests/audio/long-files";
-import { audioFiles, seconds as fileSeconds, pulseTimes } from "../tests/fixtures/audio/files";
+import { type DecoderDelays, measureDecoderDelays } from "../../src/audio/decoder-delays";
+import { openOutput } from "../../src/audio/output";
+import type { Gaps } from "../../src/audio/piece-messages";
+import { preparePieces } from "../../src/audio/pieces";
+import { type Interruption, startPlayback } from "../../src/audio/playback";
+import { findPulses } from "../../src/audio/pulses";
+import { loadSound, type Sound } from "../../src/audio/sound";
+import { readStemInfo } from "../../src/audio/stem-info";
+import { decodeStem, lengthOf, type WholeStem } from "../../src/audio/whole-stems";
+import { createClockError } from "../../tests/audio/clock-error";
+import { repeatMp3, repeatOpus, withSecondStream } from "../../tests/audio/long-files";
+import { audioFiles, seconds as fileSeconds, pulseTimes } from "../../tests/fixtures/audio/files";
 import imitatingWorker from "./imitating.worker.ts?worker&url";
 import { imitateSafari } from "./safari-decoding";
 
@@ -28,7 +28,7 @@ if (query.has("imitate")) {
 }
 const countdown = 3; // Seconds, as in the game
 const longSeconds = Number(query.get("seconds") ?? 300);
-const addresses = import.meta.glob<string>("../tests/fixtures/audio/*.{ogg,opus,mp3}", {
+const addresses = import.meta.glob<string>("../../tests/fixtures/audio/*.{ogg,opus,mp3}", {
   query: "?url",
   import: "default",
   eager: true,
@@ -39,7 +39,7 @@ type Block = { at: number; channels: Float32Array[] };
 type Result = { passed: boolean; lines: string[] };
 
 const load = async (name: string) => {
-  return (await fetch(addresses[`../tests/fixtures/audio/${name}`] ?? "")).blob();
+  return (await fetch(addresses[`../../tests/fixtures/audio/${name}`] ?? "")).blob();
 };
 const infoOf = async (file: Blob) => {
   const info = await readStemInfo(file);
@@ -59,7 +59,7 @@ async function play(
 ) {
   const { context } = output;
   if (!(await output.started)) throw new Error("The sound output did not start");
-  await context.audioWorklet.addModule(new URL("../tests/audio/recorder.worklet.js", import.meta.url));
+  await context.audioWorklet.addModule(new URL("../../tests/audio/recorder.worklet.js", import.meta.url));
   await preparePieces(context);
   const recorder = new AudioWorkletNode(context, "recorder", { numberOfOutputs: 0 });
   recorder.port.onmessage = ({ data }: MessageEvent<Block>) => onBlock(data);
