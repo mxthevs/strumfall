@@ -502,7 +502,7 @@ adds its own checks here.
 
 **None is open for increments 1 to 10.** The results are below. **Open for increment 11,** in one session:
 
-1. **Minimum tested PC,** plugged in, Chrome and Firefox: the hosted [measurement page](#the-measurement-page-ac-26), full screen, "Automatic", two minutes in each (AC-24, AC-26). Firefox: done. Chrome: [the song clock fails](#the-song-clock-in-chrome-on-the-minimum-tested-pc). Open there: "Record the audio clock", and a song at 48 kHz.
+1. **Minimum tested PC,** plugged in, Chrome and Firefox: the hosted [measurement page](#the-measurement-page-ac-26), full screen, "Automatic", two minutes in each (AC-24, AC-26). Firefox: done. Chrome: [the song clock fails](#the-song-clock-in-chrome-on-the-minimum-tested-pc). A song at 48 kHz passes. Open there: a song at 44.1 kHz once the proposal is decided.
 2. **MacBook,** Chrome and Safari: [done](#the-measurement-page-ac-26).
 3. **Typical PC,** Edge and Firefox: [done](#the-measurement-page-ac-26). A person must start it there, because Windows opens the window of a script behind the others.
 4. **Playtest (AC-27),** where the owner prefers to play: one `.chart` song and one MIDI song, each with the guitar and with the keyboard. Four songs, at least one of them with fast parts, and the report after each device. Questions:
@@ -736,7 +736,7 @@ so the game keeps it. The copy may go without it, since it plays only the synthe
 
 ### The song clock in Chrome on the minimum tested PC
 
-**Found on 2026-12-29, not solved. AC-26 fails there in Chrome.** Runs of two minutes by the owner with the hosted copy, full screen, build `816236b`:
+**Found on 2026-12-29. The cause is known, and a proposal waits for the owner. AC-26 fails there in Chrome with songs at 44.1 kHz.** Runs of two minutes by the owner with the hosted copy, full screen, build `816236b`:
 
 | | Firefox 161 | Chrome 159, first run | Chrome 159, second run |
 | --- | --- | --- | --- |
@@ -749,8 +749,23 @@ so the game keeps it. The copy may go without it, since it plays only the synthe
 
 - **It is not chance.** The song at 44.1 kHz of [SPK-018](../../../prototypes/SPK-018-minimum-pc/README.md) failed there in Chrome with nearly the same numbers: median 0.66 ms, 99% below 4.19 ms. So three of three runs at 44.1 kHz fail.
 - **The limit for jumps is not the cause,** as SPK-018 assumed. The error is as large without a single jump. The higher limit only hides most of the jumps.
-- **Hypothesis: the sample rate.** The only song at 48 kHz in Chrome there passed, with 0.40 ms. If the computer's output runs at 48 kHz, the browser converts 44.1 kHz, and its clock may move unevenly. One song is little evidence, and the typical PC does not show it.
-- **Next:** the measurement page now also records the raw audio clock at both rates, with the browser's `getOutputTimestamp()`, and can play the song at 48 kHz. Playing every song at the computer's own rate would change F-11 and [ADR-0010](../../decisions/0010-audio-playback.md), so it needs the owner's approval.
+- **The cause is the sample rate (verified there).** The computer's output runs at 48 kHz, and the browser converts a song at 44.1 kHz. The raw clock was recorded for 40 s at each rate on the same day, build `0c8636d`:
+
+| Chrome on the minimum tested PC | 44.1 kHz | 48 kHz |
+| --- | --- | --- |
+| Shape of the raw clock | Runs ahead by about 1.2 ms in each second, and falls back by about 10 ms every 8 to 9 s | Even |
+| Song clock on the recording: median, 99% of errors below | 0.70 ms, **4.35 ms** | 0.15 ms, 0.50 ms |
+| The same with `getOutputTimestamp()` instead | 0.75 ms, **4.25 ms** | 0.60 ms, **3.35 ms** |
+| Whole game for two minutes: verdict, 99% of errors below | **N-3 fails,** 4.30 and 4.40 ms | **Every limit holds,** 0.45 ms |
+
+No sound was lost, so what is heard should stay even (**inferred**, not measured). Edge and Chrome on the typical PC, which also runs at 48 kHz, do not show the saw shape.
+
+**Proposal, for the owner: every song plays at the rate of the computer's own output,** and files with another rate are converted by our own code, as those of mixed songs already are. This changes F-11 and one line of [ADR-0010](../../decisions/0010-audio-playback.md).
+
+- **Tried without keeping it,** with eight MP3 files at 44.1 kHz, all converted, in Edge on the typical PC: 3 of 3 runs of 25 s held every limit, without a late piece. A mixed song also passed in Firefox.
+- **Price:** converting eight stereo files takes about 118 ms of work for each second of sound on the typical PC, outside the page's main thread. A song was ready after 0.47 s instead of 0.08 s. On the minimum tested PC, eight converted files are **not measured**. Three converted files made no piece late there.
+- **Not chosen:** another source for the clock, because `getOutputTimestamp()` has the same error. A slower correction of the clock would notice real losses later, and hide the saw shape only in part.
+- **After approval:** one more run of two minutes in Chrome on the minimum tested PC.
 
 ### Slow frames in Firefox
 
