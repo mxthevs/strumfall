@@ -30,7 +30,7 @@ test("plays the song at 48 kHz, and records the audio clock at two rates (N-3)",
   test.setTimeout(60_000);
   const server = await serve();
   try {
-    await prepare(page, `${server.url}/audio-check/whole-game.html?seconds=6`);
+    await prepare(page, `${server.url}/audio-check/whole-game.html?seconds=6&part=2000`);
     await page.getByLabel("Most files at").selectOption("48000");
     await expect(page.locator("#state")).toHaveText("Ready.");
     await page.getByRole("button", { name: "2. Start" }).click();
@@ -40,10 +40,10 @@ test("plays the song at 48 kHz, and records the audio clock at two rates (N-3)",
     await expect(page.locator("#state")).toHaveText("Ready.");
     await page.getByRole("button", { name: "Record the audio clock" }).click();
     await expect(page.locator("#state")).toContainText("Recorded. The result was saved.", { timeout: 20_000 });
-    const [place, { text }] = await page.evaluate(() => {
-      return (globalThis as unknown as { saved: [[string, { text: string }]] }).saved[0];
-    });
-    expect(place).toMatch(/^clocks\/\d+$/);
+    const saved = await savedBy(page);
+    expect(saved.length).toBeGreaterThan(1); // A host refuses long ones
+    for (const [i, [place]] of saved.entries()) expect(place).toMatch(new RegExp(`^clocks/\\d+-${i}$`));
+    const text = saved.map(([, part]) => part.text).join("");
     const { ownRate, runs } = JSON.parse(text);
     expect(runs.map((run: { rate: number }) => run.rate)).toEqual([44100, ownRate]);
     for (const { readings } of runs) expect(readings.length).toBeGreaterThan(20);
@@ -70,6 +70,10 @@ function keepDirectConnections() {
   Object.defineProperty(window, name, { value: undefined, configurable: false });
 }
 
+const savedBy = (page: Page) => {
+  return page.evaluate(() => (globalThis as unknown as { saved: [string, { text: string }][] }).saved);
+};
+
 async function prepare(page: Page, address: string) {
   await page.addInitScript(installOutput, 1);
   await page.addInitScript(installNoDrawing);
@@ -93,8 +97,8 @@ async function playByItself(page: Page, address: string) {
   expect(result).toContain("ok   no pause");
   expect(result).toContain("Files of the last song: 8 decoded in pieces, 0 as a whole");
   expect(result).toContain("Sample rate: 44100 Hz");
-  const saved = await page.evaluate(() => (globalThis as unknown as { saved: [string, { text: string }][] }).saved);
+  const saved = await savedBy(page);
   expect(saved).toHaveLength(1);
-  expect(saved[0]?.[0]).toMatch(/^runs\/\d+$/);
+  expect(saved[0]?.[0]).toMatch(/^runs\/\d+-0$/);
   expect(saved[0]?.[1].text).toContain("Strumfall diagnostic report");
 }

@@ -1,7 +1,7 @@
 // Plays a dense song in the real game with a made-up player, and judges the diagnostic report (SPEC-001, AC-25, AC-26). A
 // person or scripts/windows-picture-check.mjs presses Start. A private hosted copy brings it to computers without our
-// server, and saves the result beside the page. Options in the address: seconds=20, and busy=30 for extra work, in
-// milliseconds, in every frame.
+// server, and saves the result beside the page. Options in the address: seconds=20, busy=30 for extra work, in
+// milliseconds, in every frame, and part=2000 for shorter parts of a saved result.
 
 import { repeatMp3, repeatOpus } from "../tests/audio/long-files";
 import mp3Url from "../tests/fixtures/audio/bass.mp3?url";
@@ -102,12 +102,19 @@ function disturbFrames(ms: number, isWanted: () => boolean) {
   requestAnimationFrame(frame);
 }
 
+// The host refused a recording of about 400,000 characters
+const longestPart = Number(query.get("part") ?? 50_000);
+
 async function save(collection: "runs" | "clocks", text: string) {
   const host = (globalThis as { claude?: Host }).claude;
   const db = await host?.use?.("db").catch(() => null);
   if (!db) return "";
   try {
-    await db.doc(`${collection}/${Date.now()}`).set({ text });
+    const now = Date.now();
+    for (let part = 0; part * longestPart < text.length; part++) {
+      const piece = text.slice(part * longestPart, (part + 1) * longestPart);
+      await db.doc(`${collection}/${now}-${part}`).set({ text: piece });
+    }
     return " The result was saved.";
   } catch {
     return " The result could not be saved. Copy it.";
