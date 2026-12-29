@@ -365,6 +365,7 @@ followed a jump about every eight seconds, so one or two minutes at 44.1 kHz sho
 | Does the minimum tested PC keep up with audio in pieces, and at which resolution? | Increments 9 to 11 | Owner, SPK-018 and SPK-022 |
 | Does 12 ms also work on the MacBook and the minimum tested PC? A slow computer may pause without need | Nothing; measured by AC-11 and AC-26 | Agent, with the owner's runs |
 | Which lasting change of the reported delay means a changed device? | Nothing; F-15. Increment 6 records every change of more than 1 ms that lasts a second | Agent, with the reports of AC-11 |
+| Can a slower computer convert eight files for a sound device at 96 or 192 kHz? | Nothing for the proof; F-11. A limit for the rate or a faster conversion would solve it | Agent, in the specification of the full game |
 | Does a calibration count for another sound device? All songs of one device now play at the same rate (F-11) | Nothing; F-26 | Agent, in the specification of the full game |
 | Why did the audio clock lose 93 ms in Safari with a busy page? | Nothing; it did not come back in three runs | Agent, if a report shows it again |
 | Why did Edge need 3.3 and 5.5 s to make two files ready, and 1.9 s to import 49 songs? See the [runs of the highway](#runs-of-the-highway-by-the-owner) | Nothing here; matters for the full game | Agent, with the next reports |
@@ -769,6 +770,8 @@ No sound was lost, so what is heard should stay even (**inferred**, not measured
 - **Confirmed on the minimum tested PC,** by the owner in Chrome, full screen, two minutes, build `5c032d8`, eight files at 44.1 kHz, all converted. **Every limit holds:** clock error median 0.15 ms, 99% below 0.45 ms, longest 0.54 ms; no pause; no late piece;
   60.0 frames per second at 1920×1080, 99% below 16.80 ms. The song was ready after 0.80 s. So converting eight files is affordable there.
 - **Open:** Safari with a device at another rate than the song.
+- **Open: sound devices at 96 or 192 kHz.** Our conversion takes work in proportion to the rate of the device. For eight stereo files at 44.1 kHz, measured in Node.js on the typical PC: 117 ms for each second of sound at 48 kHz, 236 ms at 96 kHz, and 471 ms at 192 kHz.
+  A slower computer may then miss pieces. None of our three computers was tested with such a rate. The report shows the rate and the late pieces.
 
 ### Slow frames in Firefox
 

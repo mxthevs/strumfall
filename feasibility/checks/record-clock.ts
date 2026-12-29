@@ -20,14 +20,18 @@ async function recordAt(context: AudioContext, seconds: number) {
   return { rate: context.sampleRate, baseLatency: context.baseLatency, readings };
 }
 
-/** Must run first in the click. */
+/** Must run first in the click. Null if the browser does not start the sound. */
 export async function recordClock(secondsEach: number) {
   const own = new AudioContext();
   const ownRate = own.sampleRate;
   void own.close();
   const first = openOutput(44100);
   const second = openOutput(ownRate);
-  await Promise.all([first.started, second.started]);
+  const started = await Promise.all([first.started, second.started]);
+  if (started.includes(null)) {
+    for (const { context } of [first, second]) closeOutput(context);
+    return null;
+  }
   await second.context.suspend(); // One at a time, as in the game
   const runs = [];
   for (const { context } of [first, second]) {

@@ -59,15 +59,20 @@ async function makeFiles(seconds: number, chart: string) {
 
 let hits = 0;
 let script: Script = [];
+let newest = 0;
 async function prepare() {
+  const mine = ++newest; // Another choice can come while this one is prepared
   start.disabled = true;
+  record.disabled = true;
   state.textContent = "Preparing...";
   const seconds = Number(query.get("seconds") ?? length.value);
   const song = makeDenseSong(seconds);
+  const files = await makeFiles(seconds, song.chart);
+  if (mine !== newest) return;
   hits = song.hits;
   script = song.script;
   const input = await find(HTMLInputElement, "input[type=file]");
-  input.files = await makeFiles(seconds, song.chart);
+  input.files = files;
   change(input);
   (await button("Song without a name")).click();
   (await button("Lead guitar, Expert")).click();
@@ -75,6 +80,7 @@ async function prepare() {
   volume.value = "20";
   volume.dispatchEvent(new Event("input", { bubbles: true })); // Only for now: "change" would keep it
   await button("Play");
+  if (mine !== newest) return;
   start.disabled = false;
   record.disabled = false;
   state.textContent = "Ready.";
@@ -122,7 +128,7 @@ function offer(text: string) {
 }
 
 async function follow(kind: Kind) {
-  while (!/over|Paused|did not|cannot|could not/.test(playText())) await wait(100);
+  while (!/over|Paused|did not|cannot|could not|can be played/.test(playText())) await wait(100);
   if (document.fullscreenElement) await document.exitFullscreen();
   const open = await button("Diagnostic report");
   open.click();
@@ -165,6 +171,10 @@ record.onclick = async () => {
   state.textContent = "Recording the audio clock. Do not touch the computer.";
   void navigator.wakeLock?.request("screen").catch(() => {});
   const text = await recordClock(Number(query.get("seconds") ?? 80) / 2);
+  if (text === null) {
+    state.textContent = "The browser did not start the sound, so nothing was recorded. Load the page again.";
+    return;
+  }
   offer(text);
   state.textContent = `Recorded.${await save("clocks", text)} Load the page again before a run.`;
 };
