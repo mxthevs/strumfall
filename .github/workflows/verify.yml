@@ -49,7 +49,9 @@ jobs:
           failed=0
           for run in $(seq 20); do
             echo "Run $run"
+            pnpm run test > /dev/null 2>&1 & # As in verify, where both share the computer
             xvfb-run --auto-servernum pnpm run smoke "$NAME" || failed=$((failed + 1))
+            wait
           done
           echo "$failed of 20 runs failed"
           test "$failed" = 0
