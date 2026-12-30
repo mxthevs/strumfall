@@ -1,7 +1,7 @@
 import type { MessageText } from "../ui/messages";
 import type { Code, Part } from "./log";
 
-const UNTIL_CLOSED = "The game works. Changes to your settings last until you close this page.";
+const UNTIL_CLOSED = "The game works. What you change lasts until you close this page.";
 
 const OTHER_SONGS = "The other songs can still be played.";
 
@@ -40,15 +40,15 @@ export const MESSAGES: { readonly [P in Part]: Readonly<Record<Code<P>, MessageT
       action: "A private window can cause this. Open the game in a normal window, and allow it to save data.",
     },
     "could-not-read": {
-      what: "A saved setting could not be read.",
-      works: "The game works, and uses the default for that setting.",
-      action: "Reload the page. If it happens again, choose the setting once more.",
+      what: "Something that the game had saved could not be read.",
+      works: "The game works without it. Your own files are safe.",
+      action: "Reload the page. If it happens again, choose the setting or add your songs once more.",
       offersReload: true,
     },
     "could-not-save": {
       what: "A change could not be saved.",
       works: "The game uses it until you close this page.",
-      action: "Make room on your disk, or allow the browser to save data. Then change the setting again.",
+      action: "Make room on your disk, or allow the browser to save data. Then change it again.",
     },
     "could-not-delete": {
       what: "The game could not delete its data, so some of it may still be there.",
@@ -222,6 +222,76 @@ export const MESSAGES: { readonly [P in Part]: Readonly<Record<Code<P>, MessageT
       what: "This chart has no guitar or bass notes that the game can play.",
       works: OTHER_SONGS,
       action: "Choose another song. The game does not play drums, keys, or vocals yet.",
+    },
+  },
+  library: {
+    "no-chart": {
+      what: "There is no chart, so the game does not know which notes to show.",
+      works: OTHER_SONGS,
+      action: "Look for the missing file, which is called notes.chart or notes.mid. Then add the folder again.",
+    },
+    "no-audio": {
+      what: "There is no audio that the game can use.",
+      works: OTHER_SONGS,
+      action: "Put the audio into the folder of the song, as song.ogg for example. Then add the folder again.",
+    },
+    "chart-without-audio-chosen": {
+      what: "The chart was added without its audio.",
+      works: OTHER_SONGS,
+      action: "Choose the chart and its audio files at the same time, or add the whole folder.",
+    },
+    "settings-hidden": {
+      what: "This browser hides the settings of the song (song.ini) from the game.",
+      works: OTHER_SONGS,
+      action: "Add its folder again. The game can read the settings then, and keeps them.",
+    },
+    "file-not-opened": {
+      what: "A file of the song could not be opened.",
+      works: OTHER_SONGS,
+      action: "Check that the drive is connected and that no other program holds the file. Then add the folder again.",
+    },
+    "song-missing": {
+      what: "The files of this song are not where they were.",
+      works: OTHER_SONGS,
+      action: "If you moved them, add the folder where they are now.",
+    },
+    "song-changed": {
+      what: "The files of this song have changed since the game read them.",
+      works: OTHER_SONGS,
+      action: "Add its folder again.",
+    },
+    "folder-not-open": {
+      what: "The browser has not opened the folder of this song yet.",
+      works: "Your list of songs is complete.",
+      action: "Add the folder again, or give your permission if the page asks for it.",
+    },
+    "song-failed": {
+      what: "The game failed to read this song.",
+      works: OTHER_SONGS,
+      action: "This is a mistake in the game. Open the log and pass it on.",
+    },
+    "folder-moved": {
+      what: "A folder with songs is not where it was.",
+      works: "Its songs stay in the list, and the songs of other folders can be used.",
+      action:
+        "If you moved or renamed it, add it again. If it is on another drive, connect the drive and reload the page.",
+      offersReload: true,
+    },
+    "folder-not-read": {
+      what: "The browser could not open what you added.",
+      works: "Your library is as before.",
+      action: "Check that the drive is connected and that you may open the folder. Then add it again.",
+    },
+    "folder-part-not-read": {
+      what: "Some files or folders inside of what you added could not be opened.",
+      works: "The game uses the songs that it could read.",
+      action: "If songs are missing in the list, check that you may open their folders. Then add the folder again.",
+    },
+    "import-failed": {
+      what: "The game could not finish what it was doing with your songs.",
+      works: "Your library and your files are as before.",
+      action: "Try it again, or reload the page. If it happens again, open the log and pass it on.",
+      offersReload: true,
     },
   },
 };

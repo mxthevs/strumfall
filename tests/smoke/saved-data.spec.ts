@@ -76,7 +76,7 @@ test("an old page lets go of the data for a newer game (AC-14)", async ({ contex
   await old.goto(server.url);
   await expect(old.getByRole("status")).toContainText("The game is ready");
   const newer = await context.newPage();
-  await openCheck(newer, `${server.url}/checks/?version=2`, "1");
+  await openCheck(newer, `${server.url}/checks/?newer`, "1");
   await expect(old.getByRole("listitem")).toContainText("A newer version of the game");
   await expect(old.getByRole("button", { name: "Reload the page" })).toBeVisible();
   await old.reload(); // Still the old version, which now finds newer data (AC-13)
@@ -90,7 +90,7 @@ test("newer data that a reload does not solve can be given up for this version (
   server,
 }) => {
   const newer = await context.newPage();
-  await openCheck(newer, `${server.url}/checks/?version=2`, "none");
+  await openCheck(newer, `${server.url}/checks/?newer`, "none");
   await save(newer, "saved");
   await newer.close();
 
@@ -115,7 +115,7 @@ test("a page that does not let go is reported, and closing it is enough (AC-14)"
   await press(page, "Hold the data and do not let go");
   await expect(page.locator("#result")).toHaveText("holding");
   const newer = await context.newPage();
-  await newer.goto(`${server.url}/checks/?version=2`);
+  await newer.goto(`${server.url}/checks/?newer`);
   await expect(newer.locator("#problems")).toHaveText("busy-in-another-page", { timeout: 3000 });
   await expect(newer.locator("#value")).toHaveText("not read yet");
   await page.close();

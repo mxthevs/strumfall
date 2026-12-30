@@ -247,8 +247,8 @@ export function createLibrary(options: LibraryOptions) {
     },
     /** Shows the saved library, and then looks into every folder that the browser remembers. */
     async start() {
-      await queue.add(async () => show({ isLoaded: true }));
-      if (!state.isLoaded) change({ isLoaded: true }); // It could not be read, which was reported
+      await store.load(); // Without a turn, because another page may take minutes to read a large folder
+      show({ isLoaded: true });
       for (const { id, handles } of store.current.folders) if (handles.length) void scan(id);
       await queue.idle();
     },

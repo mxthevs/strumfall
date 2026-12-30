@@ -5,8 +5,7 @@ import type { Step } from "../../src/storage/database";
 import { DATABASE, keepInBrowser, STEPS } from "../../src/storage/in-browser";
 
 const NAME = "check";
-const version = Number(new URLSearchParams(location.search).get("version") ?? STEPS.length);
-const laterSteps: Step[] = Array.from({ length: version - STEPS.length }, () => () => {});
+const laterSteps: Step[] = new URLSearchParams(location.search).has("newer") ? [() => {}] : [];
 
 const element = (id: string) => {
   const found = document.getElementById(id);
@@ -41,5 +40,5 @@ element("hold").onclick = () => {
   const request = indexedDB.open(DATABASE);
   request.onsuccess = () => say("result", "holding"); // Without an answer to other pages, unlike the game
 };
-say("version", String(version));
+say("version", String(STEPS.length + laterSteps.length));
 await showValue();
