@@ -104,7 +104,10 @@ async function measure() {
   await show();
 }
 
-version.addEventListener("change", () => void show());
-measureButton.addEventListener("click", () => void measure());
-void show();
+const report = (error: unknown) => {
+  state.textContent = `Failed: ${error}`;
+};
+version.addEventListener("change", () => void show().catch(report));
+measureButton.addEventListener("click", () => void measure().catch(report));
+void show().catch(report);
 requestAnimationFrame(draw);
