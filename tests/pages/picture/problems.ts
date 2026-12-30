@@ -44,6 +44,16 @@ export async function checkLostPicture(): Promise<Result[]> {
   for (let i = 1; i < 20; i++) picture.draw(MOMENT, i * SLOW);
   picture.dispose();
   const waited = await waitUntilOffered();
+  const refusals: string[] = [];
+  for (let i = 0; i < 8; i++) {
+    const { picture: opened, refusal } = openTestPicture();
+    opened?.dispose();
+    refusals.push(opened ? "drawn" : `refused (${refusal.replaceAll("\n", " ")})`);
+    await new Promise((done) => setTimeout(done, 100));
+  }
+  if (refusals[0] !== "drawn") {
+    throw new Error(`Offered after ${waited.toFixed(0)} ms, then every 100 ms: ${refusals.join(", ")}`);
+  }
   const next = openWorkingPicture("new picture");
   await next.picture.prepare(wish({ resolution: 720 }));
   next.picture.draw(MOMENT, 0);
