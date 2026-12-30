@@ -222,9 +222,15 @@ Order: measure N-1 with the code as it is; Three.js in the root; resolution and 
 
 **Found and fixed on the way,** with a regression test: a paused song that went on in a window of another size measured again. That hid the picture and could make it sharper in the middle of a song. The feasibility application did the same.
 
-**An unstable test, and what it showed.** On GitHub, Firefox sometimes refused the new picture right after the old one was lost ("Exhausted GL driver options"), in 2 of 5 whole runs and in 1 of 20 repeated ones under the same load. Seconds later it
-drew again. The check page went on faster than a player can. It now waits until the browser offers WebGL 2 again, and says how long that took. The message about a refused picture now begins with "Try again".
-With this (`ef95346`), 60 repeated runs under the same load and one [whole run](https://github.com/mxthevs/strumfall/actions/runs/52658858848) passed.
+**Unstable tests on GitHub, and what they showed.** With the picture tests, 3 of 7 whole runs failed. The first correction (`ef95346`) was wrong, although 60 repeated runs of single tests passed with it: they did not have the load of the
+whole check. Since then, the whole part of the game is repeated on ten computers ([how](../../development/automation.md#ci)). It showed five causes:
+
+- **Firefox now and then refuses the first new picture right after a loss** ("Exhausted GL driver options"), and accepts the next one 100 ms later. The check page now opens it again and says how often it had to. The game's message about a refused picture begins with "Try again".
+- **Firefox can refuse WebGL 2 until it is closed,** if its examination of the graphics at the start fails or takes more than about 4 s. **Verified** in a copy of Firefox 162 whose examination was made to fail, crash, or wait. The tests now set `webgl.force-enabled`,
+  with which it drew in every one of these cases. A player cannot be helped by the game here: restarting the browser helps, and the message names other ways.
+- **A picture test drew nine whole frames without a graphics chip,** which took more than 15 s on a busy computer. It now draws only the two around the change.
+- **The tests of the sound play in real time,** and ran beside the new ones that draw. The sound itself then stopped for moments. They now run alone.
+- **The position check of [SPEC-003](SPEC-003-audio-subsystem.md) could take an output of another rate** after an unplanned pause, and then judged right sounds by the wrong rate. The game was right.
 
 **Also changed:** a shader that cannot be built is now an unexpected error with a message. Three.js would only have written it to the console.
 
