@@ -3,21 +3,41 @@ import * as THREE from "three";
 const MOST = 200; // Of each part. A denser stretch than eight chords of five notes in every beat loses the farthest
 const HEIGHT = 0.03; // Of all notes, above the neck
 
-/** One part of the notes, drawn in one go for all of them. With a higher `order`, it is drawn over what comes before. */
+/** Many copies of one shape, drawn in one go. With the same `order`, what was created first is drawn first. */
+export function createInstances(
+  scene: THREE.Scene,
+  geometry: THREE.BufferGeometry,
+  material: THREE.Material,
+  most: number,
+) {
+  const mesh = new THREE.InstancedMesh(geometry, material, most);
+  mesh.frustumCulled = false;
+  // Three.js sorts by the middle of all copies, as they are in the first frame. That order would depend on chance
+  mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1);
+  mesh.count = 0;
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.setColorAt(0, new THREE.Color());
+  mesh.instanceColor?.setUsage(THREE.DynamicDrawUsage);
+  scene.add(mesh);
+  return {
+    mesh,
+    finish() {
+      mesh.visible = mesh.count > 0;
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    },
+  };
+}
+
+/** One part of the notes, for all of them. With a higher `order`, it is drawn over what comes before. */
 export function createInstancedPart(
   scene: THREE.Scene,
   geometry: THREE.BufferGeometry,
   material: THREE.Material,
   order = 0,
 ) {
-  const mesh = new THREE.InstancedMesh(geometry, material, MOST);
+  const { mesh, finish } = createInstances(scene, geometry, material, MOST);
   mesh.renderOrder = order;
-  mesh.frustumCulled = false;
-  mesh.count = 0;
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  mesh.setColorAt(0, new THREE.Color());
-  mesh.instanceColor?.setUsage(THREE.DynamicDrawUsage);
-  scene.add(mesh);
   const matrix = new THREE.Matrix4();
   return {
     clear() {
@@ -29,10 +49,6 @@ export function createInstancedPart(
       mesh.setColorAt(mesh.count, color);
       mesh.count++;
     },
-    finish() {
-      mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    },
+    finish,
   };
 }
-export type InstancedPart = ReturnType<typeof createInstancedPart>;

@@ -27,7 +27,7 @@ const COMING = Array.from({ length: 22 }, (_, i) => {
 const NOTES = [...PLAYED, ...COMING];
 const SONG = toHighwaySong({
   notes: NOTES,
-  stars: NOTES.map((_, i) => i % 3 === 0),
+  stars: NOTES.map((_, i) => Math.floor(i / TYPES.length) % 2 === 0),
   beats: Array.from({ length: 12 }, (_, i) => ({ seconds: i / 4 - 0.25, isBar: i % 4 === 1 })),
 });
 

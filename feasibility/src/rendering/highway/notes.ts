@@ -1,108 +1,165 @@
-// The notes that are on their way: one instanced mesh for each of their parts.
+// The notes that are on their way (docs/vision/visual-direction.md, "The chosen notes"). Each kind is a list of parts,
+// and each part is drawn in one go for all notes that have it.
 import * as THREE from "three";
 import type { DrawnNote } from "./highway-state";
 import { createInstancedPart } from "./instanced-part";
+import { glass, glinting, glintingAroundLamp, lamp, starEdge } from "./note-paints";
+import { cap, collar, discBase, dome, hollowStar, ring } from "./note-shapes";
 import { black, flowing, glossy, silver, unlit, white } from "./paints";
-import { lathe, slab, starShape, thicken } from "./shapes";
+import { slab, starShape, thicken } from "./shapes";
 import { laneX, MISSED, paintOf, STAR } from "./theme";
 
-/** Clockwise, seen from above, once in four seconds (docs/vision/visual-direction.md). */
+type NoteTest = (note: DrawnNote) => boolean;
+type Part = {
+  shape: THREE.BufferGeometry;
+  paint: THREE.Material;
+  /** White leaves the color of the paint. */
+  color: (note: DrawnNote) => THREE.Color;
+  isFor: NoteTest;
+  order?: number;
+};
+
+const CLEAR_ORDER = 0.2; // Behind the edges of the same note, which are solid
+const LIGHT_ORDER = 2; // After the notes, so that its light never covers their color
+
+const WHITE = new THREE.Color("#ffffff");
+const BRIGHT = new THREE.Color(1.7, 1.7, 1.7); // Enough to glow
+const DARK = new THREE.Color("#101212");
+const STAR_COLOR = new THREE.Color(STAR);
+const STAR_LIGHT = new THREE.Color(STAR).lerp(new THREE.Color("#000000"), 0.5);
+const MISSED_COLOR = new THREE.Color(MISSED);
+
+const plainColor = () => WHITE;
+const laneColor = ({ lane, isGray }: DrawnNote) => (isGray ? MISSED_COLOR : paintOf(lane));
+const starColor = ({ isGray }: DrawnNote) => (isGray ? MISSED_COLOR : STAR_COLOR);
+
+const always = () => true;
+const isStrum: NoteTest = ({ type }) => type === "strum";
+const isTap: NoteTest = ({ type }) => type === "tap";
+const isSolid: NoteTest = ({ type }) => type !== "tap";
+const isAlive: NoteTest = ({ isGray }) => !isGray;
+/** Missed notes give no light. */
+const hasLamp: NoteTest = ({ type, isGray }) => type === "hopo" && !isGray;
+const hasCap: NoteTest = (note) => isSolid(note) && !hasLamp(note);
+
+/** Clockwise, seen from above, once in four seconds. */
 export const starTurn = (seconds: number) => -seconds * (Math.PI / 2);
 
-export type Notes = { draw(notes: readonly DrawnNote[], seconds: number): void };
-export function createNotes(scene: THREE.Scene): Notes {
-  const part = (geometry: THREE.BufferGeometry, material: THREE.Material) => {
-    return createInstancedPart(scene, geometry, material);
-  };
-  const border = { depth: 0.05, bottom: 0.03, bevelSize: 0.025, bevelThickness: 0.02, bevelSegments: 2 };
-  const body = { depth: 0.07, bottom: 0.1, bevelSize: 0.03, bevelThickness: 0.06, bevelSegments: 3 };
-  const parts = {
-    base: part(
-      lathe([
-        [0, 0],
-        [0.45, 0],
-        [0.475, 0.04],
-        [0.46, 0.09],
-        [0.42, 0.1],
-      ]),
-      white(),
-    ),
-    dome: part(
-      lathe([
-        [0.43, 0.09],
-        [0.42, 0.13],
-        [0.36, 0.19],
-        [0.27, 0.23],
-        [0.24, 0.23],
-      ]),
-      glossy(),
-    ),
-    collar: part(
-      lathe([
-        [0.25, 0.22],
-        [0.24, 0.245],
-        [0.17, 0.25],
-        [0.16, 0.22],
-      ]),
-      black(),
-    ),
-    cap: part(
-      lathe([
-        [0.18, 0.22],
-        [0.175, 0.29],
-        [0.13, 0.325],
-        [0, 0.335],
-      ]),
-      silver(),
-    ),
-    star: part(thicken(starShape(0.47, 0.25), body), glossy()),
-    border: part(thicken(starShape(0.56, 0.32), border), unlit()),
-    // Open notes: a white base, a black line if they need a strum, the colored top, and a bright line if not
-    barBase: part(slab({ width: 4.74, depth: 0.03, across: 0.38, radius: 0.18 }), white()),
-    barLine: part(slab({ width: 4.66, depth: 0.03, across: 0.3, radius: 0.14, bottom: 0.045 }), black()),
-    barTop: part(slab({ width: 4.56, depth: 0.05, across: 0.19, radius: 0.09, bottom: 0.065 }), glossy()),
-    barFlow: part(slab({ width: 4.56, depth: 0.05, across: 0.19, radius: 0.09, bottom: 0.065 }), flowing()),
-    barCore: part(slab({ width: 4.4, depth: 0.01, across: 0.03, radius: 0.014, bottom: 0.135 }), unlit()),
-  };
-  const plain = new THREE.Color("#ffffff");
-  const bright = new THREE.Color(1.7, 1.7, 1.7);
-  const starColor = new THREE.Color(STAR);
-  const missedColor = new THREE.Color(MISSED);
-  const tapColor = new THREE.Color("#101212");
+/** A bar over all lanes: a black line if it needs a strum, otherwise a bright one, or a dark one for a tap. */
+function openParts(): Part[] {
+  const isFlowing: NoteTest = ({ isStar, isGray }) => isStar && !isGray;
+  const top = () => slab({ width: 4.56, depth: 0.05, across: 0.19, radius: 0.09, bottom: 0.065 });
+  return [
+    {
+      shape: slab({ width: 4.74, depth: 0.03, across: 0.38, radius: 0.18 }),
+      paint: white(),
+      color: (note) => (isFlowing(note) ? STAR_COLOR : WHITE),
+      isFor: always,
+    },
+    {
+      shape: slab({ width: 4.66, depth: 0.03, across: 0.3, radius: 0.14, bottom: 0.045 }),
+      paint: black(),
+      color: plainColor,
+      isFor: isStrum,
+    },
+    { shape: top(), paint: glossy(), color: laneColor, isFor: (note) => !isFlowing(note) },
+    { shape: top(), paint: flowing(), color: plainColor, isFor: isFlowing },
+    {
+      shape: slab({ width: 4.4, depth: 0.01, across: 0.03, radius: 0.014, bottom: 0.135 }),
+      paint: unlit(),
+      color: (note) => (isTap(note) ? DARK : BRIGHT),
+      isFor: (note) => !isStrum(note) && isAlive(note),
+    },
+  ];
+}
 
-  function putOpen({ z, type, isGray, isStar }: DrawnNote) {
-    const isFlowing = isStar && !isGray;
-    parts.barBase.put(0, z, isFlowing ? starColor : plain);
-    if (type === "strum") parts.barLine.put(0, z, plain);
-    if (isFlowing) parts.barFlow.put(0, z, plain);
-    else parts.barTop.put(0, z, isGray ? missedColor : paintOf(0));
-    if (type !== "strum" && !isGray) parts.barCore.put(0, z, type === "tap" ? tapColor : bright);
-  }
-  function put(note: DrawnNote, seconds: number) {
-    const { lane, z, type, isGray, isStar } = note;
-    const x = laneX(lane);
-    const color = isGray ? missedColor : paintOf(lane);
-    if (isStar) {
-      const turn = starTurn(seconds);
-      parts.border.put(x, z, isGray ? missedColor : starColor, turn);
-      parts.star.put(x, z, color, turn);
-    } else {
-      parts.base.put(x, z, plain);
-      parts.dome.put(x, z, color);
+function discParts(): Part[] {
+  return [
+    { shape: discBase(), paint: white(), color: plainColor, isFor: isSolid },
+    { shape: dome(), paint: glinting(), color: laneColor, isFor: hasCap },
+    { shape: dome(), paint: glintingAroundLamp(), color: laneColor, isFor: hasLamp },
+    { shape: collar(), paint: black(), color: plainColor, isFor: isTap },
+    { shape: ring(0.44, 0.475, 0, 0.09), paint: white(), color: plainColor, isFor: isTap },
+    { shape: ring(0.35, 0.44, 0.02, 0.16), paint: glinting(), color: laneColor, isFor: isTap },
+    { shape: ring(0.2, 0.35, 0.04, 0.05), paint: glass(), color: laneColor, isFor: isTap, order: CLEAR_ORDER },
+    { shape: cap(0.16, 0.22), paint: silver(), color: plainColor, isFor: isTap },
+  ];
+}
+
+/** In star power. A tap is only a thin outline around its middle. */
+function starParts(): Part[] {
+  const flat = { bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 2 };
+  const body = () => {
+    const bevel = { bevelSize: 0.035, bevelThickness: 0.035, bevelSegments: 2 };
+    return thicken(starShape(0.47, 0.25), { depth: 0.08, bottom: 0.1, ...bevel });
+  };
+  return [
+    {
+      ...starEdge({ outer: 0.58, inner: 0.34, bottom: 0.02, reach: 0.07 }),
+      color: () => STAR_LIGHT,
+      isFor: isAlive,
+      order: LIGHT_ORDER,
+    },
+    {
+      shape: thicken(hollowStar(0.57, 0.33, 0.06), { depth: 0.06, bottom: 0.03, ...flat }),
+      paint: unlit(),
+      color: starColor,
+      isFor: always,
+    },
+    { shape: body(), paint: glinting(), color: laneColor, isFor: hasCap },
+    { shape: body(), paint: glintingAroundLamp(), color: laneColor, isFor: hasLamp },
+    {
+      shape: thicken(hollowStar(0.48, 0.28, 0.028), { depth: 0.09, bottom: 0.03, ...flat }),
+      paint: glinting(),
+      color: laneColor,
+      isFor: isTap,
+    },
+    // This star is lower than the others
+    { shape: collar().translate(0, -0.07, 0), paint: black(), color: plainColor, isFor: isTap },
+    { shape: cap(0.16, 0.15), paint: silver(), color: plainColor, isFor: isTap },
+  ];
+}
+
+/** The middle says how to play a note on a fret. Round notes and stars have the same one, except for taps. */
+function middleParts(): Part[] {
+  return [
+    { shape: collar(), paint: black(), color: plainColor, isFor: isStrum },
+    { shape: cap(0.18, 0.22), paint: silver(), color: plainColor, isFor: hasCap },
+    { shape: cap(0.21, 0.2), paint: lamp(), color: plainColor, isFor: hasLamp },
+  ];
+}
+
+export function createNotes(scene: THREE.Scene) {
+  const add = (parts: Part[]) => {
+    return parts.map(({ shape, paint, order, ...part }) => {
+      return { ...part, mesh: createInstancedPart(scene, shape, paint, order) };
+    });
+  };
+  const open = add(openParts());
+  const disc = add(discParts());
+  const middle = add(middleParts());
+  const star = add(starParts());
+  const all = [...open, ...disc, ...middle, ...star];
+
+  function put(note: DrawnNote, parts: typeof all, turn = 0) {
+    for (const { mesh, isFor, color } of parts) {
+      if (isFor(note)) mesh.put(laneX(note.lane), note.z, color(note), turn);
     }
-    if (type === "strum") parts.collar.put(x, z, plain);
-    parts.cap.put(x, z, type === "tap" ? tapColor : type === "strum" || isGray ? plain : bright);
   }
-
   return {
     draw(notes: readonly DrawnNote[], seconds: number) {
-      for (const each of Object.values(parts)) each.clear();
+      const turn = starTurn(seconds);
+      for (const { mesh } of all) mesh.clear();
       for (const note of notes) {
         if (note.isHit) continue; // Only its sustain is left
-        if (note.lane === 0) putOpen(note);
-        else put(note, seconds);
+        if (note.lane === 0) {
+          put(note, open);
+          continue;
+        }
+        put(note, note.isStar ? star : disc, note.isStar ? turn : 0);
+        put(note, middle);
       }
-      for (const each of Object.values(parts)) each.finish();
+      for (const { mesh } of all) mesh.finish();
     },
   };
 }

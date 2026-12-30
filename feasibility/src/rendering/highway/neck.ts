@@ -1,6 +1,7 @@
 // The neck with its pattern, the strings, the rails, the strikeline, and the lines of beats and bars.
 import * as THREE from "three";
 import { FAR_END, type HighwayState, NEAR_END } from "./highway-state";
+import { createInstances } from "./instanced-part";
 import { plain } from "./paints";
 import { FADE_IN, frameValues, NOISE } from "./shaders";
 
@@ -90,14 +91,11 @@ export function createNeck(scene: THREE.Scene) {
   scene.add(createBoard(), ...createRails(), createStrikeline());
 
   const bar = new THREE.PlaneGeometry(5.05, 0.09).rotateX(-Math.PI / 2);
-  const lines = new THREE.InstancedMesh(bar, plain(new THREE.MeshBasicMaterial({ depthWrite: false })), MOST_BEATS);
-  lines.frustumCulled = false;
-  lines.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const paint = plain(new THREE.MeshBasicMaterial({ depthWrite: false }));
+  const { mesh: lines, finish } = createInstances(scene, bar, paint, MOST_BEATS);
   const matrix = new THREE.Matrix4();
   const barColor = new THREE.Color(0.34, 0.34, 0.34);
   const beatColor = new THREE.Color(0.1, 0.1, 0.1);
-  lines.setColorAt(0, barColor);
-  scene.add(lines);
 
   return {
     draw(beats: HighwayState["beats"]) {
@@ -107,8 +105,7 @@ export function createNeck(scene: THREE.Scene) {
         lines.setMatrixAt(i, matrix.makeScale(1, 1, isBar ? 1 : 0.5).setPosition(0, 0.006, z));
         lines.setColorAt(i, isBar ? barColor : beatColor);
       }
-      lines.instanceMatrix.needsUpdate = true;
-      if (lines.instanceColor) lines.instanceColor.needsUpdate = true;
+      finish();
     },
   };
 }

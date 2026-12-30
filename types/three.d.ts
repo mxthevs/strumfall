@@ -24,6 +24,9 @@ declare module "three" {
     setScalar(value: number): this;
     project(camera: Camera): this;
   }
+  export class Sphere {
+    constructor(center: Vector3, radius: number);
+  }
   export class Matrix4 {
     makeRotationY(angle: number): this;
     makeScale(x: number, y: number, z: number): this;
@@ -153,6 +156,7 @@ declare module "three" {
   export class InstancedMesh extends Mesh {
     constructor(geometry: BufferGeometry, material: Material, most: number);
     count: number;
+    boundingSphere: Sphere | null;
     readonly instanceMatrix: BufferAttribute;
     readonly instanceColor: BufferAttribute | null;
     setMatrixAt(index: number, matrix: Matrix4): void;

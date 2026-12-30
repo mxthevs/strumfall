@@ -15,16 +15,6 @@ form {
 p {
   margin: 0.4rem 0;
 }
-main {
-  display: grid;
-  gap: 0.5rem;
-}
-main[data-count="4"] {
-  grid-template-columns: 1fr 1fr;
-}
-figure {
-  margin: 0;
-}
 canvas {
   display: block;
   width: 100%;

@@ -7,7 +7,7 @@ import { createFrets } from "./frets";
 import { type HighwayMoment, type HighwayState, highwayState, SPEED } from "./highway-state";
 import { createNeck } from "./neck";
 import { createHitWatch } from "./new-hits";
-import { createNotes, type Notes } from "./notes";
+import { createNotes } from "./notes";
 import { createReflections } from "./reflections";
 import { rehearsal } from "./rehearsal";
 import { frameValues } from "./shaders";
@@ -38,17 +38,14 @@ function setFrameValues(seconds: number, { beats }: HighwayState) {
   frameValues.beat.value = beat ? Math.exp((-BEAT_FADE_PER_SECOND * beat.z) / SPEED) : 0;
 }
 
-function createHighwayWith(
-  renderer: THREE.WebGLRenderer,
-  createItsNotes: (scene: THREE.Scene) => Notes,
-): View<HighwayMoment> {
+export function createHighway(renderer: THREE.WebGLRenderer): View<HighwayMoment> {
   const scene = new THREE.Scene();
   scene.environment = createReflections(renderer);
   scene.add(createLight());
   const stage = createStage();
   const neck = createNeck(scene);
   const frets = createFrets(scene);
-  const notes = createItsNotes(scene);
+  const notes = createNotes(scene);
   const sustains = createSustains(scene);
   const flames = createFlames(scene);
   const sparks = createSparks(scene);
@@ -78,9 +75,3 @@ function createHighwayWith(
     },
   };
 }
-
-/** The highway with other notes, to compare how they look. */
-export const highwayWith = (createItsNotes: (scene: THREE.Scene) => Notes) => {
-  return (renderer: THREE.WebGLRenderer) => createHighwayWith(renderer, createItsNotes);
-};
-export const createHighway = highwayWith(createNotes);

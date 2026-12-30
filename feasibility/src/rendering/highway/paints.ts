@@ -52,7 +52,7 @@ export const silver = () => plain(new THREE.MeshStandardMaterial({ roughness: 0.
 /** Shows exactly its color, without light from outside. */
 export const unlit = () => plain(new THREE.MeshBasicMaterial());
 
-const lacquer = () => {
+export const lacquer = () => {
   return new THREE.MeshPhysicalMaterial({
     roughness: 0.35,
     clearcoat: 0.6,

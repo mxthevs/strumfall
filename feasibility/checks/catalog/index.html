@@ -9,12 +9,6 @@
   <body>
     <form id="choices">
       <label>
-        Version
-        <select id="version">
-          <option value="all">All, side by side</option>
-        </select>
-      </label>
-      <label>
         Show
         <select id="content">
           <option value="song">A moving song</option>
@@ -23,11 +17,10 @@
           <option value="open">Still: open notes</option>
         </select>
       </label>
-      <label><input type="checkbox" id="calm" /> Reduced motion</label>
-      <button type="button" id="measure">Measure all</button>
+      <button type="button" id="measure">Measure</button>
     </form>
     <p id="state" role="status"></p>
     <pre id="result" hidden></pre>
-    <main id="pictures"></main>
+    <main id="picture"></main>
   </body>
 </html>
