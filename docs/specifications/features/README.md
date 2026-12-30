@@ -16,4 +16,4 @@ Feature specifications are expected from Phase 5 onward. SPEC-001 comes earlier,
 | [SPEC-004](SPEC-004-rendering-subsystem.md) | Initial rendering subsystem | In progress | NFR-201, NFR-202, and others in part |
 | [SPEC-005](SPEC-005-note-highway.md) | Note highway | In progress | FR-009, NFR-501 to NFR-503, NFR-506, and others in part |
 | [SPEC-006](SPEC-006-chart-formats.md) | Chart formats | In progress | FR-101 to FR-108, and others in part |
-| [SPEC-007](SPEC-007-local-library.md) | Local library | In review | FR-001 to FR-004, FR-006, FR-014 to FR-017, FR-021, FR-030, FR-031, and others in part |
+| [SPEC-007](SPEC-007-local-library.md) | Local library | In progress | FR-001 to FR-004, FR-006, FR-014 to FR-017, FR-021, FR-030, FR-031, and others in part |

@@ -1,9 +1,9 @@
 # SPEC-007: Local library
 
-- **Status:** In review
+- **Status:** In progress
 - **Requirements:** FR-001 to FR-004, FR-006, FR-014 to FR-017, FR-021, FR-030, FR-031, NFR-206, NFR-207, NFR-305, NFR-306, NFR-308, NFR-401. In part: FR-005, FR-018 (see [out of scope](#out-of-scope))
 - **Related ADRs:** Accepted: [0005](../../decisions/0005-component-boundaries.md), [0013](../../decisions/0013-library-access.md), [0014](../../decisions/0014-local-storage.md), [0018](../../decisions/0018-shared-folder.md)
-- **Approved:** pending
+- **Approved:** 2026-12-30, by the owner (G7), with the recommendations D-1 to D-5 as they are. It continues the early start of Phase 6, limited to this specification. The branch `phase-5-foundation` may be pushed after each increment
 
 ## Objective
 
@@ -188,9 +188,11 @@ This is the first part of the game that shows the player's own songs. They can b
 
 ## Open questions
 
-### For the owner
+### Decided by the owner
 
-| | Question | Recommendation | Why, and the alternative |
+On 2026-12-30, with the approval of this specification:
+
+| | Question | Decision | Why, and the alternative |
 | --- | --- | --- | --- |
 | D-1 | Build it now, before M5 is complete? | **Yes,** limited to this specification | Only the manual checks keep M5 open, and it is step 2 of the roadmap. Alternative: do the manual round first |
 | D-2 | How much of the interface belongs here? | **A plain page.** The designed song list follows in its own specification | Finding songs reliably and presenting them well are two outcomes, and each can be judged by itself. Alternative: one larger specification, and nothing to try until both are done |
@@ -215,3 +217,4 @@ results serves as a model for the tests.
 | Date | Change | Approval |
 | --- | --- | --- |
 | 2026-12-30 | Written | |
+| 2026-12-30 | Approved | Owner |
