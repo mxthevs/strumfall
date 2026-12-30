@@ -35,7 +35,7 @@ async function open(wish: Pick<PictureWish, "resolution" | "width">) {
     },
   });
   if (!picture) throw new Error("The browser refused to draw");
-  await picture.prepare({ ...wish, known: null, refreshHz: null });
+  await picture.prepare({ level: "high", ...wish, known: null, refreshHz: null });
   return picture;
 }
 async function show() {

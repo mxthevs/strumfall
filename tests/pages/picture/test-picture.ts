@@ -35,6 +35,6 @@ export function openWorkingPicture() {
 /** As on a full screen of this display. */
 export const wish = (parts: Partial<PictureWish> = {}): PictureWish => {
   const width = Math.round(Math.min(screen.width, (screen.height * 16) / 9) * devicePixelRatio);
-  return { resolution: "automatic", width, known: null, refreshHz: null, ...parts };
+  return { level: "high", resolution: "automatic", width, known: null, refreshHz: null, ...parts };
 };
 export const nextFrame = () => new Promise<number>((done) => requestAnimationFrame(done));

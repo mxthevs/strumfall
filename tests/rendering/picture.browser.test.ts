@@ -3,6 +3,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { createPicture, type Measured, type Picture, type PictureWish } from "../../src/rendering/picture";
 import type { ResolutionStep } from "../../src/settings/resolution-steps";
+import { leaveOutDrawing } from "./leave-out-drawing";
 import { createTestView, type TestMoment } from "./test-view";
 
 const SLOW = 300; // Milliseconds between frames: three late ones in every second
@@ -12,14 +13,6 @@ afterEach(() => {
   for (const picture of open.splice(0)) picture.dispose();
   vi.restoreAllMocks();
 });
-
-/** For tests of anything but the picture, because drawing is slow without a graphics chip. */
-function leaveOutDrawing() {
-  const drawing = ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"] as const;
-  for (const name of [...drawing, "blitFramebuffer", "clear"] as const) {
-    vi.spyOn(WebGL2RenderingContext.prototype, name).mockImplementation(() => {});
-  }
-}
 
 function openPicture() {
   const canvas = document.createElement("canvas");
@@ -42,9 +35,9 @@ function openPicture() {
 }
 
 const wish = (parts: Partial<PictureWish> = {}): PictureWish => {
-  return { resolution: "automatic", width: 1600, known: null, refreshHz: 60, ...parts };
+  return { level: "high", resolution: "automatic", width: 1600, known: null, refreshHz: 60, ...parts };
 };
-const known = (height: ResolutionStep): Measured => ({ width: 1600, height });
+const known = (height: ResolutionStep): Measured => ({ level: "high", width: 1600, height });
 const difference = (one: Uint8Array, other: Uint8Array) => {
   return one.reduce((sum, value, i) => sum + Math.abs(value - (other[i] ?? 0)), 0) / one.length;
 };
@@ -128,7 +121,11 @@ test("measures only for another width, and gives what is worth keeping (AC-5)", 
   measure.mockClear();
   expect(await picture.prepare(wish({ known: found }), measure)).toBeNull();
   expect(measure).not.toHaveBeenCalled();
-  expect(await picture.prepare(wish({ known: found, width: 1280 }), measure)).toEqual({ width: 1280, height: 720 });
+  expect(await picture.prepare(wish({ known: found, width: 1280 }), measure)).toEqual({
+    level: "high",
+    width: 1280,
+    height: 720,
+  });
   expect(measure).toHaveBeenCalled();
 });
 
@@ -298,4 +295,16 @@ test("a scene that cannot be drawn is an error, and not only a line in the conso
     shaderSource.call(this, shader, `${text}\nbroken`);
   });
   await expect(picture.prepare(wish({ resolution: 540 }))).rejects.toThrow("A shader could not be built");
+});
+
+test("another level is measured again, and the same one is not (SPEC-005, AC-8)", async () => {
+  leaveOutDrawing();
+  const { picture } = openPicture();
+  const measure = vi.fn(async () => 1);
+  const before = known(900);
+  expect(await picture.prepare(wish({ known: before }), measure)).toBeNull();
+  expect(measure).not.toHaveBeenCalled();
+  const found = await picture.prepare(wish({ level: "medium", known: before }), measure);
+  expect(measure).toHaveBeenCalled();
+  expect(found).toMatchObject({ level: "medium", width: 1600 });
 });

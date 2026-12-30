@@ -1,6 +1,7 @@
 // The stage behind the neck: lights and a crowd, in flat space of 16 by 9. It stays gray, so that it does not compete
 // with the notes.
 import * as THREE from "three";
+import type { GraphicsLevel } from "../../settings/graphics-levels";
 import { drawnTexture } from "./drawn-texture";
 import { FLAT_VERTEX, frameValues, NOISE } from "./shaders";
 import { LAMPS } from "./theme";
@@ -61,11 +62,26 @@ const arms = (seed: number) => {
   });
 };
 
+const BACKGROUND = `
+vec3 background(vec2 p) {
+  return vec3(0.006 + 0.012 * smoothstep(0.2, 0.9, p.y));
+}
+vec3 withDeck(vec3 c, vec2 p) {
+  return mix(c, c * 0.3 + vec3(0.009), smoothstep(0.475, 0.47, p.y));
+}`;
+/** For the lowest level. */
+const DARK = `
+varying vec2 p;
+${BACKGROUND}
+void main() {
+  gl_FragColor = vec4(withDeck(background(p), p), 1.0);
+}`;
 const LIGHTS = `
 varying vec2 p;
-uniform float time, beat;
+uniform float motion, beat;
 uniform vec3 lampA, lampB;
 ${NOISE}
+${BACKGROUND}
 float beam(vec2 q, float x, float aim) {
   vec2 d = q - vec2(x, 1.04);
   float along = -d.y;
@@ -74,19 +90,17 @@ float beam(vec2 q, float x, float aim) {
   return smoothstep(w, w * 0.15, off) * smoothstep(1.1, 0.0, along) * step(0.0, along);
 }
 void main() {
-  vec3 c = vec3(0.006 + 0.012 * smoothstep(0.2, 0.9, p.y));
+  vec3 c = background(p);
   float haze = length((p - vec2(0.5, 0.62)) * vec2(1.5, 1.9));
   c += vec3(0.05) * exp(-haze * haze * 3.0) * (1.0 + beat * 0.3);
   for (int i = 0; i < 6; i++) {
     float f = float(i);
-    float swing = sin(time * 0.35 + f * 1.7);
+    float swing = sin(motion * 0.35 + f * 1.7);
     float b = beam(p, 0.07 + f * 0.172, swing * 0.75 + (2.5 - f) * 0.22);
     c += (mod(f, 2.0) < 0.5 ? lampA : lampB) * b * (0.13 + 0.07 * beat);
   }
-  c += (noise(p * vec2(5.0, 3.0) + time * 0.08) - 0.5) * 0.012;
-  float deck = smoothstep(0.475, 0.47, p.y);
-  c = mix(c, c * 0.3 + vec3(0.009), deck);
-  gl_FragColor = vec4(max(c, 0.0), 1.0);
+  c += (noise(p * vec2(5.0, 3.0) + motion * 0.08) - 0.5) * 0.012;
+  gl_FragColor = vec4(max(withDeck(c, p), 0.0), 1.0);
 }`;
 
 export function createStage() {
@@ -97,18 +111,14 @@ export function createStage() {
     scene.add(mesh);
     return mesh;
   };
-  const uniforms = {
-    ...frameValues,
-    lampA: { value: new THREE.Color(LAMPS[0]) },
-    lampB: { value: new THREE.Color(LAMPS[1]) },
+  const createWall = (uniforms: THREE.Uniforms, fragmentShader: string) => {
+    const paint = new THREE.ShaderMaterial({ uniforms, depthWrite: false, vertexShader: FLAT_VERTEX, fragmentShader });
+    return place(new THREE.Mesh(new THREE.PlaneGeometry(16, 9), paint), 4.5, -5);
   };
-  const paint = new THREE.ShaderMaterial({
-    uniforms,
-    depthWrite: false,
-    vertexShader: FLAT_VERTEX,
-    fragmentShader: LIGHTS,
-  });
-  place(new THREE.Mesh(new THREE.PlaneGeometry(16, 9), paint), 4.5, -5);
+  const dark = createWall({}, DARK);
+  const lampA = { value: new THREE.Color(LAMPS[0]) };
+  const lampB = { value: new THREE.Color(LAMPS[1]) };
+  const lights = createWall({ ...frameValues, lampA, lampB }, LIGHTS);
 
   const rows = [
     { seed: 3, y: 2.9, color: "#262626", size: 1.02 },
@@ -120,11 +130,20 @@ export function createStage() {
     };
     return { arms: row(arms(seed + 1), i - 3), heads: row(heads(seed), i - 2.9), y };
   });
-  place(new THREE.Mesh(new THREE.PlaneGeometry(16, 1.4), new THREE.MeshBasicMaterial({ color: "#0d0d0d" })), 0.4, -0.5);
+  const front = place(
+    new THREE.Mesh(new THREE.PlaneGeometry(16, 1.4), new THREE.MeshBasicMaterial({ color: "#0d0d0d" })),
+    0.4,
+    -0.5,
+  );
+  const show = [lights, front, ...rows.flatMap((row) => [row.arms, row.heads])];
 
   return {
     scene,
     camera,
+    setLevel(level: GraphicsLevel) {
+      dark.visible = level === "low";
+      for (const mesh of show) mesh.visible = level !== "low";
+    },
     move(seconds: number) {
       for (const [i, row] of rows.entries()) {
         const hop = Math.abs(Math.sin(seconds * Math.PI + i)) * 0.1;

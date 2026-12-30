@@ -1,6 +1,7 @@
 // What of a song is visible at one moment (SPEC-005, F-1 to F-7). Nothing here needs a browser. Distances are in lanes,
 // and 0 is the strikeline.
 import type { Beat, Fret, FrettedLength, Note, NoteType } from "../../chart/chart";
+import { FRETS, laneX } from "./lanes";
 
 export const SPEED = 13; // Lanes in a second
 export const FAR_END = 34;
@@ -11,7 +12,6 @@ const FADE_PER_SECOND = 5.5;
 const OPEN_BURST = 0.65; // Of the power, on every fret
 const LIFT_SECONDS = 0.13; // An open note lifts all frets for this long
 const LANES = 6; // With the one of open notes
-const ALL_FRETS: readonly Fret[] = [1, 2, 3, 4, 5];
 
 /** What stays the same during a song. */
 export type HighwaySong = {
@@ -23,6 +23,10 @@ export type HighwaySong = {
   beats: readonly Beat[];
   /** For each note, the latest end of all notes up to it. Finds the first visible one without looking at the others. */
   endsUntil: readonly number[];
+  /** For Lefty Flip: green is on the right. */
+  isMirrored: boolean;
+  /** Nothing moves but what is needed to play (F-16). */
+  isCalm: boolean;
 };
 export type HighwayMoment = {
   song: HighwaySong;
@@ -43,6 +47,8 @@ export type DrawnNote = {
   lane: Fret;
   type: NoteType;
   isStar: boolean;
+  /** Of the middle of its lane. */
+  x: number;
   /** Negative while the note is on its way. */
   z: number;
   /** Of its sustain. */
@@ -65,13 +71,14 @@ export type HighwayState = {
   isLifted: boolean;
 };
 
-export function toHighwaySong({ notes, stars, beats }: Omit<HighwaySong, "endsUntil">): HighwaySong {
+type SongParts = Pick<HighwaySong, "notes" | "stars" | "beats"> & Partial<Pick<HighwaySong, "isMirrored" | "isCalm">>;
+export function toHighwaySong({ isMirrored = false, isCalm = false, ...parts }: SongParts): HighwaySong {
   let latest = Number.NEGATIVE_INFINITY;
-  const endsUntil = notes.map((note) => {
+  const endsUntil = parts.notes.map((note) => {
     for (const { end } of note.frets) latest = Math.max(latest, end.seconds);
     return latest;
   });
-  return { notes, stars, beats, endsUntil };
+  return { ...parts, endsUntil, isMirrored, isCalm };
 }
 
 /** The first index from which on `isReached` holds, or `count`. */
@@ -96,7 +103,7 @@ function lightHit(state: HighwayState, { frets }: Note, since: number) {
   for (const { fret } of frets) {
     light(state, fret, power, fret === 0);
     if (fret !== 0) continue;
-    for (const lane of ALL_FRETS) light(state, lane, power * OPEN_BURST, true);
+    for (const lane of FRETS) light(state, lane, power * OPEN_BURST, true);
     state.isLifted ||= since < LIFT_SECONDS;
   }
 }
@@ -106,38 +113,65 @@ type Seen = Pick<DrawnNote, "type" | "isStar"> & { start: number; verdict: "hit"
 /** A note that was hit before a pause comes into sight again, up to the place of the pause (F-7). */
 function addPlayedBefore(
   { notes }: HighwayState,
-  { seconds, continued }: HighwayMoment,
+  { song, seconds, continued }: HighwayMoment,
   { type, isStar, start }: Seen,
   { fret, end }: FrettedLength,
 ) {
   const until = Math.min(end.seconds, Math.max(start, continued?.seconds ?? start));
   if (until < seconds - NEAR_END / SPEED) return;
   const length = (until - start) * SPEED;
-  notes.push({ lane: fret, type, isStar, z: (seconds - start) * SPEED, length, isHit: false, isGray: true });
+  notes.push({
+    lane: fret,
+    type,
+    isStar,
+    x: laneX(fret, song.isMirrored),
+    z: (seconds - start) * SPEED,
+    length,
+    isHit: false,
+    isGray: true,
+  });
 }
 /** Of a hit note, only the rest of its sustain is left (F-5, F-6). */
 function addRest(
   state: HighwayState,
-  { seconds, continued, held }: HighwayMoment,
+  { song, seconds, continued, held }: HighwayMoment,
   { type, isStar, start }: Seen,
   { fret, end }: FrettedLength,
 ) {
   if (end.seconds <= start || end.seconds <= seconds) return;
   const from = Math.max(start, seconds, continued?.seconds ?? seconds);
   const length = (end.seconds - from) * SPEED;
-  state.notes.push({ lane: fret, type, isStar, z: (seconds - from) * SPEED, length, isHit: true, isGray: false });
+  state.notes.push({
+    lane: fret,
+    type,
+    isStar,
+    x: laneX(fret, song.isMirrored),
+    z: (seconds - from) * SPEED,
+    length,
+    isHit: true,
+    isGray: false,
+  });
   if (from <= seconds && (fret === 0 || held[fret - 1])) state.burning[fret] = true;
 }
 function addComing(
   { notes }: HighwayState,
-  { seconds }: HighwayMoment,
+  { song, seconds }: HighwayMoment,
   { type, isStar, start, verdict }: Seen,
   { fret, end }: FrettedLength,
 ) {
   if (end.seconds < seconds - NEAR_END / SPEED) return;
   const length = (end.seconds - start) * SPEED;
   const isGray = verdict === "missed";
-  notes.push({ lane: fret, type, isStar, z: (seconds - start) * SPEED, length, isHit: false, isGray });
+  notes.push({
+    lane: fret,
+    type,
+    isStar,
+    x: laneX(fret, song.isMirrored),
+    z: (seconds - start) * SPEED,
+    length,
+    isHit: false,
+    isGray,
+  });
 }
 
 /** The note at this place of the song, or what is left of it. */

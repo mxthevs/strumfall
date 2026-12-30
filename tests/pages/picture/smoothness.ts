@@ -61,8 +61,8 @@ async function missFrames(parts: Partial<PictureWish>) {
 
 export async function checkMissedFrames(): Promise<Result[]> {
   const { width } = wish();
-  const higher = await missFrames({ known: { width, height: 720 } });
-  const lowest = await missFrames({ known: { width, height: 540 } });
+  const higher = await missFrames({ known: { level: "high", width, height: 720 } });
+  const lowest = await missFrames({ known: { level: "high", width, height: 540 } });
   const line = ({ before, after, codes }: typeof higher) => `${before} to ${after} lines, reported: ${codes}`;
   return [
     {

@@ -63,7 +63,7 @@ export async function checkLostPicture(): Promise<Result[]> {
 async function makeProblems() {
   const slow = openWorkingPicture();
   const { width } = wish();
-  await slow.picture.prepare(wish({ known: { width, height: 720 } }));
+  await slow.picture.prepare(wish({ known: { level: "high", width, height: 720 } }));
   for (let i = 0; i < 20; i++) slow.picture.draw(MOMENT, i * SLOW);
   await lose(slow.canvas);
   slow.picture.dispose();

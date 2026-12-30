@@ -2,6 +2,7 @@
 // the strikeline. Frets, strikeline, and notes all use z = 0, so they cannot drift apart. One lane is 1 unit wide.
 import * as THREE from "three";
 import type { View } from "../view";
+import { createCamera } from "./camera";
 import { createFlames } from "./flames";
 import { createFrets } from "./frets";
 import { type HighwayMoment, type HighwayState, highwayState, SPEED } from "./highway-state";
@@ -18,22 +19,15 @@ import { createSustains } from "./sustains";
 const LONGEST_STEP = 0.05; // Seconds that the effects move on at once, also after a pause
 const BEAT_FADE_PER_SECOND = 10;
 
-function createCamera() {
-  const camera = new THREE.PerspectiveCamera(52, 16 / 9, 0.1, 100);
-  camera.position.set(0, 5.2, 5.6);
-  camera.rotation.x = THREE.MathUtils.degToRad(-24.5);
-  camera.updateMatrixWorld();
-  return camera;
-}
 function createLight() {
   const light = new THREE.DirectionalLight("#ffffff", 1.6);
   light.position.set(-2, 8, 4);
   return light;
 }
 
-function setFrameValues(seconds: number, { beats }: HighwayState) {
-  const beat = beats.findLast(({ z }) => z >= 0);
-  frameValues.time.value = seconds;
+function setFrameValues({ song, seconds }: HighwayMoment, { beats }: HighwayState) {
+  const beat = song.isCalm ? undefined : beats.findLast(({ z }) => z >= 0);
+  frameValues.motion.value = song.isCalm ? 0 : seconds;
   frameValues.travel.value = seconds * SPEED;
   frameValues.beat.value = beat ? Math.exp((-BEAT_FADE_PER_SECOND * beat.z) / SPEED) : 0;
 }
@@ -55,23 +49,27 @@ export function createHighway(renderer: THREE.WebGLRenderer): View<HighwayMoment
   return {
     layers: [stage, { scene, camera: createCamera() }],
     rehearsal,
+    setLevel: stage.setLevel,
     forget() {
       hits.restart();
       sparks.forget();
     },
     show(moment) {
-      const { seconds, held } = moment;
+      const { song, seconds } = moment;
+      const { isMirrored, isCalm } = song;
       const step = Math.min(LONGEST_STEP, Math.max(0, seconds - last)); // The song goes back after a pause
       last = seconds;
       const state = highwayState(moment);
-      setFrameValues(seconds, state);
-      stage.move(seconds);
+      setFrameValues(moment, state);
+      stage.move(frameValues.motion.value);
       neck.draw(state.beats);
-      notes.draw(state.notes, seconds);
+      notes.draw(state.notes, frameValues.motion.value);
       sustains.draw(state.notes, state.burning);
-      flames.draw(state, frets.draw(held, state.isLifted, step));
-      for (const note of hits.newHits(moment)) sparks.fly(note);
-      sparks.draw(state, step);
+      flames.draw(state, isMirrored, frets.draw(moment, state.isLifted, step));
+      const newHits = hits.newHits(moment);
+      if (isCalm) return; // Without sparks
+      for (const note of newHits) sparks.fly(note, isMirrored);
+      sparks.draw(state, isMirrored, step);
     },
   };
 }

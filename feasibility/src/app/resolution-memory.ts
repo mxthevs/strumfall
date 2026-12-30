@@ -1,6 +1,7 @@
 // Remembers which resolution suits this computer, so that not every song needs a measurement (SPEC-004, F-7).
 
 import type { Measured } from "../../../src/rendering/picture";
+import { isGraphicsLevel } from "../../../src/settings/graphics-levels";
 import { isResolutionStep } from "../../../src/settings/resolution-steps";
 import type { SettingsStore } from "../storage/settings-store";
 
@@ -8,8 +9,9 @@ const key = "resolution";
 
 function toMeasured(saved: unknown): Measured | null {
   if (typeof saved !== "object" || saved === null) return null;
-  const { width, height } = saved as Partial<Record<string, unknown>>;
-  return typeof width === "number" && isResolutionStep(height) ? { width, height } : null;
+  const { level, width, height } = saved as Partial<Record<string, unknown>>;
+  if (!isGraphicsLevel(level) || typeof width !== "number" || !isResolutionStep(height)) return null;
+  return { level, width, height };
 }
 
 /** Without a working store, it remembers until the page is closed. */

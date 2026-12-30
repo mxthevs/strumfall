@@ -17,8 +17,8 @@ function openStore() {
   };
   return { visit };
 }
-const measured = { width: 1920, height: 1080 } as const;
-const lowered = { width: 1920, height: 900 } as const;
+const measured = { level: "high", width: 1920, height: 1080 } as const;
+const lowered = { level: "high", width: 1920, height: 900 } as const;
 
 test("what was measured counts for later visits", async () => {
   const { visit } = openStore();

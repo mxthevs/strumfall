@@ -1,8 +1,10 @@
 // The five frets at the strikeline. A pressed one rises and lights up. An open note lifts all of them a little less, and
 // turns their centers yellow.
 import * as THREE from "three";
+import type { HighwayMoment } from "./highway-state";
+import { FRETS, laneX } from "./lanes";
 import { lathe } from "./shapes";
-import { FRETS, laneX, paintOf } from "./theme";
+import { paintOf } from "./theme";
 
 export function createFrets(scene: THREE.Scene) {
   const ring = lathe([
@@ -73,19 +75,20 @@ export function createFrets(scene: THREE.Scene) {
     floor.position.y = 0.012;
     const group = new THREE.Group();
     group.add(new THREE.Mesh(ring, paint), floor, head);
-    group.position.set(laneX(lane), 0.045, 0);
+    group.position.y = 0.045;
     scene.add(group);
-    return { lane, head, paint, lamp, press: 0, core: 0 };
+    return { lane, group, head, paint, lamp, press: 0, core: 0 };
   });
 
   return {
     /** Moves the frets on by `step` seconds. Gives how far each one is up, from 0 to 1. */
-    draw(held: readonly boolean[], isLifted: boolean, step: number) {
+    draw({ song, held }: HighwayMoment, isLifted: boolean, step: number) {
       return all.map((fret) => {
         const goal = held[fret.lane - 1] ? 1 : isLifted ? 0.65 : 0;
         const toCore = isLifted ? 45 : 14;
         fret.core += (Number(isLifted) - fret.core) * Math.min(1, step * toCore);
         fret.press += (goal - fret.press) * Math.min(1, step * (goal ? 38 : 20));
+        fret.group.position.x = laneX(fret.lane, song.isMirrored);
         fret.head.position.y = 0.2 * fret.press;
         fret.lamp.emissive.copy(paintOf(fret.lane)).lerp(yellow, fret.core);
         fret.lamp.emissiveIntensity = fret.press * 0.85 + fret.core * 1.35;

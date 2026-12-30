@@ -1,4 +1,5 @@
 import type { Camera, Scene, WebGLRenderer } from "three";
+import type { GraphicsLevel } from "../settings/graphics-levels";
 
 export type Layer = { readonly scene: Scene; readonly camera: Camera };
 
@@ -6,6 +7,8 @@ export type Layer = { readonly scene: Scene; readonly camera: Camera };
 export type View<Moment> = {
   /** Drawn one over the other, the first one at the back. */
   readonly layers: readonly Layer[];
+  /** Before a song. What the level leaves out is not drawn. */
+  setLevel(level: GraphicsLevel): void;
   /** Moves everything to where it is in this moment. */
   show(moment: Moment): void;
   /** Made-up moments that show everything at once. They differ a little, so that nothing can be reused. */

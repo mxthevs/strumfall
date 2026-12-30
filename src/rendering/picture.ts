@@ -1,5 +1,6 @@
 // A picture at a resolution that fits the computer (SPEC-004, ADR-0017).
 
+import type { GraphicsLevel } from "../settings/graphics-levels";
 import { RESOLUTION_STEPS, type ResolutionStep } from "../settings/resolution-steps";
 import { findStep, type MeasureStep, measureFrame, type StepTime } from "./measurement";
 import type { PictureCode } from "./picture-codes";
@@ -8,16 +9,18 @@ import { createWatch, sizeOf } from "./resolution";
 import { createScreen } from "./screen";
 import type { CreateView } from "./view";
 
-/** What was measured for a place with this many pixels across. */
-export type Measured = { width: number; height: ResolutionStep };
+/** What was measured at this level, for a place with this many pixels across. */
+export type Measured = { level: GraphicsLevel; width: number; height: ResolutionStep };
 export type LoweredStep = { fromLines: ResolutionStep; toLines: ResolutionStep };
 
 export type PictureWish = {
+  /** A paused song keeps its own. */
+  level: GraphicsLevel;
   /** A fixed step is never changed (F-6). */
   resolution: "automatic" | ResolutionStep;
   /** Of the place for the picture, in pixels of the display. */
   width: number;
-  /** From an earlier song. With the same width, or in a paused song, nothing is measured. */
+  /** From an earlier song. With the same level and width, or in a paused song, nothing is measured. */
   known: Measured | null;
   /** Of the display. Null if it is unknown. */
   refreshHz: number | null;
@@ -32,10 +35,10 @@ export type PictureOptions<Moment> = {
 };
 
 /** The step that needs no measurement, or null. During a song it stays, also in a window of another size (F-5). */
-function settledStep({ resolution, width, known, isPaused }: PictureWish, current: ResolutionStep | null) {
+function settledStep({ level, resolution, width, known, isPaused }: PictureWish, current: ResolutionStep | null) {
   if (resolution !== "automatic") return resolution;
   if (isPaused) return current ?? known?.height ?? null;
-  return known?.width === width ? known.height : null;
+  return known?.level === level && known.width === width ? known.height : null;
 }
 
 /** Null if the browser cannot draw it, which is then also reported. */
@@ -79,16 +82,21 @@ export function createPicture<Moment>(canvas: HTMLCanvasElement, { createView, o
     screen.resize(size.width, size.height);
   }
 
+  function setLevel(level: GraphicsLevel) {
+    screen.setLevel(level);
+    view.setLevel(level);
+  }
+
   const measureHere: MeasureStep = (next, isStopped) => {
     resize(next);
     return measureFrame(rehearse, isStopped);
   };
-  async function measureStep(width: number, isStopped: () => boolean, measure: MeasureStep) {
+  async function measureStep({ level, width }: PictureWish, isStopped: () => boolean, measure: MeasureStep) {
     const found = await findStep(canvas, width, { measure, isStopped });
     times = found?.times ?? [];
     return {
       height: found?.height ?? RESOLUTION_STEPS[0],
-      measured: found?.isReliable ? { width, height: found.height } : null,
+      measured: found?.isReliable ? { level, width, height: found.height } : null,
     };
   }
 
@@ -104,11 +112,12 @@ export function createPicture<Moment>(canvas: HTMLCanvasElement, { createView, o
     measure: MeasureStep,
   ): Promise<Measured | null> {
     if (isStopped()) return null;
+    if (!wish.isPaused || height === null) setLevel(wish.level);
     isFixed = wish.resolution !== "automatic";
     const settled = settledStep(wish, height);
     const { height: next, measured } = settled
       ? { height: settled, measured: null }
-      : await measureStep(wish.width, isStopped, measure);
+      : await measureStep(wish, isStopped, measure);
     if (isOver) return null;
     if (!wish.isPaused) {
       shown = null; // It belongs to another song

@@ -9,10 +9,10 @@ const PLACE = "#include <project_vertex>\ndistanceTo = -mvPosition.z;\nlocal = p
 const FADE = `#include <opaque_fragment>
   gl_FragColor.a *= smoothstep(${(FAR_END + 3).toFixed(1)}, ${(FAR_END - 9).toFixed(1)}, distanceTo);`;
 const FLOW = `
-  float share = pow(0.5 + 0.5 * cos(6.2832 * (local.x / 4.6 + time / 0.8)), 1.6);
+  float share = pow(0.5 + 0.5 * cos(6.2832 * (local.x / 4.6 + motion / 0.8)), 1.6);
   diffuseColor.rgb = mix(starColor, openColor, share);`;
 
-/** GLSL that is added to a material. It can read `time`, `local` (the place on the shape), and `distanceTo`. */
+/** GLSL that is added to a material. It can read `motion`, `local` (the place on the shape), and `distanceTo`. */
 type Added = {
   /** Different for different code, because Three.js builds each name only once. */
   name: string;
@@ -28,7 +28,7 @@ export function onNeck<Paint extends THREE.Material>(material: Paint, { name, co
   material.customProgramCacheKey = () => `on-neck-${name}`;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
-      time: frameValues.time,
+      motion: frameValues.motion,
       openColor: { value: new THREE.Color(OPEN) },
       starColor: { value: new THREE.Color(STAR) },
     });
@@ -36,7 +36,7 @@ export function onNeck<Paint extends THREE.Material>(material: Paint, { name, co
       .replace("#include <common>", DECLARATIONS)
       .replace("#include <project_vertex>", PLACE);
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `${DECLARATIONS}\nuniform float time;\nuniform vec3 openColor, starColor;`)
+      .replace("#include <common>", `${DECLARATIONS}\nuniform float motion;\nuniform vec3 openColor, starColor;`)
       .replace("#include <color_fragment>", `#include <color_fragment>${color}`)
       .replace("#include <opaque_fragment>", `${light}\n${FADE}`);
   };

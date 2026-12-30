@@ -11,7 +11,7 @@ import {
   toHighwaySong,
 } from "../../../src/rendering/highway/highway-state";
 
-type Parts = Partial<HighwayMoment> & Partial<Pick<HighwaySong, "notes" | "stars" | "beats">>;
+type Parts = Partial<HighwayMoment> & Partial<HighwaySong>;
 
 const note = (seconds: number, frets: Fret[], type: NoteType = "strum", length = 0): Note => {
   return {
@@ -21,8 +21,8 @@ const note = (seconds: number, frets: Fret[], type: NoteType = "strum", length =
     frets: frets.map((fret) => ({ fret, end: { tick: 0, seconds: seconds + length } })),
   };
 };
-const stateOf = ({ notes = [], stars = [], beats = [], ...moment }: Parts) => {
-  const song = toHighwaySong({ notes, stars, beats });
+const stateOf = ({ notes = [], stars = [], beats = [], isMirrored = false, ...moment }: Parts) => {
+  const song = toHighwaySong({ notes, stars, beats, isMirrored });
   return highwayState({ song, seconds: 10, verdicts: [], shownAt: [], held: [], continued: null, ...moment });
 };
 
@@ -164,4 +164,27 @@ test("the work for a frame does not grow with the song (N-2)", () => {
 test("a long sustain stays in sight although later notes are over", () => {
   const { notes } = stateOf({ seconds: 20, notes: [note(1, [1], "strum", 30), note(2, [2]), note(20.5, [3])] });
   expect(notes.map(({ lane }) => lane)).toEqual([1, 3]);
+});
+
+test("mirrored, green is on the right and orange on the left, in the same colors (AC-10)", () => {
+  const notes = [note(10.5, [0, 1, 2, 3, 4, 5], "strum", 1)];
+  const placed = (isMirrored: boolean) => stateOf({ notes, isMirrored }).notes.map(({ lane, x }) => [lane, x]);
+  expect(placed(false).slice(1)).toEqual([
+    [1, -2],
+    [2, -1],
+    [3, 0],
+    [4, 1],
+    [5, 2],
+  ]);
+  expect(placed(true)).toEqual(placed(false).map(([lane, x = 0]) => [lane, 0 - x]));
+});
+
+test("only the time counts for the place, and not the tempo (AC-1)", () => {
+  const beats = [10, 10.5, 10.75, 10.875].map((seconds) => ({ seconds, isBar: false })); // Twice as fast each time
+  const notes = [0, 0.5, 0.75, 0.875].map((later, i) => ({ ...note(10 + later, [1]), tick: i * 192 }));
+  const state = stateOf({ notes, beats });
+  expect(state.notes.map(({ z }) => z)).toEqual(
+    [0, -0.5 * SPEED, -0.75 * SPEED, -0.875 * SPEED].map((z) => z || expect.closeTo(0)),
+  );
+  expect(state.beats.map(({ z }) => z)).toEqual(state.notes.map(({ z }) => z));
 });

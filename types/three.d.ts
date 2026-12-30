@@ -180,6 +180,7 @@ declare module "three" {
       options: { type: number; samples?: number; resolveDepthBuffer?: boolean },
     );
     readonly texture: Texture;
+    samples: number;
     setSize(width: number, height: number): void;
     dispose(): void;
   }
@@ -222,6 +223,7 @@ declare module "three" {
 declare module "three/addons/postprocessing/Pass.js" {
   import type { Material, WebGLRenderer, WebGLRenderTarget } from "three";
   export class Pass {
+    enabled: boolean;
     needsSwap: boolean;
     setSize(width: number, height: number): void;
     render(renderer: WebGLRenderer, write: WebGLRenderTarget, read: WebGLRenderTarget): void;

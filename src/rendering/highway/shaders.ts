@@ -1,8 +1,11 @@
 // Pieces that several of our shaders share.
 import { FAR_END } from "./highway-state";
 
-/** Values that many shaders read. They are set once for each frame. */
-export const frameValues = { time: { value: 0 }, travel: { value: 0 }, beat: { value: 0 } };
+/**
+ * Values that many shaders read. They are set once for each frame. `motion` is the time for all that moves only for its
+ * looks, in seconds. With reduced motion, it and `beat` stay at 0.
+ */
+export const frameValues = { motion: { value: 0 }, travel: { value: 0 }, beat: { value: 0 } };
 
 export const NOISE = `
 float hash(vec2 p) {

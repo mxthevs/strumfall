@@ -26,6 +26,7 @@ export default defineConfig({
         test: {
           name: "browser",
           include: ["tests/**/*.browser.test.{ts,tsx}"],
+          fileParallelism: false, // Drawing without a graphics chip needs the whole computer
           browser: {
             enabled: true,
             headless: true,

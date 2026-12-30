@@ -7,7 +7,7 @@ import { starShape } from "./shapes";
 const EDGE_PIXELS = 256;
 
 const GLINTS = `
-  float around = atan(local.z, local.x) - time * 2.2;
+  float around = atan(local.z, local.x) - motion * 2.2;
   float glint = pow(max(0.0, cos(around)), 18.0) + 0.7 * pow(max(0.0, -cos(around)), 18.0);
   outgoingLight += (diffuseColor.rgb * 1.4 + 0.25) * glint * 0.8;`;
 const LIT_FROM_CAP = `

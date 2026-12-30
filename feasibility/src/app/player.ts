@@ -9,6 +9,7 @@ import { createHighway } from "../../../src/rendering/highway/highway";
 import { type HighwayMoment, toHighwaySong } from "../../../src/rendering/highway/highway-state";
 import { createPicture, type LoweredStep, type Picture } from "../../../src/rendering/picture";
 import type { PictureCode } from "../../../src/rendering/picture-codes";
+import type { GraphicsLevel } from "../../../src/settings/graphics-levels";
 import { createClockError } from "../../../tests/audio/clock-error";
 import { createFrameTimes } from "../../../tests/rendering/frame-times";
 import { type Attempt, type Corrections, createAttempt } from "../gameplay/attempt";
@@ -96,6 +97,10 @@ function goBack(time: number, paused: number, start: number) {
 
 /** The picture fills the window as far as 16:9 allows. In pixels of the display. */
 const pictureWidth = () => Math.round(Math.min(innerWidth, (innerHeight * 16) / 9) * devicePixelRatio);
+
+const LEVEL: GraphicsLevel = "high"; // Of the graphics. There is no setting for it here
+/** The operating system says so. There is no setting for it here either (SPEC-005, D-3). */
+const wantsCalm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function createPlayer(options: Options) {
   const { onView, onProblem, corrections, held, preferences, memory, refreshHz } = options;
@@ -206,7 +211,14 @@ export function createPlayer(options: Options) {
     preparedWidth = pictureWidth();
     const { resolution } = preferences();
     const isPaused = from !== null;
-    const wish = { resolution, width: preparedWidth, known: memory.known, refreshHz: refreshHz(), isPaused };
+    const wish = {
+      level: LEVEL,
+      resolution,
+      width: preparedWidth,
+      known: memory.known,
+      refreshHz: refreshHz(),
+      isPaused,
+    };
     const before = picture.height;
     const measured = await picture.prepare(wish);
     if (picture.height !== before) frames.settle();
@@ -228,7 +240,12 @@ export function createPlayer(options: Options) {
     now.start(begin, corrections(), held());
     if (start === null) frames.beginSong();
     frames.restart();
-    const highwaySong = toHighwaySong({ notes: now.notes, stars: song.playable.stars, beats: song.playable.beats });
+    const highwaySong = toHighwaySong({
+      notes: now.notes,
+      stars: song.playable.stars,
+      beats: song.playable.beats,
+      isCalm: wantsCalm(),
+    });
     const length = Math.max(seconds, now.end);
     const frame = (stamp: number | null) => {
       if (playback !== current) return;
@@ -257,7 +274,7 @@ export function createPlayer(options: Options) {
       picture?.draw(moment, stamp);
       const change = lowered as LoweredStep | null; // Set while drawing
       if (change) {
-        memory.lower({ width: preparedWidth, height: change.toLines });
+        memory.lower({ level: LEVEL, width: preparedWidth, height: change.toLines });
         if (changes.length < changeLimit) changes.push({ ...change, seconds: moment.seconds });
         else changesLeft++;
       }

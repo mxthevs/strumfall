@@ -50,6 +50,7 @@ export const createTestView: CreateView<TestMoment> = () => {
   const colors = COLORS.map((color) => new THREE.Color(color));
   return {
     layers: [createWall(), { scene, camera }],
+    setLevel() {},
     show({ seconds, hasEverything = false }) {
       for (let i = 0; i < BOXES; i++) {
         const lane = i % COLORS.length;

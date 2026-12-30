@@ -7,7 +7,7 @@ import { glass, glinting, glintingAroundLamp, lamp, starEdge } from "./note-pain
 import { cap, collar, discBase, dome, hollowStar, ring } from "./note-shapes";
 import { black, flowing, glossy, silver, unlit, white } from "./paints";
 import { slab, starShape, thicken } from "./shapes";
-import { laneX, MISSED, paintOf, STAR } from "./theme";
+import { MISSED, paintOf, STAR } from "./theme";
 
 type NoteTest = (note: DrawnNote) => boolean;
 type Part = {
@@ -143,7 +143,7 @@ export function createNotes(scene: THREE.Scene) {
 
   function put(note: DrawnNote, parts: typeof all, turn = 0) {
     for (const { mesh, isFor, color } of parts) {
-      if (isFor(note)) mesh.put(laneX(note.lane), note.z, color(note), turn);
+      if (isFor(note)) mesh.put(note.x, note.z, color(note), turn);
     }
   }
   function putAll(note: DrawnNote, turn: number) {

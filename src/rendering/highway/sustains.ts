@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import type { DrawnNote } from "./highway-state";
 import { FADE_IN } from "./shaders";
-import { laneX, MISSED, paintOf } from "./theme";
+import { MISSED, paintOf } from "./theme";
 
 const MOST_TUBES = 28;
 const MOST_BANDS = 6;
@@ -97,12 +97,12 @@ function createKind(scene: THREE.Scene, { most, fragmentShader, order, width, he
       used = 0;
       for (const mesh of meshes) mesh.visible = false;
     },
-    put({ lane, z, length, isHit, isGray }: DrawnNote, isBurning: boolean) {
+    put({ lane, x, z, length, isHit, isGray }: DrawnNote, isBurning: boolean) {
       const mesh = meshes[used++];
       if (!mesh) return; // More at once than any hand can hold: the farthest are left out
       const { color, held, size, dead } = mesh.material.uniforms;
       mesh.visible = true;
-      mesh.position.set(laneX(lane), height, z);
+      mesh.position.set(x, height, z);
       mesh.scale.set(width, 1, length);
       color.value.copy(isGray ? MISSED_COLOR : paintOf(lane));
       held.value = Number(isHit && isBurning);

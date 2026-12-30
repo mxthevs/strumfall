@@ -3,7 +3,8 @@ import * as THREE from "three";
 import type { Fret, Note } from "../../chart/chart";
 import { drawnTexture } from "./drawn-texture";
 import type { HighwayState } from "./highway-state";
-import { FRETS, laneX, paintOf } from "./theme";
+import { FRETS, laneX } from "./lanes";
+import { paintOf } from "./theme";
 
 const MOST = 500; // At once. The oldest ones go first
 const FOR_HIT = 9;
@@ -47,13 +48,13 @@ export function createSparks(scene: THREE.Scene) {
   scene.add(points);
   let next = 0;
 
-  function burst(lane: Fret, count: number) {
+  function burst(lane: Fret, isMirrored: boolean, count: number) {
     const { r, g, b } = paintOf(lane);
     for (let i = 0; i < count; i++) {
       const spark = next++ % MOST;
       const angle = Math.random() * 2 * Math.PI;
       const push = 0.8 + Math.random() * 2.2;
-      const x = lane === 0 ? (Math.random() - 0.5) * 4.8 : laneX(lane);
+      const x = lane === 0 ? (Math.random() - 0.5) * 4.8 : laneX(lane, isMirrored);
       places.set([x, 0.25, 0], spark * 3);
       speeds.set([Math.cos(angle) * push, 2.2 + Math.random() * 4, Math.sin(angle) * push], spark * 3);
       colors.set([r * 2.2 + 0.4, g * 2.2 + 0.4, b * 2.2 + 0.4], spark * 3);
@@ -78,13 +79,13 @@ export function createSparks(scene: THREE.Scene) {
       secondsLeft.fill(0);
       places.fill(OUT_OF_SIGHT);
     },
-    fly({ seconds, frets }: Note) {
-      for (const { fret, end } of frets) burst(fret, end.seconds > seconds ? FOR_SUSTAIN : FOR_HIT);
+    fly({ seconds, frets }: Note, isMirrored: boolean) {
+      for (const { fret, end } of frets) burst(fret, isMirrored, end.seconds > seconds ? FOR_SUSTAIN : FOR_HIT);
     },
     /** Moves all of them on by `step` seconds. */
-    draw({ burning }: HighwayState, step: number) {
+    draw({ burning }: HighwayState, isMirrored: boolean, step: number) {
       for (const lane of LANES) {
-        if (burning[lane] && Math.random() < step * BURNING_PER_SECOND) burst(lane, FOR_BURNING);
+        if (burning[lane] && Math.random() < step * BURNING_PER_SECOND) burst(lane, isMirrored, FOR_BURNING);
       }
       for (let spark = 0; spark < MOST; spark++) moveOne(spark, step);
       position.needsUpdate = true;
