@@ -1,5 +1,6 @@
-// Materials and shapes that the versions of the notes share.
+// Materials and shapes of the notes.
 import * as THREE from "three";
+import { starShape } from "../../src/rendering/highway/notes";
 import { fading } from "../../src/rendering/highway/shaders";
 import { lathe } from "../../src/rendering/highway/theme";
 
@@ -21,8 +22,8 @@ function change(material: THREE.Material, name: string, code: string) {
   return material;
 }
 
-/** Two reflections run around the note. */
-export function glinting(amount: number) {
+/** Two reflections run around the note. With `core`, its own color is brighter around its middle. */
+export function glinting(amount: number, core = 0) {
   const paint = new THREE.MeshPhysicalMaterial({
     roughness: 0.35,
     clearcoat: 0.6,
@@ -32,8 +33,11 @@ export function glinting(amount: number) {
   const code = `
     float around = atan(local.z, local.x) - motion * 2.2;
     float glint = pow(max(0.0, cos(around)), 18.0) + 0.7 * pow(max(0.0, -cos(around)), 18.0);
-    outgoingLight += (diffuseColor.rgb * 1.4 + 0.25) * glint * ${amount.toFixed(2)};`;
-  return change(paint, `glinting-${amount}`, code);
+    outgoingLight += (diffuseColor.rgb * 1.4 + 0.25) * glint * ${amount.toFixed(2)};
+    float near = 1.0 - smoothstep(0.22, 0.44, length(local.xz));
+    outgoingLight += (diffuseColor.rgb + 0.06) * near * near * ${core.toFixed(2)};
+    ${core ? "outgoingLight = min(outgoingLight, vec3(1.35)); // Below what the glow of the picture catches" : ""}`;
+  return change(paint, `glinting-${amount}-${core}`, code);
 }
 
 /** Clear in the middle, and more visible where it turns away from the eye. */
@@ -51,29 +55,44 @@ export function glass(clear: number) {
   return change(paint, `glass-${clear}`, code);
 }
 
-/** Its own light, a little brighter than any reflection, so that the glow of the picture catches it. */
+/** A white lamp: brightest where it faces the eye, and softer at its edge, so that it stays round. */
+export function lamp() {
+  const code = `
+    float facing = abs(dot(normal, normalize(vViewPosition)));
+    outgoingLight = mix(vec3(0.55, 0.62, 0.7), vec3(1.45), smoothstep(0.2, 0.7, facing));`;
+  return change(new THREE.MeshStandardMaterial(), "lamp", code);
+}
+
 export const lit = () => fading(new THREE.MeshBasicMaterial());
 export const dark = () => fading(new THREE.MeshStandardMaterial({ color: "#060707", roughness: 0.6 }));
 export const white = () => {
   return fading(new THREE.MeshStandardMaterial({ color: "#eef0ee", roughness: 0.3, metalness: 0.35 }));
 };
 export const cap = () => fading(new THREE.MeshStandardMaterial({ roughness: 0.2, metalness: 0.4 }));
-/** Star color and purple flow through it. */
-export const flowing = () => fading(new THREE.MeshPhysicalMaterial({ roughness: 0.35, clearcoat: 0.6 }), true);
 
-/** Light around something, as a soft disc or band that is added to the picture. */
-export function halo(width: number, depth: number, y: number, stops: readonly (readonly [number, number])[]) {
-  const canvas = Object.assign(document.createElement("canvas"), { width: 128, height: 128 });
+/** Light that follows the outline of a star, is added to the picture, and reaches only `reach` beyond the outline. */
+export function starEdge(outer: number, inner: number, reach: number, y: number) {
+  const size = 256;
+  const width = 2 * (outer + reach) * 1.1;
+  const scale = size / width;
+  const canvas = Object.assign(document.createElement("canvas"), { width: size, height: size });
   const pen = canvas.getContext("2d");
   if (!pen) throw new Error("No 2D canvas");
-  const gradient = pen.createRadialGradient(64, 64, 0, 64, 64, 64);
-  for (const [at, strength] of stops) gradient.addColorStop(at, `rgb(255 255 255 / ${strength})`);
-  pen.fillStyle = gradient;
-  pen.fillRect(0, 0, 128, 128);
+  pen.translate(size / 2, size / 2);
+  pen.shadowColor = "white";
+  pen.shadowBlur = reach * scale;
+  pen.fillStyle = "white";
+  pen.beginPath();
+  for (const corner of starShape(outer, inner).getPoints()) pen.lineTo(corner.x * scale, -corner.y * scale);
+  pen.fill();
+  // Only the light beyond the outline stays, so that the middle of a tap is clear
+  pen.shadowBlur = 0;
+  pen.globalCompositeOperation = "destination-out";
+  pen.fill();
   const map = new THREE.CanvasTexture(canvas);
   const paint = new THREE.MeshBasicMaterial({ map, blending: THREE.AdditiveBlending, depthWrite: false });
   return {
-    shape: new THREE.PlaneGeometry(width, depth).rotateX(-Math.PI / 2).translate(0, y, 0),
+    shape: new THREE.PlaneGeometry(width, width).rotateX(-Math.PI / 2).translate(0, y, 0),
     paint: fading(paint),
   };
 }
@@ -92,18 +111,7 @@ export function ring(inner: number, outer: number, bottom: number, top: number) 
   ]);
 }
 
-/** A part of a flat ring, from one angle to another. */
-export function sector(inner: number, outer: number, from: number, to: number) {
-  const steps = 14;
-  const at = (radius: number, i: number) => {
-    const angle = from + ((to - from) * i) / steps;
-    return new THREE.Vector2(Math.cos(angle) * radius, Math.sin(angle) * radius);
-  };
-  const along = Array.from({ length: steps + 1 }, (_, i) => i);
-  return new THREE.Shape([...along.map((i) => at(outer, i)), ...along.reverse().map((i) => at(inner, i))]);
-}
-
-export function flat(shape: THREE.Shape | THREE.Shape[], depth: number, y: number, bevel = 0.015) {
+export function flat(shape: THREE.Shape, depth: number, y: number, bevel = 0.015) {
   const options = { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2 };
   return new THREE.ExtrudeGeometry(shape, options).rotateX(-Math.PI / 2).translate(0, y, 0);
 }

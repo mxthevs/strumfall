@@ -15,7 +15,7 @@ for (const content of ["notes", "stars", "open", "song"]) {
       page.on("pageerror", (error) => problems.push(String(error)));
       await page.goto(`${server.url}/audio-check/catalog/index.html?content=${content}&at=7.6`);
       await expect(page.getByRole("status")).toHaveText(/^(Ready|Failed)/, { timeout: 50_000 });
-      await expect(page.locator("canvas")).toHaveCount(4);
+      await expect(page.locator("canvas")).toHaveCount(2);
       // Two frames later, whatever could fail while drawing has failed
       await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
       expect(problems).toEqual([]);

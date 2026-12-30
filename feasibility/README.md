@@ -32,8 +32,8 @@ The script ends with `/audio-check/calibration.html`, where a made-up player wit
 
 **The measurement page:** `/audio-check/whole-game.html` on the same server plays a dense synthetic song with eight files in the real game, by itself, and judges the report by the limits of SPEC-001. It uses the calibration and the resolution that this browser keeps for the game, and sets the resolution to its own choice.
 
-**The catalog of notes:** `/audio-check/catalog/index.html` on the same server shows every kind of note in every state, still or in a made-up song, drawn by the highway itself. It compares the notes of today with [three proposals](../docs/vision/visual-direction.md#kinds-of-notes)
-and measures what each costs. It is for development only.
+**The catalog of notes:** `/audio-check/catalog/index.html` on the same server shows every kind of note in every state, still or in a made-up song, drawn by the highway itself. It compares the notes of this application with [those that the owner chose](../docs/vision/visual-direction.md#the-chosen-notes)
+and measures what both cost. It is for development only.
 
 **The picture check:** `node scripts/windows-picture-check.mjs edge 20 1080` (or `firefox`) does this in the installed browser on Windows, for 20 seconds. Instead of `1080`, `automatic` lets the game choose. A fourth value, such as `30`, keeps every frame busy for that many milliseconds, and `once` does it for four seconds.
 The window is hidden, unless `visible` follows as the fifth. Click on that window at once, because Windows can open it behind the others, and it then draws slowly. `hosted` as the sixth uses the hosted copy, without our headers. Run one browser at a time.

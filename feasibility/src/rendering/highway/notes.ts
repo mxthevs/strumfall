@@ -28,7 +28,7 @@ export function starShape(outer: number, inner: number) {
   return new THREE.Shape(corners);
 }
 /** A flat bar with round corners. */
-export function slab(width: number, depth: number, across: number, radius: number) {
+function slab(width: number, depth: number, across: number, radius: number) {
   const x = width / 2;
   const y = across / 2;
   const shape = new THREE.Shape();

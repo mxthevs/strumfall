@@ -25,8 +25,7 @@ The owner supplied five screenshots. They show other games, so they are describe
 ## Kinds of notes
 
 Asked for by the owner on 2026-12-28: players of Clone Hero should recognize each kind of note at once. The notes are still our own, made from
-scratch, and not a copy of its pictures. **This is a direction, not a final design.** The versions to choose from come
-[before the specification of the highway](../development/roadmap.md#note-design-before-the-highway).
+scratch, and not a copy of its pictures. The table is the direction that the owner gave. [What was chosen](#the-chosen-notes) follows it.
 
 It applies to the main preset. The reference is the page [How to play](https://wiki.clonehero.net/books/clone-hero-manual/page/how-to-play) of Clone Hero's
 manual, whose pictures were looked at on 2026-12-28 and are not stored here.
@@ -41,31 +40,32 @@ manual, whose pictures were looked at on 2026-12-28 and are not stored here.
 - The kinds differ in shape and light, not only in color (NFR-403), and stay readable with every effect active (NFR-506).
 - With reduced motion, they can be told apart without their movement (NFR-403).
 - Transparency and glow cost frame time. Each version is measured before one is chosen.
-- Still open: how the same differences look on open notes and in the rectangular preset.
+- Still open: how the same differences look in the rectangular preset.
 
-### Three proposals
+### The chosen notes
 
-Made on 2026-12-30, for the owner to choose from. They can be seen side by side in the [catalog of notes](../../feasibility/README.md), and parts of them can be mixed. **None is chosen yet.**
+**Chosen by the owner on 2026-12-30** for the main preset, out of three proposals and after two rounds of changes. The [catalog of notes](../../feasibility/README.md) shows them beside the notes of the feasibility application. They reach the game with the specification of the highway.
 
-| | Strum | HOPO | Tap |
-| --- | --- | --- | --- |
-| **A: metal** | The notes of today, with reflections that run around | The cap shines and glows | A colored edge around a clear middle, with the black ring and the white cap |
-| **B: light** | Flatter, with a white edge | The edge and the cap shine white, and light falls on the neck | Only a shining colored edge and a small white ring |
-| **C: machined** | Dark notches that turn | Smaller, inside a separate white ring, with a shining cap | A colored edge in three pieces that turns, and a small cap |
+| Kind | Usual | In a star power phrase |
+| --- | --- | --- |
+| Strum | White edge, full color, black ring, silver cap. Two reflections run around it | A turning star with the same middle |
+| HOPO | No black ring. The cap is larger and shines white, and the color is a little brighter around it. **No light leaves the note** | The same middle in the star |
+| Tap | A colored edge around a clear middle that shows the neck, with the black ring and the cap | Only a thin colored outline of the star, with the same ring and cap |
+| Open note | As in the feasibility application | As in the feasibility application |
 
-In all of them, stars have an outline that lights the neck. An open HOPO shines, and an open tap is two colored lines with a clear middle.
-With reduced motion, nothing on the notes turns or runs. Colors were not checked with color vision filters yet.
+- The outline of a star is blue, with a narrow soft edge. It does not light the neck.
+- With reduced motion, nothing on the notes turns or runs.
+- **Not checked yet:** the colors with filters for color vision, and the speed on the MacBook and the minimum tested PC.
+- The other two proposals were notes with white shining edges, and notes with turning notches. They are in commit `a2ed7cc`.
 
 **Cost, verified** on 2026-12-30 on the typical PC, with the button "Measure all" in hidden windows. Each value is the median of three measurements of a whole frame with every kind of note:
 
 | At 1080 and 1440 lines | Edge 159 | Firefox 162 |
 | --- | --- | --- |
-| Today | 0.90, 1.44 ms | 0.91, 1.41 ms |
-| A | 0.96, 1.46 ms | 0.99, 1.49 ms |
-| B | 0.95, 1.47 ms | 0.98, 1.48 ms |
-| C | 1.06, 1.54 ms | 1.03, 1.51 ms |
+| Notes of the feasibility application | 0.87, 1.39 ms | 0.98, 1.51 ms |
+| Chosen notes | 0.98, 1.43 ms | 1.26, 1.49 ms |
 
-The three measurements of one version differ by up to 0.24 ms, so on this computer the differences are hardly more than chance. Slower computers can show more.
+In Firefox, measurements of the same notes differ by up to 0.32 ms, about as much as the largest difference between the two. Slower computers can show more.
 
 ## Choosing with prototypes
 

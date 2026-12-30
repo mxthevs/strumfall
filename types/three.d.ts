@@ -11,6 +11,8 @@ declare module "three" {
     lerp(color: Color, share: number): this;
   }
   export class Vector2 {
+    readonly x: number;
+    readonly y: number;
     constructor(x?: number, y?: number);
   }
   export class Vector3 {
@@ -84,6 +86,7 @@ declare module "three" {
   export class Shape {
     constructor(points?: Vector2[]);
     readonly holes: Shape[];
+    getPoints(): Vector2[];
     moveTo(x: number, y: number): this;
     lineTo(x: number, y: number): this;
     quadraticCurveTo(controlX: number, controlY: number, x: number, y: number): this;
@@ -96,7 +99,7 @@ declare module "three" {
     bevelSegments: number;
   };
   export class ExtrudeGeometry extends BufferGeometry {
-    constructor(shape: Shape | Shape[], options: Extrusion);
+    constructor(shape: Shape, options: Extrusion);
   }
 
   export type Uniforms = Record<string, { value: unknown }>;

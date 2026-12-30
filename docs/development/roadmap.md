@@ -178,7 +178,7 @@ feasibility application stay as they were measured.
    is drawn in WebGL, the menus are few, and it would be another large dependency to maintain. **Built on 2026-12-30,** in the [feasibility application](../../feasibility/README.md), where the highway still is.
 2. **Make two or three versions** of the notes that follow the [direction](../vision/visual-direction.md#kinds-of-notes). **Three were made on 2026-12-30.**
 3. **Measure** the frame time of each version on the reference computers. **Done on the typical PC.** The MacBook and the minimum tested PC are open.
-4. **The owner chooses** one. The choice goes into the visual direction, and its details into the specification of the highway.
+4. **The owner chooses** one. **[Done on 2026-12-30](../vision/visual-direction.md#the-chosen-notes).** The choice goes into the visual direction, and its details into the specification of the highway.
 
 There is no single design specification for all screens. The [visual direction](../vision/visual-direction.md) holds what they share, and the specification of each screen
 holds its details. A short guide to colors, text, buttons, and focus is written with the first specification of a menu.
