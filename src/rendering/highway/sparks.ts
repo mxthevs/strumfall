@@ -1,6 +1,6 @@
 // Sparks that fly from a hit, and from a sustain while it is played.
 import * as THREE from "three";
-import type { Fret, Note } from "../../../../src/chart/chart";
+import type { Fret, Note } from "../../chart/chart";
 import { drawnTexture } from "./drawn-texture";
 import type { HighwayState } from "./highway-state";
 import { FRETS, laneX, paintOf } from "./theme";

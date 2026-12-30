@@ -1,8 +1,9 @@
 // The catalog of notes, for development only: every kind in every state, drawn by the code of the game.
+
+import { createHighway } from "../../../src/rendering/highway/highway";
+import type { HighwayMoment } from "../../../src/rendering/highway/highway-state";
 import { createPicture, type Picture, type PictureWish } from "../../../src/rendering/picture";
 import { median } from "../../../src/shared/median";
-import { createHighway } from "../../src/rendering/highway/highway";
-import type { HighwayMoment } from "../../src/rendering/highway/highway-state";
 import { type Content, sceneAt } from "./scenes";
 
 const ROUNDS = 3;

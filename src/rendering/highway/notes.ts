@@ -146,19 +146,17 @@ export function createNotes(scene: THREE.Scene) {
       if (isFor(note)) mesh.put(laneX(note.lane), note.z, color(note), turn);
     }
   }
+  function putAll(note: DrawnNote, turn: number) {
+    if (note.lane === 0) return put(note, open);
+    if (note.isStar) put(note, star, turn);
+    else put(note, disc);
+    put(note, middle);
+  }
   return {
     draw(notes: readonly DrawnNote[], seconds: number) {
-      const turn = starTurn(seconds);
       for (const { mesh } of all) mesh.clear();
-      for (const note of notes) {
-        if (note.isHit) continue; // Only its sustain is left
-        if (note.lane === 0) {
-          put(note, open);
-          continue;
-        }
-        put(note, note.isStar ? star : disc, note.isStar ? turn : 0);
-        put(note, middle);
-      }
+      // Of a hit note, only the sustain is left
+      for (const note of notes) if (!note.isHit) putAll(note, starTurn(seconds));
       for (const { mesh } of all) mesh.finish();
     },
   };

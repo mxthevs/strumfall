@@ -2,19 +2,14 @@
 // only in installed browsers, because computers for tests have no graphics chip.
 import { expect } from "@playwright/test";
 import { test } from "./server";
+import { watchViolations } from "./violations";
 
 test("a lost picture comes back, every problem reaches the log, and nothing leaves the page (AC-9, AC-12, AC-13)", async ({
   page,
   server,
 }) => {
   test.setTimeout(90_000);
-  const violations: string[] = [];
-  await page.exposeFunction("noteViolation", (what: string) => violations.push(what));
-  await page.addInitScript(() => {
-    document.addEventListener("securitypolicyviolation", ({ violatedDirective }) => {
-      (globalThis as unknown as { noteViolation: (what: string) => void }).noteViolation(violatedDirective);
-    });
-  });
+  const violations = await watchViolations(page);
   const printed: string[] = [];
   page.on("console", (message) => printed.push(message.text()));
   page.on("pageerror", (error) => printed.push(String(error)));

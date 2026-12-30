@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { Note } from "../../../src/chart/chart";
-import { type HighwayMoment, toHighwaySong } from "../../src/rendering/highway/highway-state";
-import { createHitWatch } from "../../src/rendering/highway/new-hits";
+import { type HighwayMoment, toHighwaySong } from "../../../src/rendering/highway/highway-state";
+import { createHitWatch } from "../../../src/rendering/highway/new-hits";
 
 const notes: Note[] = [1, 2, 3].map((seconds) => ({ tick: 0, seconds, type: "strum", frets: [] }));
 const momentOf = (seconds: number, verdicts: HighwayMoment["verdicts"], shownAt: number[]): HighwayMoment => {

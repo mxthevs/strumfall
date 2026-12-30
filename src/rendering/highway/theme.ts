@@ -1,7 +1,7 @@
 // Black and silver, the owner's choice (docs/vision/visual-direction.md). Fret colors never change, because players rely
 // on them.
 import * as THREE from "three";
-import type { Fret } from "../../../../src/chart/chart";
+import type { Fret } from "../../chart/chart";
 
 /** The color of open notes belongs to none of the frets. */
 export const OPEN = "#b12cff";

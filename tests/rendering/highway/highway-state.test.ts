@@ -9,7 +9,7 @@ import {
   NEAR_END,
   SPEED,
   toHighwaySong,
-} from "../../src/rendering/highway/highway-state";
+} from "../../../src/rendering/highway/highway-state";
 
 type Parts = Partial<HighwayMoment> & Partial<Pick<HighwaySong, "notes" | "stars" | "beats">>;
 

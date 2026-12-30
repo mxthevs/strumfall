@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { starTurn } from "../../src/rendering/highway/notes";
+import { starTurn } from "../../../src/rendering/highway/notes";
 
 test("stars turn clockwise for the player, once in four seconds (F-31)", () => {
   // A rotation by this angle around the upward axis moves the far point of the star, which is up on the screen, to:

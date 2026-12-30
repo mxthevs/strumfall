@@ -2,11 +2,10 @@
 // tests/rendering/ of the game.
 import { afterEach, expect, test } from "vitest";
 import type { Fret, Note } from "../../../src/chart/chart";
-import { createPicture, type Picture } from "../../../src/rendering/picture";
+import { createHighway } from "../../../src/rendering/highway/highway";
+import { type HighwayMoment, type HighwaySong, toHighwaySong } from "../../../src/rendering/highway/highway-state";
+import { createPicture, type Picture, type PictureWish } from "../../../src/rendering/picture";
 import type { ResolutionStep } from "../../../src/settings/resolution-steps";
-import { createHighway } from "../../src/rendering/highway/highway";
-import { type HighwayMoment, type HighwaySong, toHighwaySong } from "../../src/rendering/highway/highway-state";
-import type { Preferences } from "../../src/settings/preferences";
 
 type Parts = Partial<HighwayMoment> & Partial<Pick<HighwaySong, "notes" | "stars" | "beats">>;
 
@@ -28,7 +27,7 @@ const momentOf = ({ notes = [], stars = [], beats = [], ...moment }: Parts): Hig
   return { song, seconds: 10, verdicts: [], shownAt: [], held: [], continued: null, ...moment };
 };
 
-async function open(wish: { resolution?: Preferences["resolution"]; known?: ResolutionStep } = {}) {
+async function open(wish: { resolution?: PictureWish["resolution"]; known?: ResolutionStep } = {}) {
   const canvas = document.createElement("canvas");
   picture = createPicture(canvas, { createView: createHighway, onProblem: () => {} });
   if (!picture) throw new Error("No WebGL 2");

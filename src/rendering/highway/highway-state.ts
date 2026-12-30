@@ -1,6 +1,6 @@
 // What of a song is visible at one moment (SPEC-005, F-1 to F-7). Nothing here needs a browser. Distances are in lanes,
 // and 0 is the strikeline.
-import type { Beat, Fret, FrettedLength, Note, NoteType } from "../../../../src/chart/chart";
+import type { Beat, Fret, FrettedLength, Note, NoteType } from "../../chart/chart";
 
 export const SPEED = 13; // Lanes in a second
 export const FAR_END = 34;
@@ -140,8 +140,26 @@ function addComing(
   notes.push({ lane: fret, type, isStar, z: (seconds - start) * SPEED, length, isHit: false, isGray });
 }
 
-export function highwayState(moment: HighwayMoment): HighwayState {
+/** The note at this place of the song, or what is left of it. */
+function addNote(state: HighwayState, moment: HighwayMoment, i: number) {
   const { song, seconds, verdicts, shownAt, continued } = moment;
+  const note = song.notes[i];
+  if (!note) return;
+  const verdict = verdicts[i];
+  const isOver = continued !== null && i < continued.judged;
+  if (isOver && verdict !== "hit") return; // Missed before the pause
+  if (verdict === "hit") lightHit(state, note, seconds - (shownAt[i] ?? Number.POSITIVE_INFINITY));
+  const seen = { type: note.type, isStar: song.stars[i] ?? false, start: note.seconds, verdict };
+  for (const fretted of note.frets) {
+    if (isOver) addPlayedBefore(state, moment, seen, fretted);
+    if (verdict === "hit") addRest(state, moment, seen, fretted);
+    else addComing(state, moment, seen, fretted);
+  }
+}
+
+export function highwayState(moment: HighwayMoment): HighwayState {
+  const { song, seconds } = moment;
+  const { notes, beats, endsUntil } = song;
   const near = seconds - NEAR_END / SPEED;
   const far = seconds + FAR_END / SPEED;
   const state: HighwayState = {
@@ -151,26 +169,14 @@ export function highwayState(moment: HighwayMoment): HighwayState {
     burning: Array.from({ length: LANES }, () => false),
     isLifted: false,
   };
+  const isPastFar = (each: { seconds: number } | undefined) => !each || each.seconds > far;
   // Flames last shorter than a note needs to leave the picture, so a note without any part in sight has none
-  const first = firstIndex(song.notes.length, (i) => (song.endsUntil[i] ?? 0) >= near);
-  for (let i = first; i < song.notes.length; i++) {
-    const note = song.notes[i];
-    if (!note || note.seconds > far) break;
-    const verdict = verdicts[i];
-    const isOver = continued !== null && i < continued.judged;
-    if (isOver && verdict !== "hit") continue; // Missed before the pause
-    if (verdict === "hit") lightHit(state, note, seconds - (shownAt[i] ?? Number.POSITIVE_INFINITY));
-    const seen = { type: note.type, isStar: song.stars[i] ?? false, start: note.seconds, verdict };
-    for (const fretted of note.frets) {
-      if (isOver) addPlayedBefore(state, moment, seen, fretted);
-      if (verdict === "hit") addRest(state, moment, seen, fretted);
-      else addComing(state, moment, seen, fretted);
-    }
-  }
-  for (let i = firstIndex(song.beats.length, (at) => (song.beats[at]?.seconds ?? 0) >= near); ; i++) {
-    const beat = song.beats[i];
-    if (!beat || beat.seconds > far) break;
-    state.beats.push({ z: (seconds - beat.seconds) * SPEED, isBar: beat.isBar });
+  const firstNote = firstIndex(notes.length, (i) => (endsUntil[i] ?? 0) >= near);
+  for (let i = firstNote; !isPastFar(notes[i]); i++) addNote(state, moment, i);
+  const firstBeat = firstIndex(beats.length, (i) => (beats[i]?.seconds ?? 0) >= near);
+  for (let i = firstBeat; !isPastFar(beats[i]); i++) {
+    const beat = beats[i];
+    if (beat) state.beats.push({ z: (seconds - beat.seconds) * SPEED, isBar: beat.isBar });
   }
   return state;
 }

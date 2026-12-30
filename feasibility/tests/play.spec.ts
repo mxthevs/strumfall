@@ -2,9 +2,9 @@
 import { readFileSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
+import { isGraphicsAdvice, leaveOutDrawing } from "../../tests/smoke/graphics";
 import { serve } from "../scripts/serve.mjs";
 import { marker as change, chart, midi, note, track } from "./formats/build-files";
-import { isGraphicsAdvice, leaveOutDrawing } from "./graphics";
 import { marker, writeFolders } from "./library/song-folders";
 import { seePassingText } from "./passing-text";
 import { installOutput, installPlayer, type PlayerWindow, type Script } from "./scripted-player";

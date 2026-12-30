@@ -1,5 +1,5 @@
 // Finds the notes that were hit since the last frame, because sparks fly only once for each.
-import type { Note } from "../../../../src/chart/chart";
+import type { Note } from "../../chart/chart";
 import type { HighwayMoment } from "./highway-state";
 
 const NEW_SECONDS = 0.1; // Hits from before a pause set off nothing

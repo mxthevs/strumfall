@@ -1,7 +1,7 @@
 // The highway in Three.js (SPEC-005). Everything is placed from one origin: x = 0 is the middle of the neck, and z = 0 is
 // the strikeline. Frets, strikeline, and notes all use z = 0, so they cannot drift apart. One lane is 1 unit wide.
 import * as THREE from "three";
-import type { View } from "../../../../src/rendering/view";
+import type { View } from "../view";
 import { createFlames } from "./flames";
 import { createFrets } from "./frets";
 import { type HighwayMoment, type HighwayState, highwayState, SPEED } from "./highway-state";

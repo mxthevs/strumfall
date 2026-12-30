@@ -2,8 +2,8 @@
 // and judges, and measures nothing.
 import { fileURLToPath } from "node:url";
 import { expect, type Page, test } from "@playwright/test";
+import { installNoDrawing } from "../../tests/smoke/graphics";
 import { serve } from "../scripts/serve.mjs";
-import { installNoDrawing } from "./graphics";
 import { installOutput } from "./scripted-player";
 
 // The host of the copy serves it without our headers, and may put names of WebRTC there that cannot be removed. The game

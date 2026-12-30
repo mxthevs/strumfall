@@ -7,6 +7,8 @@ import { laneX, MISSED, paintOf } from "./theme";
 
 const MOST_TUBES = 28;
 const MOST_BANDS = 6;
+const SHORTEST = 0.05; // In lanes
+const MISSED_COLOR = new THREE.Color(MISSED);
 
 const VERTEX = `
 varying vec2 p;
@@ -64,10 +66,11 @@ void main() {
   gl_FragColor = vec4(c, alpha) * ${FADE_IN};
 }`;
 
+type Kind = { most: number; fragmentShader: string; order: number; width: number; height: number };
 /** Each sustain needs its own values, so there is one mesh for each of them. */
-function createKind(scene: THREE.Scene, most: number, fragmentShader: string, order: number) {
+function createKind(scene: THREE.Scene, { most, fragmentShader, order, width, height }: Kind) {
   const ribbon = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.5);
-  return Array.from({ length: most }, () => {
+  const meshes = Array.from({ length: most }, () => {
     const uniforms = {
       color: { value: new THREE.Color() },
       held: { value: 0 },
@@ -88,31 +91,38 @@ function createKind(scene: THREE.Scene, most: number, fragmentShader: string, or
     scene.add(mesh);
     return mesh;
   });
+  let used = 0;
+  return {
+    clear() {
+      used = 0;
+      for (const mesh of meshes) mesh.visible = false;
+    },
+    put({ lane, z, length, isHit, isGray }: DrawnNote, isBurning: boolean) {
+      const mesh = meshes[used++];
+      if (!mesh) return; // More at once than any hand can hold: the farthest are left out
+      const { color, held, size, dead } = mesh.material.uniforms;
+      mesh.visible = true;
+      mesh.position.set(laneX(lane), height, z);
+      mesh.scale.set(width, 1, length);
+      color.value.copy(isGray ? MISSED_COLOR : paintOf(lane));
+      held.value = Number(isHit && isBurning);
+      size.value = length;
+      dead.value = Number(isGray);
+    },
+  };
 }
 
 export function createSustains(scene: THREE.Scene) {
-  const tubes = createKind(scene, MOST_TUBES, TUBE, 1);
-  const bands = createKind(scene, MOST_BANDS, BAND, 0.5);
-  const missedColor = new THREE.Color(MISSED);
+  const tubes = createKind(scene, { most: MOST_TUBES, fragmentShader: TUBE, order: 1, width: 1, height: 0.07 });
+  const bands = createKind(scene, { most: MOST_BANDS, fragmentShader: BAND, order: 0.5, width: 4.4, height: 0.05 });
   return {
     draw(notes: readonly DrawnNote[], burning: readonly boolean[]) {
-      let usedTubes = 0;
-      let usedBands = 0;
-      for (const { lane, z, length, isHit, isGray } of notes) {
-        if (length <= 0.05) continue;
-        const mesh = lane === 0 ? bands[usedBands++] : tubes[usedTubes++];
-        if (!mesh) continue; // More at once than any hand can hold: the farthest are left out
-        const { color, held, size, dead } = mesh.material.uniforms;
-        mesh.visible = true;
-        mesh.position.set(laneX(lane), lane === 0 ? 0.05 : 0.07, z);
-        mesh.scale.set(lane === 0 ? 4.4 : 1, 1, length);
-        color.value.copy(isGray ? missedColor : paintOf(lane));
-        held.value = isHit && burning[lane] ? 1 : 0;
-        size.value = length;
-        dead.value = isGray ? 1 : 0;
+      tubes.clear();
+      bands.clear();
+      for (const note of notes) {
+        if (note.length <= SHORTEST) continue;
+        (note.lane === 0 ? bands : tubes).put(note, burning[note.lane] ?? false);
       }
-      for (const mesh of tubes.slice(usedTubes)) mesh.visible = false;
-      for (const mesh of bands.slice(usedBands)) mesh.visible = false;
     },
   };
 }

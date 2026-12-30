@@ -1,6 +1,6 @@
 // A moment of a made-up song that shows everything at once: every kind of note, sustain, and effect. Drawing it prepares
 // the highway, and measures how long a full frame takes (SPEC-005, N-3).
-import type { Fret, Note, NoteType } from "../../../../src/chart/chart";
+import type { Fret, Note, NoteType } from "../../chart/chart";
 import { type HighwayMoment, toHighwaySong } from "./highway-state";
 
 const TYPES: readonly NoteType[] = ["strum", "hopo", "tap"];

@@ -1,6 +1,7 @@
 // The audio of the game in the real build, by its check page (tests/pages/audio/; SPEC-003).
 import { expect, type Page } from "@playwright/test";
 import { test } from "./server";
+import { watchViolations } from "./violations";
 
 // Firefox on Linux needs a sound server. The virtual one of WSL2 really jumps by 12 ms or more, and Firefox can lock up
 // in its own audio code when several outputs open. Chromium runs without one
@@ -44,13 +45,9 @@ test("song time follows the sound, no sample is missing, and nothing leaves the 
   page,
   server,
 }) => {
-  await page.addInitScript(() => {
-    document.addEventListener("securitypolicyviolation", () => {
-      document.body.append("a violation of the policy");
-    });
-  });
+  const violations = await watchViolations(page);
   expect(await press(page, `${server.url}/checks/audio/?seconds=12`, "Long song")).not.toContain("FAIL");
-  await expect(page.locator("body")).not.toContainText("a violation of the policy");
+  expect(violations).toEqual([]);
   expect([...server.arrived]).toEqual([]);
 });
 
