@@ -43,8 +43,6 @@ The window is hidden, unless `visible` follows as the fifth. Click on that windo
 | Path | Holds |
 | --- | --- |
 | `../src/chart/chart.ts` | The chart model of [ADR-0006](../docs/decisions/0006-chart-model.md), which is production code already. `src/chart/` holds the conversion of ticks to seconds |
-| `src/formats/read-chart.ts` | Finds the chart of a song and reads it. `chart-file.ts` and `midi-file.ts` hold the rules of each format, and `build-chart.ts` what they share |
-| `tests/formats/cases.ts` | One synthetic chart per documented feature, with the expected result written by hand |
 | `src/gameplay/judge.ts` | Decides which notes are hit: every rule of F-21 to F-25 |
 | `src/gameplay/attempt.ts` | One attempt at a song: turns what is heard into the time of the notes, with the song's delay and the calibration |
 | `src/input/` | Keyboard and guitar, turned into the same actions. `layout.ts` holds how the owner's guitar sends its controls, and `guitar.worker.ts` reads WebHID and WebUSB |

@@ -29,6 +29,13 @@ The production code of the game. One folder per domain, and what each may import
 | `rendering/highway/notes.ts` | The notes as lists of parts, with their shapes and paints in `note-shapes.ts` and `note-paints.ts` |
 | `rendering/highway/rehearsal.ts` | A made-up moment with every kind of note and effect. **Whatever a song can show must be in it,** or its shaders are built during the song |
 | `chart/chart.ts` | The chart model of [ADR-0006](../docs/decisions/0006-chart-model.md) |
+| `chart/tempo-map.ts`, `chart/beats.ts` | From ticks to seconds, and the lines across the neck |
+| `formats/read-chart.ts` | **The way into a chart:** which file of a song is its chart, and reading it ([SPEC-006](../docs/specifications/features/SPEC-006-chart-formats.md)). Gives a chart or a code, never an error. Nothing in the game opens songs yet |
+| `formats/sng.ts` | The way into an `.sng` container. It reads parts of the file when they are asked for |
+| `formats/format-codes.ts` | Why a chart cannot be read, and what of it was not used |
+| `formats/chart-file.ts`, `chart-sections.ts`, `chart-track.ts` | The rules of `.chart` |
+| `formats/midi-file.ts`, `midi-events.ts`, `midi-part.ts` | The rules of MIDI charts |
+| `formats/build-chart.ts`, `spans.ts`, `song-ini.ts`, `text.ts` | What both formats share |
 | `settings/resolution-steps.ts`, `settings/graphics-levels.ts` | The heights that a picture can have, and the levels of its quality |
 | `shared/median.ts` | The middle value of a list |
 | `ui/` | The page: messages, the log, and "Delete everything" |

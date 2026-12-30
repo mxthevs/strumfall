@@ -90,7 +90,7 @@ test("tells nothing about the songs in the report or the console (AC-21)", async
   for (const line of ["Result: done", "Songs found: 9", "Songs read: 9", "Songs with a problem: 7"]) {
     expect(shown).toContain(line);
   }
-  expect(shown).toContain("The MIDI file is cut off. 1\n");
+  expect(shown).toContain("The chart file is cut off. 1\n");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save" }).click();
   const saved = readFileSync(await (await download).path(), "utf8");

@@ -3,6 +3,8 @@ import type { Code, Part } from "./log";
 
 const UNTIL_CLOSED = "The game works. Changes to your settings last until you close this page.";
 
+const OTHER_SONGS = "The other songs can still be played.";
+
 /** What the player reads about each problem (SPEC-002, F-7). A code without a message is a type error. */
 export const MESSAGES: { readonly [P in Part]: Readonly<Record<Code<P>, MessageText>> } = {
   page: {
@@ -112,7 +114,7 @@ export const MESSAGES: { readonly [P in Part]: Readonly<Record<Code<P>, MessageT
     },
     "file-gone": {
       what: "An audio file of this song can no longer be read.",
-      works: "The other songs can still be played.",
+      works: OTHER_SONGS,
       action: "Choose the folder again. The file may have been moved, changed, or deleted.",
     },
     "file-silent": {
@@ -122,7 +124,7 @@ export const MESSAGES: { readonly [P in Part]: Readonly<Record<Code<P>, MessageT
     },
     "no-file-playable": {
       what: "None of the audio files of this song can be played.",
-      works: "The other songs can still be played.",
+      works: OTHER_SONGS,
       action: "Choose another song, or replace the files. They may be damaged.",
     },
     "sound-had-gaps": {
@@ -168,6 +170,58 @@ export const MESSAGES: { readonly [P in Part]: Readonly<Record<Code<P>, MessageT
       what: "The computer cannot draw the notes smoothly, even with the least sharp picture.",
       works: "The notes stayed in time with the music.",
       action: "Check that graphics acceleration is turned on in your browser, and close other programs.",
+    },
+  },
+  formats: {
+    "not-a-chart-file": {
+      what: "The chart of this song is not a .chart file, whatever its name says.",
+      works: OTHER_SONGS,
+      action: "Copy or download the song again. If that does not help, look for another version of it.",
+    },
+    "not-a-midi-file": {
+      what: "The chart of this song is not a MIDI file, whatever its name says.",
+      works: OTHER_SONGS,
+      action: "Copy or download the song again. If that does not help, look for another version of it.",
+    },
+    "not-an-sng-file": {
+      what: "This file is not an .sng song, whatever its name says.",
+      works: OTHER_SONGS,
+      action: "Copy or download the song again. If that does not help, look for another version of it.",
+    },
+    "unknown-sng-version": {
+      what: "This .sng song has a version that the game does not know.",
+      works: OTHER_SONGS,
+      action: "Look for a newer version of the game, or for the same song as a folder.",
+    },
+    "cut-off": {
+      what: "A file of this song is cut off, so a part of the song is missing.",
+      works: OTHER_SONGS,
+      action: "The download may have stopped too early. Copy or download the song again.",
+    },
+    damaged: {
+      what: "A file of this song is damaged.",
+      works: OTHER_SONGS,
+      action: "Copy or download the song again. If that does not help, look for another version of it.",
+    },
+    "no-usable-resolution": {
+      what: "The chart does not say in a usable way how long a beat is.",
+      works: OTHER_SONGS,
+      action: "Look for another version of this song, or correct its Resolution in a chart editor.",
+    },
+    "counts-video-frames": {
+      what: "The chart counts time in video frames instead of beats, which the game cannot play.",
+      works: OTHER_SONGS,
+      action: "Look for another version of this song, or save its MIDI file with ticks per beat.",
+    },
+    "independent-patterns": {
+      what: "The MIDI file holds separate patterns instead of one song, which the game cannot play.",
+      works: OTHER_SONGS,
+      action: "Look for another version of this song, or save its MIDI file as format 1.",
+    },
+    "no-guitar-or-bass": {
+      what: "This chart has no guitar or bass notes that the game can play.",
+      works: OTHER_SONGS,
+      action: "Choose another song. The game does not play drums, keys, or vocals yet.",
     },
   },
 };

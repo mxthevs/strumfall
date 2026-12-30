@@ -2,7 +2,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { chart, midi, note, track } from "../formats/build-files";
+import { chart, midi, note, track } from "../../../tests/formats/build-files";
 
 /** Stands in every path, title, and chart text, so a leak can be found (AC-21). */
 export const marker = "Private-Marker";
@@ -50,7 +50,7 @@ export const songFolders: Record<string, Uint8Array> = {
 export const expected: [folder: string, title: string, result: string][] = [
   ["One", `${marker} One`, "lead easy 1, lead expert 2, bass easy 1, bass expert 1"],
   ["Pack/Container.sng", "Container.sng", "The game cannot read .sng files yet."],
-  ["Pack/Cut off", "Cut off", "The MIDI file is cut off."],
+  ["Pack/Cut off", "Cut off", "The chart file is cut off."],
   ["Pack/Drums only", "Drums only", "This chart has no guitar or bass notes that the game can play."],
   ["Pack/Empty", "Empty", "This is not a .chart file."],
   [

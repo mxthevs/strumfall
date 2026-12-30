@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
+import { readChart } from "../../src/formats/read-chart";
 import { makeDenseSong, stems } from "../checks/dense-song";
 import { judgeReport, type Kind } from "../checks/judge-report";
-import { readChart } from "../src/formats/read-chart";
 
 const good = `Audio
   Late pieces: 0, missing samples: 0
@@ -58,6 +58,6 @@ test("the dense song is a readable chart with as many notes as it says", () => {
   expect(stems).toHaveLength(8);
   expect(song.hits).toBe(100);
   expect(song.script.filter(([, ...keys]) => keys.includes("ArrowDown"))).toHaveLength(song.hits);
-  const { chart } = readChart("notes.chart", new TextEncoder().encode(song.chart), new Map());
-  expect(chart.tracks[0]?.notes).toHaveLength(song.hits);
+  const result = readChart("notes.chart", new TextEncoder().encode(song.chart), new Map());
+  expect("chart" in result && result.chart.tracks[0]?.notes).toHaveLength(song.hits);
 });

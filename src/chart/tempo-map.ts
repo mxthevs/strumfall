@@ -1,4 +1,4 @@
-import type { Position } from "../../../src/chart/chart";
+import type { Position } from "./chart";
 
 export type TempoChange = { tick: number; bpm: number };
 

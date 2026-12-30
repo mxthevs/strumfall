@@ -40,6 +40,8 @@ term. Exact behavior in each source game is a research topic, not settled here.
 | --- | --- |
 | **Note** | A single playable event, at a position on a lane |
 | **Lane** | One of the parallel columns on the highway; for guitar, one per fret |
+| **Trill lane, tremolo lane** | A span in which fast changes between two notes, or fast strumming of one, are easier to play. Not a lane of the highway |
+| **Big ending** | A span at the end of a song in which the player plays freely. A *coda* event announces it |
 | **Fret** | A button, or the key standing in for it, that selects a lane |
 | **Chord** | Two or more notes played together |
 | **Open note** | A guitar note played with no fret held |

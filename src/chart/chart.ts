@@ -20,7 +20,8 @@ export type Note = Position & {
 };
 
 /** The end does not belong to the phrase. */
-export type Phrase = { kind: "star power" | "solo"; start: Position; end: Position };
+export type PhraseKind = "star power" | "solo" | "trill lane" | "tremolo lane" | "big ending";
+export type Phrase = { kind: PhraseKind; start: Position; end: Position };
 export type Track = {
   instrument: Instrument;
   difficulty: Difficulty;

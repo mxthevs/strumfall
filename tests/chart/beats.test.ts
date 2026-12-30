@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import type { Chart } from "../../../src/chart/chart";
 import { beatsOf } from "../../src/chart/beats";
+import type { Chart } from "../../src/chart/chart";
 
 const at = (tick: number) => ({ tick, seconds: 0 });
 const chart = (parts: Partial<Chart>): Chart => {

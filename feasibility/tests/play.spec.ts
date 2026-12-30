@@ -2,9 +2,9 @@
 import { readFileSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
+import { marker as change, chart, midi, note, track } from "../../tests/formats/build-files";
 import { isGraphicsAdvice, leaveOutDrawing } from "../../tests/smoke/graphics";
 import { serve } from "../scripts/serve.mjs";
-import { marker as change, chart, midi, note, track } from "./formats/build-files";
 import { marker, writeFolders } from "./library/song-folders";
 import { seePassingText } from "./passing-text";
 import { installOutput, installPlayer, type PlayerWindow, type Script } from "./scripted-player";
@@ -321,7 +321,7 @@ test("the report of a whole session is complete, and the same as shown, copied, 
     /^Input\n {2}Reader: none/m,
     /^Preferences\n {2}Volume: 100%\n {2}Optional Strumming: on\n {2}Resolution: automatic/m,
     /^Calibration\n {2}In use: sound 30 ms, picture 0 ms\n {2}Calibration 1: sound only: 30 ms, and the 3 songs/m,
-    /^Import\n {2}Result: done\n(.*\n)*? {2}Songs with a problem: 1\n {4}The MIDI file is cut off. 1/m,
+    /^Import\n {2}Result: done\n(.*\n)*? {2}Songs with a problem: 1\n {4}The chart file is cut off. 1/m,
     /^Errors\n {2}page: unexpected error: 1/m,
   ]) {
     expect(report).toMatch(expected);

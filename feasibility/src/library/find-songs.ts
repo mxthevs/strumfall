@@ -1,4 +1,4 @@
-import { chooseChart } from "../formats/read-chart";
+import { chooseChart } from "../../../src/formats/read-chart";
 import { chooseAudio } from "./audio-files";
 
 /** A file below the chosen folder. The path begins with the name of that folder. */

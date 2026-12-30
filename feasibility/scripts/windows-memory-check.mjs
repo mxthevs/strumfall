@@ -3,7 +3,7 @@
 // Usage: node scripts/windows-memory-check.mjs edge|firefox [songs] [seconds of each]
 import { readFileSync } from "node:fs";
 import { setTimeout as wait } from "node:timers/promises";
-import { chart } from "../tests/formats/build-files.ts";
+import { chart } from "../../tests/formats/build-files.ts";
 import { serve } from "./serve.mjs";
 import { openBrowser } from "./windows-browser.mjs";
 

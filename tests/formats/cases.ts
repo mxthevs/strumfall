@@ -1,14 +1,16 @@
-// One synthetic chart per documented feature that SPEC-001 uses, and per case of its F-8 (AC-3).
-// Expected results are written by hand from the documentation in RES-003, never copied from the reader's output.
+// One synthetic chart per documented feature and per case of SPEC-006, F-2 to F-5 (AC-1).
+// Expected results are written by hand from the documentation in RES-003 and RES-013, never copied from the reader's output.
 //
 // notes:   "tick type frets", where 1 is green, 0 is open, "2+3" is a chord, and "1:96" is a sustain of 96 ticks
 // phrases: "kind start-end" in ticks. The end is excluded
 // tempos:  "tick bpm at seconds"
 // times:   seconds of every note. Without it, notes must follow the plain 120 BPM, which is two beats in a second
 // Without "tracks", the chart must hold the Expert lead part and nothing else.
-import type { Notice } from "../../src/formats/result";
+import type { FormatCode, NoticeCode } from "../../src/formats/format-codes";
 import {
   chart,
+  exclusive,
+  type Files,
   marker,
   midi,
   note,
@@ -32,10 +34,9 @@ export type Expected = {
   signs?: string;
   sections?: string;
   offset?: number;
-  notices?: Notice[];
-  error?: RegExp;
+  notices?: NoticeCode[];
+  failure?: FormatCode;
 };
-type Files = Record<string, string | Uint8Array>;
 export type Case = [feature: string, files: Files, expected: Expected];
 
 const lead = (body: string, options?: Parameters<typeof chart>[1]) => {
@@ -53,6 +54,27 @@ const letters = (text: string) => [...text].map((letter) => letter.charCodeAt(0)
 const [G, R, Y, B, O] = [96, 97, 98, 99, 100];
 const midiScale = [note(0, G), note(480, R), note(640, Y), note(801, B), note(963, O)]; // Distances 480, 160, 161, 162
 const chartScale = "0 = N 0 0\n192 = N 1 0\n256 = N 2 0\n321 = N 3 0\n387 = N 4 0"; // Distances 192, 64, 65, 66
+
+const laneVelocities: [velocity: number, levels: string][] = [
+  [20, "expert"],
+  [21, "easy medium hard expert"],
+  [30, "easy medium hard expert"],
+  [31, "medium hard expert"],
+  [40, "medium hard expert"],
+  [41, "hard expert"],
+  [50, "hard expert"],
+  [51, "expert"],
+];
+type Events = ReturnType<typeof note>;
+const endingSong = (coda: number, a: Events = [], b: Events = [], keys = [120, 121, 122, 123, 124]) => {
+  const ending = keys.map((key) => note(480, key, 960));
+  return {
+    "notes.mid": midi([
+      track("PART GUITAR", ...ending, note(0, G), note(480, R), note(1440, Y), a, b),
+      track("EVENTS", words(coda, "[coda]")),
+    ]),
+  };
+};
 
 export const chartCases: Case[] = [
   [
@@ -110,7 +132,7 @@ export const chartCases: Case[] = [
   [
     "face-off and battle phrases",
     lead("0 = S 0 96\n0 = S 1 96\n0 = S 3 96\n0 = S 4 96\n0 = S 5 96\n0 = N 0 0"),
-    { notes: "0 strum 1", notices: ["battle and face-off phrases"] },
+    { notes: "0 strum 1", notices: ["face-off-phrases"] },
   ],
   [
     "all four instruments and difficulties",
@@ -143,7 +165,7 @@ export const chartCases: Case[] = [
         ExpertVocals: "0 = N 0 0",
       }),
     },
-    { notes: "0 strum 1", notices: ["drums", "keys", "other tracks", "six-fret guitar", "vocals"] },
+    { notes: "0 strum 1", notices: ["drums", "keys", "other-tracks", "six-frets", "vocals"] },
   ],
   [
     "tempo, time signature, and anchor",
@@ -163,12 +185,12 @@ export const chartCases: Case[] = [
       events:
         '0 = E "section Start"\n192 = E "prc_Middle"\n384 = E "[section Third Part]"\n480 = E "lyric la"\n576 = E "end"',
     }),
-    { notes: "0 strum 1", sections: "0 Start; 192 Middle; 384 Third Part", notices: ["end markers", "lyrics"] },
+    { notes: "0 strum 1", sections: "0 Start; 192 Middle; 384 Third Part", notices: ["end-markers", "lyrics"] },
   ],
   [
     "hand positions and unknown events",
     lead("0 = N 0 0\n0 = E wail_on", { events: '0 = H 3 96\n0 = E "something"' }),
-    { notes: "0 strum 1", notices: ["animations and other markers", "other events"] },
+    { notes: "0 strum 1", notices: ["animations", "other-events"] },
   ],
   [
     "quotation marks and brackets inside text",
@@ -180,7 +202,11 @@ export const chartCases: Case[] = [
     lead("0 = N 0 0", { song: "Resolution = 192\nOffset = 0.56" }),
     { notes: "0 strum 1", offset: 560 },
   ],
-  ["old HoPo value", lead("0 = N 0 0", { song: "Resolution = 192\nHoPo = 2.00" }), { notes: "0 strum 1" }],
+  [
+    "old HoPo value",
+    lead("0 = N 0 0", { song: "Resolution = 192\nHoPo = 2.00" }),
+    { notes: "0 strum 1", notices: ["old-hopo-setting"] },
+  ],
   [
     "byte order mark and Windows line ends",
     { "notes.chart": `\ufeff${chart({ ExpertSingle: "0 = N 0 0" })}`.replaceAll("\n", "\r\n") },
@@ -213,13 +239,18 @@ export const chartCases: Case[] = [
     },
     { notes: "0 strum 2" },
   ],
+  [
+    "a solo and its end out of order",
+    lead("192 = E soloend\n0 = E solo\n0 = N 0 0"),
+    { notes: "0 strum 1", phrases: "solo 0-193" },
+  ],
   ["events out of order", lead("192 = N 1 0\n0 = N 0 0"), { notes: "0 strum 1; 192 strum 2" }],
   [
     "no resolution",
     lead("0 = N 0 0", { song: 'Name = "Synthetic"' }),
-    { notes: "0 strum 1", notices: ["no resolution, so 192 was used"] },
+    { notes: "0 strum 1", notices: ["guessed-resolution"] },
   ],
-  ["damaged: no playable notes", { "notes.chart": chart({}) }, { error: /no guitar or bass/ }],
+  ["damaged: no playable notes", { "notes.chart": chart({}) }, { failure: "no-guitar-or-bass" }],
   [
     "times across tempo changes, also between two of them",
     lead("0 = N 0 0\n768 = N 1 0\n864 = N 2 0\n960 = N 3 192", { sync: "0 = B 120000\n768 = B 60000\n960 = B 240000" }),
@@ -240,40 +271,36 @@ export const chartCases: Case[] = [
     { notes: "0 strum 1; 192 strum 2" },
   ],
   ["the same note twice, the first length counts", lead("0 = N 0 96\n0 = N 0 0"), { notes: "0 strum 1:96" }],
-  [
-    "a solo that never ends",
-    lead("0 = E solo\n0 = N 0 0"),
-    { notes: "0 strum 1", notices: ["notes or phrases that never end"] },
-  ],
+  ["a solo that never ends", lead("0 = E solo\n0 = N 0 0"), { notes: "0 strum 1", notices: ["never-ends"] }],
   [
     "damaged lines are left out",
     lead("0 = N 0 0\nsomething\n192 = N x 0\n192 = N 1\n99999999999 = N 1 0\n384 = N 2 99999999999", {
       sync: "0 = B 0\n0 = TS 4 40",
     }),
-    { notes: "0 strum 1; 192 strum 2", tempos: "0 120 at 0", signs: "0 4/4", notices: ["damaged lines or events"] },
+    { notes: "0 strum 1; 192 strum 2", tempos: "0 120 at 0", signs: "0 4/4", notices: ["damaged-parts"] },
   ],
   [
     "damaged: cut off inside a section",
     { "notes.chart": chart({ ExpertSingle: "0 = N 0 0" }).slice(0, -3) },
-    { error: /cut off/ },
+    { failure: "cut-off" },
   ],
   [
     "damaged: cut off after the name of a section",
     { "notes.chart": `${chart({ ExpertSingle: "0 = N 0 0" })}[HardSingle]\n` },
-    { error: /cut off/ },
+    { failure: "cut-off" },
   ],
-  ["damaged: empty", { "notes.chart": "" }, { error: /not a \.chart/ }],
+  ["damaged: empty", { "notes.chart": "" }, { failure: "not-a-chart-file" }],
   [
     "Offset that is not a number",
     lead("0 = N 0 0", { song: "Resolution = 192\nOffset = 0,56" }),
-    { notes: "0 strum 1", notices: ["an unusable Offset"] },
+    { notes: "0 strum 1", notices: ["unusable-offset"] },
   ],
   [
     "damaged: resolution that is not a number",
     lead("0 = N 0 0", { song: 'Resolution = "480"' }),
-    { error: /ticks in a beat/ },
+    { failure: "no-usable-resolution" },
   ],
-  ["damaged: resolution of zero", lead("0 = N 0 0", { song: "Resolution = 0" }), { error: /ticks in a beat/ }],
+  ["damaged: resolution of zero", lead("0 = N 0 0", { song: "Resolution = 0" }), { failure: "no-usable-resolution" }],
 ];
 
 export const midiCases: Case[] = [
@@ -331,11 +358,7 @@ export const midiCases: Case[] = [
     guitar(words(0, "[ENHANCED_OPENS]"), note(0, 95), note(480, 95), note(480, Y)),
     { notes: "0 strum 0; 480 strum 0+3" },
   ],
-  [
-    "note 95 without ENHANCED_OPENS",
-    guitar(note(0, 95), note(0, G)),
-    { notes: "0 strum 1", notices: ["animations and other markers"] },
-  ],
+  ["note 95 without ENHANCED_OPENS", guitar(note(0, 95), note(0, G)), { notes: "0 strum 1", notices: ["animations"] }],
   [
     "sustain cutoff at a third of a beat",
     guitar(note(0, G, 159), note(480, R, 160), note(960, Y, 480), note(960, B, 240)),
@@ -367,38 +390,105 @@ export const midiCases: Case[] = [
   [
     "trill and tremolo lanes, Expert only",
     guitar(note(0, 127, 480), note(480, 126, 480), note(0, G), note(480, R), note(0, 84), note(480, 85)),
-    { tracks: { "lead expert": "0 strum 1; 480 strum 2", "lead hard": "0 strum 1; 480 strum 2" }, notices: ["lanes"] },
+    {
+      tracks: { "lead expert": "0 strum 1; 480 strum 2", "lead hard": "0 strum 1; 480 strum 2" },
+      phraseTracks: { "lead expert": "trill lane 0-480; tremolo lane 480-960" },
+      notices: ["lanes"],
+    },
+  ],
+  ...laneVelocities.map(([velocity, levels]): Case => {
+    const greens = { easy: 60, medium: 72, hard: 84, expert: 96 };
+    return [
+      `a lane with velocity ${velocity}`,
+      guitar(note(0, 127, 480, velocity), ...Object.values(greens).map((key) => note(0, key))),
+      {
+        tracks: Object.fromEntries(Object.keys(greens).map((level) => [`lead ${level}`, "0 strum 1"])),
+        phraseTracks: Object.fromEntries(levels.split(" ").map((level) => [`lead ${level}`, "trill lane 0-480"])),
+        notices: ["lanes"],
+      },
+    ];
+  }),
+  [
+    "big ending with coda, for every difficulty",
+    endingSong(480, note(0, 84), note(1440, 84)),
+    {
+      tracks: { "lead expert": "0 strum 1; 480 strum 2; 1440 strum 3", "lead hard": "0 strum 1; 1440 strum 1" },
+      phraseTracks: { "lead expert": "big ending 480-1440", "lead hard": "big ending 480-1440" },
+      notices: ["big-endings"],
+    },
   ],
   [
-    "big ending with coda",
+    "big ending before the coda",
+    endingSong(481),
+    { notes: "0 strum 1; 480 strum 2; 1440 strum 3", notices: ["big-endings"] },
+  ],
+  [
+    "big ending with four of its five notes",
+    endingSong(480, [], [], [120, 121, 122, 124]),
+    { notes: "0 strum 1; 480 strum 2; 1440 strum 3", notices: ["big-endings"] },
+  ],
+  [
+    "FoFiX's own names for lead guitar",
+    { "notes.mid": midi([track("Click", note(0, G)), track("PART BASS", note(0, R))]) },
+    { tracks: { "bass expert": "0 strum 2", "lead expert": "0 strum 1" } },
+  ],
+  ["another one of them", { "notes.mid": midi([track("Midi Out", note(0, G))]) }, { notes: "0 strum 1" }],
+  ["the lead part of FoFiX", { "notes.mid": midi([track("PART LEAD", note(0, G))]) }, { notes: "0 strum 1" }],
+  [
+    "a lead part of FoFiX before the usual one",
+    { "notes.mid": midi([track("PART LEAD", note(0, R)), track("PART GUITAR", note(0, G))]) },
+    { notes: "0 strum 1", notices: ["several-tracks-for-one-part"] },
+  ],
+  [
+    "a marker for another instrument, and an unknown exclusive event",
+    { "notes.mid": midi([track("PART GUITAR", note(0, G), marker(0, 3, 9, true)), track("PART BASS", note(0, G))]) },
+    { tracks: { "lead expert": "0 strum 1", "bass expert": "0 strum 1" }, notices: ["other-events"] },
+  ],
+  [
+    "an exclusive event of another maker",
+    guitar(note(0, G), exclusive(0, 0x41, 1, 2)),
+    { notes: "0 strum 1", notices: ["other-events"] },
+  ],
+  [
+    "a tempo outside the first track",
+    guitar(note(0, G), tempo(480, 60), note(960, R)),
+    { notes: "0 strum 1; 960 strum 2", tempos: "0 120 at 0", notices: ["other-events"] },
+  ],
+  [
+    "practice sounds on the track of events",
+    { "notes.mid": midi([track("PART GUITAR", note(0, G)), track("EVENTS", note(0, 24))]) },
+    { notes: "0 strum 1", notices: ["animations"] },
+  ],
+  [
+    "a track that holds only text",
     {
       "notes.mid": midi([
-        track(
-          "PART GUITAR",
-          ...[120, 121, 122, 123, 124].map((key) => note(480, key, 960)),
-          note(0, G),
-          note(480, R),
-          note(1440, Y),
-        ),
-        track("EVENTS", words(480, "[coda]")),
+        track("PART GUITAR", note(0, G)),
+        track("VENUE", words(0, "[lighting (flare)]")),
+        track("Empty"),
       ]),
     },
-    { notes: "0 strum 1; 480 strum 2; 1440 strum 3", notices: ["big endings", "other events"] },
+    { notes: "0 strum 1", notices: ["other-tracks"] },
+  ],
+  [
+    "damaged: format 2, whose tracks follow each other",
+    { "notes.mid": midi([track("PART GUITAR", note(0, G))], { format: 2 }) },
+    { failure: "independent-patterns" },
   ],
   [
     "big ending without coda",
     guitar(...[120, 121, 122, 123, 124].map((key) => note(480, key, 960)), note(0, G)),
-    { notes: "0 strum 1", notices: ["big endings"] },
+    { notes: "0 strum 1", notices: ["big-endings"] },
   ],
   [
     "face-off phrases, general and per difficulty",
     guitar(note(0, 105, 480), note(0, 106, 480), note(0, 93, 480), note(0, 94, 480), note(0, G)),
-    { notes: "0 strum 1", notices: ["battle and face-off phrases"] },
+    { notes: "0 strum 1", notices: ["face-off-phrases"] },
   ],
   [
     "big note and animation notes",
     guitar(note(0, 110, 10), note(0, 45, 10), note(0, 108, 10), note(0, G)),
-    { notes: "0 strum 1", notices: ["animations and other markers"] },
+    { notes: "0 strum 1", notices: ["animations"] },
   ],
   [
     "Guitar Hero 1 track",
@@ -427,12 +517,12 @@ export const midiCases: Case[] = [
         track("PART REAL_GUITAR", note(0, 96)),
       ]),
     },
-    { notes: "0 strum 1", notices: ["drums", "keys", "pro guitar and pro keys", "vocals"] },
+    { notes: "0 strum 1", notices: ["drums", "keys", "pro-instruments", "vocals"] },
   ],
   [
     "notes almost together stay apart",
     guitar(note(0, G), note(0, R), note(5, Y)),
-    { notes: "0 strum 1+2; 5 hopo 3", notices: ["notes that nearly meet"] },
+    { notes: "0 strum 1+2; 5 hopo 3", notices: ["nearly-together"] },
   ],
   [
     "tempo and time signature",
@@ -456,7 +546,7 @@ export const midiCases: Case[] = [
         track("EVENTS", words(0, "[section Start]"), words(480, "[prc_middle]"), words(960, "[end]")),
       ]),
     },
-    { notes: "0 strum 1", sections: "0 Start; 480 middle", notices: ["end markers"] },
+    { notes: "0 strum 1", sections: "0 Start; 480 middle", notices: ["end-markers"] },
   ],
   [
     "resolution other than 480",
@@ -499,7 +589,7 @@ export const midiCases: Case[] = [
         ]),
       ]),
     },
-    { notes: "0 strum 1; 480 strum 2", notices: ["other events"] },
+    { notes: "0 strum 1; 480 strum 2", notices: ["other-events"] },
   ],
   [
     "format 0, everything in one track",
@@ -514,14 +604,14 @@ export const midiCases: Case[] = [
   [
     "damaged: time code resolution",
     { "notes.mid": midi([track("PART GUITAR", note(0, G))], { resolution: 0xe728 }) },
-    { error: /video frames/ },
+    { failure: "counts-video-frames" },
   ],
   [
     "damaged: cut off",
     { "notes.mid": midi([track("PART GUITAR", note(0, G), note(480, R))]).slice(0, -12) },
-    { error: /cut off/ },
+    { failure: "cut-off" },
   ],
-  ["damaged: not a MIDI file", { "notes.mid": "Synthetic text that is not MIDI" }, { error: /not a MIDI/ }],
+  ["damaged: not a MIDI file", { "notes.mid": "Synthetic text that is not MIDI" }, { failure: "not-a-midi-file" }],
   [
     "times across tempo changes",
     {
@@ -531,15 +621,11 @@ export const midiCases: Case[] = [
     },
     { notes: "0 strum 1; 1920 strum 2; 2160 strum 3", tempos: "0 120 at 0; 1920 60 at 2", times: "0 2 2.5" },
   ],
-  [
-    "a note that never ends",
-    guitar(note(0, G), [noteOn(480, R)]),
-    { notes: "0 strum 1", notices: ["notes or phrases that never end"] },
-  ],
+  ["a note that never ends", guitar(note(0, G), [noteOn(480, R)]), { notes: "0 strum 1", notices: ["never-ends"] }],
   [
     "two tracks for one part",
     { "notes.mid": midi([track("PART GUITAR", note(0, G)), track("PART GUITAR", note(0, R))]) },
-    { notes: "0 strum 1", notices: ["several tracks for one part"] },
+    { notes: "0 strum 1", notices: ["several-tracks-for-one-part"] },
   ],
   [
     "damaged tempo",
@@ -548,16 +634,16 @@ export const midiCases: Case[] = [
         sync: [{ tick: 0, rank: 0, bytes: [0xff, 0x51, 3, 0, 0, 0] }],
       }),
     },
-    { notes: "0 strum 1", tempos: "0 120 at 0", notices: ["damaged lines or events"] },
+    { notes: "0 strum 1", tempos: "0 120 at 0", notices: ["damaged-parts"] },
   ],
   [
     "damaged: cut off between two tracks",
     { "notes.mid": midi([track("PART GUITAR", note(0, G))], { count: 3 }) },
-    { error: /cut off/ },
+    { failure: "cut-off" },
   ],
-  ["damaged: cut off in the header", { "notes.mid": utf8("MThd") }, { error: /cut off/ }],
-  ["damaged: event without a status", { "notes.mid": midi([rawTrack([0, 60, 100])]) }, { error: /damaged/ }],
-  ["damaged: empty", { "notes.mid": "" }, { error: /not a MIDI/ }],
+  ["damaged: cut off in the header", { "notes.mid": utf8("MThd") }, { failure: "cut-off" }],
+  ["damaged: event without a status", { "notes.mid": midi([rawTrack([0, 60, 100])]) }, { failure: "damaged" }],
+  ["damaged: empty", { "notes.mid": "" }, { failure: "not-a-midi-file" }],
   [
     "header that counts too few tracks",
     { "notes.mid": midi([track("PART DRUMS", note(0, 96)), track("PART GUITAR", note(0, G))], { count: 2 }) },
@@ -573,7 +659,7 @@ export const midiCases: Case[] = [
     {
       "notes.mid": midi([track("PART GUITAR", note(0, G)), track("PART BASS", note(0, G))], { count: 2 }).slice(0, -4),
     },
-    { error: /cut off/ },
+    { failure: "cut-off" },
   ],
 ];
 
@@ -651,12 +737,32 @@ export const iniCases: Case[] = [
   [
     "end_events is reported",
     { ...lead("0 = N 0 0"), ...ini("end_events = 0") },
-    { notes: "0 strum 1", notices: ["whether songs end at the marker (end_events)"] },
+    { notes: "0 strum 1", notices: ["end-events-setting"] },
+  ],
+  [
+    "eighthnote_hopo switched off, .chart",
+    { ...lead("0 = N 0 0\n65 = N 1 0"), ...ini("eighthnote_hopo = False") },
+    { notes: "0 strum 1; 65 hopo 2" },
+  ],
+  [
+    "-1 for values that are not set",
+    {
+      ...guitar(note(0, 103, 480), note(0, G, 159), note(160, R)),
+      ...ini(
+        "hopo_frequency = -1\nhopofreq = -1\nsustain_cutoff_threshold = -1\nmultiplier_note = -1\nstar_power_note = 116",
+      ),
+    },
+    { notes: "0 strum 1; 160 hopo 2", phrases: "solo 0-480" },
+  ],
+  [
+    "a star power note that no game has",
+    { ...guitar(note(0, 103, 480), note(0, G)), ...ini("multiplier_note = 50") },
+    { notes: "0 strum 1", phrases: "star power 0-480", notices: ["unusable-setting"] },
   ],
   [
     "values that are not numbers",
     { ...lead("0 = N 0 0"), ...ini("delay = later\nhopofreq = 9") },
-    { notes: "0 strum 1", notices: ["an unusable value in song.ini"] },
+    { notes: "0 strum 1", notices: ["unusable-setting"] },
   ],
   [
     "empty values",
