@@ -206,16 +206,21 @@ test("a paused song stays in sight, also at another step (AC-7)", async () => {
   expect(difference(kept, look())).toBeGreaterThan(1); // A rehearsal
 });
 
-test("a paused song is in sight again after a stopped measurement (AC-7)", async () => {
-  const { picture, gl, look } = openPicture();
-  await picture.prepare(wish({ resolution: 540 }));
-  picture.draw({ seconds: 2 }, null);
-  const before = look();
-  const measuring = vi.spyOn(gl, "readPixels").mockImplementation(() => picture.stopPreparing());
-  expect(await picture.prepare(wish({ isPaused: true }))).toBeNull();
-  expect(measuring).toHaveBeenCalled();
-  measuring.mockRestore();
-  expect(difference(before, look())).toBe(0);
+test("a paused song keeps its step and stays in sight, also in a window of another size (AC-2, AC-7)", async () => {
+  leaveOutDrawing();
+  const { picture, canvas, problems } = openPicture();
+  await picture.prepare(wish({ known: known(720) }));
+  for (let i = 0; i < 9; i++) picture.draw({ seconds: i }, i * SLOW);
+  expect(problems).toEqual([["resolution-lowered", 720, 540]]);
+  const measure = vi.fn(async () => 1);
+  const inFullScreen = wish({ width: 2560, known: known(540), isPaused: true });
+  expect(await picture.prepare(inFullScreen, measure)).toBeNull();
+  expect(canvas.height).toBe(540);
+  expect(measure).not.toHaveBeenCalled();
+  const next = openPicture(); // After the first one was taken away
+  await next.picture.prepare(inFullScreen, measure);
+  expect(next.canvas.height).toBe(540);
+  expect(measure).not.toHaveBeenCalled();
 });
 
 test("a browser without WebGL 2 is reported, and nothing is thrown (AC-8)", () => {

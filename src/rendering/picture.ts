@@ -17,7 +17,7 @@ export type PictureWish = {
   resolution: "automatic" | ResolutionStep;
   /** Of the place for the picture, in pixels of the display. */
   width: number;
-  /** From an earlier song. With the same width, nothing is measured. */
+  /** From an earlier song. With the same width, or in a paused song, nothing is measured. */
   known: Measured | null;
   /** Of the display. Null if it is unknown. */
   refreshHz: number | null;
@@ -30,6 +30,13 @@ export type PictureOptions<Moment> = {
   /** After `picture-lost`, nothing is drawn any more, and a new picture needs a new canvas. */
   onProblem: (code: PictureCode, lowered?: LoweredStep) => void;
 };
+
+/** The step that needs no measurement, or null. During a song it stays, also in a window of another size (F-5). */
+function settledStep({ resolution, width, known, isPaused }: PictureWish, current: ResolutionStep | null) {
+  if (resolution !== "automatic") return resolution;
+  if (isPaused) return current ?? known?.height ?? null;
+  return known?.width === width ? known.height : null;
+}
 
 /** Null if the browser cannot draw it, which is then also reported. */
 export function createPicture<Moment>(canvas: HTMLCanvasElement, { createView, onProblem }: PictureOptions<Moment>) {
@@ -44,8 +51,7 @@ export function createPicture<Moment>(canvas: HTMLCanvasElement, { createView, o
   let isFixed = false;
   let watch = createWatch(null);
   let rehearsed = 0;
-  let shown: Moment | null = null; // The last one of a song
-  let isInSight = false; // Or the canvas shows a rehearsal
+  let shown: Moment | null = null; // The last one of the song
   let isOver = false; // Taken away, or given back
   let hasSaidTooSlow = false; // In this song
   let times: readonly StepTime[] = [];
@@ -62,13 +68,7 @@ export function createPicture<Moment>(canvas: HTMLCanvasElement, { createView, o
     view.show(moment);
     screen.draw();
   }
-  function showInSong(moment: Moment) {
-    show(moment);
-    shown = moment;
-    isInSight = true;
-  }
   function rehearse(count: number) {
-    isInSight = false;
     for (let i = 0; i < count; i++) show(view.rehearsal(rehearsed++));
     screen.finish();
   }
@@ -93,29 +93,31 @@ export function createPicture<Moment>(canvas: HTMLCanvasElement, { createView, o
   }
 
   /** Draws everything once, and leaves the picture of a paused song in sight. */
-  function rehearseAll(isPaused: boolean) {
+  function rehearseAll() {
     rehearse(1);
     view.forget();
-    if (isPaused && shown !== null) showInSong(shown); // Before the browser shows the rehearsal
+    if (shown !== null) show(shown); // Before the browser shows the rehearsal
   }
   async function prepareNow(
-    { resolution, width, known, refreshHz, isPaused = false }: PictureWish,
+    wish: PictureWish,
     isStopped: () => boolean,
     measure: MeasureStep,
   ): Promise<Measured | null> {
     if (isStopped()) return null;
-    isFixed = resolution !== "automatic";
-    const kept = known?.width === width ? known.height : null;
-    const chosen = resolution === "automatic" ? kept : resolution;
-    const { height: next, measured } = chosen
-      ? { height: chosen, measured: null }
-      : await measureStep(width, isStopped, measure);
+    isFixed = wish.resolution !== "automatic";
+    const settled = settledStep(wish, height);
+    const { height: next, measured } = settled
+      ? { height: settled, measured: null }
+      : await measureStep(wish.width, isStopped, measure);
     if (isOver) return null;
-    const isReady = isPaused && isInSight && next === height;
+    if (!wish.isPaused) {
+      shown = null; // It belongs to another song
+      hasSaidTooSlow = false;
+    }
+    const isReady = shown !== null && next === height;
     resize(next);
-    if (!isReady) rehearseAll(isPaused);
-    watch = createWatch(refreshHz);
-    if (!isPaused) hasSaidTooSlow = false;
+    if (!isReady) rehearseAll();
+    watch = createWatch(wish.refreshHz);
     return measured;
   }
 
@@ -158,7 +160,8 @@ export function createPicture<Moment>(canvas: HTMLCanvasElement, { createView, o
       if (isOver) return;
       const isTooSlow = frame !== null && watch.isTooSlow(frame);
       const lowered = isTooSlow ? lower() : null; // Before drawing, or an empty picture would be shown
-      showInSong(moment);
+      show(moment);
+      shown = moment;
       if (lowered) onProblem("resolution-lowered", lowered);
       else if (isTooSlow && height === RESOLUTION_STEPS[0] && !hasSaidTooSlow) {
         hasSaidTooSlow = true;
