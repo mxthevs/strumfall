@@ -280,6 +280,11 @@ export const chartCases: Case[] = [
     { notes: "0 strum 1; 192 strum 2", tempos: "0 120 at 0", signs: "0 4/4", notices: ["damaged-parts"] },
   ],
   [
+    "an anchor after 71 minutes, and a tempo with more behind it",
+    lead("0 = N 0 0", { sync: "0 = A 4300000000\n0 = B 90000 x" }),
+    { notes: "0 strum 1", tempos: "0 90 at 0" },
+  ],
+  [
     "damaged: cut off inside a section",
     { "notes.chart": chart({ ExpertSingle: "0 = N 0 0" }).slice(0, -3) },
     { failure: "cut-off" },
@@ -385,7 +390,11 @@ export const midiCases: Case[] = [
   [
     "116 wins over the marker of a difficulty",
     guitar(note(0, 116, 480), note(480, 91, 480), note(0, 84), note(480, 85)),
-    { tracks: { "lead hard": "0 strum 1; 480 strum 2" }, phraseTracks: { "lead hard": "star power 0-480" } },
+    {
+      tracks: { "lead hard": "0 strum 1; 480 strum 2" },
+      phraseTracks: { "lead hard": "star power 0-480" },
+      notices: ["other-star-power"],
+    },
   ],
   [
     "trill and tremolo lanes, Expert only",
@@ -715,7 +724,7 @@ export const iniCases: Case[] = [
   [
     "multiplier_note 103 beside 116",
     { ...guitar(note(0, 103, 480), note(480, 116, 480), note(0, G), note(480, R)), ...ini("multiplier_note = 103") },
-    { notes: "0 strum 1; 480 strum 2", phrases: "star power 0-480" },
+    { notes: "0 strum 1; 480 strum 2", phrases: "star power 0-480", notices: ["other-star-power"] },
   ],
   [
     "star_power_note 116 without 116",

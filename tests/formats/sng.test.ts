@@ -93,6 +93,7 @@ const full = [255, 255, 255, 255, 255, 255, 255, 255];
 test.each([
   ["empty", new Uint8Array(), "not-an-sng-file"],
   ["something else", utf8("Synthetic text that is no container"), "not-an-sng-file"],
+  ["text with a byte order mark", utf8("\ufeffSNG, and more text than a header has"), "not-an-sng-file"],
   ["another version", sng({}, [], 2), "unknown-sng-version"],
   ["a list that is longer than the file", withNumber(26, ...full), "cut-off"],
   ["more values than there are", withNumber(34, ...full), "damaged"],

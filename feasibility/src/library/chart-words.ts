@@ -30,6 +30,7 @@ export const noticeWords: Readonly<Record<NoticeCode, string>> = {
   "never-ends": "notes or phrases that never end",
   "old-hopo-setting": "an old setting for hammer-ons (HoPo)",
   "other-events": "other events",
+  "other-star-power": "star power markers that others replace",
   "other-tracks": "other tracks",
   "pro-instruments": "pro guitar and pro keys",
   "several-tracks-for-one-part": "several tracks for one part",

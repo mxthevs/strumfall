@@ -32,6 +32,7 @@ export const NOTICE_CODES = [
   "never-ends",
   "old-hopo-setting",
   "other-events",
+  "other-star-power",
   "other-tracks",
   "pro-instruments",
   "several-tracks-for-one-part",

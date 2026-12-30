@@ -155,6 +155,10 @@ export function readMidiPart(
     if (!notes.size) return [];
     const phrases = (key: number, kind: PhraseKind) => spansOf(track, key).map((span) => ({ kind, ...span }));
     const starKey = starKeyOf(track, level, asked);
+    const otherStarKeys = [KEY.star, greenOf(level) + FROM_GREEN.star].filter(
+      (key) => key !== starKey && key !== KEY.solo,
+    );
+    if (track.notes.some(({ key }) => otherStarKeys.includes(key))) notices.add("other-star-power");
     return {
       instrument,
       difficulty,

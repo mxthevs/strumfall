@@ -67,6 +67,7 @@ notes in MIDI have no official one, so the community's documentation counts, as 
 | MIDI format 2, whose tracks follow each other | Refused. It used to put them on top of each other |
 | Tempo or time signature outside the first MIDI track | Reported. The standard keeps them in the first |
 | Markers for other instruments, exclusive events of other makers, notes on the track of events, tracks that hold only text | Reported. They used to disappear silently |
+| Star power markers that another one replaces, such as those of a difficulty beside note 116 | Reported |
 | `HoPo` in the `[Song]` section of a `.chart` | Reported. It was meant for a tool of Guitar Hero 3 |
 | A solo whose start and end are out of order in a `.chart` | Read in the order of their ticks |
 | Big ending | It must also begin at the coda or after it |
@@ -206,9 +207,24 @@ Order: result of the old readers on the samples; tempo map and beats; text and `
 - **A rule can change without a failing test.** The hand-written cases protect it, and the samples are compared before and after.
 - **The feasibility application changes with it.** Its list of songs then also names what is new in F-10.
 
+## Results
+
+From 2026-12-30, in Node.js on the typical PC:
+
+| Criterion | Result |
+| --- | --- |
+| AC-1 to AC-5, AC-7, AC-8 | Automated tests pass |
+| AC-6 | Passes. The test was tried with the old way of searching: with 20,000 notes, reading then took 10 to 14 times as long, and the test failed |
+| AC-9 | All 133 song folders give the same result as the old readers: 130 are read, and three have no guitar or bass. With the five `.sng` songs, 341,489 notes are read, as many as in [SPK-023](../../../prototypes/SPK-023-format-coverage/README.md). No sample changes through the points that the documentation added, apart from what is reported |
+| AC-10 | Nothing of the readers is left in the feasibility application, which passes its tests with the new ones |
+| AC-11 | [Matrix](../../testing/compatibility-matrix.md#by-feature) |
+
+**Not proven:** that the games themselves play these charts in the same way.
+
 ## Change log
 
 | Date | Change | Approval |
 | --- | --- | --- |
 | 2026-12-30 | Written | |
 | 2026-12-30 | Approved. Added on the owner's request: the description of each format decides, not the samples | Owner |
+| 2026-12-30 | Built. Points added from the documentation, and results | Within the approval: the documentation decides |

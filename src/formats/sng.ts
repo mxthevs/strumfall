@@ -34,7 +34,7 @@ function createFieldReader(bytes: Uint8Array) {
   };
   return {
     byte: () => view.getUint8(skip(1)),
-    int32: () => view.getUint32(skip(4), true),
+    uint32: () => view.getUint32(skip(4), true),
     uint64: () => Number(view.getBigUint64(skip(NUMBER_LENGTH), true)),
     text(length: number) {
       const start = skip(length);
@@ -47,8 +47,8 @@ type FieldReader = ReturnType<typeof createFieldReader>;
 function readValues(fields: FieldReader): SongIni {
   const values = new Map<string, string>();
   for (let left = fields.uint64(); left > 0; left -= 1) {
-    const key = fields.text(fields.int32());
-    values.set(key.trim().toLowerCase(), fields.text(fields.int32()).trim());
+    const key = fields.text(fields.uint32());
+    values.set(key.trim().toLowerCase(), fields.text(fields.uint32()).trim());
   }
   return values;
 }
@@ -80,9 +80,11 @@ async function open(sngSize: number, readRange: RangeReader): Promise<Sng> {
   };
 
   const signature = await readRange(0, Math.min(SIGNATURE.length, sngSize));
-  if (!sngSize || !SIGNATURE.startsWith(decodeText(signature))) throw new Unreadable("not-an-sng-file");
+  if (!sngSize || signature.some((byte, i) => byte !== SIGNATURE.charCodeAt(i))) {
+    throw new Unreadable("not-an-sng-file");
+  }
   const header = await bytesAt(0, HEADER_LENGTH);
-  const version = createFieldReader(header.subarray(SIGNATURE.length)).int32();
+  const version = createFieldReader(header.subarray(SIGNATURE.length)).uint32();
   if (version !== VERSION) throw new Unreadable("unknown-sng-version");
   const mask = header.slice(MASK_START);
   const metadata = await listAt(HEADER_LENGTH);

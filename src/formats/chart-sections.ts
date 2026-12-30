@@ -12,6 +12,9 @@ export type ChartLine = {
   numbers: number[];
 };
 
+/** Notes and phrases: a kind, and a length in ticks. */
+const CODES_WITH_LENGTH = ["N", "S"];
+
 /** The lines of each section, by its name. */
 export function splitSections(text: string): Map<string, string[]> {
   const sections = new Map<string, string[]>();
@@ -46,8 +49,11 @@ function readLine(line: string): ChartLine | null {
   if (code === undefined || Number(tick) > LAST_TICK) return null;
   if (code === "E") return { tick: Number(tick), code, text, numbers: [] };
   const numbers = text.split(/\s+/).map((part) => (/^\d+$/.test(part) ? Number(part) : Number.NaN));
-  const [first = Number.NaN, second = 0] = numbers;
-  return first <= LAST_TICK && second <= LAST_TICK ? { tick: Number(tick), code, text, numbers } : null;
+  const [first = Number.NaN, length = 0] = numbers;
+  const isReadable = CODES_WITH_LENGTH.includes(code)
+    ? first <= LAST_TICK && length <= LAST_TICK
+    : Number.isFinite(first);
+  return isReadable ? { tick: Number(tick), code, text, numbers } : null;
 }
 
 /** In order of their ticks, whatever order the file has. Lines that cannot be read are left out. */
