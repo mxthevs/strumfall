@@ -224,6 +224,7 @@ Order: measure N-1 with the code as it is; Three.js in the root; resolution and 
 
 **An unstable test, and what it showed.** On GitHub, Firefox sometimes refused the new picture right after the old one was lost ("Exhausted GL driver options"), in 2 of 5 whole runs and in 1 of 20 repeated ones under the same load. Seconds later it
 drew again. The check page went on faster than a player can. It now waits until the browser offers WebGL 2 again, and says how long that took. The message about a refused picture now begins with "Try again".
+With this (`ef95346`), 60 repeated runs under the same load and one [whole run](https://github.com/mxthevs/strumfall/actions/runs/52658858848) passed.
 
 **Also changed:** a shader that cannot be built is now an unexpected error with a message. Three.js would only have written it to the console.
 
