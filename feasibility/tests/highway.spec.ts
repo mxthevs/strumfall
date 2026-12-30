@@ -102,7 +102,7 @@ test("a measurement chooses a step that fits into the window, and the browser ke
       });
     });
   };
-  await expect.poll(saved).toEqual({ width: 1280, height: Number(height) });
+  await expect.poll(saved).toEqual({ level: "high", width: 1280, height: Number(height) });
 });
 
 test("a paused song stays in sight until it goes on", async ({ page }) => {

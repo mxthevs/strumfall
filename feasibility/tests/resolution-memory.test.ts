@@ -34,3 +34,12 @@ test("a step that was lowered counts until the page is closed, and the next visi
   expect(memory.known).toEqual(lowered);
   expect((await visit()).known).toBeNull();
 });
+
+test("what an older version saved without a level is measured again", async () => {
+  const memory = createResolutionMemory(
+    { read: async () => ({ width: 1920, height: 1080 }), write: async () => {}, remove: async () => {} },
+    () => {},
+  );
+  await memory.load();
+  expect(memory.known).toBeNull();
+});
