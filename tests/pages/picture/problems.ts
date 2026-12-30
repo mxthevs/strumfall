@@ -26,7 +26,7 @@ export async function checkLostPicture(): Promise<Result[]> {
   await lose(canvas);
   for (let i = 1; i < 20; i++) picture.draw(MOMENT, i * SLOW);
   picture.dispose();
-  const next = openWorkingPicture();
+  const next = openWorkingPicture("new picture");
   await next.picture.prepare(wish({ resolution: 720 }));
   next.picture.draw(MOMENT, 0);
   const change = difference(before, next.look());

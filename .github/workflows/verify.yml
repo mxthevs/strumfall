@@ -10,6 +10,10 @@ on:
         description: Also make deliberate mistakes, to prove that the checks notice them
         type: boolean
         default: false
+      repeat:
+        description: Instead of every check, run the game's smoke tests with this name 20 times, each in new browsers
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -35,6 +39,19 @@ jobs:
       - name: Install the browsers of Playwright
         run: pnpm exec playwright install --with-deps chromium firefox
       # Firefox offers WebGL 2 only if there is a display, so it gets a virtual one. Playwright brings Xvfb along
-      - run: xvfb-run --auto-servernum pnpm run verify
+      - if: inputs.repeat == ''
+        run: xvfb-run --auto-servernum pnpm run verify
+      - if: inputs.repeat != ''
+        env:
+          NAME: ${{ inputs.repeat }}
+        run: |
+          pnpm run build
+          failed=0
+          for run in $(seq 20); do
+            echo "Run $run"
+            xvfb-run --auto-servernum pnpm run smoke "$NAME" || failed=$((failed + 1))
+          done
+          echo "$failed of 20 runs failed"
+          test "$failed" = 0
       - if: inputs.prove
         run: xvfb-run --auto-servernum pnpm run prove

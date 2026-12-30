@@ -26,9 +26,10 @@ export function openTestPicture() {
   };
   return { canvas, picture, problems, look, refusal };
 }
-export function openWorkingPicture() {
+/** The name says which picture failed. */
+export function openWorkingPicture(name = "picture") {
   const { picture, refusal, ...rest } = openTestPicture();
-  if (!picture) throw new Error(`This browser cannot draw it: ${refusal || "no reason given"}`);
+  if (!picture) throw new Error(`The browser refused to draw the ${name}: ${refusal || "no reason given"}`);
   return { picture, ...rest };
 }
 
