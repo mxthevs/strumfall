@@ -11,6 +11,7 @@ import {
   SPEED,
   toHighwaySong,
 } from "../../../src/rendering/highway/highway-state";
+import { FRETS } from "../../../src/rendering/highway/lanes";
 import { createPicture, type Picture, type PictureWish } from "../../../src/rendering/picture";
 import { GRAPHICS_LEVELS } from "../../../src/settings/graphics-levels";
 import { leaveOutDrawing } from "../leave-out-drawing";
@@ -190,7 +191,6 @@ test("a sustain is seen up to its end, and a note on top of it keeps its color (
   expect(isYellow(look({ notes: [note(0, [0], "strum", 2), note(AWAY, [3])] }).at(TOP))).toBe(true);
 });
 
-const FRETS = [1, 2, 3, 4, 5] as const;
 const fretAt = (x: number): Place => [x, 0.25, 0];
 const flameAt = (x: number): Place => [x, 0.8, 0];
 const litFrets = (one: Look, other: Look) => {

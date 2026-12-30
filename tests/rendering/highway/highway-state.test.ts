@@ -188,3 +188,13 @@ test("only the time counts for the place, and not the tempo (AC-1)", () => {
   );
   expect(state.beats.map(({ z }) => z)).toEqual(state.notes.map(({ z }) => z));
 });
+
+test("a hit that is shown long after its note still has all of its flames", () => {
+  // Large corrections of the calibration add up, for example with wireless headphones
+  const late = { notes: [note(9, [2]), note(9.1, [0])], verdicts: ["hit", "hit"] as const, shownAt: [9.6, 9.6] };
+  const { notes, flames, isLifted } = stateOf({ ...late, seconds: 9.6 });
+  expect(notes).toEqual([]);
+  expect(flames[2]?.power).toBeGreaterThan(1);
+  expect(isLifted).toBe(true);
+  expect(stateOf({ ...late, seconds: 9.9 }).flames.some(({ power }) => power > 0)).toBe(false);
+});

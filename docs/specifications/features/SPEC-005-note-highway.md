@@ -250,7 +250,10 @@ This computer is far from its limit, so the MacBook decides whether the levels a
 - **Another level builds at most one shader,** the background of "Low" when it is first used. Changing the level took 4 to 15 ms in both browsers.
 - **Firefox needs nothing more for the chosen notes that can be told from chance:** 1.08 ms at 1080 lines now, after 1.26 ms for the same notes, and 0.98 ms for the former ones.
 
-**Found and fixed on the way,** with a regression test: with reduced motion, the sparks of the preparation stayed on the frets for the whole song.
+**Found and fixed on the way,** each with a regression test:
+
+- With reduced motion, the sparks of the preparation stayed on the frets for the whole song.
+- Looking only at notes in sight first cut off the flames of a hit when the corrections of the calibration are large, because the note has then already left the picture. Found by the code review. The song measured above has no such corrections.
 
 **Different from the plan:** the feasibility application measures its resolution once more, because what it kept has no level. It follows the operating system's wish for reduced motion, and always uses "High".
 

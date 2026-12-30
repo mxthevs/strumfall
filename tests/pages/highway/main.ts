@@ -22,6 +22,7 @@ const level = find<HTMLSelectElement>("level");
 const vision = find<HTMLSelectElement>("vision");
 const calm = find<HTMLInputElement>("calm");
 const mirrored = find<HTMLInputElement>("mirrored");
+const choices = find<HTMLFieldSetElement>("choices");
 const measureButton = find<HTMLButtonElement>("measure");
 const state = find("state");
 const result = find("result");
@@ -32,7 +33,7 @@ for (const choice of [content, level, vision]) choice.value = query.get(choice.i
 for (const choice of [calm, mirrored]) choice.checked = query.has(choice.id);
 const frozen = query.has("at") ? Number(query.get("at")) : null;
 
-let sceneAt = createScenes({ isCalm: calm.checked, isMirrored: mirrored.checked });
+let sceneAt: ReturnType<typeof createScenes>;
 let shown: Picture<HighwayMoment> | null = null;
 
 function open() {
@@ -50,8 +51,10 @@ function open() {
 const prepare = (picture: Picture<HighwayMoment>, wish: Pick<PictureWish, "resolution" | "width">) => {
   return picture.prepare({ level: level.value as GraphicsLevel, ...wish, known: null, refreshHz: null });
 };
+/** Also after another choice, because the game changes them only between songs. */
 async function show() {
   state.textContent = "Preparing...";
+  sceneAt = createScenes({ isCalm: calm.checked, isMirrored: mirrored.checked });
   shown ??= open();
   await prepare(shown, { resolution: 1080, width: 1920 });
   state.textContent = "Ready";
@@ -63,7 +66,7 @@ function draw(now: number) {
 
 /** Whole frames at full speed, with every kind of note at once, as the game measures before a song. */
 async function measure() {
-  measureButton.disabled = true;
+  choices.disabled = true; // Another choice would change what is measured
   shown?.dispose();
   shown = null;
   state.textContent = "Measuring...";
@@ -79,7 +82,7 @@ async function measure() {
   });
   result.textContent = [navigator.userAgent, `Level: ${level.value}`, ...lines].join("\n");
   result.hidden = false;
-  measureButton.disabled = false;
+  choices.disabled = false;
   await show();
 }
 
@@ -89,13 +92,9 @@ const report = (error: unknown) => {
 const seeAs = () => {
   place.dataset.vision = vision.value;
 };
-const choose = () => {
-  sceneAt = createScenes({ isCalm: calm.checked, isMirrored: mirrored.checked });
-};
 seeAs();
 vision.addEventListener("change", seeAs);
-for (const choice of [calm, mirrored]) choice.addEventListener("change", choose);
-level.addEventListener("change", () => void show().catch(report));
+for (const choice of [level, calm, mirrored]) choice.addEventListener("change", () => void show().catch(report));
 measureButton.addEventListener("click", () => void measure().catch(report));
 void show().catch(report);
 requestAnimationFrame(draw);

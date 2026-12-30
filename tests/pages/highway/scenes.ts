@@ -1,12 +1,12 @@
 // What the page shows: every kind of note standing still, or a made-up song that mixes them.
 import type { Fret, Note, NoteType } from "../../../src/chart/chart";
 import { type HighwayMoment, type HighwaySong, toHighwaySong } from "../../../src/rendering/highway/highway-state";
+import { FRETS } from "../../../src/rendering/highway/lanes";
 
 export type Content = "song" | "notes" | "stars" | "open";
 
 const TYPES: readonly NoteType[] = ["strum", "hopo", "tap"];
 const SONG_SECONDS = 600;
-const ALL_FRETS: readonly Fret[] = [1, 2, 3, 4, 5];
 
 const note = (seconds: number, frets: readonly Fret[], type: NoteType, length = 0): Note => {
   return {
@@ -23,7 +23,7 @@ function standing(content: Exclude<Content, "song">, seconds: number): HighwayMo
   const isOpen = content === "open";
   const kinds = isOpen ? [...TYPES, ...TYPES] : TYPES;
   const row = (type: NoteType, place: number) => {
-    return note(seconds + 0.09 + place * 0.13, isOpen ? [0] : ALL_FRETS, type);
+    return note(seconds + 0.09 + place * 0.13, isOpen ? [0] : FRETS, type);
   };
   const isStar = (_: NoteType, i: number) => content === "stars" || (isOpen && i >= TYPES.length);
   return {
@@ -69,7 +69,7 @@ function playing(seconds: number): HighwayMoment {
   const next = song.notes.findIndex((each) => each.seconds > now);
   const verdicts = song.notes.slice(0, Math.max(0, next)).map((each, i) => (isMissed(each, i) ? "missed" : "hit"));
   const current = song.notes[next - 1];
-  const held = ALL_FRETS.map((lane) => {
+  const held = FRETS.map((lane) => {
     return (
       current?.frets.some(({ fret, end }) => fret === lane && now < Math.max(end.seconds, current.seconds + 0.06)) ??
       false

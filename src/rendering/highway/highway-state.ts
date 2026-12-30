@@ -21,7 +21,10 @@ export type HighwaySong = {
   stars: readonly boolean[];
   /** In the order of time. */
   beats: readonly Beat[];
-  /** For each note, the latest end of all notes up to it. Finds the first visible one without looking at the others. */
+  /**
+   * For each note, the latest end of all notes up to it. It finds the first visible one without looking at the others.
+   * While a sustain is in sight, that is the note where it began.
+   */
   endsUntil: readonly number[];
   /** For Lefty Flip: green is on the right. */
   isMirrored: boolean;
@@ -108,6 +111,19 @@ function lightHit(state: HighwayState, { frets }: Note, since: number) {
   }
 }
 
+/**
+ * From the latest hit back, as long as their flames burn. A calibration with large corrections shows a hit when its note
+ * has already left the picture, so this does not depend on what is in sight.
+ */
+function lightHits(state: HighwayState, { song, seconds, verdicts, shownAt }: HighwayMoment) {
+  for (let i = verdicts.length - 1; i >= 0; i--) {
+    const since = seconds - (shownAt[i] ?? Number.POSITIVE_INFINITY);
+    if (since > BURST_POWER / FADE_PER_SECOND) return;
+    const note = song.notes[i];
+    if (note && verdicts[i] === "hit") lightHit(state, note, since);
+  }
+}
+
 type Seen = Pick<DrawnNote, "type" | "isStar"> & { start: number; verdict: "hit" | "missed" | undefined };
 
 /** A note that was hit before a pause comes into sight again, up to the place of the pause (F-7). */
@@ -176,13 +192,12 @@ function addComing(
 
 /** The note at this place of the song, or what is left of it. */
 function addNote(state: HighwayState, moment: HighwayMoment, i: number) {
-  const { song, seconds, verdicts, shownAt, continued } = moment;
+  const { song, verdicts, continued } = moment;
   const note = song.notes[i];
   if (!note) return;
   const verdict = verdicts[i];
   const isOver = continued !== null && i < continued.judged;
   if (isOver && verdict !== "hit") return; // Missed before the pause
-  if (verdict === "hit") lightHit(state, note, seconds - (shownAt[i] ?? Number.POSITIVE_INFINITY));
   const seen = { type: note.type, isStar: song.stars[i] ?? false, start: note.seconds, verdict };
   for (const fretted of note.frets) {
     if (isOver) addPlayedBefore(state, moment, seen, fretted);
@@ -204,7 +219,7 @@ export function highwayState(moment: HighwayMoment): HighwayState {
     isLifted: false,
   };
   const isPastFar = (each: { seconds: number } | undefined) => !each || each.seconds > far;
-  // Flames last shorter than a note needs to leave the picture, so a note without any part in sight has none
+  lightHits(state, moment);
   const firstNote = firstIndex(notes.length, (i) => (endsUntil[i] ?? 0) >= near);
   for (let i = firstNote; !isPastFar(notes[i]); i++) addNote(state, moment, i);
   const firstBeat = firstIndex(beats.length, (i) => (beats[i]?.seconds ?? 0) >= near);

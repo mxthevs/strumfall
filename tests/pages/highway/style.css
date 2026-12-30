@@ -6,7 +6,8 @@ body {
     1rem system-ui,
     sans-serif;
 }
-form {
+fieldset {
+  border: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 1.5rem;
