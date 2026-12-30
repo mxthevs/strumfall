@@ -232,6 +232,8 @@ whole check. Since then, the whole part of the game is repeated on ten computers
 - **The tests of the sound play in real time,** and ran beside the new ones that draw. The sound itself then stopped for moments. They now run alone.
 - **The position check of [SPEC-003](SPEC-003-audio-subsystem.md) could take an output of another rate** after an unplanned pause, and then judged right sounds by the wrong rate. The game was right.
 
+With all corrections (`2c53578`), the whole part of the game passed on GitHub in 30 of 30 runs, three times on ten computers. Before the last one, the tests of the sound had passed alone in 29 of 29.
+
 **Also changed:** a shader that cannot be built is now an unexpected error with a message. Three.js would only have written it to the console.
 
 **Open:** the visible windows, Safari and Chrome on the MacBook.
