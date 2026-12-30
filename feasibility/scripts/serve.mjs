@@ -13,6 +13,6 @@ export const serve = (options) => serveBuild({ folder: join(root, "dist"), more:
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { url } = await serve({ port: 4300 });
   console.log(
-    `The game: ${url}/\nThe privacy check: ${url}/check\nThe measurement page: ${url}/audio-check/\nPress Ctrl+C to stop`,
+    `The game: ${url}/\nThe privacy check: ${url}/check\nThe measurement page: ${url}/audio-check/\nThe catalog of notes: ${url}/audio-check/catalog/index.html\nPress Ctrl+C to stop`,
   );
 }

@@ -83,6 +83,7 @@ declare module "three" {
   }
   export class Shape {
     constructor(points?: Vector2[]);
+    readonly holes: Shape[];
     moveTo(x: number, y: number): this;
     lineTo(x: number, y: number): this;
     quadraticCurveTo(controlX: number, controlY: number, x: number, y: number): this;
@@ -95,7 +96,7 @@ declare module "three" {
     bevelSegments: number;
   };
   export class ExtrudeGeometry extends BufferGeometry {
-    constructor(shape: Shape, options: Extrusion);
+    constructor(shape: Shape | Shape[], options: Extrusion);
   }
 
   export type Uniforms = Record<string, { value: unknown }>;
@@ -106,6 +107,7 @@ declare module "three" {
     depthTest?: boolean;
     blending?: number;
     side?: number;
+    opacity?: number;
   };
   type Surface = MaterialOptions & {
     color?: Color3;

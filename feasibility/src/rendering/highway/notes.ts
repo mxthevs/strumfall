@@ -19,7 +19,7 @@ const paint = () => {
     envMapIntensity: 0.7,
   });
 };
-function starShape(outer: number, inner: number) {
+export function starShape(outer: number, inner: number) {
   const corners = Array.from({ length: 10 }, (_, i) => {
     const angle = Math.PI / 2 + (i * Math.PI) / 5;
     const radius = i % 2 ? inner : outer;
@@ -28,7 +28,7 @@ function starShape(outer: number, inner: number) {
   return new THREE.Shape(corners);
 }
 /** A flat bar with round corners. */
-function slab(width: number, depth: number, across: number, radius: number) {
+export function slab(width: number, depth: number, across: number, radius: number) {
   const x = width / 2;
   const y = across / 2;
   const shape = new THREE.Shape();
@@ -45,8 +45,10 @@ function slab(width: number, depth: number, across: number, radius: number) {
   return new THREE.ExtrudeGeometry(shape, { depth, ...bevel }).rotateX(-Math.PI / 2);
 }
 
-function createPart(scene: THREE.Scene, geometry: THREE.BufferGeometry, material: THREE.Material, wave = false) {
-  const mesh = new THREE.InstancedMesh(geometry, fading(material, wave), most);
+/** The material must fade in with the neck. With a higher `order`, the part is drawn over what comes before. */
+export function createPart(scene: THREE.Scene, geometry: THREE.BufferGeometry, material: THREE.Material, order = 0) {
+  const mesh = new THREE.InstancedMesh(geometry, material, most);
+  mesh.renderOrder = order;
   mesh.frustumCulled = false;
   mesh.count = 0;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -71,9 +73,10 @@ function createPart(scene: THREE.Scene, geometry: THREE.BufferGeometry, material
   };
 }
 
-export function createNotes(scene: THREE.Scene) {
+export type Notes = { draw(notes: readonly DrawnNote[], seconds: number): void };
+export function createNotes(scene: THREE.Scene): Notes {
   const part = (geometry: THREE.BufferGeometry, material: THREE.Material, wave = false) => {
-    return createPart(scene, geometry, material, wave);
+    return createPart(scene, geometry, fading(material, wave));
   };
   const border = { depth: 0.05, bevelEnabled: true, bevelSize: 0.025, bevelThickness: 0.02, bevelSegments: 2 };
   const body = { depth: 0.07, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.06, bevelSegments: 3 };

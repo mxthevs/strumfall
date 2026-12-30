@@ -247,7 +247,7 @@ It is on the branch `phase-5-foundation`, and completes no milestone.
 #### Manual checks saved for later
 
 The owner does all of them in one round, on the typical PC and the MacBook, when work cannot go on without them (decided on 2026-12-29). Until then the criteria stay open. Each uses the current build with
-`pnpm install`, `pnpm run build`, and `pnpm run serve`. Checks 6 and 7 also need the last two commands in `feasibility/`.
+`pnpm install`, `pnpm run build`, and `pnpm run serve`. Checks 6 to 8 need the last two commands in `feasibility/` instead. Both servers use the same address, so only one runs at a time.
 
 | | Where | What to do | Proves |
 | --- | --- | --- | --- |
@@ -258,6 +258,7 @@ The owner does all of them in one round, on the typical PC and the MacBook, when
 | 5 | Safari and Chrome on the MacBook, full screen | `/checks/picture/`, buttons 1 to 4, one after the other | [SPEC-004](../specifications/features/SPEC-004-rendering-subsystem.md#acceptance-criteria), AC-9, AC-10, AC-13 |
 | 6 | Safari and Chrome on the MacBook, full screen | `/audio-check/whole-game.html` of the [feasibility application](../../feasibility/README.md), for two minutes | SPEC-004, AC-15 |
 | 7 | Edge and Firefox on the typical PC, full screen | The same as 5 and 6 | SPEC-004, N-1 in a visible window |
+| 8 | Safari on the MacBook. The minimum tested PC only if the choice depends on it | `/audio-check/catalog/index.html` of the feasibility application: look at the versions, then press "Measure all" | [Choice of the notes](roadmap.md#note-design-before-the-highway) |
 
 ## M6: Feature complete
 

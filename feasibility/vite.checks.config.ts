@@ -10,7 +10,7 @@ export default mergeConfig(
     build: {
       outDir: "../dist-checks",
       emptyOutDir: true,
-      rolldownOptions: { input: ["checks/calibration.html", "checks/whole-game.html"] },
+      rolldownOptions: { input: ["checks/calibration.html", "checks/whole-game.html", "checks/catalog/index.html"] },
     },
   }),
 );

@@ -8,7 +8,7 @@ import { rehearsal } from "../rehearsal";
 import { createEffects } from "./effects";
 import { createFrets } from "./frets";
 import { createNeck } from "./neck";
-import { createNotes } from "./notes";
+import { createNotes, type Notes } from "./notes";
 import { shared } from "./shaders";
 import { createStage } from "./stage";
 import { createSustains } from "./sustains";
@@ -37,7 +37,10 @@ function reflections(renderer: THREE.WebGLRenderer) {
   return texture;
 }
 
-export function createHighway(renderer: THREE.WebGLRenderer): View<HighwayScene> {
+function createHighwayWith(
+  renderer: THREE.WebGLRenderer,
+  createItsNotes: (scene: THREE.Scene) => Notes,
+): View<HighwayScene> {
   const scene = new THREE.Scene();
   scene.environment = reflections(renderer);
   const camera = new THREE.PerspectiveCamera(52, 16 / 9, 0.1, 100);
@@ -51,7 +54,7 @@ export function createHighway(renderer: THREE.WebGLRenderer): View<HighwayScene>
   const stage = createStage();
   const neck = createNeck(scene);
   const frets = createFrets(scene);
-  const notes = createNotes(scene);
+  const notes = createItsNotes(scene);
   const sustains = createSustains(scene);
   const effects = createEffects(scene);
 
@@ -89,3 +92,9 @@ export function createHighway(renderer: THREE.WebGLRenderer): View<HighwayScene>
     },
   };
 }
+
+/** The highway with other notes, to compare how they look. */
+export const highwayWith = (createItsNotes: (scene: THREE.Scene) => Notes) => {
+  return (renderer: THREE.WebGLRenderer) => createHighwayWith(renderer, createItsNotes);
+};
+export const createHighway = highwayWith(createNotes);
