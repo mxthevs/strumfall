@@ -1,9 +1,9 @@
 # SPEC-006: Chart formats
 
-- **Status:** In review
+- **Status:** In progress
 - **Requirements:** FR-101 to FR-108, NFR-305, NFR-601, NFR-604 to NFR-606. In part: FR-021, NFR-401 (see [out of scope](#out-of-scope))
 - **Related ADRs:** Accepted: [0005](../../decisions/0005-component-boundaries.md), [0006](../../decisions/0006-chart-model.md), [0007](../../decisions/0007-chart-compatibility.md), [0018](../../decisions/0018-shared-folder.md)
-- **Approved:** pending
+- **Approved:** 2026-12-30, by the owner (G7), with the recommendations D-1 to D-5 as they are. It is an early start of Phase 6, limited to this specification. The branch `phase-5-foundation` may be pushed after each increment
 
 ## Objective
 
@@ -36,6 +36,9 @@ they lack, and adds `.sng`. **The player sees nothing new until the library open
 ## Functional requirements
 
 ### Reading
+
+**The description of each format decides what is read, not the songs that we have.** The owner stressed this with the approval. `.sng` has a specification by its author, and MIDI files have the standard. `.chart`, `song.ini`, and the meaning of
+notes in MIDI have no official one, so the community's documentation counts, as named in [RES-013](../../research/findings/RES-013-format-coverage-and-matching.md#scope). The samples only show whether real files bring surprises.
 
 - **F-1:** Each format is read by its own rules into the one chart model. Nothing in the result names the format it came from.
 - **F-2:** The rules are those of [ADR-0007](../../decisions/0007-chart-compatibility.md) and [RES-003](../../research/findings/RES-003-chart-formats.md#same-music-different-result), with the documentation cited there. The cases that
@@ -144,9 +147,11 @@ There is no manual check for the owner. **What this cannot prove:** that Clone H
 
 ## Open questions
 
-### For the owner
+### Decided by the owner
 
-| | Question | Recommendation | Why, and the alternative |
+On 2026-12-30, with the approval of this specification:
+
+| | Question | Decision | Why, and the alternative |
 | --- | --- | --- | --- |
 | D-1 | Build it now, before M5 is complete? | **Yes,** as an early start of Phase 6 that is limited to this specification | Only the manual checks keep M5 open, and nothing here depends on them. It is step 1 of the roadmap, and the library needs it. Alternative: do the manual round first |
 | D-2 | What if the same note starts again before it ends? | **Two notes** | Nothing is lost, and the songs play as in the feasibility application. One Frets on Fire sample has 85 of them. Alternative: one note, as in YARG |
@@ -188,4 +193,5 @@ Order: result of the old readers on the samples; tempo map and beats; text and `
 
 | Date | Change | Approval |
 | --- | --- | --- |
-| 2026-12-30 | Written, in review | Pending |
+| 2026-12-30 | Written | |
+| 2026-12-30 | Approved. Added on the owner's request: the description of each format decides, not the samples | Owner |
