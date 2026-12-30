@@ -1,10 +1,12 @@
 // The notes of the main preset as the owner chose them (docs/vision/visual-direction.md, "Kinds of notes"), beside those
 // that the highway draws today. They are a list of parts, which says for which notes each is drawn. All shapes are ours.
 import * as THREE from "three";
-import { createNotes, createPart, type Notes, starShape, starTurn } from "../../src/rendering/highway/notes";
-import { laneX, lathe, missed, paintOf, star } from "../../src/rendering/highway/theme";
-import type { DrawnNote } from "../../src/rendering/highway-state";
-import { cap, dark, flat, glass, glinting, lamp, lit, motion, ring, starEdge, white } from "./paints";
+import type { DrawnNote } from "../../src/rendering/highway/highway-state";
+import { createInstancedPart } from "../../src/rendering/highway/instanced-part";
+import { createNotes, type Notes, starTurn } from "../../src/rendering/highway/notes";
+import { lathe, starShape } from "../../src/rendering/highway/shapes";
+import { laneX, MISSED, paintOf, STAR } from "../../src/rendering/highway/theme";
+import { cap, dark, flat, glass, glinting, lamp, lit, ring, starEdge, white } from "./paints";
 
 type Tint = "lane" | "plain" | "star" | "starGlow";
 type Part = {
@@ -18,10 +20,10 @@ type Part = {
 const HALO = 2; // Order. After the notes, which hide what is below them, so that the light never covers their color
 const CLEAR = 0.2; // Order. Behind the edges of the same note, which are solid
 
-const isStrum = (note: DrawnNote) => note.needsStrum;
-const isHopo = (note: DrawnNote) => !note.needsStrum && !note.isTap;
-const isTap = (note: DrawnNote) => note.isTap;
-const isSolid = (note: DrawnNote) => !note.isTap;
+const isStrum = (note: DrawnNote) => note.type === "strum";
+const isHopo = (note: DrawnNote) => note.type === "hopo";
+const isTap = (note: DrawnNote) => note.type === "tap";
+const isSolid = (note: DrawnNote) => note.type !== "tap";
 const round = (test = (_: DrawnNote) => true) => {
   return (note: DrawnNote) => {
     return note.lane !== 0 && !note.isStar && test(note);
@@ -119,12 +121,12 @@ function discParts(): Part[] {
   ];
 }
 
-const missedColor = new THREE.Color(missed);
-const starColor = new THREE.Color(star);
+const missedColor = new THREE.Color(MISSED);
+const starColor = new THREE.Color(STAR);
 const colors = {
   plain: new THREE.Color("#ffffff"),
   star: starColor,
-  starGlow: new THREE.Color(star).lerp(new THREE.Color("#000000"), 0.5),
+  starGlow: new THREE.Color(STAR).lerp(new THREE.Color("#000000"), 0.5),
 };
 function colorOf(tint: Tint, note: DrawnNote) {
   if (note.isGray && (tint === "lane" || tint === "star")) return missedColor;
@@ -154,17 +156,16 @@ function withOpenOfToday(createOthers: typeof createNotes) {
 function createVersion(makeParts: () => Part[]) {
   return (scene: THREE.Scene): Notes => {
     const parts = makeParts().map(({ shape, paint, order, ...part }) => {
-      return { ...part, mesh: createPart(scene, shape, paint, order) };
+      return { ...part, mesh: createInstancedPart(scene, shape, paint, order) };
     });
     return {
       draw(notes, seconds) {
-        motion.value = isCalm.value ? 0 : seconds;
         for (const { mesh } of parts) mesh.clear();
         for (const note of notes) {
           if (note.isHit) continue; // Only its sustain is left
           for (const { mesh, isFor, tint } of parts) {
             if (!isFor(note)) continue;
-            const turn = note.isStar ? starTurn(motion.value) : 0;
+            const turn = note.isStar ? starTurn(isCalm.value ? 0 : seconds) : 0;
             mesh.put(laneX(note.lane), note.z, colorOf(tint, note), turn);
           }
         }

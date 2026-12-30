@@ -1,14 +1,14 @@
 // Sustains: glossy tubes for the frets, and a clear band with bright edges for open notes, so that notes on top of it
 // stay readable.
 import * as THREE from "three";
-import type { DrawnNote } from "../highway-state";
-import { fadeIn } from "./shaders";
-import { laneX, missed, paintOf } from "./theme";
+import type { DrawnNote } from "./highway-state";
+import { FADE_IN } from "./shaders";
+import { laneX, MISSED, paintOf } from "./theme";
 
-const mostTubes = 28;
-const mostBands = 6;
+const MOST_TUBES = 28;
+const MOST_BANDS = 6;
 
-const vertexShader = `
+const VERTEX = `
 varying vec2 p;
 varying float z;
 void main() {
@@ -17,12 +17,12 @@ void main() {
   z = w.z;
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
-const values = `
+const VALUES = `
 varying vec2 p;
 varying float z;
 uniform vec3 color;
 uniform float held, size, dead;`;
-const tube = `${values}
+const TUBE = `${VALUES}
 void main() {
   float x = (p.x - 0.5) * 2.0;
   // The end is round: it narrows like a half circle
@@ -40,9 +40,9 @@ void main() {
   c *= mix(1.0, 0.22, dead);
   float edge = smoothstep(1.0, 0.75, abs(x));
   float alpha = clamp(inside + max(c.r, max(c.g, c.b)) * edge, 0.0, 1.0);
-  gl_FragColor = vec4(c * mix(edge, 1.0, inside), alpha) * ${fadeIn};
+  gl_FragColor = vec4(c * mix(edge, 1.0, inside), alpha) * ${FADE_IN};
 }`;
-const band = `${values}
+const BAND = `${VALUES}
 void main() {
   float x = (p.x - 0.5) * 4.4;
   float rest = (1.0 - p.y) * size;
@@ -61,7 +61,7 @@ void main() {
   c += color * held * (edge * 0.7 + near * 0.12 * inside) + vec3(1.0) * held * edge * 0.35 * round;
   c *= mix(1.0, 0.22, dead);
   float alpha = clamp(edge + inside * 0.34 + max(c.r, max(c.g, c.b)) * 0.5, 0.0, 1.0);
-  gl_FragColor = vec4(c, alpha) * ${fadeIn};
+  gl_FragColor = vec4(c, alpha) * ${FADE_IN};
 }`;
 
 /** Each sustain needs its own values, so there is one mesh for each of them. */
@@ -78,7 +78,7 @@ function createKind(scene: THREE.Scene, most: number, fragmentShader: string, or
       transparent: true,
       depthWrite: false,
       uniforms,
-      vertexShader,
+      vertexShader: VERTEX,
       fragmentShader,
     });
     const mesh = new THREE.Mesh(ribbon, paint);
@@ -91,9 +91,9 @@ function createKind(scene: THREE.Scene, most: number, fragmentShader: string, or
 }
 
 export function createSustains(scene: THREE.Scene) {
-  const tubes = createKind(scene, mostTubes, tube, 1);
-  const bands = createKind(scene, mostBands, band, 0.5);
-  const missedColor = new THREE.Color(missed);
+  const tubes = createKind(scene, MOST_TUBES, TUBE, 1);
+  const bands = createKind(scene, MOST_BANDS, BAND, 0.5);
+  const missedColor = new THREE.Color(MISSED);
   return {
     draw(notes: readonly DrawnNote[], burning: readonly boolean[]) {
       let usedTubes = 0;

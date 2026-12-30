@@ -13,7 +13,7 @@ import { type Attempt, type Corrections, createAttempt } from "../gameplay/attem
 import type { Action } from "../input/action";
 import type { Playable } from "../library/read-song";
 import { createHighway } from "../rendering/highway/highway";
-import type { HighwayScene } from "../rendering/highway-state";
+import { type HighwayMoment, toHighwaySong } from "../rendering/highway/highway-state";
 import { type Preferences, toGain } from "../settings/preferences";
 import type { PlayView } from "../ui/play-panel";
 import { createHitStats, resultLines } from "./hit-stats";
@@ -109,7 +109,7 @@ export function createPlayer(options: Options) {
   let backTo = 0; // Where it plays again from there
   let toHeard: number | null = null; // Milliseconds from the clock of the page to what is heard
   let place: HTMLCanvasElement | null = null;
-  let picture: Picture<HighwayScene> | null = null; // Kept from song to song, because its shaders are slow to build
+  let picture: Picture<HighwayMoment> | null = null; // Kept from song to song, because its shaders are slow to build
   let canvasNumber = 0;
   let preparedWidth = 0;
   const changes: (LoweredStep & { seconds: number })[] = [];
@@ -228,7 +228,7 @@ export function createPlayer(options: Options) {
     now.start(begin, corrections(), held());
     if (start === null) frames.beginSong();
     frames.restart();
-    const { stars, beats } = song.playable;
+    const highwaySong = toHighwaySong({ notes: now.notes, stars: song.playable.stars, beats: song.playable.beats });
     const length = Math.max(seconds, now.end);
     const frame = (stamp: number | null) => {
       if (playback !== current) return;
@@ -244,23 +244,21 @@ export function createPlayer(options: Options) {
         show({ text: "The song is over.", results: close("To the end"), begin: "Play" });
         return;
       }
-      const { notes, verdicts, shownAt } = now;
-      const scene = {
+      const { verdicts, shownAt, continued } = now;
+      const moment = {
+        song: highwaySong,
         seconds: now.drawn(start === null ? time : goBack(time, begin, start)),
-        notes,
         verdicts,
         shownAt,
         held: held(),
-        stars,
-        beats,
-        continued: now.continued,
+        continued,
       };
       lowered = null;
-      picture?.draw(scene, stamp);
+      picture?.draw(moment, stamp);
       const change = lowered as LoweredStep | null; // Set while drawing
       if (change) {
         memory.lower({ width: preparedWidth, height: change.toLines });
-        if (changes.length < changeLimit) changes.push({ ...change, seconds: scene.seconds });
+        if (changes.length < changeLimit) changes.push({ ...change, seconds: moment.seconds });
         else changesLeft++;
       }
       const { damaged } = song;

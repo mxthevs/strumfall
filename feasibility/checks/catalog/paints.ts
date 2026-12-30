@@ -1,26 +1,7 @@
 // Materials and shapes of the notes.
 import * as THREE from "three";
-import { starShape } from "../../src/rendering/highway/notes";
-import { fading } from "../../src/rendering/highway/shaders";
-import { lathe } from "../../src/rendering/highway/theme";
-
-/** Seconds for everything that moves on a note. It stands still with reduced motion. */
-export const motion = { value: 0 };
-
-/** Adds to a built-in material before its color is written. The note also fades in with the neck. */
-function change(material: THREE.Material, name: string, code: string) {
-  fading(material);
-  const compile = material.onBeforeCompile;
-  material.onBeforeCompile = (shader) => {
-    compile(shader);
-    shader.uniforms.motion = motion;
-    shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float motion;")
-      .replace("#include <opaque_fragment>", `${code}\n#include <opaque_fragment>`);
-  };
-  material.customProgramCacheKey = () => name;
-  return material;
-}
+import { onNeck, plain } from "../../src/rendering/highway/paints";
+import { lathe, starShape } from "../../src/rendering/highway/shapes";
 
 /** Two reflections run around the note. With `core`, its own color is brighter around its middle. */
 export function glinting(amount: number, core = 0) {
@@ -31,13 +12,13 @@ export function glinting(amount: number, core = 0) {
     envMapIntensity: 0.7,
   });
   const code = `
-    float around = atan(local.z, local.x) - motion * 2.2;
+    float around = atan(local.z, local.x) - time * 2.2;
     float glint = pow(max(0.0, cos(around)), 18.0) + 0.7 * pow(max(0.0, -cos(around)), 18.0);
     outgoingLight += (diffuseColor.rgb * 1.4 + 0.25) * glint * ${amount.toFixed(2)};
     float near = 1.0 - smoothstep(0.22, 0.44, length(local.xz));
     outgoingLight += (diffuseColor.rgb + 0.06) * near * near * ${core.toFixed(2)};
     ${core ? "outgoingLight = min(outgoingLight, vec3(1.35)); // Below what the glow of the picture catches" : ""}`;
-  return change(paint, `glinting-${amount}-${core}`, code);
+  return onNeck(paint, { name: `glinting-${amount}-${core}`, light: code });
 }
 
 /** Clear in the middle, and more visible where it turns away from the eye. */
@@ -52,7 +33,7 @@ export function glass(clear: number) {
     float rim = 1.0 - abs(dot(normal, normalize(vViewPosition)));
     diffuseColor.a *= mix(${clear.toFixed(2)}, 0.75, rim * rim);
     outgoingLight += diffuseColor.rgb * rim * 0.5;`;
-  return change(paint, `glass-${clear}`, code);
+  return onNeck(paint, { name: `glass-${clear}`, light: code });
 }
 
 /** A white lamp: brightest where it faces the eye, and softer at its edge, so that it stays round. */
@@ -60,15 +41,15 @@ export function lamp() {
   const code = `
     float facing = abs(dot(normal, normalize(vViewPosition)));
     outgoingLight = mix(vec3(0.55, 0.62, 0.7), vec3(1.45), smoothstep(0.2, 0.7, facing));`;
-  return change(new THREE.MeshStandardMaterial(), "lamp", code);
+  return onNeck(new THREE.MeshStandardMaterial(), { name: "lamp", light: code });
 }
 
-export const lit = () => fading(new THREE.MeshBasicMaterial());
-export const dark = () => fading(new THREE.MeshStandardMaterial({ color: "#060707", roughness: 0.6 }));
+export const lit = () => plain(new THREE.MeshBasicMaterial());
+export const dark = () => plain(new THREE.MeshStandardMaterial({ color: "#060707", roughness: 0.6 }));
 export const white = () => {
-  return fading(new THREE.MeshStandardMaterial({ color: "#eef0ee", roughness: 0.3, metalness: 0.35 }));
+  return plain(new THREE.MeshStandardMaterial({ color: "#eef0ee", roughness: 0.3, metalness: 0.35 }));
 };
-export const cap = () => fading(new THREE.MeshStandardMaterial({ roughness: 0.2, metalness: 0.4 }));
+export const cap = () => plain(new THREE.MeshStandardMaterial({ roughness: 0.2, metalness: 0.4 }));
 
 /** Light that follows the outline of a star, is added to the picture, and reaches only `reach` beyond the outline. */
 export function starEdge(outer: number, inner: number, reach: number, y: number) {
@@ -93,7 +74,7 @@ export function starEdge(outer: number, inner: number, reach: number, y: number)
   const paint = new THREE.MeshBasicMaterial({ map, blending: THREE.AdditiveBlending, depthWrite: false });
   return {
     shape: new THREE.PlaneGeometry(width, width).rotateX(-Math.PI / 2).translate(0, y, 0),
-    paint: fading(paint),
+    paint: plain(paint),
   };
 }
 

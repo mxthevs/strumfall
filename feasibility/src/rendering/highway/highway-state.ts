@@ -1,0 +1,176 @@
+// What of a song is visible at one moment (SPEC-005, F-1 to F-7). Nothing here needs a browser. Distances are in lanes,
+// and 0 is the strikeline.
+import type { Beat, Fret, FrettedLength, Note, NoteType } from "../../../../src/chart/chart";
+
+export const SPEED = 13; // Lanes in a second
+export const FAR_END = 34;
+export const NEAR_END = 5;
+
+const BURST_POWER = 1.15; // Of the flames, right after a hit
+const FADE_PER_SECOND = 5.5;
+const OPEN_BURST = 0.65; // Of the power, on every fret
+const LIFT_SECONDS = 0.13; // An open note lifts all frets for this long
+const LANES = 6; // With the one of open notes
+const ALL_FRETS: readonly Fret[] = [1, 2, 3, 4, 5];
+
+/** What stays the same during a song. */
+export type HighwaySong = {
+  /** In the order of time. */
+  notes: readonly Note[];
+  /** For each note, whether it belongs to a star power phrase. */
+  stars: readonly boolean[];
+  /** In the order of time. */
+  beats: readonly Beat[];
+  /** For each note, the latest end of all notes up to it. Finds the first visible one without looking at the others. */
+  endsUntil: readonly number[];
+};
+export type HighwayMoment = {
+  song: HighwaySong;
+  /** The place of the song that is at the strikeline. */
+  seconds: number;
+  /** One for each judged note, from the first. */
+  verdicts: readonly ("hit" | "missed")[];
+  /** When each of them was first shown, on the scale of `seconds`. */
+  shownAt: readonly number[];
+  /** From green to orange. */
+  held: readonly boolean[];
+  /** After a pause: its place, and how many notes were judged before it. */
+  continued: { seconds: number; judged: number } | null;
+};
+
+export type DrawnNote = {
+  /** 0 for an open note, which lies over all lanes. */
+  lane: Fret;
+  type: NoteType;
+  isStar: boolean;
+  /** Negative while the note is on its way. */
+  z: number;
+  /** Of its sustain. */
+  length: number;
+  /** A sustain that is played keeps only its rest, which begins at the strikeline. */
+  isHit: boolean;
+  /** Missed, or judged before a pause. */
+  isGray: boolean;
+};
+export type Flame = { power: number; isOpen: boolean };
+export type HighwayState = {
+  /** The nearest ones first. */
+  notes: DrawnNote[];
+  beats: { z: number; isBar: boolean }[];
+  /** For each lane, the strength of its flames, and whether an open note lit them. */
+  flames: Flame[];
+  /** For each lane, whether a sustain is played there and its fret is still down. */
+  burning: boolean[];
+  /** An open note was just hit. */
+  isLifted: boolean;
+};
+
+export function toHighwaySong({ notes, stars, beats }: Omit<HighwaySong, "endsUntil">): HighwaySong {
+  let latest = Number.NEGATIVE_INFINITY;
+  const endsUntil = notes.map((note) => {
+    for (const { end } of note.frets) latest = Math.max(latest, end.seconds);
+    return latest;
+  });
+  return { notes, stars, beats, endsUntil };
+}
+
+/** The first index from which on `isReached` holds, or `count`. */
+function firstIndex(count: number, isReached: (index: number) => boolean) {
+  let low = 0;
+  let high = count;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (isReached(middle)) high = middle;
+    else low = middle + 1;
+  }
+  return low;
+}
+
+function light(state: HighwayState, lane: Fret, power: number, isOpen: boolean) {
+  const flame = state.flames[lane];
+  if (flame && power > flame.power) Object.assign(flame, { power, isOpen });
+}
+function lightHit(state: HighwayState, { frets }: Note, since: number) {
+  if (since < 0) return;
+  const power = BURST_POWER - since * FADE_PER_SECOND;
+  for (const { fret } of frets) {
+    light(state, fret, power, fret === 0);
+    if (fret !== 0) continue;
+    for (const lane of ALL_FRETS) light(state, lane, power * OPEN_BURST, true);
+    state.isLifted ||= since < LIFT_SECONDS;
+  }
+}
+
+type Seen = Pick<DrawnNote, "type" | "isStar"> & { start: number; verdict: "hit" | "missed" | undefined };
+
+/** A note that was hit before a pause comes into sight again, up to the place of the pause (F-7). */
+function addPlayedBefore(
+  { notes }: HighwayState,
+  { seconds, continued }: HighwayMoment,
+  { type, isStar, start }: Seen,
+  { fret, end }: FrettedLength,
+) {
+  const until = Math.min(end.seconds, Math.max(start, continued?.seconds ?? start));
+  if (until < seconds - NEAR_END / SPEED) return;
+  const length = (until - start) * SPEED;
+  notes.push({ lane: fret, type, isStar, z: (seconds - start) * SPEED, length, isHit: false, isGray: true });
+}
+/** Of a hit note, only the rest of its sustain is left (F-5, F-6). */
+function addRest(
+  state: HighwayState,
+  { seconds, continued, held }: HighwayMoment,
+  { type, isStar, start }: Seen,
+  { fret, end }: FrettedLength,
+) {
+  if (end.seconds <= start || end.seconds <= seconds) return;
+  const from = Math.max(start, seconds, continued?.seconds ?? seconds);
+  const length = (end.seconds - from) * SPEED;
+  state.notes.push({ lane: fret, type, isStar, z: (seconds - from) * SPEED, length, isHit: true, isGray: false });
+  if (from <= seconds && (fret === 0 || held[fret - 1])) state.burning[fret] = true;
+}
+function addComing(
+  { notes }: HighwayState,
+  { seconds }: HighwayMoment,
+  { type, isStar, start, verdict }: Seen,
+  { fret, end }: FrettedLength,
+) {
+  if (end.seconds < seconds - NEAR_END / SPEED) return;
+  const length = (end.seconds - start) * SPEED;
+  const isGray = verdict === "missed";
+  notes.push({ lane: fret, type, isStar, z: (seconds - start) * SPEED, length, isHit: false, isGray });
+}
+
+export function highwayState(moment: HighwayMoment): HighwayState {
+  const { song, seconds, verdicts, shownAt, continued } = moment;
+  const near = seconds - NEAR_END / SPEED;
+  const far = seconds + FAR_END / SPEED;
+  const state: HighwayState = {
+    notes: [],
+    beats: [],
+    flames: Array.from({ length: LANES }, () => ({ power: 0, isOpen: false })),
+    burning: Array.from({ length: LANES }, () => false),
+    isLifted: false,
+  };
+  // Flames last shorter than a note needs to leave the picture, so a note without any part in sight has none
+  const first = firstIndex(song.notes.length, (i) => (song.endsUntil[i] ?? 0) >= near);
+  for (let i = first; i < song.notes.length; i++) {
+    const note = song.notes[i];
+    if (!note || note.seconds > far) break;
+    const verdict = verdicts[i];
+    const isOver = continued !== null && i < continued.judged;
+    if (isOver && verdict !== "hit") continue; // Missed before the pause
+    if (verdict === "hit") lightHit(state, note, seconds - (shownAt[i] ?? Number.POSITIVE_INFINITY));
+    const seen = { type: note.type, isStar: song.stars[i] ?? false, start: note.seconds, verdict };
+    for (const fretted of note.frets) {
+      if (isOver) addPlayedBefore(state, moment, seen, fretted);
+      if (verdict === "hit") addRest(state, moment, seen, fretted);
+      else addComing(state, moment, seen, fretted);
+    }
+  }
+  for (let i = firstIndex(song.beats.length, (at) => (song.beats[at]?.seconds ?? 0) >= near); ; i++) {
+    const beat = song.beats[i];
+    if (!beat || beat.seconds > far) break;
+    state.beats.push({ z: (seconds - beat.seconds) * SPEED, isBar: beat.isBar });
+  }
+  return state;
+}

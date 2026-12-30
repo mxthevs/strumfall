@@ -3,7 +3,7 @@
 import { createPicture, type Picture } from "../../../src/rendering/picture";
 import { median } from "../../../src/shared/median";
 import { highwayWith } from "../../src/rendering/highway/highway";
-import type { HighwayScene } from "../../src/rendering/highway-state";
+import type { HighwayMoment } from "../../src/rendering/highway/highway-state";
 import { type Content, sceneAt } from "./scenes";
 import { isCalm, type VersionName, versions } from "./versions";
 
@@ -30,7 +30,7 @@ calm.checked = query.has("calm");
 /** For pictures of one moment, in seconds. */
 const frozen = query.has("at") ? Number(query.get("at")) : null;
 
-let shown: Picture<HighwayScene>[] = [];
+let shown: Picture<HighwayMoment>[] = [];
 let opened = 0; // Counts up, so that a choice made while the pictures were prepared wins
 
 function open(name: VersionName) {

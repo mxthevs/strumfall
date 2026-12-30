@@ -5,10 +5,12 @@ import type { Fret, Note } from "../../../src/chart/chart";
 import { createPicture, type Picture } from "../../../src/rendering/picture";
 import type { ResolutionStep } from "../../../src/settings/resolution-steps";
 import { createHighway } from "../../src/rendering/highway/highway";
-import type { HighwayScene } from "../../src/rendering/highway-state";
+import { type HighwayMoment, type HighwaySong, toHighwaySong } from "../../src/rendering/highway/highway-state";
 import type { Preferences } from "../../src/settings/preferences";
 
-let picture: Picture<HighwayScene> | null = null;
+type Parts = Partial<HighwayMoment> & Partial<Pick<HighwaySong, "notes" | "stars" | "beats">>;
+
+let picture: Picture<HighwayMoment> | null = null;
 afterEach(() => {
   picture?.dispose();
   picture = null;
@@ -21,18 +23,9 @@ const note = (seconds: number, frets: Fret[], length = 0): Note => {
     frets: frets.map((fret) => ({ fret, end: { tick: 0, seconds: seconds + length } })),
   };
 };
-const scene = (parts: Partial<HighwayScene> = {}): HighwayScene => {
-  return {
-    seconds: 10,
-    notes: [],
-    verdicts: [],
-    shownAt: [],
-    held: [],
-    stars: [],
-    beats: [],
-    continued: null,
-    ...parts,
-  };
+const momentOf = ({ notes = [], stars = [], beats = [], ...moment }: Parts): HighwayMoment => {
+  const song = toHighwaySong({ notes, stars, beats });
+  return { song, seconds: 10, verdicts: [], shownAt: [], held: [], continued: null, ...moment };
 };
 
 async function open(wish: { resolution?: Preferences["resolution"]; known?: ResolutionStep } = {}) {
@@ -74,7 +67,7 @@ test("no frame of the highway is empty when the resolution goes down", { timeout
   expect(isEmpty()).toBe(false);
   let empty = 0;
   for (let i = 0; i < 14; i++) {
-    picture.draw(scene({ seconds: i }), i * 300); // Three late frames in every second
+    picture.draw(momentOf({ seconds: i }), i * 300); // Three late frames in every second
     if (isEmpty()) empty++;
   }
   expect([canvas.width, canvas.height]).toEqual([960, 540]);
@@ -84,9 +77,9 @@ test("no frame of the highway is empty when the resolution goes down", { timeout
 test("shows a note at its fret, a sustain above it, and nothing of a hit note", { timeout: 60_000 }, async () => {
   const { picture, at } = await open({ resolution: 540 });
   const green = { x: 0.34, y: 0.835 }; // Left of the middle of the green fret, on the body of a note
-  const shown = (parts: Partial<HighwayScene>, { x, y } = green) => {
-    picture.draw(scene(parts), null);
-    picture.draw(scene(parts), null);
+  const shown = (parts: Parts, { x, y } = green) => {
+    picture.draw(momentOf(parts), null);
+    picture.draw(momentOf(parts), null);
     return at(x, y);
   };
   const isGreen = ([r, g, b]: [number, number, number]) => g > 60 && g > 2 * r && g > 1.5 * b;

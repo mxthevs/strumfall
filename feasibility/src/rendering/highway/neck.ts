@@ -1,23 +1,24 @@
 // The neck with its pattern, the strings, the rails, the strikeline, and the lines of beats and bars.
 import * as THREE from "three";
-import { farEnd, type HighwayState, nearEnd } from "../highway-state";
-import { fadeIn, fading, noise, shared } from "./shaders";
+import { FAR_END, type HighwayState, NEAR_END } from "./highway-state";
+import { plain } from "./paints";
+import { FADE_IN, frameValues, NOISE } from "./shaders";
 
-const mostBeats = 64;
-const length = farEnd + nearEnd;
-const middle = (nearEnd - farEnd) / 2;
+const MOST_BEATS = 64;
+const LENGTH = FAR_END + NEAR_END;
+const MIDDLE = (NEAR_END - FAR_END) / 2;
 
-const vertexShader = `
+const VERTEX = `
 varying vec2 p;
 void main() {
   p = position.xz;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
-const fragmentShader = `
+const FRAGMENT = `
 varying vec2 p;
 uniform float travel;
 float aa;
-${noise}
+${NOISE}
 float line(float d, float w) {
   float f = fwidth(d);
   return smoothstep(w + f, w - f * 0.2, abs(d));
@@ -54,29 +55,42 @@ void main() {
   c = mix(c, vec3(0.036) * grain, groove(g) * near);
   c = max(c + vec3(0.055) * edge * near, vec3(0.003));
   for (int i = 0; i < 5; i++) c += vec3(0.15) * line(p.x - float(i) + 2.0, 0.016);
-  gl_FragColor = vec4(c, ${fadeIn} * smoothstep(2.56, 2.53, abs(p.x)));
+  gl_FragColor = vec4(c, ${FADE_IN} * smoothstep(2.56, 2.53, abs(p.x)));
 }`;
 
-export function createNeck(scene: THREE.Scene) {
-  const flat = new THREE.PlaneGeometry(5.1, length).rotateX(-Math.PI / 2).translate(0, 0, middle);
-  const paint = new THREE.ShaderMaterial({ uniforms: shared, transparent: true, vertexShader, fragmentShader });
-  const neck = new THREE.Mesh(flat, paint);
-  neck.renderOrder = -1; // Below everything else that is transparent
-  scene.add(neck);
-  const steel = fading(new THREE.MeshStandardMaterial({ color: "#cdd3d2", metalness: 1, roughness: 0.28 }));
-  for (const side of [-1, 1]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.16, length), steel);
-    rail.position.set(side * 2.6, 0.04, middle);
-    scene.add(rail);
-  }
-  // Its middle is at 0, exactly below the frets
+function createBoard() {
+  const flat = new THREE.PlaneGeometry(5.1, LENGTH).rotateX(-Math.PI / 2).translate(0, 0, MIDDLE);
+  const paint = new THREE.ShaderMaterial({
+    uniforms: frameValues,
+    transparent: true,
+    vertexShader: VERTEX,
+    fragmentShader: FRAGMENT,
+  });
+  const board = new THREE.Mesh(flat, paint);
+  board.renderOrder = -1; // Below everything else that is transparent
+  return board;
+}
+function createRails() {
+  const steel = plain(new THREE.MeshStandardMaterial({ color: "#cdd3d2", metalness: 1, roughness: 0.28 }));
+  return [-1, 1].map((side) => {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.16, LENGTH), steel);
+    rail.position.set(side * 2.6, 0.04, MIDDLE);
+    return rail;
+  });
+}
+/** Its middle is at 0, exactly below the frets. */
+function createStrikeline() {
   const metal = new THREE.MeshStandardMaterial({ color: "#9aa3a1", metalness: 1, roughness: 0.38 });
   const strikeline = new THREE.Mesh(new THREE.BoxGeometry(5.05, 0.05, 0.4), metal);
   strikeline.position.y = 0.02;
-  scene.add(strikeline);
+  return strikeline;
+}
+
+export function createNeck(scene: THREE.Scene) {
+  scene.add(createBoard(), ...createRails(), createStrikeline());
 
   const bar = new THREE.PlaneGeometry(5.05, 0.09).rotateX(-Math.PI / 2);
-  const lines = new THREE.InstancedMesh(bar, fading(new THREE.MeshBasicMaterial({ depthWrite: false })), mostBeats);
+  const lines = new THREE.InstancedMesh(bar, plain(new THREE.MeshBasicMaterial({ depthWrite: false })), MOST_BEATS);
   lines.frustumCulled = false;
   lines.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const matrix = new THREE.Matrix4();
@@ -87,9 +101,9 @@ export function createNeck(scene: THREE.Scene) {
 
   return {
     draw(beats: HighwayState["beats"]) {
-      lines.count = Math.min(mostBeats, beats.length);
+      lines.count = Math.min(MOST_BEATS, beats.length);
       for (const [i, { z, isBar }] of beats.entries()) {
-        if (i >= mostBeats) break;
+        if (i >= MOST_BEATS) break;
         lines.setMatrixAt(i, matrix.makeScale(1, 1, isBar ? 1 : 0.5).setPosition(0, 0.006, z));
         lines.setColorAt(i, isBar ? barColor : beatColor);
       }

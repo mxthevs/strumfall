@@ -1,7 +1,8 @@
 // The five frets at the strikeline. A pressed one rises and lights up. An open note lifts all of them a little less, and
 // turns their centers yellow.
 import * as THREE from "three";
-import { frets, laneColors, laneX, lathe, paintOf } from "./theme";
+import { lathe } from "./shapes";
+import { FRETS, laneX, paintOf } from "./theme";
 
 export function createFrets(scene: THREE.Scene) {
   const ring = lathe([
@@ -43,8 +44,8 @@ export function createFrets(scene: THREE.Scene) {
   const gray = new THREE.MeshStandardMaterial({ color: "#3a3f40", metalness: 0.9, roughness: 0.4 });
   const yellow = new THREE.Color("#ffee10");
 
-  const all = frets.map((lane) => {
-    const color = laneColors[lane] ?? "#ffffff";
+  const all = FRETS.map((lane) => {
+    const color = paintOf(lane);
     const paint = new THREE.MeshPhysicalMaterial({
       color,
       roughness: 0.45,

@@ -1,7 +1,17 @@
-// What the highway draws, without drawing it (SPEC-001, AC-23).
+// What the highway draws, without drawing it (SPEC-005).
 import { expect, test } from "vitest";
 import type { Fret, Note, NoteType } from "../../../src/chart/chart";
-import { farEnd, type HighwayScene, highwayState, nearEnd, speed } from "../../src/rendering/highway-state";
+import {
+  FAR_END,
+  type HighwayMoment,
+  type HighwaySong,
+  highwayState,
+  NEAR_END,
+  SPEED,
+  toHighwaySong,
+} from "../../src/rendering/highway/highway-state";
+
+type Parts = Partial<HighwayMoment> & Partial<Pick<HighwaySong, "notes" | "stars" | "beats">>;
 
 const note = (seconds: number, frets: Fret[], type: NoteType = "strum", length = 0): Note => {
   return {
@@ -11,27 +21,18 @@ const note = (seconds: number, frets: Fret[], type: NoteType = "strum", length =
     frets: frets.map((fret) => ({ fret, end: { tick: 0, seconds: seconds + length } })),
   };
 };
-const stateOf = (scene: Partial<HighwayScene>) => {
-  return highwayState({
-    seconds: 10,
-    notes: [],
-    verdicts: [],
-    shownAt: [],
-    held: [],
-    stars: [],
-    beats: [],
-    continued: null,
-    ...scene,
-  });
+const stateOf = ({ notes = [], stars = [], beats = [], ...moment }: Parts) => {
+  const song = toHighwaySong({ notes, stars, beats });
+  return highwayState({ song, seconds: 10, verdicts: [], shownAt: [], held: [], continued: null, ...moment });
 };
 
 test("a note is at the strikeline at its time, and comes from the far end", () => {
   const places = (seconds: number) => stateOf({ seconds, notes: [note(10, [1])] }).notes.map(({ z }) => z);
   expect(places(10)).toEqual([0]);
-  expect(places(9)).toEqual([-speed]);
-  expect(places(10.1)[0]).toBeCloseTo(0.1 * speed);
-  expect(places(10 - farEnd / speed - 0.01)).toEqual([]);
-  expect(places(10 + nearEnd / speed + 0.01)).toEqual([]);
+  expect(places(9)).toEqual([-SPEED]);
+  expect(places(10.1)[0]).toBeCloseTo(0.1 * SPEED);
+  expect(places(10 - FAR_END / SPEED - 0.01)).toEqual([]);
+  expect(places(10 + NEAR_END / SPEED + 0.01)).toEqual([]);
 });
 
 test("each fret of a chord is drawn, with the kind of the note", () => {
@@ -40,10 +41,9 @@ test("each fret of a chord is drawn, with the kind of the note", () => {
     stars: [false, true, false],
   });
   expect(notes.map(({ lane }) => lane)).toEqual([2, 4, 0, 5]);
-  expect(notes.map(({ needsStrum }) => needsStrum)).toEqual([true, true, false, false]);
-  expect(notes.map(({ isTap }) => isTap)).toEqual([false, false, false, true]);
+  expect(notes.map(({ type }) => type)).toEqual(["strum", "strum", "hopo", "tap"]);
   expect(notes.map(({ isStar }) => isStar)).toEqual([false, false, true, false]);
-  expect(notes.map(({ length }) => length)).toEqual([0, 0, 0, speed / 2]);
+  expect(notes.map(({ length }) => length)).toEqual([0, 0, 0, SPEED / 2]);
 });
 
 test("a hit note leaves, also an early one, and a missed one stays", () => {
@@ -55,7 +55,7 @@ test("a hit note leaves, also an early one, and a missed one stays", () => {
 });
 
 test("a played sustain begins at the strikeline, and burns while its fret is down", () => {
-  const sustain = (scene: Partial<HighwayScene>) => {
+  const sustain = (scene: Parts) => {
     return stateOf({
       seconds: 10.5,
       notes: [note(10, [1], "strum", 2)],
@@ -67,23 +67,23 @@ test("a played sustain begins at the strikeline, and burns while its fret is dow
   };
   const { notes, burning } = sustain({});
   expect(notes).toMatchObject([{ z: 0, isHit: true }]);
-  expect(notes[0]?.length).toBeCloseTo(1.5 * speed);
+  expect(notes[0]?.length).toBeCloseTo(1.5 * SPEED);
   expect(burning).toEqual([false, true, false, false, false, false]);
   expect(sustain({ held: [] }).burning).not.toContain(true);
   expect(sustain({ seconds: 12 }).notes).toEqual([]);
   // Hit a little early, it is still on its way
   expect(sustain({ seconds: 9.95, shownAt: [9.95] })).toMatchObject({
-    notes: [{ z: expect.closeTo(-0.05 * speed), length: 2 * speed }],
+    notes: [{ z: expect.closeTo(-0.05 * SPEED), length: 2 * SPEED }],
     burning: Array(6).fill(false),
   });
   const missed = sustain({ verdicts: ["missed"] });
-  expect(missed.notes).toMatchObject([{ z: 0.5 * speed, length: 2 * speed, isGray: true }]);
+  expect(missed.notes).toMatchObject([{ z: 0.5 * SPEED, length: 2 * SPEED, isGray: true }]);
   expect(missed.burning).not.toContain(true);
   expect(sustain({ notes: [note(10, [0], "strum", 2)], held: [] }).burning[0]).toBe(true);
 });
 
 test("a hit lights its own lanes from the moment when it is judged, and an open note all of them", () => {
-  const power = (scene: Partial<HighwayScene>) => {
+  const power = (scene: Parts) => {
     return stateOf({ verdicts: ["hit"], shownAt: [10], ...scene }).flames.map((flame) => flame.power);
   };
   const chord = power({ notes: [note(10, [2, 4])] });
@@ -100,9 +100,9 @@ test("a hit lights its own lanes from the moment when it is judged, and an open 
 test("only the beats on the neck are drawn", () => {
   const beats = [5, 9.9, 10.5, 11, 20].map((seconds) => ({ seconds, isBar: seconds === 11 }));
   expect(stateOf({ beats }).beats).toEqual([
-    { z: expect.closeTo(0.1 * speed), isBar: false },
-    { z: -0.5 * speed, isBar: false },
-    { z: -speed, isBar: true },
+    { z: expect.closeTo(0.1 * SPEED), isBar: false },
+    { z: -0.5 * SPEED, isBar: false },
+    { z: -SPEED, isBar: true },
   ]);
 });
 
@@ -115,8 +115,8 @@ test("after a pause, hit notes come back in gray, missed ones do not, and a sust
     continued: { seconds: 10, judged: 3 },
   };
   const back = stateOf({ ...scene, seconds: 9 });
-  const z = (seconds: number) => expect.closeTo((9 - seconds) * speed);
-  const length = (seconds: number) => expect.closeTo(seconds * speed);
+  const z = (seconds: number) => expect.closeTo((9 - seconds) * SPEED);
+  const length = (seconds: number) => expect.closeTo(seconds * SPEED);
   expect(back.notes).toMatchObject([
     { lane: 2, z: z(9.5), length: 0, isGray: true, isHit: false },
     { lane: 1, z: z(9.6), length: length(0.4), isGray: true, isHit: false },
@@ -135,4 +135,33 @@ test("after a pause, hit notes come back in gray, missed ones do not, and a sust
     { lane: 1, isHit: true },
     { lane: 4, isGray: true },
   ]);
+});
+
+test("the work for a frame does not grow with the song (N-2)", () => {
+  // Counts how many notes and beats are looked at, because a measured time would depend on the computer
+  const looked = (count: number) => {
+    let reads = 0;
+    const counting = <Item extends object>(items: Item[]) => {
+      return new Proxy(items, {
+        get(target, key, receiver) {
+          if (typeof key === "string" && /^\d+$/.test(key)) reads++;
+          return Reflect.get(target, key, receiver);
+        },
+      });
+    };
+    const notes = Array.from({ length: count }, (_, i) => note(i / 8, [1]));
+    const beats = Array.from({ length: count }, (_, i) => ({ seconds: i / 8, isBar: false }));
+    const song = { ...toHighwaySong({ notes, stars: [], beats }), notes: counting(notes), beats: counting(beats) };
+    const verdicts = Array(count - 40).fill("hit");
+    const seconds = (count - 40) / 8;
+    const state = highwayState({ song, seconds, verdicts, shownAt: verdicts.map(() => 0), held: [], continued: null });
+    expect(state.notes.length).toBeGreaterThan(10);
+    return reads;
+  };
+  expect(looked(20_000)).toBeLessThan(looked(200) + 40);
+});
+
+test("a long sustain stays in sight although later notes are over", () => {
+  const { notes } = stateOf({ seconds: 20, notes: [note(1, [1], "strum", 30), note(2, [2]), note(20.5, [3])] });
+  expect(notes.map(({ lane }) => lane)).toEqual([1, 3]);
 });

@@ -1,17 +1,15 @@
 // The stage behind the neck: lights and a crowd, in flat space of 16 by 9. It stays gray, so that it does not compete
 // with the notes.
 import * as THREE from "three";
-import { flatVertex, noise, shared } from "./shaders";
-import { lamps } from "./theme";
+import { drawnTexture } from "./drawn-texture";
+import { FLAT_VERTEX, frameValues, NOISE } from "./shaders";
+import { LAMPS } from "./theme";
 
-const wide = 2048;
-const high = 256;
+const WIDE = 2048; // Of a row of the crowd
+const HIGH = 256;
 
 function picture(draw: (pen: CanvasRenderingContext2D) => void) {
-  const canvas = Object.assign(document.createElement("canvas"), { width: wide, height: high });
-  const pen = canvas.getContext("2d");
-  if (pen) draw(pen);
-  const texture = new THREE.CanvasTexture(canvas);
+  const texture = drawnTexture(WIDE, HIGH, draw);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   return texture;
@@ -28,7 +26,7 @@ const heads = (seed: number) => {
   return picture((pen) => {
     const next = numbers(seed);
     pen.fillStyle = "#fff";
-    for (let x = -20; x < wide + 20; x += 40 + next() * 22) {
+    for (let x = -20; x < WIDE + 20; x += 40 + next() * 22) {
       const y = 62 + next() * 50;
       const radius = 17 + next() * 7;
       pen.beginPath();
@@ -45,13 +43,13 @@ const arms = (seed: number) => {
     const next = numbers(seed);
     pen.strokeStyle = "#fff";
     pen.lineCap = "round";
-    for (let x = 10; x < wide - 8; x += 44 + next() * 60) {
+    for (let x = 10; x < WIDE - 8; x += 44 + next() * 60) {
       const top = 20 + next() * 70;
       const lean = (next() - 0.5) * 40;
       const hand = x + lean * 0.6;
       pen.lineWidth = 13;
       pen.beginPath();
-      pen.moveTo(x, high);
+      pen.moveTo(x, HIGH);
       pen.quadraticCurveTo(x + lean, 160, hand, top + 16);
       pen.stroke();
       pen.lineWidth = 17;
@@ -63,11 +61,11 @@ const arms = (seed: number) => {
   });
 };
 
-const lights = `
+const LIGHTS = `
 varying vec2 p;
 uniform float time, beat;
 uniform vec3 lampA, lampB;
-${noise}
+${NOISE}
 float beam(vec2 q, float x, float aim) {
   vec2 d = q - vec2(x, 1.04);
   float along = -d.y;
@@ -100,15 +98,15 @@ export function createStage() {
     return mesh;
   };
   const uniforms = {
-    ...shared,
-    lampA: { value: new THREE.Color(lamps[0]) },
-    lampB: { value: new THREE.Color(lamps[1]) },
+    ...frameValues,
+    lampA: { value: new THREE.Color(LAMPS[0]) },
+    lampB: { value: new THREE.Color(LAMPS[1]) },
   };
   const paint = new THREE.ShaderMaterial({
     uniforms,
     depthWrite: false,
-    vertexShader: flatVertex,
-    fragmentShader: lights,
+    vertexShader: FLAT_VERTEX,
+    fragmentShader: LIGHTS,
   });
   place(new THREE.Mesh(new THREE.PlaneGeometry(16, 9), paint), 4.5, -5);
 
