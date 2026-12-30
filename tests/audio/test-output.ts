@@ -34,8 +34,13 @@ export function replaceOutputs(loudness = 0) {
     outputs.push(output);
     return output;
   }
+  /** Only one with the rate of the device now. A song that pauses once more than planned would get another rate. */
+  function takeSpare() {
+    const index = spare.findIndex(({ context }) => device.rate === null || context.sampleRate === device.rate);
+    return index < 0 ? undefined : spare.splice(index, 1)[0];
+  }
   function Replaced(options?: AudioContextOptions) {
-    current = spare.shift() ?? make(options);
+    current = takeSpare() ?? make(options);
     return current.context;
   }
   Replaced.prototype = Original.prototype;
