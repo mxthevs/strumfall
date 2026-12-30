@@ -70,6 +70,7 @@ check external links or whether the content is correct.
 **Status: approved by the owner on 2026-12-27 (G3). Proven on the same day:** it passes, and notices a mistake ([first runs](#first-runs)). The option for `prove` has not run on GitHub yet.
 
 [`verify.yml`](../../.github/workflows/verify.yml) runs `pnpm run verify` on GitHub Actions for every push to any branch, and on demand. On demand, it can also run `pnpm run prove`, which makes deliberate mistakes.
+For a test that fails only now and then, `gh workflow run verify.yml --ref <branch> -f repeat=picture` runs the smoke tests of the game with this name 20 times instead, each time in new browsers and beside `pnpm run test`. A push to the same branch cancels it.
 
 - **No pull request trigger for now.** Every branch is pushed to this repository, so it would run everything twice. Add it when somebody contributes from a fork.
 - **Actions are pinned** to a full commit and listed in the [notices](../licensing/third-party-notices.md). The workflow may only read the repository, and uses no secrets.

@@ -67,7 +67,7 @@ It is the last part of [M5](../../development/milestones.md#m5-production-founda
 
 | Code | What the player can do |
 | --- | --- |
-| The browser cannot draw the picture, because WebGL 2 is missing or refused | Turn on graphics acceleration in the browser, update it, or use another browser |
+| The browser cannot draw the picture, because WebGL 2 is missing or refused | Try again, because a graphics driver that just started again can refuse for a moment. Then turn on graphics acceleration in the browser, update it, or use another browser |
 | The browser took the picture away, for example because the graphics driver started again | Go on. The picture is built again |
 | The resolution was lowered (D-4) | Close other programs. The next visit measures again |
 | Frames are missed even at the lowest step | Check graphics acceleration, and close other programs |
@@ -221,6 +221,9 @@ Order: measure N-1 with the code as it is; Three.js in the root; resolution and 
 - **The check page** passes in both browsers: missed frames, a lost picture, and every problem.
 
 **Found and fixed on the way,** with a regression test: a paused song that went on in a window of another size measured again. That hid the picture and could make it sharper in the middle of a song. The feasibility application did the same.
+
+**An unstable test, and what it showed.** On GitHub, Firefox sometimes refused the new picture right after the old one was lost ("Exhausted GL driver options"), in 2 of 5 whole runs and in 1 of 20 repeated ones under the same load. Seconds later it
+drew again. The check page went on faster than a player can. It now waits until the browser offers WebGL 2 again, and says how long that took. The message about a refused picture now begins with "Try again".
 
 **Also changed:** a shader that cannot be built is now an unexpected error with a message. Three.js would only have written it to the console.
 

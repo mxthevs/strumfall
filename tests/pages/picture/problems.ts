@@ -18,6 +18,23 @@ async function lose(canvas: HTMLCanvasElement) {
   await lost;
 }
 
+const LONGEST_WAIT = 10_000;
+
+/**
+ * Right after a loss, a graphics driver can refuse for a moment, which the one of CI does now and then. A player goes on
+ * later than this page, so it waits until the browser offers WebGL 2 again. Gives the milliseconds.
+ */
+async function waitUntilOffered() {
+  const begin = performance.now();
+  while (performance.now() - begin < LONGEST_WAIT) {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext(); // Given back at once
+    if (gl) break;
+    await new Promise((done) => setTimeout(done, 50));
+  }
+  return performance.now() - begin;
+}
+
 export async function checkLostPicture(): Promise<Result[]> {
   const { canvas, picture, problems, look } = openWorkingPicture();
   await picture.prepare(wish({ resolution: 720 }));
@@ -26,6 +43,7 @@ export async function checkLostPicture(): Promise<Result[]> {
   await lose(canvas);
   for (let i = 1; i < 20; i++) picture.draw(MOMENT, i * SLOW);
   picture.dispose();
+  const waited = await waitUntilOffered();
   const next = openWorkingPicture("new picture");
   await next.picture.prepare(wish({ resolution: 720 }));
   next.picture.draw(MOMENT, 0);
@@ -36,7 +54,10 @@ export async function checkLostPicture(): Promise<Result[]> {
   return [
     {
       passed: codes === "picture-lost" && change < 0.5 && !isEmpty,
-      lines: [`Lost picture: reported ${codes || "nothing"}. The new one differs by ${change.toFixed(3)} of 255`],
+      lines: [
+        `Lost picture: reported ${codes || "nothing"}. The new one differs by ${change.toFixed(3)} of 255`,
+        `  The browser offered WebGL 2 again after ${waited.toFixed(0)} ms`,
+      ],
     },
   ];
 }

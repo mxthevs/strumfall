@@ -150,7 +150,9 @@ export const MESSAGES: { readonly [P in Part]: Readonly<Record<Code<P>, MessageT
     "could-not-draw": {
       what: "The browser cannot draw the notes, because it offers no WebGL 2.",
       works: "Your songs and files are safe.",
-      action: "Turn on graphics acceleration in the settings of your browser, update it, or use another browser.",
+      action:
+        "Try again. If that does not help, turn on graphics acceleration in the settings of your browser, update it, or " +
+        "use another browser.",
     },
     "picture-lost": {
       what: "The browser stopped drawing, so the song is paused.",
