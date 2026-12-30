@@ -1,6 +1,6 @@
 export type Work = (signal: AbortSignal) => Promise<void>;
 export type WorkQueueOptions = {
-  /** Runs around each work, such as waiting for other pages. */
+  /** Runs around each work, such as waiting for other pages. Not around one that is alone. */
   around: (signal: AbortSignal, work: () => Promise<void>) => Promise<void>;
   onStopped: () => void;
   onFailed: () => void;
@@ -13,16 +13,19 @@ export function createWorkQueue({ around, onStopped, onFailed, onEnd }: WorkQueu
   const running = new Set<AbortController>();
   return {
     /** `canStop` is false for what the player did meanwhile, such as removing a song. It must not get lost. */
-    add(work: Work, { canStop = true } = {}): Promise<void> {
+    add(work: Work, { canStop = true, isAlone = false } = {}): Promise<void> {
       const controller = new AbortController();
       const { signal } = controller;
       if (canStop) running.add(controller);
       const run = async () => {
         try {
-          await around(signal, async () => {
-            signal.throwIfAborted();
-            await work(signal);
-          });
+          if (isAlone) await work(signal);
+          else {
+            await around(signal, async () => {
+              signal.throwIfAborted();
+              await work(signal);
+            });
+          }
         } catch {
           if (signal.aborted) onStopped();
           else onFailed();

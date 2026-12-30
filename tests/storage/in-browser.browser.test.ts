@@ -107,6 +107,13 @@ test("records are saved together or not at all (SPEC-007, AC-4)", async () => {
   expect(await saved.readRecords("songs")).toEqual([{ id: "1" }]);
 });
 
+test("a page that is cut off from its data does not call it empty (SPEC-007)", async () => {
+  const { saved } = openPage();
+  await saved.changeRecords({ songs: { put: [{ id: "1" }], remove: [] } });
+  await openPage().saved.deleteEverything();
+  expect(await saved.readRecords("songs")).toBeNull();
+});
+
 test("settings of the version before the library are kept (SPEC-007, AC-12)", async () => {
   await openRaw(1, (database) => database.createObjectStore("settings").put(7, "one"));
   closeRaw();

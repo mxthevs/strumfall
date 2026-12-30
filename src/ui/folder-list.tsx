@@ -32,32 +32,35 @@ function FolderRow({ state, readCompletely, removeFolder }: FolderRowProps) {
         {ACCESS[access]}
       </p>
       {isAsking && <p>Remove this folder and its songs from the library? The files stay on your computer.</p>}
-      <p>
-        {access === "open" && !isAsking && (
-          <button type="button" aria-label={`Read every song again: ${name}`} onClick={() => readCompletely(id)}>
-            Read every song again
-          </button>
-        )}
-        <button
-          type="button"
-          aria-label={`${isAsking ? "Yes, remove" : "Remove"}: ${name}`}
-          onClick={({ currentTarget }) => {
-            if (!isAsking) {
-              setIsAsking(true);
-              return;
-            }
-            focusNeighbor(currentTarget);
-            removeFolder(id);
-          }}
-        >
-          {isAsking ? "Yes, remove" : "Remove"}
-        </button>
-        {isAsking && (
-          <button type="button" onClick={() => setIsAsking(false)}>
+      {isAsking ? (
+        <p>
+          {/* First, so that a second click of a double click keeps the folder */}
+          <button type="button" aria-label={`Keep it: ${name}`} onClick={() => setIsAsking(false)}>
             Keep it
           </button>
-        )}
-      </p>
+          <button
+            type="button"
+            aria-label={`Yes, remove: ${name}`}
+            onClick={({ currentTarget }) => {
+              focusNeighbor(currentTarget);
+              removeFolder(id);
+            }}
+          >
+            Yes, remove
+          </button>
+        </p>
+      ) : (
+        <p>
+          <button type="button" aria-label={`Remove: ${name}`} onClick={() => setIsAsking(true)}>
+            Remove
+          </button>
+          {access === "open" && (
+            <button type="button" aria-label={`Read every song again: ${name}`} onClick={() => readCompletely(id)}>
+              Read every song again
+            </button>
+          )}
+        </p>
+      )}
     </li>
   );
 }

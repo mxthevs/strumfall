@@ -28,6 +28,7 @@ export function createLibraryStore(saved: Pick<SavedData, "readRecords" | "chang
     async load() {
       if (!isAllSaved) return;
       const [songs, folders] = await Promise.all([saved.readRecords("songs"), saved.readRecords("folders")]);
+      if (!songs || !folders) return; // What this page has shown so far is better than nothing
       current = { songs: songs as Song[], folders: folders as Folder[] };
       inBrowser = current;
     },

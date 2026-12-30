@@ -134,7 +134,7 @@ test("shows folders with their state, and asks before it removes one (AC-9)", as
   await button("Open my folders").click();
   await button("Read every song again: A").click();
   await button("Remove: C").click();
-  await button("Keep it").click();
+  await button("Keep it: C").click();
   expect(removeFolder).not.toHaveBeenCalled();
   await button("Remove: C").click();
   await button("Yes, remove: C").click();
@@ -144,6 +144,15 @@ test("shows folders with their state, and asks before it removes one (AC-9)", as
   draw({ folders: [folder("c.chart", "closed", true)] });
   await expect.element(region("Folders")).toMatchTextContent("Add those files again");
   await expect.element(region("Folders")).not.toMatchTextContent("c.chart");
+});
+
+test("a second click in the same place of the line keeps the folder", async () => {
+  const { removeFolder } = show({ folders: [folder("A", "closed")] });
+  await button("Remove: A").click();
+  const first = button("Yes, remove: A").element().parentElement?.querySelector("button");
+  first?.click();
+  await expect.element(button("Remove: A")).toBeVisible();
+  expect(removeFolder).not.toHaveBeenCalled();
 });
 
 test("lists songs with their parts, problems with one reason for all, and removed songs", async () => {

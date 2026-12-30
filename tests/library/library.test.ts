@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import type { ScanStep } from "../../src/library/scan-folder";
 import { type Files, sng } from "../formats/build-files";
 import { fakeFolder } from "./fake-folder";
-import { chartWith, iniOf } from "./files";
+import { chartWith, DAY_ONE, folderOf, iniOf } from "./files";
 import { chosenFiles, chosenFolder, type FakeBrowser, fakeBrowser, openPage, readerHere } from "./library-page";
 
 const song = (path: string, notes: number, sound = "sound"): Files => {
@@ -326,4 +326,78 @@ test("a folder that cannot be listed is reported, and nothing else happens", asy
   await page.library.add({ folders: [{ name: "A", list, handles: Promise.resolve([]) }], files: [] });
   expect(page.reports).toEqual(["folder-not-read"]);
   expect(page.library.state.step).toBeNull();
+});
+
+test("removing a copy that is listed removes the song, and it comes back as a whole", async () => {
+  const browser = fakeBrowser();
+  const page = openPage(browser);
+  await page.library.add(chosenFolder("A", song("One", 1)));
+  await page.library.add(chosenFolder("B", song("Copy", 1)));
+  const later = openPage(browser);
+  await later.library.start();
+  await later.library.add(chosenFolder("B", song("Copy", 1)));
+  expect(later.show().songs).toEqual(["Copy"]); // Because its folder is open
+  await later.library.removeSong(later.idOf("Copy"));
+  expect(later.show().songs).toEqual([]);
+  expect(later.library.state.listing.removed).toHaveLength(1);
+  await later.library.restoreSong(later.library.state.listing.removed[0]?.id ?? "");
+  expect(later.show().songs).toEqual(["Copy"]);
+  expect(later.library.state.listing.removed).toEqual([]);
+});
+
+test("a folder that was missing can be opened with a click when the browser asks again", async () => {
+  const browser = fakeBrowser();
+  const folder = fakeFolder("A", { ...TWO });
+  await openPage(browser).library.add(chosenFolder("A", TWO, Promise.resolve(folder.handles)));
+  folder.isGone = true;
+  await openPage(browser).library.start();
+  folder.isGone = false;
+  folder.permission = "prompt";
+  const page = openPage(browser);
+  await page.library.start();
+  expect(page.show().folders).toEqual(["A 2 asks"]);
+  await page.library.openRemembered();
+  expect(page.show()).toMatchObject({ songs: ["One", "Two"], folders: ["A 2 open"] });
+});
+
+test("an import that is asked for during a deletion comes after it", async () => {
+  const browser = fakeBrowser();
+  const page = openPage(browser);
+  await page.library.add(chosenFolder("A", TWO));
+  let finish = () => {};
+  const isDeleted = page.library.deleteEverything(async () => {
+    await new Promise<void>((done) => {
+      finish = done;
+    });
+    for (const records of Object.values(browser.records)) records.clear();
+    return true;
+  });
+  const adding = page.library.add(chosenFolder("B", song("Three", 3)));
+  await new Promise((done) => setTimeout(done, 20)); // Long enough for an import that does not wait
+  finish();
+  await Promise.all([isDeleted, adding]);
+  expect(page.show()).toMatchObject({ songs: ["Three"], folders: ["B 1 open"] });
+  expect(browser.records.songs.size).toBe(1);
+});
+
+test("a copy whose audio was replaced by one of the same size is compared again", async () => {
+  const page = openPage(fakeBrowser());
+  const other = song("Other", 2);
+  await page.library.add(chosenFolder("A", song("One", 1, "sound")));
+  await page.library.add(chosenFolder("B", { ...other, ...song("Copy", 1, "sound") }));
+  expect(page.library.state.listing.questions).toEqual([]);
+  const files = [...folderOf(other), ...folderOf(song("Copy", 1, "other"), DAY_ONE + 1)];
+  const list = async () => ({ files, hasUnread: false });
+  await page.library.add({ folders: [{ name: "B", list, handles: Promise.resolve([]) }], files: [] });
+  expect(page.show().folders).toHaveLength(2);
+  expect(page.library.state.listing.questions).toHaveLength(1);
+});
+
+test("the list stays when the saved one can no longer be read", async () => {
+  const browser = fakeBrowser();
+  const page = openPage(browser);
+  await page.library.add(chosenFolder("A", TWO));
+  browser.isCutOff = true;
+  await page.library.removeSong(page.idOf("One"));
+  expect(page.show().songs).toEqual(["Two"]);
 });

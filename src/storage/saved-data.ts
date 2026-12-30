@@ -39,7 +39,8 @@ export type SavedData = {
   write: (name: string, value: unknown) => Promise<boolean>;
   /** Resolves to whether the value will still be gone when the page has been closed. */
   remove: (name: string) => Promise<boolean>;
-  readRecords: (collection: Collection) => Promise<unknown[]>;
+  /** Null if this page cannot know them, which does not mean that there are none. */
+  readRecords: (collection: Collection) => Promise<unknown[] | null>;
   /** All of the changes or none. Resolves to whether they will still be there when the page has been closed. */
   changeRecords: (changes: RecordChanges, signal?: AbortSignal) => Promise<boolean>;
   /** Resolves to whether nothing is left. */

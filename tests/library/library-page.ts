@@ -16,10 +16,14 @@ export function fakeBrowser() {
   return {
     records,
     refusesToSave: false,
-    readRecords: async (collection: keyof typeof records) => [...records[collection].values()],
+    /** As after a newer game was opened in another page. */
+    isCutOff: false,
+    async readRecords(collection: keyof typeof records) {
+      return this.isCutOff ? null : [...records[collection].values()];
+    },
     async changeRecords(changes: RecordChanges, signal?: AbortSignal) {
       await null;
-      if (signal?.aborted || this.refusesToSave) return false;
+      if (signal?.aborted || this.refusesToSave || this.isCutOff) return false;
       for (const collection of ["songs", "folders"] as const) {
         for (const record of changes[collection]?.put ?? []) records[collection].set(record.id, record);
         for (const id of changes[collection]?.remove ?? []) records[collection].delete(id);

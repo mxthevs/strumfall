@@ -105,6 +105,8 @@ function createChanges(songs: readonly Song[], { folderId, found, read, seesSett
   const after = new Map<string, Song>();
   const added: Song[] = [];
   const open = new Map<string, Read>();
+  /** Songs whose files are not the ones that were compared with their copies. */
+  const changed = new Set<string>();
   for (const state of found) {
     const facts = read.get(state.path);
     if (facts) open.set(state.path, { state, facts });
@@ -114,6 +116,7 @@ function createChanges(songs: readonly Song[], { folderId, found, read, seesSett
     identities.take(song);
     open.delete(state.path);
     const files = filesToKeep(state, song, seesSettings);
+    if (!haveSameFiles(song.files, files)) changed.add(song.id);
     after.set(song.id, { ...song, ...facts, folderId, path: state.path, files, isMissing: false });
   };
   const loseSight = (song: Song) => {
@@ -180,7 +183,13 @@ function createChanges(songs: readonly Song[], { folderId, found, read, seesSett
     loseTheRest() {
       for (const song of identities.left()) loseSight(song);
     },
-    result: () => ({ songs: [...songs.map((song) => after.get(song.id) ?? song), ...added], counts }),
+    result() {
+      const isOutdated = ({ id, behind }: Song) => {
+        return behind?.why === "same" && (changed.has(id) || changed.has(behind.id));
+      };
+      const all = songs.map((song) => after.get(song.id) ?? song);
+      return { songs: [...all.map((song) => (isOutdated(song) ? { ...song, behind: null } : song)), ...added], counts };
+    },
   };
 }
 

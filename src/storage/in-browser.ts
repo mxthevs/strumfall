@@ -72,10 +72,14 @@ function valuesIn(database: IDBDatabase, unsaved: Set<string>, { onProblem, onSo
       return false;
     }
   }
-  async function read<T>(storeName: string, ask: (store: IDBObjectStore) => IDBRequest<T>, instead: T): Promise<T> {
+  async function read<T, I = T>(
+    name: string,
+    ask: (store: IDBObjectStore) => IDBRequest<T>,
+    instead: I,
+  ): Promise<T | I> {
     try {
-      return await inTransaction(database, storeName, "readonly", (transaction) => {
-        return answer(ask(transaction.objectStore(storeName)));
+      return await inTransaction(database, name, "readonly", (transaction) => {
+        return answer(ask(transaction.objectStore(name)));
       });
     } catch {
       onProblem("could-not-read");
@@ -84,7 +88,7 @@ function valuesIn(database: IDBDatabase, unsaved: Set<string>, { onProblem, onSo
   }
   return {
     read: (name) => read<unknown>(SETTINGS, (store) => store.get(name), undefined),
-    readRecords: (collection) => read<unknown[]>(collection, (store) => store.getAll(), []),
+    readRecords: (collection) => read<unknown[], null>(collection, (store) => store.getAll(), null),
     write: (name, value) => change(name, SETTINGS, (transaction) => void inSettings(transaction).put(value, name)),
     remove: (name) => change(name, SETTINGS, (transaction) => void inSettings(transaction).delete(name)),
     changeRecords(changes, signal) {
@@ -104,7 +108,7 @@ export type InBrowserOptions = SavedDataReports & { name?: string; steps?: reado
 export function keepInBrowser({ name = DATABASE, steps = STEPS, ...reports }: InBrowserOptions): SavedData {
   const memory = keepInMemory();
   const unsaved = new Set<string>();
-  const withoutSaving: Connection = { values: memory, close: () => {} };
+  const withoutSaving: Connection = { values: { ...memory, readRecords: async () => null }, close: () => {} };
 
   async function connect(): Promise<Connection> {
     const opened = await openDatabase(name, steps, reports);

@@ -3,7 +3,7 @@ import type { Chosen } from "../storage/chosen-files";
 import type { FolderContents } from "../storage/folder-files";
 import { areThere, askToOpen, canOpen, type Handles } from "../storage/remembered-folder";
 import type { SavedData } from "../storage/saved-data";
-import { type Listing, linkCopies, listSongs, preferSong } from "./copies";
+import { type Listing, linkCopies, listSongs, markRemoved, preferSong } from "./copies";
 import { compareAudio, type FileOpener, openerOfFiles, openerOfHandles } from "./folder-access";
 import type { LibraryCode } from "./library-codes";
 import { createLibraryStore } from "./library-store";
@@ -74,9 +74,9 @@ export function createLibrary(options: LibraryOptions) {
   }
 
   const accessOf = ({ id, isMissing }: Folder): FolderState["access"] => {
+    if (waitingForClick.has(id)) return "asks"; // Also if it was missing, because nobody can know before
     if (isMissing) return "missing";
-    if (access.has(id)) return "open";
-    return waitingForClick.has(id) ? "asks" : "closed";
+    return access.has(id) ? "open" : "closed";
   };
 
   /** Shows what is stored now. */
@@ -244,9 +244,7 @@ export function createLibrary(options: LibraryOptions) {
     );
   };
   const setRemoved = (songId: string, isRemoved: boolean) => {
-    return edit(({ songs, folders }) => {
-      return { songs: songs.map((song) => (song.id === songId ? { ...song, isRemoved } : song)), folders };
-    });
+    return edit(({ songs, folders }) => ({ songs: markRemoved(songs, songId, isRemoved), folders }));
   };
   const findSong = (id: string) => store.current.songs.find((song) => song.id === id);
 
@@ -308,13 +306,17 @@ export function createLibrary(options: LibraryOptions) {
     /** Resolves to whether nothing is left, as `deleteSaved` tells. */
     async deleteEverything(deleteSaved: () => Promise<boolean>): Promise<boolean> {
       queue.stop();
-      await queue.idle();
-      const isDeleted = await deleteSaved();
-      if (!isDeleted) return false;
-      store.forget();
-      for (const map of [results, access, chosenContents, waitingForClick]) map.clear();
-      show({ outcome: null });
-      return true;
+      let isDeleted = false;
+      const work = async () => {
+        isDeleted = await deleteSaved();
+        if (!isDeleted) return;
+        store.forget();
+        for (const map of [results, access, chosenContents, waitingForClick]) map.clear();
+        show({ outcome: null });
+      };
+      // Not for another page: its import stops saving by itself when the data is deleted
+      await queue.add(work, { canStop: false, isAlone: true });
+      return isDeleted;
     },
   };
 }

@@ -98,13 +98,23 @@ function firstOfSame(song: Song, byId: ReadonlyMap<string, Song>): Song {
   return first;
 }
 
+/** Songs that are the same are removed together, and come back together. Otherwise a copy would take the place. */
+export function markRemoved(songs: readonly Song[], id: string, isRemoved: boolean): Song[] {
+  const byId = new Map(songs.map((song) => [song.id, song]));
+  const chosen = byId.get(id);
+  const first = chosen && firstOfSame(chosen, byId);
+  return songs.map((song) => (firstOfSame(song, byId) === first ? { ...song, isRemoved } : song));
+}
+
 export function listSongs(songs: readonly Song[], canOpen: (song: Song) => boolean): Listing {
   const byId = new Map(songs.map((song) => [song.id, song]));
+  const isFirst = (song: Song) => firstOfSame(song, byId) === song;
   const isHidden = (song: Song) => firstOfSame(song, byId).isRemoved;
   const isShown = (song: Song | undefined) => song !== undefined && !isHidden(song);
   const isFront = ({ behind }: Song) => !behind || (behind.why === "chosen" && !isShown(byId.get(behind.id)));
   const visible = songs.filter((song) => !isHidden(song));
-  const listing: Listing = { listed: [], questions: [], removed: songs.filter(({ isRemoved }) => isRemoved) };
+  const removed = songs.filter((song) => song.isRemoved && isFirst(song));
+  const listing: Listing = { listed: [], questions: [], removed };
 
   const isInGroup = new Set<Song>();
   for (const group of groupsOf(visible)) {
