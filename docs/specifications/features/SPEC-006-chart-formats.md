@@ -56,6 +56,23 @@ notes in MIDI have no official one, so the community's documentation counts, as 
 | Big ending | Only if all five of its notes and a `[coda]` event are there. Otherwise it is reported | Documentation |
 | `.sng` of another version than 1 | Refused | The specification of the container names no version. All five samples have 1 |
 
+  **From the comparison with the documentation on 2026-12-30.** All pages about five-fret parts, timing, events, MIDI, and `song.ini` were read
+  ([version](https://github.com/TheNathannator/GuitarGame_ChartFormats/tree/3d3640574821e1f7f0ec4be70627893aa88fdff6/docs)). The readers of the feasibility application differed from it in these points. No sample shows any of them:
+
+| Case | Rule |
+| --- | --- |
+| `-1` in `song.ini` | "Not set", for every number that cannot be negative. It used to switch the cutoff of sustains off |
+| `eighthnote_hopo = 0` in a `.chart` | The usual distance. It used to be one tick shorter |
+| `multiplier_note` other than 103 or 116 | Reported, and the usual rule counts |
+| MIDI format 2, whose tracks follow each other | Refused. It used to put them on top of each other |
+| Tempo or time signature outside the first MIDI track | Reported. The standard keeps them in the first |
+| Markers for other instruments, exclusive events of other makers, notes on the track of events, tracks that hold only text | Reported. They used to disappear silently |
+| `HoPo` in the `[Song]` section of a `.chart` | Reported. It was meant for a tool of Guitar Hero 3 |
+| A solo whose start and end are out of order in a `.chart` | Read in the order of their ticks |
+| Big ending | It must also begin at the coda or after it |
+
+  One difference stays: a marker for all difficulties also counts for open notes. The documentation calls that invalid, but gives no other meaning to it.
+
 - **F-3:** Of several charts in one song, this order counts: `notes.mid`, `notes.midi`, `notes.chart`, a `.chart` marked `[Y]` or `[F]`, any other `.chart`.
 - **F-4:** Text is read as UTF-16 if it has that mark, otherwise as UTF-8, or as the encoding of older Windows programs if it is not valid UTF-8.
 - **F-5:** FoFiX also accepts a guitar track named `Click` or `Midi Out`, and has a part of its own named `PART LEAD` (D-5). Such a track is read as lead guitar if the file has no other one. Otherwise it is reported.
