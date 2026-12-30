@@ -9,6 +9,10 @@ export function openTestPicture() {
   const canvas = document.createElement("canvas");
   document.getElementById("place")?.replaceChildren(canvas);
   const problems: Problem[] = [];
+  let refusal = ""; // The browser's own reason
+  canvas.addEventListener("webglcontextcreationerror", (event) => {
+    if (event instanceof WebGLContextEvent) refusal = event.statusMessage;
+  });
   const picture = createPicture<TestMoment>(canvas, {
     createView: createTestView,
     onProblem: (code, lowered) => problems.push({ code, lowered }),
@@ -20,11 +24,11 @@ export function openTestPicture() {
     copy.drawImage(canvas, 0, 0, 320, 180);
     return copy.getImageData(0, 0, 320, 180).data;
   };
-  return { canvas, picture, problems, look };
+  return { canvas, picture, problems, look, refusal };
 }
 export function openWorkingPicture() {
-  const { picture, ...rest } = openTestPicture();
-  if (!picture) throw new Error("This browser cannot draw it");
+  const { picture, refusal, ...rest } = openTestPicture();
+  if (!picture) throw new Error(`This browser cannot draw it: ${refusal || "no reason given"}`);
   return { picture, ...rest };
 }
 
