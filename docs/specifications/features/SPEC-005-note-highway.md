@@ -1,9 +1,9 @@
 # SPEC-005: Note highway
 
-- **Status:** In review
+- **Status:** In progress
 - **Requirements:** FR-009, NFR-201, NFR-202, NFR-501, NFR-502, NFR-503, NFR-506, NFR-605, NFR-606. In part: FR-033, NFR-403, NFR-507, NFR-508 (see [out of scope](#out-of-scope))
 - **Related ADRs:** Accepted: [0005](../../decisions/0005-component-boundaries.md), [0006](../../decisions/0006-chart-model.md), [0017](../../decisions/0017-rendering.md)
-- **Approved:** pending
+- **Approved:** 2026-12-30, by the owner (G7), with the recommendations D-1 to D-5 as they are. It is an early start of Phase 6, limited to this specification. The branch `phase-5-foundation` may be pushed after each increment
 
 ## Objective
 
@@ -158,15 +158,17 @@ The manual checks join the [saved round](../../development/milestones.md#manual-
 
 ## Open questions
 
-### For the owner, with this approval
+### Decided by the owner
 
-| | Question | Recommendation | Why, and the alternative |
+On 2026-12-30, with the approval of this specification:
+
+| | Question | Decision | Why, and the alternative |
 | --- | --- | --- | --- |
 | D-1 | Build it now, before M5 is complete and before the chart formats? | **Yes,** as an early start of Phase 6 that is limited to this specification | Only your manual checks keep M5 open, and nothing here depends on them. The design is fresh, and the highway needs no chart files. The price: it stays invisible to players until library and gameplay exist. Alternative: follow the order of the roadmap and begin with the chart formats |
 | D-2 | Which levels of graphics quality? | **The three of F-14.** "High" is the default | [Measured at 1080 lines](../../../prototypes/SPK-022-adaptive-resolution/README.md): multisampling takes about 6 of 11 ms on the MacBook, so it goes first. The glow takes 1.3 to 1.8 ms on the MacBook and the minimum tested PC, and the lights of the stage up to 1 ms on the latter. Sparks take at most 0.2 ms, so they stay. Nobody has seen "Medium" and "Low" yet, so you judge their look in AC-17. Alternative: only "High" and "Low" |
 | D-3 | What does reduced motion turn off, and when? | **F-16. Until there is a setting, the wish of the operating system counts** | Browsers pass that wish on, so nobody has to search for it. Alternative: off until the player chooses it in the game |
 | D-4 | Does the highway mirror its lanes now? | **Yes** | Everything is placed through one function, so it costs little now and more later. Keys and setting follow with their own specifications |
-| D-5 | Should players be able to choose the speed of the notes? | **Yes, but later.** It becomes a proposed requirement now, and the speed stays at 13 | No requirement asks for it. How dense notes look depends on the speed, so many players will want to change it (**assumption**). Alternative: a fixed speed for everybody |
+| D-5 | Should players be able to choose the speed of the notes? | **Yes, but later.** It is the proposed requirement FR-037 now, and the speed stays at 13 | No requirement asks for it. How dense notes look depends on the speed, so many players will want to change it (**assumption**). Alternative: a fixed speed for everybody |
 
 ### Technical questions
 
@@ -205,4 +207,4 @@ step in which it moves. Each step is one or more commits, with `verify` green.
 
 | Date | Change | Approval |
 | --- | --- | --- |
-| 2026-12-30 | First version | Pending |
+| 2026-12-30 | First version | Approved by the owner on 2026-12-30 |

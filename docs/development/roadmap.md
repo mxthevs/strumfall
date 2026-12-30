@@ -149,7 +149,8 @@ installed browsers use them: `windows-browser.mjs` and `relay.ps1`. They stay di
   11. Compatibility improvements
   12. Performance optimization
 
-  Step 6 begins with the [design of the notes](#note-design-before-the-highway).
+  Step 6 begins with the [design of the notes](#note-design-before-the-highway). **It started early:** on 2026-12-30 the owner approved building
+  [SPEC-005](../specifications/features/SPEC-005-note-highway.md) before M5 is complete and before the steps above, limited to that specification.
 
   Requested by the owner on 2026-12-28:
 

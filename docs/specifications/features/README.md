@@ -14,4 +14,4 @@ Feature specifications are expected from Phase 5 onward. SPEC-001 comes earlier,
 | [SPEC-002](SPEC-002-production-foundation.md) | Production foundation | Implemented | FR-013, NFR-101, NFR-301 to NFR-306, NFR-308, NFR-401, and others in part |
 | [SPEC-003](SPEC-003-audio-subsystem.md) | Initial audio subsystem | In progress | FR-008, NFR-203, NFR-205, and others in part |
 | [SPEC-004](SPEC-004-rendering-subsystem.md) | Initial rendering subsystem | In progress | NFR-201, NFR-202, and others in part |
-| [SPEC-005](SPEC-005-note-highway.md) | Note highway | In review | FR-009, NFR-501 to NFR-503, NFR-506, and others in part |
+| [SPEC-005](SPEC-005-note-highway.md) | Note highway | In progress | FR-009, NFR-501 to NFR-503, NFR-506, and others in part |
