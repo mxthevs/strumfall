@@ -233,7 +233,7 @@ Seven deliberate mistakes, such as a lamp on a missed note, a wider star light, 
 | Work of the game in a frame: median, 99% below | 0.45, 0.95 ms | 0.45, 0.95 ms | 0.95, 1.65 ms | 0.85, 1.95 ms |
 
 - Edge: the median of five runs each, old (`01096c2`) and new taking turns. Firefox: one run each. Every limit of N-1 held in every run.
-- **Edge sometimes loses frames in a hidden window, with the old code too.** In the fifth pair, the old code missed 2,334 frames and the new one 98. In the other four pairs, neither missed any. Before the pairs, 2 of 5 runs with the new code missed 374 and 166. The reason is not known.
+- **Edge sometimes loses frames in a hidden window, with the old code too.** In the fifth pair, the old code fell to 87.6 frames per second and the new one to 148.6. They count 2,334 and 98 missed frames, which leaves out gaps shorter than one and a half frames. In the other four pairs, neither missed any. Before the pairs, 2 of 5 runs with the new code missed 374 and 166. The reason is not known.
 
 **What a level saves** on the typical PC. Median of three measurements of a whole frame with every kind of note, in a hidden window:
 
