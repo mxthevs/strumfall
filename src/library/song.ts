@@ -57,3 +57,14 @@ export type Folder = {
   handles: readonly FileSystemHandle[];
   isMissing: boolean;
 };
+
+const NOT_READ: readonly string[] = ["settings-hidden", "file-not-opened", "song-failed"];
+
+/** Whether its facts can be trusted, also if they say that it cannot be played. Otherwise it is read again. */
+export const wasRead = ({ problem }: SongFacts) => problem === null || !NOT_READ.includes(problem.code);
+
+/** Whether both become the same if their charts are the same. */
+export function haveSameSettings({ settings: a }: SongFacts, { settings: b }: SongFacts) {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]);
+}

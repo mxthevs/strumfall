@@ -6,7 +6,7 @@ import type { FolderFile } from "../storage/folder-files";
 import { chooseAudio } from "./audio-files";
 import { type FoundSong, isSng, nameIn } from "./find-songs";
 import type { LibraryCode } from "./library-codes";
-import type { Part, SongFacts, SongProblem } from "./song";
+import { type Part, type SongFacts, type SongProblem, wasRead } from "./song";
 import { openContents, type SongContents } from "./song-contents";
 import { readTitles, type Titles } from "./titles";
 
@@ -55,9 +55,6 @@ const settingsIn = (values: SongIni) => {
 const inChart = (code: FormatCode) => ({ part: "formats", code }) as const;
 const inLibrary = (code: LibraryCode) => ({ part: "library", code }) as const;
 
-/** Its song.ini was hidden, and nobody has read it yet. */
-export const isIncomplete = ({ problem }: SongFacts) => problem?.code === "settings-hidden";
-
 const startFacts = (nameOfFolder: string): SongFacts => {
   return {
     ...readTitles([], nameOfFolder),
@@ -99,7 +96,12 @@ async function readContents(contents: SongContents, nameOfFolder: string, option
   const chartName = chooseChart(contents.names);
   const chart = chartName === null ? null : await contents.read(chartName);
   if (chartName === null || !chart) {
-    return { ...facts, ...readTitles([contents.values], nameOfFolder), problem: inLibrary("no-chart") };
+    return {
+      ...facts,
+      ...readTitles([contents.values], nameOfFolder),
+      settings: settingsIn(contents.values),
+      problem: inLibrary("no-chart"),
+    };
   }
   const { play, hasOthers } = chooseAudio(contents.names);
   const found = { ...facts, chartHash: await hashOf(new Uint8Array(chart)), audio: play };
@@ -124,7 +126,7 @@ export async function readSong({ path, files }: FoundSong<FolderFile>, options: 
     return await readContents(contents, nameOfFolder, {
       ...options,
       seesSettings: options.seesSettings || isSng(path),
-      known: options.known && isIncomplete(options.known) ? null : options.known,
+      known: options.known && wasRead(options.known) ? options.known : null,
     });
   } catch (error) {
     // Every error of the browser about a file is a DOMException, and nothing else here is
