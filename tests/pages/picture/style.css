@@ -1,0 +1,9 @@
+body {
+  background: #111;
+  color: #ddd;
+}
+canvas {
+  display: block;
+  width: min(100vw - 2rem, (100vh - 2rem) * 16 / 9);
+  aspect-ratio: 16 / 9;
+}

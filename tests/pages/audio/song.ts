@@ -5,8 +5,6 @@ import { createSongSounds, type SongSound } from "../../../src/audio/song-sound"
 import { createClockError } from "../../audio/clock-error";
 import { type Block, replaceOutputs, type TestOutput } from "../../audio/test-output";
 
-export type Result = { passed: boolean; lines: string[] };
-
 export const devices = replaceOutputs(0.05);
 export const sounds = createSongSounds();
 

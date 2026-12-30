@@ -5,6 +5,7 @@
 //   /bare    the same attempts without the game
 //   /checks/ a page that saves synthetic values with the code of the game (tests/pages/saved-data.ts)
 //   /checks/audio/  a page that judges the audio of the game (tests/pages/audio/)
+//   /checks/picture/  the same for its picture (tests/pages/picture/)
 // Usage: node scripts/serve.mjs   (port 4300)
 import { createSocket } from "node:dgram";
 import { readFileSync } from "node:fs";
@@ -130,6 +131,6 @@ export async function serve({ port = 0, withHeaders = true, folder = join(root, 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { url } = await serve({ port: 4300 });
   console.log(
-    `The game: ${url}/\nThe privacy check: ${url}/check\nThe check of saved data: ${url}/checks/\nThe audio check: ${url}/checks/audio/\nPress Ctrl+C to stop`,
+    `The game: ${url}/\nThe privacy check: ${url}/check\nThe check of saved data: ${url}/checks/\nThe audio check: ${url}/checks/audio/\nThe picture check: ${url}/checks/picture/\nPress Ctrl+C to stop`,
   );
 }

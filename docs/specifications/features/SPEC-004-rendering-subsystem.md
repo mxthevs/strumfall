@@ -136,7 +136,7 @@ Until the highway exists, only the check page and the feasibility application sh
 
 - [SPEC-002](SPEC-002-production-foundation.md) for problems, the log, check pages, and the tools.
 - **Three.js 0.188.0 becomes a dependency of the root package,** with the version that the feasibility application already uses. ADR-0017 approved it as a dependency shipped to players. Its types come from our own
-  description, `feasibility/types/three.d.ts`, and not from a package.
+  description, `types/three.d.ts`, and not from a package.
 - No new package besides it, and no textures, models, or other artwork.
 
 ## Testing strategy

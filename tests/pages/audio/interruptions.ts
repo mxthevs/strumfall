@@ -1,5 +1,6 @@
+import type { Result } from "../check-page";
 import { followRamp, makeRamp } from "./ramp";
-import { describeInterruption, devices, hideStops, openSong, play, type Result, until, wait } from "./song";
+import { describeInterruption, devices, hideStops, openSong, play, until, wait } from "./song";
 
 const RATE = 48000;
 const SMALLEST_LOSS = 18; // Milliseconds. Every changed device cost at least this (SPK-020)

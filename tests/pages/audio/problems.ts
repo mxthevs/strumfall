@@ -5,7 +5,8 @@ import type { AudioCode } from "../../../src/audio/audio-codes";
 import { AUDIO_CODES } from "../../../src/audio/audio-codes";
 import type { SongSound } from "../../../src/audio/song-sound";
 import { createSongSounds } from "../../../src/audio/song-sound";
-import { devices, hideStops, load, type Result, wait } from "./song";
+import type { Result } from "../check-page";
+import { devices, hideStops, load, wait } from "./song";
 
 /** tests/smoke/audio.spec.ts looks for it. */
 const SECRET = "secret-marker";

@@ -2,9 +2,10 @@ import { findPulses } from "../../../src/audio/pulses";
 import { repeatMp3, repeatOpus } from "../../audio/long-files";
 import type { Block } from "../../audio/test-output";
 import { pulseTimes } from "../../fixtures/audio/files";
+import type { Result } from "../check-page";
 import { query } from "./options";
 import { followRamp, makeRamp } from "./ramp";
-import { describeInterruption, devices, load, openSong, type Playing, play, type Result, until } from "./song";
+import { describeInterruption, devices, load, openSong, type Playing, play, until } from "./song";
 
 export const longSeconds = Number(query.get("seconds") ?? 300);
 const otherRate = Number(query.get("rate") ?? 0);

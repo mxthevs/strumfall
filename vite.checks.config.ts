@@ -10,7 +10,7 @@ export default mergeConfig(
     build: {
       outDir: "../../dist-checks",
       emptyOutDir: true,
-      rolldownOptions: { input: ["tests/pages/index.html", "tests/pages/audio/index.html"] },
+      rolldownOptions: { input: ["", "audio/", "picture/"].map((folder) => `tests/pages/${folder}index.html`) },
     },
   }),
 );

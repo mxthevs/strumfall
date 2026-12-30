@@ -5,7 +5,8 @@ import { withSecondStream } from "../../audio/long-files";
 import { makePulses } from "../../audio/make-pulses";
 import { makeWav } from "../../audio/wav";
 import { audioFiles, pulseTimes, seconds } from "../../fixtures/audio/files";
-import { devices, load, openSong, play, type Result, until } from "./song";
+import type { Result } from "../check-page";
+import { devices, load, openSong, play, until } from "./song";
 
 const PAUSED_AT = 1.3; // Seconds. Between two sounds of every file, and in the second piece
 const MOST_PARTS = 10;

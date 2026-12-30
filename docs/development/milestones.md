@@ -255,6 +255,9 @@ The owner does all of them in one round, on the typical PC and the MacBook, when
 | 2 | Chrome on the MacBook | The same page, button 4 | SPEC-003, AC-6 |
 | 3 | Safari on the MacBook, with headphones | The same page, button 6. Pull the headphones out within 30 seconds | SPEC-003, AC-7 |
 | 4 | Edge or Chrome on the typical PC, with headphones | The same as 3 | SPEC-003, AC-7 |
+| 5 | Safari and Chrome on the MacBook, full screen | `/checks/picture/`, buttons 1 to 4 | [SPEC-004](../specifications/features/SPEC-004-rendering-subsystem.md#acceptance-criteria), AC-9, AC-10, AC-13 |
+| 6 | Safari and Chrome on the MacBook, full screen | The whole-game check of the [feasibility application](../../feasibility/README.md), with its dense synthetic song | SPEC-004, AC-15 |
+| 7 | Edge and Firefox on the typical PC, full screen | The same as 5 and 6 | SPEC-004, N-1 in a visible window |
 
 ## M6: Feature complete
 
