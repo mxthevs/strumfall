@@ -67,7 +67,7 @@ It is the last part of [M5](../../development/milestones.md#m5-production-founda
 
 | Code | What the player can do |
 | --- | --- |
-| The browser cannot draw the picture, because WebGL 2 is missing or refused | Try again, because a graphics driver that just started again can refuse for a moment. Then turn on graphics acceleration in the browser, update it, or use another browser |
+| The browser cannot draw the picture, because WebGL 2 is missing or refused | Try again, because a graphics driver that just started again can refuse for a moment. Then close the whole browser and open it again, because Firefox can refuse until then. Otherwise, turn on graphics acceleration in the browser, update it, or use another browser |
 | The browser took the picture away, for example because the graphics driver started again | Go on. The picture is built again |
 | The resolution was lowered (D-4) | Close other programs. The next visit measures again |
 | Frames are missed even at the lowest step | Check graphics acceleration, and close other programs |
@@ -227,7 +227,7 @@ whole check. Since then, the whole part of the game is repeated on ten computers
 
 - **Firefox now and then refuses the first new picture right after a loss** ("Exhausted GL driver options"), and accepts the next one 100 ms later. The check page now opens it again and says how often it had to. The game's message about a refused picture begins with "Try again".
 - **Firefox can refuse WebGL 2 until it is closed,** if its examination of the graphics at the start fails or takes more than about 4 s. **Verified** in a copy of Firefox 162 whose examination was made to fail, crash, or wait. The tests now set `webgl.force-enabled`,
-  with which it drew in every one of these cases. A player cannot be helped by the game here: restarting the browser helps, and the message names other ways.
+  with which it drew in every one of these cases. For a player, only closing the browser and opening it again helps, so the message says that too (owner, 2026-12-29).
 - **A picture test drew nine whole frames without a graphics chip,** which took more than 15 s on a busy computer. It now draws only the two around the change.
 - **The tests of the sound play in real time,** and ran beside the new ones that draw. The sound itself then stopped for moments. They now run alone.
 - **The position check of [SPEC-003](SPEC-003-audio-subsystem.md) could take an output of another rate** after an unplanned pause, and then judged right sounds by the wrong rate. The game was right.
