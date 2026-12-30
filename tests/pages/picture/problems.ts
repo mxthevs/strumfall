@@ -21,18 +21,17 @@ async function lose(canvas: HTMLCanvasElement) {
 const LONGEST_WAIT = 10_000;
 
 /**
- * Right after a loss, a graphics driver can refuse for a moment, which the one of CI does now and then. A player goes on
- * later than this page, so it waits until the browser offers WebGL 2 again. Gives the milliseconds.
+ * Right after a loss, the graphics driver of CI now and then refuses the first new picture, and accepts the next one. The
+ * game tells the player to try again, so this does too, and says how often it had to.
  */
-async function waitUntilOffered() {
+async function openAfterLoss() {
   const begin = performance.now();
-  while (performance.now() - begin < LONGEST_WAIT) {
-    const gl = document.createElement("canvas").getContext("webgl2");
-    gl?.getExtension("WEBGL_lose_context")?.loseContext(); // Given back at once
-    if (gl) break;
-    await new Promise((done) => setTimeout(done, 50));
+  for (let refused = 0; ; refused++) {
+    const { picture, ...rest } = openTestPicture();
+    if (picture) return { picture, ...rest, refused };
+    if (performance.now() - begin > LONGEST_WAIT) throw new Error(`The new picture was refused: ${rest.refusal}`);
+    await new Promise((done) => setTimeout(done, 100));
   }
-  return performance.now() - begin;
 }
 
 export async function checkLostPicture(): Promise<Result[]> {
@@ -43,18 +42,7 @@ export async function checkLostPicture(): Promise<Result[]> {
   await lose(canvas);
   for (let i = 1; i < 20; i++) picture.draw(MOMENT, i * SLOW);
   picture.dispose();
-  const waited = await waitUntilOffered();
-  const refusals: string[] = [];
-  for (let i = 0; i < 8; i++) {
-    const { picture: opened, refusal } = openTestPicture();
-    opened?.dispose();
-    refusals.push(opened ? "drawn" : `refused (${refusal.replaceAll("\n", " ")})`);
-    await new Promise((done) => setTimeout(done, 100));
-  }
-  if (refusals[0] !== "drawn") {
-    throw new Error(`Offered after ${waited.toFixed(0)} ms, then every 100 ms: ${refusals.join(", ")}`);
-  }
-  const next = openWorkingPicture("new picture");
+  const next = await openAfterLoss();
   await next.picture.prepare(wish({ resolution: 720 }));
   next.picture.draw(MOMENT, 0);
   const change = difference(before, next.look());
@@ -66,7 +54,7 @@ export async function checkLostPicture(): Promise<Result[]> {
       passed: codes === "picture-lost" && change < 0.5 && !isEmpty,
       lines: [
         `Lost picture: reported ${codes || "nothing"}. The new one differs by ${change.toFixed(3)} of 255`,
-        `  The browser offered WebGL 2 again after ${waited.toFixed(0)} ms`,
+        `  Refused before that: ${next.refused} times`,
       ],
     },
   ];

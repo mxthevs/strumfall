@@ -56,10 +56,18 @@ async function loadFiles(how: How) {
 /** Everything that was heard of the song, put together from its parts. */
 function createTape(rate: number) {
   const heard = [0, 1].map(() => new Float32Array(seconds * rate));
+  const isKept = new Uint8Array(seconds * rate);
   return {
     heard,
+    /** The first and the last place that no block reached, and how many samples that are in all. */
+    describeHoles() {
+      const holes = isKept.reduce((sum, kept) => sum + (kept ? 0 : 1), 0);
+      const at = (sample: number) => (sample / rate).toFixed(3);
+      return `Not recorded: ${holes} samples from ${at(isKept.indexOf(0))} to ${at(isKept.lastIndexOf(0))} s`;
+    },
     keep(from: number, place: number, channels: Float32Array[]) {
       if (place < from * rate || place + 128 > seconds * rate) return;
+      isKept.fill(1, place, place + 128);
       for (const [channel, samples] of heard.entries()) samples.set(channels[channel] ?? channels[0] ?? [], place);
     },
   };
@@ -70,7 +78,7 @@ async function checkCase({ how, rate, wholeFiles }: Case): Promise<Result> {
   const files = await loadFiles(how);
   const allow = how === "as whole files" ? refusePieces() : () => {};
   const { song, silent } = openSong(files);
-  const { heard, keep } = createTape(rate);
+  const { heard, keep, describeHoles } = createTape(rate);
   let jumps = 0;
   let whole = 0;
   /** Plays up to this place, and gives the place where the song goes on. */
@@ -97,7 +105,8 @@ async function checkCase({ how, rate, wholeFiles }: Case): Promise<Result> {
         const times = pulseTimes(slot, channels === 1 ? 0 : channel);
         return findPulses(samples, rate, times, 8).map((off) => Math.abs((off ?? Infinity) / rate) * 1000);
       });
-      return { name, worst: Math.max(...errors), count: errors.length };
+      const lost = pulseTimes(slot, 0).filter((_, i) => errors[i] === Infinity);
+      return { name, worst: Math.max(...errors), count: errors.length, lost };
     });
     const isRight = !late && !missing && !silent.length && whole === wholeFiles;
     return {
@@ -105,8 +114,11 @@ async function checkCase({ how, rate, wholeFiles }: Case): Promise<Result> {
       lines: [
         `Positions at ${rate} Hz, ${how}: ${whole} decoded as a whole, ${silent.length} silent`,
         `  Paused at ${at.toFixed(3)} s and continued. Pauses because of the output: ${jumps}`,
-        `  Late pieces: ${late}, missing samples: ${missing}`,
-        ...results.map(({ name, worst, count }) => `  ${name}: worst ${worst.toFixed(3)} ms of ${count} sounds`),
+        `  Late pieces: ${late}, missing samples: ${missing}. ${describeHoles()}`,
+        ...results.map(({ name, worst, count, lost }) => {
+          const where = lost.length ? `, not found at ${lost.map((time) => time.toFixed(2)).join(", ")} s` : "";
+          return `  ${name}: worst ${worst.toFixed(3)} ms of ${count} sounds${where}`;
+        }),
       ],
     };
   } finally {
