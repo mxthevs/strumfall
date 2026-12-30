@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { Fret, Note, NoteType } from "../../src/chart/chart";
+import type { Fret, Note, NoteType } from "../../../src/chart/chart";
 import { createTempoMap } from "../../src/chart/tempo-map";
 import { createJudge, type Press } from "../../src/gameplay/judge";
 

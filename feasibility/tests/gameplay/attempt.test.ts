@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { Fret, Note } from "../../src/chart/chart";
+import type { Fret, Note } from "../../../src/chart/chart";
 import { createAttempt } from "../../src/gameplay/attempt";
 
 const note = (seconds: number, fret: Fret = 0, length = 0): Note => {

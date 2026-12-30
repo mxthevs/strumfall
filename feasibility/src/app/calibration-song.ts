@@ -1,7 +1,7 @@
 // One short song of the calibration (SPEC-001, F-26): clicks without a picture, or notes without a sound.
 import { createOutputDelay } from "../../../src/audio/output-delay";
 import { startPlayback } from "../../../src/audio/playback";
-import type { Note } from "../chart/chart";
+import type { Note } from "../../../src/chart/chart";
 import { countdown, type Pause, type PauseCause } from "./player";
 
 export type Kind = "sound" | "picture";

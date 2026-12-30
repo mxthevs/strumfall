@@ -1,8 +1,5 @@
-import type { Chart } from "./chart";
+import type { Beat, Chart } from "../../../src/chart/chart";
 import { createTempoMap } from "./tempo-map";
-
-/** A line across the neck. */
-export type Beat = { seconds: number; isBar: boolean };
 
 /** More than ten hours at 120 BPM. Only a damaged chart reaches it, and would otherwise fill the memory. */
 const most = 100_000;

@@ -1,5 +1,5 @@
-import { type Beat, beatsOf } from "../chart/beats";
-import { difficulties, type Instrument, type Note } from "../chart/chart";
+import { type Beat, DIFFICULTIES, type Instrument, type Note } from "../../../src/chart/chart";
+import { beatsOf } from "../chart/beats";
 import { chooseChart, readChart } from "../formats/read-chart";
 import { ChartError } from "../formats/result";
 import { readIni } from "../formats/song-ini";
@@ -12,7 +12,7 @@ const instruments: Instrument[] = ["lead", "coop", "rhythm", "bass"];
 /** The order for the player. In the file, it may be any. */
 const byPart = (a: Part, b: Part) => {
   const instrument = instruments.indexOf(a.instrument) - instruments.indexOf(b.instrument);
-  return instrument || difficulties.indexOf(a.difficulty) - difficulties.indexOf(b.difficulty);
+  return instrument || DIFFICULTIES.indexOf(a.difficulty) - DIFFICULTIES.indexOf(b.difficulty);
 };
 
 const read = async (file: SourceFile) => new Uint8Array(await file.bytes());

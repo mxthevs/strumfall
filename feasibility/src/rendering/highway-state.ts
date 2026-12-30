@@ -1,7 +1,6 @@
 // What the highway shows at one moment, from the same state as the plain view (SPEC-001, AC-23). Nothing here needs a
 // browser. Lanes are 0 for an open note and 1 to 5 for the frets. Distances are in lanes, and 0 is the strikeline.
-import type { Beat } from "../chart/beats";
-import type { Fret } from "../chart/chart";
+import type { Beat, Fret } from "../../../src/chart/chart";
 import type { PlainScene } from "./plain-view";
 
 export type HighwayScene = PlainScene & {

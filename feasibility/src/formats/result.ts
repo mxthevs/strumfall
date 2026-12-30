@@ -1,4 +1,4 @@
-import type { Chart } from "../chart/chart";
+import type { Chart } from "../../../src/chart/chart";
 
 /** A chart that cannot be played. The message is for the player, and holds only our own words. */
 export class ChartError extends Error {}

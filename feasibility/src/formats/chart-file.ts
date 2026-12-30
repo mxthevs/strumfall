@@ -1,5 +1,5 @@
 // The adapter for .chart files, written from the documentation listed in RES-003 and the rules of ADR-0007
-import type { Difficulty, Fret, Instrument } from "../chart/chart";
+import type { Difficulty, Fret, Instrument } from "../../../src/chart/chart";
 import { addNote, buildChart, lastTick, type RawChart, type RawNotes, type RawPhrase } from "./build-chart";
 import { ChartError, type Notice, type ReadResult } from "./result";
 import { iniHopoDistance, iniNumber, readIni, type SongIni } from "./song-ini";

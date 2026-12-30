@@ -1,5 +1,5 @@
 // What both adapters do alike once a file is read: types of notes, sustains, and seconds
-import type { Chart, Difficulty, Fret, Instrument, Note, NoteType, Phrase, Track } from "../chart/chart";
+import type { Chart, Difficulty, Fret, Instrument, Note, NoteType, Phrase, Track } from "../../../src/chart/chart";
 import { createTempoMap, type TempoChange } from "../chart/tempo-map";
 import { ChartError, type Notice, type ReadResult } from "./result";
 import { iniNumber, type SongIni } from "./song-ini";

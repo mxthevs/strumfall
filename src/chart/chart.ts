@@ -4,8 +4,8 @@
 export type Position = { tick: number; seconds: number };
 
 export type Instrument = "lead" | "coop" | "rhythm" | "bass";
-export const difficulties = ["easy", "medium", "hard", "expert"] as const;
-export type Difficulty = (typeof difficulties)[number];
+export const DIFFICULTIES = ["easy", "medium", "hard", "expert"] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
 
 /** 0 is an open note, 1 is green, and 5 is orange. */
 export type Fret = 0 | 1 | 2 | 3 | 4 | 5;
@@ -38,3 +38,6 @@ export type Chart = {
   offsetMs: number;
   tracks: readonly Track[];
 };
+
+/** A line across the neck. */
+export type Beat = { seconds: number; isBar: boolean };

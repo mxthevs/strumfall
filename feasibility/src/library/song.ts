@@ -1,4 +1,4 @@
-import type { Difficulty, Instrument } from "../chart/chart";
+import type { Difficulty, Instrument } from "../../../src/chart/chart";
 import type { Notice } from "../formats/result";
 
 export type Part = { instrument: Instrument; difficulty: Difficulty; notes: number };

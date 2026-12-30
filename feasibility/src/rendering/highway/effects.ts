@@ -1,6 +1,6 @@
 // What a hit sets off: flames on the frets, a low flame over all lanes for open notes, and sparks.
 import * as THREE from "three";
-import type { Fret } from "../../chart/chart";
+import type { Fret } from "../../../../src/chart/chart";
 import type { HighwayState } from "../highway-state";
 import { flatVertex, noise, shared } from "./shaders";
 import { frets, laneX, paintOf } from "./theme";

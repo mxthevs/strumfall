@@ -1,9 +1,9 @@
 // The highway on a real canvas shows what the state says (SPEC-001, AC-23). How the picture behaves is tested in
 // tests/rendering/ of the game.
 import { afterEach, expect, test } from "vitest";
+import type { Fret, Note } from "../../../src/chart/chart";
 import { createPicture, type Picture } from "../../../src/rendering/picture";
 import type { ResolutionStep } from "../../../src/settings/resolution-steps";
-import type { Fret, Note } from "../../src/chart/chart";
 import { createHighway } from "../../src/rendering/highway/highway";
 import type { HighwayScene } from "../../src/rendering/highway-state";
 import type { Preferences } from "../../src/settings/preferences";

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { Fret, Note, NoteType } from "../../src/chart/chart";
+import type { Fret, Note, NoteType } from "../../../src/chart/chart";
 import { colors, drawPlainView, type PlainScene, strikeline, travelSeconds } from "../../src/rendering/plain-view";
 
 const width = 500;

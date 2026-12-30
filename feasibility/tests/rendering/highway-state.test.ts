@@ -1,6 +1,6 @@
 // What the highway draws, without drawing it (SPEC-001, AC-23).
 import { expect, test } from "vitest";
-import type { Fret, Note, NoteType } from "../../src/chart/chart";
+import type { Fret, Note, NoteType } from "../../../src/chart/chart";
 import { farEnd, type HighwayScene, highwayState, nearEnd, speed } from "../../src/rendering/highway-state";
 
 const note = (seconds: number, frets: Fret[], type: NoteType = "strum", length = 0): Note => {

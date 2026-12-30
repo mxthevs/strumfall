@@ -1,6 +1,6 @@
 // One attempt at a song. Turns the place that is heard into the time of the notes, and judges presses there (SPEC-001,
 // F-13, F-22, and F-28). "Heard" is always in seconds of the audio.
-import type { Fret, Note } from "../chart/chart";
+import type { Fret, Note } from "../../../src/chart/chart";
 import { createJudge, latestArrival, windowSeconds } from "./judge";
 
 /** In milliseconds, as the calibration gives them. */

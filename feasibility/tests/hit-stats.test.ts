@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
+import type { Note } from "../../src/chart/chart";
 import { createHitStats, resultLines } from "../src/app/hit-stats";
-import type { Note } from "../src/chart/chart";
 import { createAttempt } from "../src/gameplay/attempt";
 
 const notes = [1, 2, 3, 4].map((seconds): Note => {

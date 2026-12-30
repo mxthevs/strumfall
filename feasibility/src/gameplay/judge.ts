@@ -1,6 +1,6 @@
 // Decides which notes are hit (SPEC-001, F-21 to F-25). The rules follow YARG's behavior as described in RES-007.
 // All times are seconds of the song, on the scale of the notes, with the calibration already subtracted.
-import type { Fret, Note } from "../chart/chart";
+import type { Fret, Note } from "../../../src/chart/chart";
 
 /** With `needsNoStrum`, pressing a fret also hits notes that are normally strummed (Optional Strumming, F-39). */
 export type Press =

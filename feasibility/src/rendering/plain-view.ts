@@ -1,6 +1,6 @@
 // The plain picture (SPEC-001, F-30): lanes, notes by kind, the strikeline, held frets, and hits. Calibration uses it, and
 // it stands in for the highway until that exists.
-import type { Fret, Note } from "../chart/chart";
+import type { Fret, Note } from "../../../src/chart/chart";
 
 export type PlainScene = {
   /** The place of the song that is at the strikeline. */

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { Note, Phrase } from "../../src/chart/chart";
+import type { Note, Phrase } from "../../../src/chart/chart";
 import { chooseChart, readChart } from "../../src/formats/read-chart";
 import { ChartError } from "../../src/formats/result";
 import { readIni } from "../../src/formats/song-ini";

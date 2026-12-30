@@ -1,5 +1,5 @@
 // The adapter for MIDI charts, written from the documentation listed in RES-003 and the rules of ADR-0007
-import { difficulties, type Fret, type Instrument } from "../chart/chart";
+import { DIFFICULTIES, type Fret, type Instrument } from "../../../src/chart/chart";
 import { addNote, buildChart, type RawChart, type RawNotes, type RawPhrase, type RawTrack } from "./build-chart";
 import { type MidiTrack, readMidiTracks } from "./midi-tracks";
 import type { Notice, ReadResult } from "./result";
@@ -82,7 +82,7 @@ function readPart(track: MidiTrack, instrument: Instrument, ini: SongIni, notice
   const asked = iniNumber(ini, "multiplier_note", notices) ?? iniNumber(ini, "star_power_note", notices);
   const tapNotes = spansOf(track, key.tap);
 
-  return difficulties.flatMap((difficulty, level) => {
+  return DIFFICULTIES.flatMap((difficulty, level) => {
     const green = greenOfEasy + keysPerDifficulty * level;
     const opens = markerSpans(track, marker.open, level, notices);
     const notes: RawNotes = new Map();
