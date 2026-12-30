@@ -1,6 +1,6 @@
-// What the catalog shows: every kind of note standing still, or a made-up song that mixes them.
+// What the page shows: every kind of note standing still, or a made-up song that mixes them.
 import type { Fret, Note, NoteType } from "../../../src/chart/chart";
-import { type HighwayMoment, toHighwaySong } from "../../../src/rendering/highway/highway-state";
+import { type HighwayMoment, type HighwaySong, toHighwaySong } from "../../../src/rendering/highway/highway-state";
 
 export type Content = "song" | "notes" | "stars" | "open";
 
@@ -18,20 +18,22 @@ const note = (seconds: number, frets: readonly Fret[], type: NoteType, length = 
 };
 const empty = { verdicts: [], shownAt: [], held: [], continued: null };
 
-/** Rows of one kind each, which never come closer. The farthest one was missed. */
+/** Rows of one kind each, which never come closer. The farther half was missed. */
 function standing(content: Exclude<Content, "song">, seconds: number): HighwayMoment {
   const isOpen = content === "open";
   const kinds = isOpen ? [...TYPES, ...TYPES] : TYPES;
-  const rows = kinds.map((type, i) => note(seconds + 0.09 + i * 0.13, isOpen ? [0] : ALL_FRETS, type));
-  const missed = note(seconds + 0.09 + kinds.length * 0.13, isOpen ? [0] : ALL_FRETS, "strum");
+  const row = (type: NoteType, place: number) => {
+    return note(seconds + 0.09 + place * 0.13, isOpen ? [0] : ALL_FRETS, type);
+  };
+  const isStar = (_: NoteType, i: number) => content === "stars" || (isOpen && i >= TYPES.length);
   return {
     ...empty,
     seconds,
-    verdicts: ["missed"],
+    verdicts: kinds.map(() => "missed"),
     song: toHighwaySong({
-      notes: [missed, ...rows],
+      notes: [...kinds.map((type, i) => row(type, kinds.length + i)), ...kinds.map(row)],
       beats: [],
-      stars: [content === "stars", ...rows.map((_, i) => content === "stars" || (isOpen && i >= TYPES.length))],
+      stars: [...kinds.map(isStar), ...kinds.map(isStar)],
     }),
   };
 }
@@ -60,11 +62,12 @@ function makeSong() {
 const song = makeSong();
 const shownAt = song.notes.map(({ seconds }) => seconds);
 
-/** Every note is hit exactly when it arrives. */
+const isMissed = (_: Note, i: number) => i % 23 === 22;
+/** All other notes are hit exactly when they arrive. */
 function playing(seconds: number): HighwayMoment {
   const now = seconds % SONG_SECONDS;
   const next = song.notes.findIndex((each) => each.seconds > now);
-  const verdicts = song.notes.slice(0, Math.max(0, next)).map(() => "hit" as const);
+  const verdicts = song.notes.slice(0, Math.max(0, next)).map((each, i) => (isMissed(each, i) ? "missed" : "hit"));
   const current = song.notes[next - 1];
   const held = ALL_FRETS.map((lane) => {
     return (
@@ -75,6 +78,11 @@ function playing(seconds: number): HighwayMoment {
   return { ...empty, song, seconds: now, verdicts, shownAt, held };
 }
 
-export const sceneAt = (content: Content, seconds: number) => {
-  return content === "song" ? playing(seconds) : standing(content, seconds);
+type Choices = Pick<HighwaySong, "isCalm" | "isMirrored">;
+/** What is shown at a time, with these choices. */
+export const createScenes = (choices: Choices) => {
+  return (content: Content, seconds: number) => {
+    const moment = content === "song" ? playing(seconds) : standing(content, seconds);
+    return { ...moment, song: { ...moment.song, ...choices } };
+  };
 };

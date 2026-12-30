@@ -1,10 +1,14 @@
-// The catalog of notes, for development only: every kind in every state, drawn by the code of the game.
-
+// Shows the highway with every kind of note, standing still or in a made-up song (SPEC-005). A person judges it here,
+// with each choice of the game and as people with other color vision see it. Options in the address:
+//   content, level, vision     what the page is opened with
+//   calm, mirrored             the same for the check boxes
+//   at=7.6                     only this moment, in seconds
 import { createHighway } from "../../../src/rendering/highway/highway";
 import type { HighwayMoment } from "../../../src/rendering/highway/highway-state";
 import { createPicture, type Picture, type PictureWish } from "../../../src/rendering/picture";
+import type { GraphicsLevel } from "../../../src/settings/graphics-levels";
 import { median } from "../../../src/shared/median";
-import { type Content, sceneAt } from "./scenes";
+import { type Content, createScenes } from "./scenes";
 
 const ROUNDS = 3;
 
@@ -14,18 +18,24 @@ function find<Kind extends HTMLElement>(id: string) {
   return element as Kind;
 }
 const content = find<HTMLSelectElement>("content");
+const level = find<HTMLSelectElement>("level");
+const vision = find<HTMLSelectElement>("vision");
+const calm = find<HTMLInputElement>("calm");
+const mirrored = find<HTMLInputElement>("mirrored");
 const measureButton = find<HTMLButtonElement>("measure");
 const state = find("state");
 const result = find("result");
 const place = find("picture");
 
 const query = new URLSearchParams(location.search);
-content.value = query.get("content") ?? content.value;
-/** For pictures of one moment, in seconds. */
+for (const choice of [content, level, vision]) choice.value = query.get(choice.id) ?? choice.value;
+for (const choice of [calm, mirrored]) choice.checked = query.has(choice.id);
 const frozen = query.has("at") ? Number(query.get("at")) : null;
+
+let sceneAt = createScenes({ isCalm: calm.checked, isMirrored: mirrored.checked });
 let shown: Picture<HighwayMoment> | null = null;
 
-async function open(wish: Pick<PictureWish, "resolution" | "width">) {
+function open() {
   const canvas = document.createElement("canvas");
   place.replaceChildren(canvas);
   const picture = createPicture(canvas, {
@@ -35,16 +45,19 @@ async function open(wish: Pick<PictureWish, "resolution" | "width">) {
     },
   });
   if (!picture) throw new Error("The browser refused to draw");
-  await picture.prepare({ level: "high", ...wish, known: null, refreshHz: null });
   return picture;
 }
+const prepare = (picture: Picture<HighwayMoment>, wish: Pick<PictureWish, "resolution" | "width">) => {
+  return picture.prepare({ level: level.value as GraphicsLevel, ...wish, known: null, refreshHz: null });
+};
 async function show() {
   state.textContent = "Preparing...";
-  shown = await open({ resolution: 1080, width: 1920 });
+  shown ??= open();
+  await prepare(shown, { resolution: 1080, width: 1920 });
   state.textContent = "Ready";
 }
 function draw(now: number) {
-  shown?.draw(sceneAt(content.value as Content, frozen ?? now / 1000), null);
+  if (state.textContent === "Ready") shown?.draw(sceneAt(content.value as Content, frozen ?? now / 1000), null);
   requestAnimationFrame(draw);
 }
 
@@ -56,14 +69,15 @@ async function measure() {
   state.textContent = "Measuring...";
   const found = new Map<number, number[]>();
   for (let round = 0; round < ROUNDS; round++) {
-    const picture = await open({ resolution: "automatic", width: 2560 });
+    const picture = open();
+    await prepare(picture, { resolution: "automatic", width: 2560 });
     for (const { height, ms } of picture.times) found.set(height, [...(found.get(height) ?? []), ms]);
     picture.dispose();
   }
   const lines = [...found].map(([height, times]) => {
     return `${height} lines: ${median(times).toFixed(2)} ms a frame (${times.map((ms) => ms.toFixed(2)).join(", ")})`;
   });
-  result.textContent = [navigator.userAgent, ...lines].join("\n");
+  result.textContent = [navigator.userAgent, `Level: ${level.value}`, ...lines].join("\n");
   result.hidden = false;
   measureButton.disabled = false;
   await show();
@@ -72,6 +86,16 @@ async function measure() {
 const report = (error: unknown) => {
   state.textContent = `Failed: ${error}`;
 };
+const seeAs = () => {
+  place.dataset.vision = vision.value;
+};
+const choose = () => {
+  sceneAt = createScenes({ isCalm: calm.checked, isMirrored: mirrored.checked });
+};
+seeAs();
+vision.addEventListener("change", seeAs);
+for (const choice of [calm, mirrored]) choice.addEventListener("change", choose);
+level.addEventListener("change", () => void show().catch(report));
 measureButton.addEventListener("click", () => void measure().catch(report));
 void show().catch(report);
 requestAnimationFrame(draw);

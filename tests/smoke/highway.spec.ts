@@ -8,13 +8,18 @@ import { watchViolations } from "./violations";
 
 leaveOutDrawing();
 
-for (const content of ["notes", "stars", "open", "song"]) {
-  test(`the highway can be built: ${content} (AC-14)`, async ({ page, server }) => {
+for (const choices of [
+  "content=notes",
+  "content=stars&level=medium",
+  "content=open&level=low",
+  "content=song&calm&mirrored&vision=protan",
+]) {
+  test(`the highway can be built: ${choices} (AC-14)`, async ({ page, server }) => {
     test.setTimeout(60_000);
     const problems: string[] = [];
     page.on("pageerror", (error) => problems.push(String(error)));
     const violations = await watchViolations(page);
-    await page.goto(`${server.url}/checks/highway/?content=${content}&at=7.6`);
+    await page.goto(`${server.url}/checks/highway/?${choices}&at=7.6`);
     await expect(page.getByRole("status")).toHaveText(/^(Ready|Failed)/, { timeout: 50_000 });
     // Two frames later, whatever could fail while drawing has failed
     await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));

@@ -22,3 +22,12 @@ canvas {
   aspect-ratio: 16 / 9;
   object-fit: contain;
 }
+[data-vision="protan"] {
+  filter: url("#protan");
+}
+[data-vision="deutan"] {
+  filter: url("#deutan");
+}
+[data-vision="tritan"] {
+  filter: url("#tritan");
+}

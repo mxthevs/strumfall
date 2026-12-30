@@ -78,6 +78,7 @@ export function createSparks(scene: THREE.Scene) {
     forget() {
       secondsLeft.fill(0);
       places.fill(OUT_OF_SIGHT);
+      position.needsUpdate = true; // Also if none are drawn from now on
     },
     fly({ seconds, frets }: Note, isMirrored: boolean) {
       for (const { fret, end } of frets) burst(fret, isMirrored, end.seconds > seconds ? FOR_SUSTAIN : FOR_HIT);

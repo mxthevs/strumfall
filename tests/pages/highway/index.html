@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Strumfall notes</title>
+    <title>Strumfall highway check</title>
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./main.ts"></script>
   </head>
@@ -17,10 +17,48 @@
           <option value="open">Still: open notes</option>
         </select>
       </label>
+      <label>
+        Graphics
+        <select id="level">
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </label>
+      <label>
+        Seen with
+        <select id="vision">
+          <option value="usual">Usual color vision</option>
+          <option value="protan">No red cones (protanopia)</option>
+          <option value="deutan">No green cones (deuteranopia)</option>
+          <option value="tritan">No blue cones (tritanopia)</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="calm" /> Reduced motion</label>
+      <label><input type="checkbox" id="mirrored" /> Mirrored</label>
       <button type="button" id="measure">Measure</button>
     </form>
     <p id="state" role="status"></p>
     <pre id="result" hidden></pre>
     <main id="picture"></main>
+    <!-- Values for the full deficiency by Machado, Oliveira, and Fernandes (2009), for linear light:
+      https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html -->
+    <svg width="0" height="0" aria-hidden="true">
+      <filter id="protan">
+        <feColorMatrix
+          values="0.152286 1.052583 -0.204868 0 0 0.114503 0.786281 0.099216 0 0 -0.003882 -0.048116 1.051998 0 0 0 0 0 1 0"
+        />
+      </filter>
+      <filter id="deutan">
+        <feColorMatrix
+          values="0.367322 0.860646 -0.227968 0 0 0.280085 0.672501 0.047413 0 0 -0.01182 0.04294 0.968881 0 0 0 0 0 1 0"
+        />
+      </filter>
+      <filter id="tritan">
+        <feColorMatrix
+          values="1.255528 -0.076749 -0.178779 0 0 -0.078411 0.930809 0.147602 0 0 0.004733 0.691367 0.3039 0 0 0 0 0 1 0"
+        />
+      </filter>
+    </svg>
   </body>
 </html>

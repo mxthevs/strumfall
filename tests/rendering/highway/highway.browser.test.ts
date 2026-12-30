@@ -333,3 +333,12 @@ test("no frame is empty when the resolution goes down", { timeout: 60_000 }, asy
   expect(canvas.height).toBe(540);
   expect(empty).toBe(0);
 });
+
+test("nothing of the preparation is left in the first frame, also with reduced motion", {
+  timeout: 60_000,
+}, async () => {
+  await prepare();
+  const first = look({ isCalm: true });
+  look({}, 0); // Sends the sparks, which reduced motion leaves out
+  expect(difference(look({ isCalm: true }, 0), first)).toBe(0);
+});
