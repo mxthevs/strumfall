@@ -34,6 +34,7 @@ The script ends with `/audio-check/calibration.html`, where a made-up player wit
 
 **The picture check:** `node scripts/windows-picture-check.mjs edge 20 1080` (or `firefox`) does this in the installed browser on Windows, for 20 seconds. Instead of `1080`, `automatic` lets the game choose. A fourth value, such as `30`, keeps every frame busy for that many milliseconds, and `once` does it for four seconds.
 The window is hidden, unless `visible` follows as the fifth. Click on that window at once, because Windows can open it behind the others, and it then draws slowly. `hosted` as the sixth uses the hosted copy, without our headers. Run one browser at a time.
+`node scripts/windows-picture-page.mjs edge 20` presses the buttons of the game's own picture check, `/checks/picture/`, in the same way.
 
 ## Where things are
 
@@ -55,7 +56,7 @@ The window is hidden, unless `visible` follows as the fifth. Click on that windo
 | `src/settings/preferences.ts` | Volume, Optional Strumming, and the resolution. `src/app/preferences.ts` keeps them, and `src/app/resolution-memory.ts` the step that was measured |
 | `src/storage/settings-store.ts` | Keeps the values in this browser |
 | `src/rendering/plain-view.ts` | The plain picture of notes, for calibration |
-| `src/rendering/picture.ts` | The picture of a song: prepares the effects, draws each frame, and lowers the resolution. `resolution.ts` holds the rules for that |
+| `../src/rendering/` | The picture itself, from the game: resolution, preparing, and the steps after the scene ([SPEC-004](../docs/specifications/features/SPEC-004-rendering-subsystem.md)) |
 | `src/rendering/highway-state.ts` | What the highway shows at a moment, without drawing it. `highway/` draws it with Three.js ([ADR-0017](../docs/decisions/0017-rendering.md)) |
 | `src/rendering/rehearsal.ts` | A made-up moment with every kind of note and effect, drawn before a song to prepare and measure |
 | `tests/graphics.ts` | Leaves the drawing out where a test is about something else: test computers have no graphics chip |

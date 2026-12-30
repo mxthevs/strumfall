@@ -242,12 +242,12 @@ It is on the branch `phase-5-foundation`, and completes no milestone.
 | Cleanup of the spikes | Done on 2026-12-29 |
 | [SPEC-002](../specifications/features/SPEC-002-production-foundation.md) | Implemented. Validated by the owner on 2026-12-29 |
 | Audio subsystem | [SPEC-003](../specifications/features/SPEC-003-audio-subsystem.md) approved by the owner on 2026-12-29 (G7). Built and measured on the typical PC. The [manual checks](../specifications/features/SPEC-003-audio-subsystem.md#testing-strategy) are open |
-| Rendering subsystem | [SPEC-004](../specifications/features/SPEC-004-rendering-subsystem.md) approved by the owner on 2026-12-29 (G7), in progress |
+| Rendering subsystem | [SPEC-004](../specifications/features/SPEC-004-rendering-subsystem.md) approved by the owner on 2026-12-29 (G7). Built and measured on the typical PC in hidden windows. The [manual checks](#manual-checks-saved-for-later) are open |
 
 #### Manual checks saved for later
 
 The owner does all of them in one round, on the typical PC and the MacBook, when work cannot go on without them (decided on 2026-12-29). Until then the criteria stay open. Each uses the current build with
-`pnpm install`, `pnpm run build`, and `pnpm run serve`.
+`pnpm install`, `pnpm run build`, and `pnpm run serve`. Checks 6 and 7 also need the last two commands in `feasibility/`.
 
 | | Where | What to do | Proves |
 | --- | --- | --- | --- |
@@ -255,8 +255,8 @@ The owner does all of them in one round, on the typical PC and the MacBook, when
 | 2 | Chrome on the MacBook | The same page, button 4 | SPEC-003, AC-6 |
 | 3 | Safari on the MacBook, with headphones | The same page, button 6. Pull the headphones out within 30 seconds | SPEC-003, AC-7 |
 | 4 | Edge or Chrome on the typical PC, with headphones | The same as 3 | SPEC-003, AC-7 |
-| 5 | Safari and Chrome on the MacBook, full screen | `/checks/picture/`, buttons 1 to 4 | [SPEC-004](../specifications/features/SPEC-004-rendering-subsystem.md#acceptance-criteria), AC-9, AC-10, AC-13 |
-| 6 | Safari and Chrome on the MacBook, full screen | The whole-game check of the [feasibility application](../../feasibility/README.md), with its dense synthetic song | SPEC-004, AC-15 |
+| 5 | Safari and Chrome on the MacBook, full screen | `/checks/picture/`, buttons 1 to 4, one after the other | [SPEC-004](../specifications/features/SPEC-004-rendering-subsystem.md#acceptance-criteria), AC-9, AC-10, AC-13 |
+| 6 | Safari and Chrome on the MacBook, full screen | `/audio-check/whole-game.html` of the [feasibility application](../../feasibility/README.md), for two minutes | SPEC-004, AC-15 |
 | 7 | Edge and Firefox on the typical PC, full screen | The same as 5 and 6 | SPEC-004, N-1 in a visible window |
 
 ## M6: Feature complete

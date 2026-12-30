@@ -201,6 +201,31 @@ Order: measure N-1 with the code as it is; Three.js in the root; resolution and 
 - **The split can change the look without a failing test.** So pictures of the same moment are compared before and after, on the same computer.
 - **Software drawing hides mistakes of real graphics chips.** So the check page also runs in the installed Edge and Firefox.
 
+## Results
+
+**Verified** on 2026-12-29 on the typical PC, in the installed Edge 159 and Firefox 162, in hidden windows of 1920 by 1080. The frame rates of a hidden window are not a measurement for N-1, so the visible windows are part of the
+[manual round](../../development/milestones.md#manual-checks-saved-for-later).
+
+**The move changed nothing that can be seen or measured** (AC-15). The same dense song of 20 seconds, with the code before (`ff7e813`) and after (`2f787f6`), one after the other:
+
+| | Edge before | Edge after | Firefox before | Firefox after |
+| --- | --- | --- | --- | --- |
+| Frames per second | 87.1 | 87.4 | 87.0 | 87.0 |
+| 99% of frames below | 20.63 ms | 20.63 ms | 20.65 ms | 20.65 ms |
+| Frames above 25 ms after the start, longest gap in the first two seconds | None, 20.6 ms | None, 20.6 ms | None, 20.6 ms | None, 21.0 ms |
+| Work of the game in a frame: median, 99% below | 0.45, 0.85 ms | 0.45, 0.75 ms | 1.25, 1.85 ms | 1.25, 1.95 ms |
+
+- **Six pictures of the highway,** at 540 and 720 lines, were the same in every pixel before and after the highway was split from its base.
+- **With 30 ms of extra work in every frame,** the resolution went from 1080 to 540 lines in three steps in both browsers, as before.
+- **Not explained:** an hour earlier, the old code reached 177 frames per second in the same hidden windows. Old and new code dropped to 87 alike, so the code is not the reason. The display ran at 179 Hz.
+- **The check page** passes in both browsers: missed frames, a lost picture, and every problem.
+
+**Found and fixed on the way,** with a regression test: a paused song that went on in a window of another size measured again. That hid the picture and could make it sharper in the middle of a song. The feasibility application did the same.
+
+**Also changed:** a shader that cannot be built is now an unexpected error with a message. Three.js would only have written it to the console.
+
+**Open:** the visible windows, Safari and Chrome on the MacBook.
+
 ## Change log
 
 | Date | Change | Approval |
