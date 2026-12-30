@@ -247,7 +247,7 @@ It is on the branch `phase-5-foundation`, and completes no milestone.
 #### Manual checks saved for later
 
 The owner does all of them in one round, on the typical PC and the MacBook, when work cannot go on without them (decided on 2026-12-29). Until then the criteria stay open. Each uses the current build with
-`pnpm install`, `pnpm run build`, and `pnpm run serve`. Checks 6 to 8 need the last two commands in `feasibility/` instead. Both servers use the same address, so only one runs at a time.
+`pnpm install`, `pnpm run build`, and `pnpm run serve`. Check 6 needs the last two commands in `feasibility/` instead. Both servers use the same address, so only one runs at a time.
 
 | | Where | What to do | Proves |
 | --- | --- | --- | --- |
@@ -256,9 +256,10 @@ The owner does all of them in one round, on the typical PC and the MacBook, when
 | 3 | Safari on the MacBook, with headphones | The same page, button 6. Pull the headphones out within 30 seconds | SPEC-003, AC-7 |
 | 4 | Edge or Chrome on the typical PC, with headphones | The same as 3 | SPEC-003, AC-7 |
 | 5 | Safari and Chrome on the MacBook, full screen | `/checks/picture/`, buttons 1 to 4, one after the other | [SPEC-004](../specifications/features/SPEC-004-rendering-subsystem.md#acceptance-criteria), AC-9, AC-10, AC-13 |
-| 6 | Safari and Chrome on the MacBook, full screen | `/audio-check/whole-game.html` of the [feasibility application](../../feasibility/README.md), for two minutes | SPEC-004, AC-15 |
+| 6 | Safari and Chrome on the MacBook, full screen | `/audio-check/whole-game.html` of the [feasibility application](../../feasibility/README.md), for two minutes | SPEC-004, AC-15, and SPEC-005, AC-15 |
 | 7 | Edge and Firefox on the typical PC, full screen | The same as 5 and 6 | SPEC-004, N-1 in a visible window |
-| 8 | Safari on the MacBook | `/audio-check/catalog/index.html` of the feasibility application: press "Measure all" | [Cost of the chosen notes](../vision/visual-direction.md#the-chosen-notes) |
+| 8 | Safari on the MacBook | `/checks/highway/`: press "Measure" once at each of the three levels | [SPEC-005](../specifications/features/SPEC-005-note-highway.md#acceptance-criteria), AC-15, and the [cost of the chosen notes](../vision/visual-direction.md#the-chosen-notes) |
+| 9 | Any of these browsers, full screen | The same page with "A moving song". Look at each level, at reduced motion, at mirrored lanes, and through the three filters: can every kind of note be told apart at full speed? | SPEC-005, AC-17 |
 
 ## M6: Feature complete
 

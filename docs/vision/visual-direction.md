@@ -44,7 +44,7 @@ manual, whose pictures were looked at on 2026-12-28 and are not stored here.
 
 ### The chosen notes
 
-**Chosen by the owner on 2026-12-30** for the main preset, out of three proposals and after two rounds of changes. The [catalog of notes](../../feasibility/README.md) shows them beside the notes of the feasibility application. They reach the game with the specification of the highway.
+**Chosen by the owner on 2026-12-30** for the main preset, out of three proposals and after two rounds of changes. The check page of the highway shows them (`/checks/highway/`, [addresses](../development/automation.md#commands-of-the-game)). They are part of the [highway](../specifications/features/SPEC-005-note-highway.md).
 
 | Kind | Usual | In a star power phrase |
 | --- | --- | --- |
@@ -55,10 +55,10 @@ manual, whose pictures were looked at on 2026-12-28 and are not stored here.
 
 - The outline of a star is blue, with a narrow soft edge. It does not light the neck.
 - With reduced motion, nothing on the notes turns or runs.
-- **Not checked yet:** the colors with filters for color vision, and the speed on the MacBook and the minimum tested PC.
-- The other two proposals were notes with white shining edges, and notes with turning notches. They are in commit `a2ed7cc`.
+- **Not judged yet:** the notes through filters for color vision, which the check page offers. **Not measured yet:** the speed on the MacBook and the minimum tested PC.
+- The other two proposals were notes with white shining edges, and notes with turning notches. They are in commit `a2ed7cc`, and the comparison with the notes of the feasibility application is in `d5786fc`.
 
-**Cost, verified** on 2026-12-30 on the typical PC, with the button "Measure all" in hidden windows. Each value is the median of three measurements of a whole frame with every kind of note:
+**Cost, verified** on 2026-12-30 on the typical PC, in hidden windows. Each value is the median of three measurements of a whole frame with every kind of note:
 
 | At 1080 and 1440 lines | Edge 159 | Firefox 162 |
 | --- | --- | --- |

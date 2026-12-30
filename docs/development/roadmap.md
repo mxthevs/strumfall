@@ -176,7 +176,7 @@ feasibility application stay as they were measured.
 
 1. **Build a catalog page** for development only, which is never part of the published game. It shows every kind of note in every state, still and moving, with the
    code that draws the game. Components of the menus can join it later. It needs no new package. Storybook was considered and left out: most of the game
-   is drawn in WebGL, the menus are few, and it would be another large dependency to maintain. **Built on 2026-12-30,** in the [feasibility application](../../feasibility/README.md), where the highway still is.
+   is drawn in WebGL, the menus are few, and it would be another large dependency to maintain. **Built on 2026-12-30.** It is now the check page of the [highway](../specifications/features/SPEC-005-note-highway.md).
 2. **Make two or three versions** of the notes that follow the [direction](../vision/visual-direction.md#kinds-of-notes). **Three were made on 2026-12-30.**
 3. **Measure** the frame time of each version on the reference computers. **Done on the typical PC.** The MacBook and the minimum tested PC are open.
 4. **The owner chooses** one. **[Done on 2026-12-30](../vision/visual-direction.md#the-chosen-notes).** The choice goes into the visual direction, and its details into the specification of the highway.

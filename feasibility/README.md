@@ -32,8 +32,7 @@ The script ends with `/audio-check/calibration.html`, where a made-up player wit
 
 **The measurement page:** `/audio-check/whole-game.html` on the same server plays a dense synthetic song with eight files in the real game, by itself, and judges the report by the limits of SPEC-001. It uses the calibration and the resolution that this browser keeps for the game, and sets the resolution to its own choice.
 
-**The catalog of notes:** `/audio-check/catalog/index.html` on the same server shows every kind of note in every state, still or in a made-up song, drawn by the highway itself. It compares the notes of this application with [those that the owner chose](../docs/vision/visual-direction.md#the-chosen-notes)
-and measures what both cost. It is for development only.
+**The catalog of notes** moved to the check pages of the game: `/checks/highway/` on [its server](../docs/development/automation.md#commands-of-the-game).
 
 **The picture check:** `node scripts/windows-picture-check.mjs edge 20 1080` (or `firefox`) does this in the installed browser on Windows, for 20 seconds. Instead of `1080`, `automatic` lets the game choose. A fourth value, such as `30`, keeps every frame busy for that many milliseconds, and `once` does it for four seconds.
 The window is hidden, unless `visible` follows as the fifth. Click on that window at once, because Windows can open it behind the others, and it then draws slowly. `hosted` as the sixth uses the hosted copy, without our headers. Run one browser at a time.
@@ -43,7 +42,7 @@ The window is hidden, unless `visible` follows as the fifth. Click on that windo
 
 | Path | Holds |
 | --- | --- |
-| `src/chart/` | The chart model of [ADR-0006](../docs/decisions/0006-chart-model.md), and the conversion of ticks to seconds |
+| `../src/chart/chart.ts` | The chart model of [ADR-0006](../docs/decisions/0006-chart-model.md), which is production code already. `src/chart/` holds the conversion of ticks to seconds |
 | `src/formats/read-chart.ts` | Finds the chart of a song and reads it. `chart-file.ts` and `midi-file.ts` hold the rules of each format, and `build-chart.ts` what they share |
 | `tests/formats/cases.ts` | One synthetic chart per documented feature, with the expected result written by hand |
 | `src/gameplay/judge.ts` | Decides which notes are hit: every rule of F-21 to F-25 |
@@ -59,11 +58,9 @@ The window is hidden, unless `visible` follows as the fifth. Click on that windo
 | `src/settings/preferences.ts` | Volume, Optional Strumming, and the resolution. `src/app/preferences.ts` keeps them, and `src/app/resolution-memory.ts` the step that was measured |
 | `src/storage/settings-store.ts` | Keeps the values in this browser |
 | `src/rendering/plain-view.ts` | The plain picture of notes, for calibration |
-| `../src/rendering/` | The picture itself, from the game: resolution, preparing, and the steps after the scene ([SPEC-004](../docs/specifications/features/SPEC-004-rendering-subsystem.md)) |
-| `src/rendering/highway-state.ts` | What the highway shows at a moment, without drawing it. `highway/` draws it with Three.js ([ADR-0017](../docs/decisions/0017-rendering.md)) |
-| `src/rendering/rehearsal.ts` | A made-up moment with every kind of note and effect, drawn before a song to prepare and measure |
-| `tests/graphics.ts` | Leaves the drawing out where a test is about something else: test computers have no graphics chip |
-| `checks/` | The pages of the calibration check, of the measurement, and of the catalog of notes. They are built apart, into `dist-checks/`, and are not part of the game |
+| `../src/rendering/` | The picture itself, from the game: resolution, preparing, and the steps after the scene ([SPEC-004](../docs/specifications/features/SPEC-004-rendering-subsystem.md)). `highway/` holds the highway ([SPEC-005](../docs/specifications/features/SPEC-005-note-highway.md)) |
+| `../tests/smoke/graphics.ts` | Leaves the drawing out where a test is about something else: test computers have no graphics chip |
+| `checks/` | The pages of the calibration check and of the measurement. They are built apart, into `dist-checks/`, and are not part of the game |
 | `src/app/report.ts` | The text of the diagnostic report. It takes only numbers and fixed words, never a browser's error message |
 | `../src/app/no-direct-connections.ts` | Removes WebRTC. It must stay the first import of `main.ts` |
 | `../scripts/borders.mjs` | The import table of ADR-0005. It writes `biome.json`: change the script, not the file |

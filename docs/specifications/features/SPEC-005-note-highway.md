@@ -174,8 +174,8 @@ On 2026-12-30, with the approval of this specification:
 
 | Question | Blocks | Who |
 | --- | --- | --- |
-| Does another level need the shaders to be built again, and how long does that take? | Nothing. It would happen while a song is prepared. Measured with the levels | Agent |
-| Why did Firefox need up to 0.28 ms more for the chosen notes at 1080 lines, and nothing more at 1440? | Nothing. It is within the scatter of the measurement. Measured again with the finished highway | Agent |
+| Does another level need the shaders to be built again, and how long does that take? | Nothing. **Answered:** see the [results](#results) | Agent |
+| Why did Firefox need up to 0.28 ms more for the chosen notes at 1080 lines, and nothing more at 1440? | Nothing. **Answered:** see the [results](#results) | Agent |
 
 ## Implementation plan
 
@@ -203,8 +203,60 @@ step in which it moves. Each step is one or more commits, with `verify` green.
 - **Levels multiply what must be prepared.** Only the chosen one is prepared, and AC-13 runs for each.
 - **If the MacBook gets worse with the new notes,** N-1 fails there late, because it can only be measured by the owner. The resolution then goes down by itself, and the notes can be simplified without changing their shape.
 
+## Results
+
+**Built** on 2026-12-30. Every criterion holds in automated tests, except for what the owner has to check: AC-15 on the MacBook, and AC-17.
+
+| Criterion | Evidence |
+| --- | --- |
+| AC-1, AC-2, AC-11 | `tests/rendering/highway/highway-state.test.ts`. The song of 100,000 notes looks at the same notes as the one of 100, and up to 40 more for finding the first of them |
+| AC-3 to AC-10, AC-13 | `tests/rendering/highway/highway.browser.test.ts`, and for AC-8 also `picture.browser.test.ts` |
+| AC-12 | `tests/rendering/highway/most-notes.test.ts` |
+| AC-14 | `tests/smoke/highway.spec.ts`, in Chromium and Firefox |
+| AC-15 | Below |
+| AC-16 | The moved files exist once. The feasibility application passes its tests with `src/rendering/highway/` |
+
+Seven deliberate mistakes, such as a lamp on a missed note, a wider star light, or an incomplete rehearsal, made the tests of AC-4, AC-5, AC-8, AC-9, AC-10, and AC-13 fail.
+
+**The look did not change unnoticed.** Seven pictures of fixed moments were compared:
+
+- Dividing the highway into smaller parts, and moving it, changed no pixel.
+- Building the notes as one part changed the order in which overlapping parts are drawn, at the edges of notes and in the distance. Before, that order depended on the first frame. In the four moments that are not full of sparks, at most 352 of 2 million pixels changed by more than 8 of 255.
+- Sparks fly by chance, so pictures with sparks differ.
+
+**A song in the feasibility application** (AC-15), 20 seconds at 1080 lines in a hidden window on the typical PC, with a display of 180 Hz:
+
+| | Edge 159 before | Edge after | Firefox 162 before | Firefox after |
+| --- | --- | --- | --- | --- |
+| Frames per second | 180.0 | 180.0 | 180.0 | 179.2 |
+| 99% of frames below | 5.65 ms | 5.65 ms | 5.55 ms | 5.55 ms |
+| Work of the game in a frame: median, 99% below | 0.45, 0.95 ms | 0.45, 0.95 ms | 0.95, 1.65 ms | 0.85, 1.95 ms |
+
+- Edge: the median of five runs each, old (`01096c2`) and new taking turns. Firefox: one run each. Every limit of N-1 held in every run.
+- **Edge sometimes loses frames in a hidden window, with the old code too.** In the fifth pair, the old code missed 2,334 frames and the new one 98. In the other four pairs, neither missed any. Before the pairs, 2 of 5 runs with the new code missed 374 and 166. The reason is not known.
+
+**What a level saves** on the typical PC. Median of three measurements of a whole frame with every kind of note, in a hidden window:
+
+| Lines | Edge: High, Medium, Low | Firefox: High, Medium, Low |
+| --- | --- | --- |
+| 540 | 0.65, 0.62, 0.47 ms | 1.09, 1.11, 0.87 ms |
+| 1080 | 0.92, 0.88, 0.53 ms | 1.08, 1.03, 0.85 ms |
+| 1440 | 1.42, 1.28, 0.77 ms | 1.48, 1.17, 0.92 ms |
+
+This computer is far from its limit, so the MacBook decides whether the levels are worth their place.
+
+**Answers to the technical questions:**
+
+- **Another level builds at most one shader,** the background of "Low" when it is first used. Changing the level took 4 to 15 ms in both browsers.
+- **Firefox needs nothing more for the chosen notes that can be told from chance:** 1.08 ms at 1080 lines now, after 1.26 ms for the same notes, and 0.98 ms for the former ones.
+
+**Found and fixed on the way,** with a regression test: with reduced motion, the sparks of the preparation stayed on the frets for the whole song.
+
+**Different from the plan:** the feasibility application measures its resolution once more, because what it kept has no level. It follows the operating system's wish for reduced motion, and always uses "High".
+
 ## Change log
 
 | Date | Change | Approval |
 | --- | --- | --- |
 | 2026-12-30 | First version | Approved by the owner on 2026-12-30 |
+| 2026-12-30 | Results, and the answers to the technical questions | Not needed |

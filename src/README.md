@@ -19,12 +19,17 @@ The production code of the game. One folder per domain, and what each may import
 | `audio/sound.ts` | Chooses for each file: in pieces (`pieces.ts`, its worker, and its worklet), or as a whole (`whole-stems.ts`) ([ADR-0010](../docs/decisions/0010-audio-playback.md)) |
 | `audio/ogg-stem.ts`, `audio/mp3-stem.ts`, `audio/stem-info.ts` | Read audio files |
 | `audio/decoder-delays.ts`, `audio/known-sound.*` | Measure what this browser's decoders add. [`scripts/make-audio.mjs`](../scripts/make-audio.mjs) makes the two sounds |
-| `rendering/picture.ts` | **The only way into the picture:** draws any view, chooses and lowers its resolution, and prepares it before a song ([SPEC-004](../docs/specifications/features/SPEC-004-rendering-subsystem.md)). The game does not draw one yet |
+| `rendering/picture.ts` | **The only way into the picture:** draws any view, chooses and lowers its resolution, and prepares it before a song ([SPEC-004](../docs/specifications/features/SPEC-004-rendering-subsystem.md)). Nothing in the game shows one yet |
 | `rendering/view.ts` | What a view, such as the highway, has to offer |
 | `rendering/measurement.ts`, `rendering/resolution.ts` | Find the resolution that this computer can keep up with ([ADR-0017](../docs/decisions/0017-rendering.md)) |
 | `rendering/renderer.ts`, `rendering/screen.ts` | Open Three.js, and finish each frame with glow, colors, and smooth edges |
 | `rendering/picture-codes.ts` | Every problem of the picture |
-| `settings/resolution-steps.ts` | The heights that a picture can have |
+| `rendering/highway/highway.ts` | **The view of a song:** places neck, frets, notes, sustains, flames, sparks, and stage ([SPEC-005](../docs/specifications/features/SPEC-005-note-highway.md)). Nothing in the game shows it yet |
+| `rendering/highway/highway-state.ts` | What of a song is visible at a moment, without drawing it. `lanes.ts` says where each lane is |
+| `rendering/highway/notes.ts` | The notes as lists of parts, with their shapes and paints in `note-shapes.ts` and `note-paints.ts` |
+| `rendering/highway/rehearsal.ts` | A made-up moment with every kind of note and effect. **Whatever a song can show must be in it,** or its shaders are built during the song |
+| `chart/chart.ts` | The chart model of [ADR-0006](../docs/decisions/0006-chart-model.md) |
+| `settings/resolution-steps.ts`, `settings/graphics-levels.ts` | The heights that a picture can have, and the levels of its quality |
 | `shared/median.ts` | The middle value of a list |
 | `ui/` | The page: messages, the log, and "Delete everything" |
 | `biome.json` | Written by [`scripts/borders.mjs`](../scripts/borders.mjs), which holds the import tables: change the script, not the file |

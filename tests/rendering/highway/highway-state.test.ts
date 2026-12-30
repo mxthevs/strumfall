@@ -158,7 +158,7 @@ test("the work for a frame does not grow with the song (N-2)", () => {
     expect(state.notes.length).toBeGreaterThan(10);
     return reads;
   };
-  expect(looked(20_000)).toBeLessThan(looked(200) + 40);
+  expect(looked(100_000)).toBeLessThan(looked(100) + 40);
 });
 
 test("a long sustain stays in sight although later notes are over", () => {
