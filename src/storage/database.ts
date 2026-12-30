@@ -38,11 +38,7 @@ async function convert(database: IDBDatabase, transaction: IDBTransaction, steps
   try {
     for (const step of steps) await step(database, transaction);
   } catch {
-    try {
-      transaction.abort(); // The request to open then fails, which openDatabase reports
-    } catch {
-      // A failed request has already ended the transaction, with the same result
-    }
+    abort(transaction); // The request to open then fails, which openDatabase reports
   }
 }
 
@@ -74,16 +70,34 @@ export async function deleteDatabase(name: string, reports: SavedDataReports) {
 /** Resolves when the browser has completed the whole transaction. Only then is a change saved. */
 export async function inTransaction<T>(
   database: IDBDatabase,
-  storeName: string,
+  storeNames: string | readonly string[],
   mode: IDBTransactionMode,
-  work: (store: IDBObjectStore) => IDBRequest<T>,
+  work: (transaction: IDBTransaction) => Promise<T> | T,
 ): Promise<T> {
-  const transaction = database.transaction(storeName, mode);
+  const transaction = database.transaction(storeNames as string | string[], mode);
   const completed = new Promise<void>((done, fail) => {
     transaction.oncomplete = () => done();
     transaction.onabort = () => fail(transaction.error);
   });
   // The failure of a request is also the one of its transaction, so nothing stays unheard
-  const [result] = await Promise.all([answer(work(transaction.objectStore(storeName))), completed]);
+  const [result] = await Promise.all([startWork(transaction, work), completed]);
   return result;
+}
+
+/** Work that throws has asked for only a part of its changes, so none of them may be saved. */
+async function startWork<T>(transaction: IDBTransaction, work: (transaction: IDBTransaction) => Promise<T> | T) {
+  try {
+    return await work(transaction);
+  } catch (error) {
+    abort(transaction);
+    throw error;
+  }
+}
+
+export function abort(transaction: IDBTransaction) {
+  try {
+    transaction.abort();
+  } catch {
+    // A failed request has already ended it, or everything was saved before
+  }
 }

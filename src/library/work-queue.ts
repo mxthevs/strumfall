@@ -1,0 +1,52 @@
+export type Work = (signal: AbortSignal) => Promise<void>;
+export type WorkQueueOptions = {
+  /** Runs around each work, such as waiting for other pages. */
+  around: (signal: AbortSignal, work: () => Promise<void>) => Promise<void>;
+  onStopped: () => void;
+  onFailed: () => void;
+  onEnd: () => void;
+};
+
+/** Does one thing after the other. No call fails. */
+export function createWorkQueue({ around, onStopped, onFailed, onEnd }: WorkQueueOptions) {
+  let last: Promise<void> = Promise.resolve();
+  const running = new Set<AbortController>();
+  return {
+    add(work: Work): Promise<void> {
+      const controller = new AbortController();
+      const { signal } = controller;
+      running.add(controller);
+      const run = async () => {
+        try {
+          await around(signal, async () => {
+            signal.throwIfAborted();
+            await work(signal);
+          });
+        } catch {
+          if (signal.aborted) onStopped();
+          else onFailed();
+        } finally {
+          running.delete(controller);
+          onEnd();
+        }
+      };
+      last = last.then(run);
+      return last;
+    },
+    /** Also what still waits. */
+    stop() {
+      for (const controller of running) controller.abort();
+    },
+    /** Resolves when everything that was added so far has ended. */
+    idle: () => last,
+  };
+}
+
+/** Ends with the signal, whatever the work does. A worker that was closed, for example, never answers. */
+export function untilStopped<T>(signal: AbortSignal, work: Promise<T>): Promise<T> {
+  return new Promise((done, fail) => {
+    signal.addEventListener("abort", () => fail(signal.reason), { once: true });
+    if (signal.aborted) fail(signal.reason);
+    work.then(done, fail);
+  });
+}

@@ -19,6 +19,8 @@ export type ReadOptions = {
   known: SongFacts | null;
   /** The files were chosen one by one, without their folder. */
   isLoose: boolean;
+  /** Of what the player added. It names a song that lies directly in it. */
+  nameOfRoot: string;
 };
 
 /** SHA-256, as text. */
@@ -117,7 +119,7 @@ async function readContents(contents: SongContents, nameOfFolder: string, option
 
 /** Never fails: whatever is wrong with a song is in its facts, so the others are still read. */
 export async function readSong({ path, files }: FoundSong<FolderFile>, options: ReadOptions): Promise<SongFacts> {
-  const nameOfFolder = nameIn(path).replace(/\.sng$/i, "");
+  const nameOfFolder = nameIn(path || options.nameOfRoot).replace(/\.(?:sng|chart|mid|midi)$/i, "");
   const failed = (problem: SongProblem) => ({ ...startFacts(nameOfFolder), problem });
   try {
     const contents = await openContents(files);

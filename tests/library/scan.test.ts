@@ -23,7 +23,7 @@ async function scan(songs: readonly Song[], files: FolderFile[], options: Option
   for (const song of found) {
     if (!toRead.includes(song.path)) continue;
     const before = known.find(({ path }) => path === song.path) ?? null;
-    read.set(song.path, await readSong(song, { seesSettings, known: before, isLoose: false }));
+    read.set(song.path, await readSong(song, { seesSettings, known: before, isLoose: false, nameOfRoot: "Root" }));
   }
   let last = songs.length;
   const newId = () => {

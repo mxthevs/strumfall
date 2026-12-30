@@ -23,6 +23,14 @@ export type SavedDataReports = {
   onSolved: (code: SavedDataCode) => void;
 };
 
+/** What is saved as records, beside the settings. */
+export const COLLECTIONS = ["songs", "folders"] as const;
+export type Collection = (typeof COLLECTIONS)[number];
+export type SavedRecord = { id: string };
+export type RecordChanges = Partial<
+  Record<Collection, { put: readonly SavedRecord[]; remove: readonly SavedRecord["id"][] }>
+>;
+
 /** No call fails: problems go to the reports instead. */
 export type SavedData = {
   /** Undefined if nothing was saved. */
@@ -31,6 +39,9 @@ export type SavedData = {
   write: (name: string, value: unknown) => Promise<boolean>;
   /** Resolves to whether the value will still be gone when the page has been closed. */
   remove: (name: string) => Promise<boolean>;
+  readRecords: (collection: Collection) => Promise<unknown[]>;
+  /** All of the changes or none. Resolves to whether they will still be there when the page has been closed. */
+  changeRecords: (changes: RecordChanges, signal?: AbortSignal) => Promise<boolean>;
   /** Resolves to whether nothing is left. */
   deleteEverything: () => Promise<boolean>;
 };

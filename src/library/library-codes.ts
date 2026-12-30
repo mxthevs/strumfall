@@ -13,6 +13,7 @@ export const LIBRARY_CODES = [
   // Of a folder, or of an import
   "folder-moved",
   "folder-not-read",
+  "folder-part-not-read",
   "import-failed",
 ] as const;
 export type LibraryCode = (typeof LIBRARY_CODES)[number];

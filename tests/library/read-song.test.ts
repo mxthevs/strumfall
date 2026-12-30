@@ -11,7 +11,7 @@ import { chartWith, folderOf, goneFile, iniOf } from "./files";
 const read = async (files: Files | FolderFile[], options: Partial<ReadOptions> = {}) => {
   const [song] = findSongs(Array.isArray(files) ? files : folderOf(files));
   if (!song) throw new Error("No song was found");
-  return readSong(song, { seesSettings: true, known: null, isLoose: false, ...options });
+  return readSong(song, { seesSettings: true, known: null, isLoose: false, nameOfRoot: "Root", ...options });
 };
 const GOOD = { "One/notes.chart": chartWith(3), "One/song.ogg": "sound" };
 const INI = iniOf({

@@ -82,6 +82,40 @@ test("a refused change is reported, never said to be saved, and leaves the old v
   expect(problems).toEqual(["could-not-save", "solved could-not-save"]);
 });
 
+test("records are saved together or not at all (SPEC-007, AC-4)", async () => {
+  const { saved, problems } = openPage();
+  await saved.changeRecords({ songs: { put: [{ id: "1" }], remove: [] } });
+  const stop = new AbortController();
+  const many = Array.from({ length: 2000 }, (_, i) => ({ id: `new ${i}` }));
+  const isSaved = saved.changeRecords({ songs: { put: many, remove: ["1"] } }, stop.signal);
+  const { put } = IDBObjectStore.prototype;
+  let left = 1000;
+  vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(function (this: IDBObjectStore, value) {
+    left -= 1;
+    if (!left) queueMicrotask(() => stop.abort());
+    return put.call(this, value);
+  });
+  expect(await isSaved).toBe(false);
+  expect(left).toBeLessThan(1); // It was stopped on the way, not before it began
+  expect(problems).toEqual([]);
+  vi.restoreAllMocks();
+  expect(await saved.readRecords("songs")).toEqual([{ id: "1" }]);
+  // Something that cannot be saved leaves the rest out too
+  const wrong = [{ id: "2" }, { id: "3", value: () => {} }];
+  expect(await saved.changeRecords({ songs: { put: wrong, remove: ["1"] } })).toBe(false);
+  expect(problems).toEqual(["could-not-save"]);
+  expect(await saved.readRecords("songs")).toEqual([{ id: "1" }]);
+});
+
+test("settings of the version before the library are kept (SPEC-007, AC-12)", async () => {
+  await openRaw(1, (database) => database.createObjectStore("settings").put(7, "one"));
+  closeRaw();
+  const { saved, problems } = openPage();
+  expect(await saved.read("one")).toBe(7);
+  expect(await saved.changeRecords({ songs: { put: [{ id: "1" }], remove: [] } })).toBe(true);
+  expect(problems).toEqual([]);
+});
+
 test("a browser that refuses to open a database leaves a working game (AC-18)", async () => {
   vi.spyOn(IDBFactory.prototype, "open").mockImplementation(() => {
     throw new DOMException("refused", "SecurityError");
@@ -139,9 +173,11 @@ const convertAll = (change: (value: number) => unknown): Step => {
 const LATER_STEPS = [...STEPS, convertAll((value) => value * 2), convertAll((value) => ({ value }))];
 
 test("data of every earlier version arrives in the new form (AC-11)", async () => {
+  // Version 2 only added places for the library
   for (const [version, expected] of [
     [1, { value: 14 }],
-    [2, { value: 7 }],
+    [2, { value: 14 }],
+    [3, { value: 7 }],
   ] as const) {
     await openRaw(version, (database) => database.createObjectStore("settings").put(7, "one"));
     closeRaw();
@@ -165,17 +201,17 @@ test.each([
   await openPage().saved.write("one", 7);
   const { saved, problems } = openPage([...LATER_STEPS, lastStep]);
   expect(await saved.write("one", 1)).toBe(false);
-  expect(problems).toEqual(["could-not-convert 1-4"]);
-  expect(await readRaw("one")).toEqual({ version: 1, value: 7 });
+  expect(problems).toEqual(["could-not-convert 2-5"]);
+  expect(await readRaw("one")).toEqual({ version: 2, value: 7 });
 });
 
 test("newer data stays unchanged (AC-13)", async () => {
-  await openRaw(5, (database) => database.createObjectStore("settings").put(7, "one"));
+  await openRaw(9, (database) => database.createObjectStore("settings").put(7, "one"));
   closeRaw();
   const { saved, problems } = openPage();
   expect(await saved.write("one", 1)).toBe(false);
   expect(problems).toEqual(["newer-data"]);
-  expect(await readRaw("one")).toEqual({ version: 5, value: 7 });
+  expect(await readRaw("one")).toEqual({ version: 9, value: 7 });
   // Only the player can want it gone
   expect(await saved.deleteEverything()).toBe(true);
   expect(await saved.write("one", 1)).toBe(true);

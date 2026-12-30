@@ -1,6 +1,12 @@
-import { deleteDatabase, inTransaction, openDatabase, type Step } from "./database";
+import { abort, answer, deleteDatabase, inTransaction, openDatabase, type Step } from "./database";
 import { keepInMemory } from "./in-memory";
-import type { SavedData, SavedDataCode, SavedDataReports } from "./saved-data";
+import {
+  COLLECTIONS,
+  type RecordChanges,
+  type SavedData,
+  type SavedDataCode,
+  type SavedDataReports,
+} from "./saved-data";
 
 export const DATABASE = "strumfall-game"; // The feasibility application has another one (SPEC-002, D-2)
 const SETTINGS = "settings";
@@ -9,6 +15,10 @@ const SETTINGS = "settings";
 export const STEPS: readonly Step[] = [
   (database) => {
     database.createObjectStore(SETTINGS);
+  },
+  // The library (SPEC-007)
+  (database) => {
+    for (const collection of COLLECTIONS) database.createObjectStore(collection, { keyPath: "id" });
   },
 ];
 
@@ -24,30 +34,57 @@ const CONNECTION_CODES: readonly SavedDataCode[] = [
 type Values = Omit<SavedData, "deleteEverything">;
 type Connection = { values: Values; close: () => void };
 
+type Work = (transaction: IDBTransaction) => void;
+const inSettings = (transaction: IDBTransaction) => transaction.objectStore(SETTINGS);
+/** Stands for the records among the names of settings. */
+const RECORDS = " records";
+
+function putRecords(transaction: IDBTransaction, changes: RecordChanges) {
+  for (const collection of COLLECTIONS) {
+    const { put = [], remove = [] } = changes[collection] ?? {};
+    const store = transaction.objectStore(collection);
+    for (const record of put) store.put(record);
+    for (const id of remove) store.delete(id);
+  }
+}
+
 /** The names of changes that could not be saved are kept in `unsaved`, which the caller owns. */
 function valuesIn(database: IDBDatabase, unsaved: Set<string>, { onProblem, onSolved }: SavedDataReports): Values {
-  async function change(name: string, work: (store: IDBObjectStore) => IDBRequest) {
+  async function change(name: string, storeNames: string | readonly string[], work: Work, signal?: AbortSignal) {
     try {
-      await inTransaction(database, SETTINGS, "readwrite", work);
+      await inTransaction(database, storeNames, "readwrite", work);
       if (unsaved.delete(name) && !unsaved.size) onSolved("could-not-save");
       return true;
     } catch {
+      if (signal?.aborted) return false; // As the caller wanted
       unsaved.add(name);
       onProblem("could-not-save");
       return false;
     }
   }
+  async function read<T>(storeName: string, ask: (store: IDBObjectStore) => IDBRequest<T>, instead: T): Promise<T> {
+    try {
+      return await inTransaction(database, storeName, "readonly", (transaction) => {
+        return answer(ask(transaction.objectStore(storeName)));
+      });
+    } catch {
+      onProblem("could-not-read");
+      return instead;
+    }
+  }
   return {
-    async read(name) {
-      try {
-        return await inTransaction<unknown>(database, SETTINGS, "readonly", (store) => store.get(name));
-      } catch {
-        onProblem("could-not-read");
-        return undefined;
-      }
+    read: (name) => read<unknown>(SETTINGS, (store) => store.get(name), undefined),
+    readRecords: (collection) => read<unknown[]>(collection, (store) => store.getAll(), []),
+    write: (name, value) => change(name, SETTINGS, (transaction) => void inSettings(transaction).put(value, name)),
+    remove: (name) => change(name, SETTINGS, (transaction) => void inSettings(transaction).delete(name)),
+    changeRecords(changes, signal) {
+      const work = (transaction: IDBTransaction) => {
+        signal?.addEventListener("abort", () => abort(transaction));
+        if (signal?.aborted) abort(transaction);
+        else putRecords(transaction, changes);
+      };
+      return change(RECORDS, COLLECTIONS, work, signal);
     },
-    write: (name, value) => change(name, (store) => store.put(value, name)),
-    remove: (name) => change(name, (store) => store.delete(name)),
   };
 }
 
@@ -85,6 +122,8 @@ export function keepInBrowser({ name = DATABASE, steps = STEPS, ...reports }: In
     read: async (key) => (await connection).values.read(key),
     write: async (key, value) => (await connection).values.write(key, value),
     remove: async (key) => (await connection).values.remove(key),
+    readRecords: async (collection) => (await connection).values.readRecords(collection),
+    changeRecords: async (changes, signal) => (await connection).values.changeRecords(changes, signal),
     async deleteEverything() {
       const before = connection;
       const isDeleted = (async () => {
