@@ -101,7 +101,7 @@ test("adds a folder with the form, keeps it, and changes no file (AC-1, AC-9, AC
   expect(stateOf(moved)).toEqual(before);
 });
 
-test("a real drop is read, and the folder is opened again after a restart (AC-1, AC-6)", async ({
+test("a real drop is read, and the next page remembers the folder (AC-1, AC-6)", async ({
   page,
   server,
   folder,
@@ -116,6 +116,10 @@ test("a real drop is read, and the folder is opened again after a restart (AC-1,
     await browser.send("Input.dispatchDragEvent", { type, x: 200, y: 200, data });
   }
   await expectAll(page);
+  write(folder, { "New/notes.chart": chartWith(9), "New/song.ogg": "x" });
+  await page.reload();
+  await expect(done(page)).toHaveText("Done. 6 songs: 1 new, 2 that cannot be played.");
+  await expect(songs(page)).toHaveCount(4);
 });
 
 test("a page that closes during an import leaves the library as it was (AC-4)", async ({

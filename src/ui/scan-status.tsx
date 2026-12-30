@@ -61,6 +61,7 @@ export function ScanStatus({ isLoaded, step, outcome, stop }: ScanStatusProps) {
           <button type="button" onClick={stop}>
             Stop
           </button>
+          What you remove or choose meanwhile takes effect afterwards.
         </p>
       )}
     </>

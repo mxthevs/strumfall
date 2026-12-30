@@ -260,6 +260,7 @@ The owner does all of them in one round, on the typical PC and the MacBook, when
 | 7 | Edge and Firefox on the typical PC, full screen | The same as 5 and 6 | SPEC-004, N-1 in a visible window |
 | 8 | Safari on the MacBook | `/checks/highway/`: press "Measure" once at each of the three levels | [SPEC-005](../specifications/features/SPEC-005-note-highway.md#acceptance-criteria), AC-15, and the [cost of the chosen notes](../vision/visual-direction.md#the-chosen-notes) |
 | 9 | Any of these browsers, full screen | The same page with "A moving song". Look at each level, at reduced motion, at mirrored lanes, and through the three filters: can every kind of note be told apart at full speed? | SPEC-005, AC-17 |
+| 10 | Edge, Chrome, and Firefox on the typical PC, and Safari on the MacBook | The game itself, `/`. Drop a real folder with songs, and add another one with "Add a folder". Close the whole browser and open the game again: is the list there? Then follow what the page says until the folders are open. Copy a new song into one of them and reload | [SPEC-007](../specifications/features/SPEC-007-local-library.md#acceptance-criteria), AC-16 |
 
 ## M6: Feature complete
 

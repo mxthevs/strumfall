@@ -12,7 +12,7 @@ term. Exact behavior in each source game is a research topic, not settled here.
 | **Track** | The notes for one instrument at one difficulty within a chart |
 | **Song folder** | A directory holding one song's files; its layout varies by format |
 | **Stem** | An audio file with only part of the mix, such as guitar or drums |
-| **Duplicate** | A song whose chart file is identical to another one in the library |
+| **Duplicate** | A song whose chart file is identical to another one in the library. If its audio and settings are the same too, it is a **copy** |
 | **Library** | All content the user has imported, and the index built from it |
 | **Setlist** | The browsable list of playable songs presented from the library |
 | **Chart format** | A file format and its conventions for representing a chart |

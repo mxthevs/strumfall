@@ -12,10 +12,11 @@ export function createWorkQueue({ around, onStopped, onFailed, onEnd }: WorkQueu
   let last: Promise<void> = Promise.resolve();
   const running = new Set<AbortController>();
   return {
-    add(work: Work): Promise<void> {
+    /** `canStop` is false for what the player did meanwhile, such as removing a song. It must not get lost. */
+    add(work: Work, { canStop = true } = {}): Promise<void> {
       const controller = new AbortController();
       const { signal } = controller;
-      running.add(controller);
+      if (canStop) running.add(controller);
       const run = async () => {
         try {
           await around(signal, async () => {
@@ -33,7 +34,7 @@ export function createWorkQueue({ around, onStopped, onFailed, onEnd }: WorkQueu
       last = last.then(run);
       return last;
     },
-    /** Also what still waits. */
+    /** Also what still waits, if it can be stopped. */
     stop() {
       for (const controller of running) controller.abort();
     },

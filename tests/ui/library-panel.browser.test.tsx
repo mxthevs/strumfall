@@ -184,3 +184,11 @@ test("markup in a title is shown as text (AC-14)", async () => {
   await expect.element(all()).toMatchTextContent(title);
   expect(document.querySelector("img")).toBeNull();
 });
+
+test("a long list is drawn in steps, up to its last song (F-28)", async () => {
+  const listed = Array.from({ length: 1001 }, (_, i) => song(`${i}`));
+  show({ listing: { listed, questions: [], removed: [] } });
+  const rows = () => document.querySelectorAll(".songs li").length;
+  expect(rows()).toBeLessThan(1001);
+  await expect.poll(rows).toBe(1001);
+});

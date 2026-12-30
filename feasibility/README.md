@@ -34,6 +34,8 @@ The script ends with `/audio-check/calibration.html`, where a made-up player wit
 
 **The catalog of notes** moved to the check pages of the game: `/checks/highway/` on [its server](../docs/development/automation.md#commands-of-the-game).
 
+**The library check:** `node scripts/windows-library-check.mjs edge` (or `firefox`) measures the library **of the game** with 5,000 synthetic songs in the installed browser on Windows. Build the game first. It is here because it needs the same tool to control the browser.
+
 **The picture check:** `node scripts/windows-picture-check.mjs edge 20 1080` (or `firefox`) does this in the installed browser on Windows, for 20 seconds. Instead of `1080`, `automatic` lets the game choose. A fourth value, such as `30`, keeps every frame busy for that many milliseconds, and `once` does it for four seconds.
 The window is hidden, unless `visible` follows as the fifth. Click on that window at once, because Windows can open it behind the others, and it then draws slowly. `hosted` as the sixth uses the hosted copy, without our headers. Run one browser at a time.
 `node scripts/windows-picture-page.mjs edge 20` presses the buttons of the game's own picture check, `/checks/picture/`, in the same way.

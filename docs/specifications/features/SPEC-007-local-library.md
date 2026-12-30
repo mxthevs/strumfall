@@ -209,8 +209,48 @@ On 2026-12-30, with the approval of this specification:
 
 ## Implementation plan
 
-Written after approval. The evaluation of `feasibility/src/library/` comes first ([quality standard](../../development/code-quality.md#bringing-existing-code-to-src)). The library of SPK-024 is code of a spike and is not copied; its list of changes and expected
-results serves as a model for the tests.
+The evaluation that the [quality standard](../../development/code-quality.md#bringing-existing-code-to-src) asks for. Paths are below `feasibility/src/library/`.
+
+| Part | Outcome | Reason | Tests that protect its behavior |
+| --- | --- | --- | --- |
+| `audio-files.ts` | Refactor, then move | Right behavior. It gave sentences instead of facts | `find-songs.test.ts`, `read-song.test.ts` |
+| `find-songs.ts` | Refactor, then move | Right behavior. It knew no `.sng` and no saved paths | `find-songs.test.ts` |
+| `read-song.ts`, `song.ts`, `chart-words.ts` | Rewrite | They hold the whole chart, and sentences. The library saves facts and codes | New tests |
+| `import-songs.ts`, `import.worker.ts`, `library.ts` | Rewrite | They keep one folder for one session. Nothing is saved, compared, or stopped | New tests |
+| Library of SPK-024 | Not copied | It is code of a spike. Its list of changes and expected results served as a model for the tests | New tests |
+
+What is rewritten stays in the feasibility application until playing a song moves to the game. That application uses the two moved files.
+
+Order: finding and reading songs; the rules for scans, duplicates, and folders; saving; the worker and access to folders; the page and its messages; measurement; review.
+
+### Deviations
+
+- **Two pages at the same time take turns.** The edge case said that the later one notices the change and scans again before it saves. Now it waits until the first one has finished, which gives the same result with less work (AC-4). The list is shown without waiting.
+- **What the player removes or chooses during an import takes effect afterwards.** The page says so. Stopping the import does not undo it.
+
+## Results
+
+From 2026-12-30:
+
+| Criterion | Result |
+| --- | --- |
+| AC-1 to AC-14, AC-18 | Automated tests pass, in Node.js, in Chromium, and with the built game in Chromium and Firefox. The real drop is tested in Chromium only |
+| AC-15 | See below. The longest pause of the page was 52 ms in Edge and 82 ms in Firefox |
+| AC-16 | **Open:** [manual check](../../development/milestones.md#manual-checks-saved-for-later) |
+| AC-17 | 138 songs, of which 135 can be played, with 341,489 notes, as with the readers of SPEC-006. The other three have no guitar or bass |
+
+**5,000 synthetic songs with 20,000 files,** in the installed browsers on the typical PC, without a visible window, by `node feasibility/scripts/windows-library-check.mjs`:
+
+| | Edge, by drop | Firefox, by form | [SPK-024](../../../prototypes/SPK-024-library-life-cycle/README.md#results) |
+| --- | --- | --- | --- |
+| First import | 15.5 s, of which 9.6 s went into listing the files | 6.6 s | 11 to 13 s, and about 4 s |
+| The same folder again | 9.3 s | 1.1 s | About 1 s when selected in a form |
+| Listed after a restart | 193 and 249 ms | 400 and 417 ms | 135 to 242 ms, and 205 to 1,656 ms |
+
+- **One import of each kind** was measured with this version, and two restarts, so these are not reliable averages. Earlier versions on the same day took 16.4 and 17.7 s for the import in Edge.
+- **The import is slower than in the spike.** It also reads the parts of each chart and fingerprints it, and it draws the list. How much each of these costs was not measured.
+- **Pauses:** before the records were saved in parts and the list was drawn in steps, the longest ones were 150 ms in Edge and 130 ms in Firefox.
+- **Budget:** a proposal needs the minimum tested PC and a slower disk. It stays TBD.
 
 ## Change log
 
@@ -218,3 +258,4 @@ results serves as a model for the tests.
 | --- | --- | --- |
 | 2026-12-30 | Written | |
 | 2026-12-30 | Approved | Owner |
+| 2026-12-30 | Evaluation, deviations, and results added | |

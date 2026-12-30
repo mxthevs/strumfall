@@ -19,7 +19,7 @@ the project brief, and the song clock. Thresholds marked TBD will be set with ev
 | Garbage collection pauses during gameplay | Visible stutter | None noticeable; numeric limit TBD. Longest measured in Edge on the typical PC: 4 ms ([RES-008](../research/findings/RES-008-whole-game-load.md)) | RQ-021 |
 | Memory during gameplay | Stability | TBD | RQ-013, RQ-018 |
 | Memory growth over a long session | Leaks | TBD. First measurements in [SPEC-001](../specifications/features/SPEC-001-feasibility-application.md#memory-in-a-long-session-n-6) | RQ-031 |
-| Library scan time and index size | Usability at scale | TBD; first measurements in [RES-004](../research/findings/RES-004-library-access.md) | A slower disk |
+| Library scan time and index size | Usability at scale | TBD; first measurements in [RES-004](../research/findings/RES-004-library-access.md), and of the game itself in [SPEC-007](../specifications/features/SPEC-007-local-library.md#results) | A slower disk |
 | Time from song selection to play | Usability | TBD | RQ-013 |
 | Longest main-thread block while importing | Responsive interface | TBD | RQ-024 |
 

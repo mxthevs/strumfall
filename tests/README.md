@@ -14,5 +14,6 @@ Automated tests of the game and their fixtures. The folders mirror `src/`, and t
 - `audio/` also has what other audio tests and the check page share: a stand-in for the sound device (`test-output.ts`), longer files made from the fixtures (`long-files.ts`), and a judge of song time (`clock-error.ts`)
 - `rendering/` has the synthetic scene (`test-view.ts`) and the judge of frame times (`frame-times.ts`) that its tests and the check page share. The feasibility application uses the judge too. `leave-out-drawing.ts` is for browser tests that are not about the picture, and `smoke/graphics.ts` the same for smoke tests
 - `formats/cases.ts` has one synthetic chart per documented feature, with the expected result written by hand. `build-files.ts` builds the files, also for the feasibility application
+- `library/library-page.ts` is a page of the game without a browser, `library/fake-folder.ts` a folder that such a page remembers, and `library/files.ts` builds song folders
 - Fixtures: [fixtures/](fixtures/README.md)
 - The feasibility application has its own tests in [`feasibility/tests/`](../feasibility/README.md).

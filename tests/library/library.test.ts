@@ -218,6 +218,16 @@ test("removed songs and folders stay away until the player wants them back (AC-9
   expect(page.show().songs).toEqual(["One", "Two"]);
 });
 
+test("a song that was removed during an import stays removed when the import is stopped", async () => {
+  const page = openPage(fakeBrowser());
+  await page.library.add(chosenFolder("A", TWO));
+  const adding = page.library.add(chosenFolder("B", song("Three", 3)));
+  const removing = page.library.removeSong(page.idOf("One"));
+  page.library.stop();
+  await Promise.all([adding, removing]);
+  expect(page.show().songs).toEqual(["Two"]);
+});
+
 test("deleting everything stops an import, and nothing comes back (AC-11)", async () => {
   const browser = fakeBrowser();
   const page = openPage(browser);

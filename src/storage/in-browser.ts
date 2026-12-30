@@ -34,17 +34,27 @@ const CONNECTION_CODES: readonly SavedDataCode[] = [
 type Values = Omit<SavedData, "deleteEverything">;
 type Connection = { values: Values; close: () => void };
 
-type Work = (transaction: IDBTransaction) => void;
+type Work = (transaction: IDBTransaction) => Promise<void> | void;
 const inSettings = (transaction: IDBTransaction) => transaction.objectStore(SETTINGS);
 /** Stands for the records among the names of settings. */
 const RECORDS = " records";
 
-function putRecords(transaction: IDBTransaction, changes: RecordChanges) {
+/** Copying records takes time in which the page can do nothing else, so thousands of them are handed over in parts. */
+const RECORDS_AT_ONCE = 250;
+
+async function putRecords(transaction: IDBTransaction, changes: RecordChanges) {
   for (const collection of COLLECTIONS) {
     const { put = [], remove = [] } = changes[collection] ?? {};
     const store = transaction.objectStore(collection);
-    for (const record of put) store.put(record);
-    for (const id of remove) store.delete(id);
+    const requests: (() => IDBRequest)[] = [
+      ...put.map((record) => () => store.put(record)),
+      ...remove.map((id) => () => store.delete(id)),
+    ];
+    for (const [i, ask] of requests.entries()) {
+      const request = ask();
+      // The transaction stays open only while it is asked for something, so nothing else may be waited for here
+      if (i % RECORDS_AT_ONCE === RECORDS_AT_ONCE - 1) await answer(request);
+    }
   }
 }
 
@@ -80,8 +90,8 @@ function valuesIn(database: IDBDatabase, unsaved: Set<string>, { onProblem, onSo
     changeRecords(changes, signal) {
       const work = (transaction: IDBTransaction) => {
         signal?.addEventListener("abort", () => abort(transaction));
-        if (signal?.aborted) abort(transaction);
-        else putRecords(transaction, changes);
+        if (!signal?.aborted) return putRecords(transaction, changes);
+        abort(transaction);
       };
       return change(RECORDS, COLLECTIONS, work, signal);
     },

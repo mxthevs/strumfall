@@ -1,4 +1,4 @@
-import { useMemo } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
 import type { Listing } from "../library/copies";
 import type { Song, SongProblem } from "../library/song";
 import { focusNeighbor } from "./keep-focus";
@@ -68,6 +68,36 @@ function Questions({ questions, prefer }: Pick<Listing, "questions"> & Pick<Song
   );
 }
 
+const ROWS_AT_ONCE = 250;
+
+/** The part of the songs that is drawn already. The rest follows in steps, so that thousands do not stop the page. */
+function useGrowing(songs: readonly Song[]): readonly Song[] {
+  const [shown, setShown] = useState(ROWS_AT_ONCE);
+  const isGrowing = shown < songs.length;
+  useEffect(() => {
+    if (!isGrowing) return;
+    const timer = setTimeout(() => setShown(shown + ROWS_AT_ONCE));
+    return () => clearTimeout(timer);
+  }, [shown, isGrowing]);
+  return isGrowing ? songs.slice(0, shown) : songs;
+}
+
+type RowsProps = { songs: readonly Song[]; label: string; onPress: (songId: string) => void };
+
+function Rows({ songs, label, onPress }: RowsProps) {
+  return (
+    <ul className="songs">
+      {useGrowing(songs).map((song) => {
+        return (
+          <li key={song.id}>
+            <SongText song={song} /> <SongButton song={song} label={label} onPress={onPress} />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 type ProblemsProps = Pick<SongListsProps, "explain" | "removeSong"> & { songs: readonly Song[] };
 
 /** The reason is said once for all songs that share it. */
@@ -86,15 +116,7 @@ function SongProblems({ songs, explain, removeSong }: ProblemsProps) {
           <div key={code}>
             <h3>{words?.what}</h3>
             <p>{words?.action}</p>
-            <ul className="songs">
-              {group.map((song) => {
-                return (
-                  <li key={song.id}>
-                    <SongText song={song} /> <SongButton song={song} label="Remove" onPress={removeSong} />
-                  </li>
-                );
-              })}
-            </ul>
+            <Rows songs={group} label="Remove" onPress={removeSong} />
           </div>
         );
       })}
@@ -119,15 +141,7 @@ function Songs({ title, note, songs, label, onPress }: SongsProps) {
         {title} ({countWords(songs.length)})
       </h2>
       {note && <p>{note}</p>}
-      <ul className="songs">
-        {songs.map((song) => {
-          return (
-            <li key={song.id}>
-              <SongText song={song} /> <SongButton song={song} label={label} onPress={onPress} />
-            </li>
-          );
-        })}
-      </ul>
+      <Rows songs={songs} label={label} onPress={onPress} />
     </section>
   );
 }

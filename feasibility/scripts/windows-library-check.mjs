@@ -1,0 +1,165 @@
+// Measures the library of the game with 5,000 synthetic songs in the installed Edge and Firefox (SPEC-007, AC-15).
+// Build the game first. Usage: node windows-library-check.mjs [edge|firefox] [restarts, default 5]
+// For Edge and Firefox together, it takes about two minutes, because they must not disturb each other
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { serve } from "../../scripts/serve.mjs";
+import { openBrowser, powershell, toWindows } from "./windows-browser.mjs";
+
+const songs = 5000;
+const browsers = process.argv[2] ? [process.argv[2]] : ["edge", "firefox"];
+const restarts = Number(process.argv[3] ?? 5);
+const NAME = "Synthetic Library";
+const FILES = ["album.png", "notes.chart", "song.ini", "song.ogg"];
+
+const chartOf = (n) => {
+  const notes = Array.from({ length: 1000 }, (_, i) => `  ${i * 48} = N ${(i + n) % 5} 0`).join("\n");
+  const sync = "[SyncTrack]\n{\n  0 = TS 4\n  0 = B 120000\n}";
+  const events = `[Events]\n{\n  0 = E "section Synthetic ${n}"\n}`;
+  return `[Song]\n{\n  Resolution = 192\n}\n${sync}\n${events}\n[ExpertSingle]\n{\n${notes}\n}\n`;
+};
+const folderOf = (n) => `Pack ${Math.floor(n / 100)}/Synthetic Song ${n}`;
+
+/** Writes the songs on the Windows disk. tar on both sides is much faster than file by file. */
+function makeLibrary(disk) {
+  const work = mkdtempSync(join(tmpdir(), "strumfall-library-"));
+  const sound = new Uint8Array(4000);
+  for (let n = 0; n < songs; n += 1) {
+    const folder = join(work, NAME, folderOf(n));
+    mkdirSync(folder, { recursive: true });
+    const ini = `[song]\nname = Synthetic Song ${n}\nartist = Test Fixture\n`;
+    for (const [i, content] of [sound, chartOf(n), ini, sound].entries()) {
+      writeFileSync(join(folder, FILES[i]), content);
+    }
+  }
+  execFileSync("tar", ["-cf", join(disk, "songs.tar"), "-C", work, NAME]);
+  execFileSync("/mnt/c/Windows/System32/tar.exe", ["-xf", "songs.tar"], { cwd: disk });
+  rmSync(work, { recursive: true });
+}
+
+/** Runs in the page before the game. A pause is a time in which the page could do nothing else. */
+function watchPage() {
+  const watch = { start: 0, pauses: [], listed: null };
+  let last = performance.now();
+  setInterval(() => {
+    const now = performance.now();
+    if (now - last > 30) watch.pauses.push([Math.round(now - last), Math.round(now - watch.start)]);
+    last = now;
+    const isListed = [...document.querySelectorAll("h2")].some((title) => title.textContent.startsWith("Songs ("));
+    if (isListed) watch.listed ??= Math.round(now);
+  }, 4);
+  globalThis.watch = watch;
+}
+
+async function open(name, url, profile) {
+  const browser = await openBrowser(name, { headless: true, timeoutMs: 150_000, profile, keepProfile: true });
+  const source = `(${watchPage})()`;
+  if (name === "edge") {
+    await browser.send("Page.enable");
+    await browser.send("Page.addScriptToEvaluateOnNewDocument", { source });
+  } else await browser.send("script.addPreloadScript", { functionDeclaration: String(watchPage) });
+  await browser.navigate(url);
+  return browser;
+}
+
+const waitForSongs = `(async () => {
+  while (document.querySelectorAll(".songs li").length < ${songs}) await new Promise((done) => setTimeout(done, 10));
+  return { listed: watch.listed, rows: document.querySelectorAll(".songs li").length };
+})()`;
+
+/** Starts the clock, and gives the line with the result of the game. */
+const startClock = `(watch.pauses = [], watch.start = performance.now(), watch.steps = {}, (async () => {
+  const status = () => [...document.querySelectorAll("[aria-live]")].map((line) => line.textContent).join(" ");
+  while (/Done\\./.test(status())) await new Promise((done) => setTimeout(done, 4));
+  while (!/Done\\./.test(status())) {
+    const step = status().trim();
+    if (step) watch.steps[step] ??= Math.round(performance.now() - watch.start);
+    await new Promise((done) => setTimeout(done, 4));
+  }
+  const ms = Math.round(performance.now() - watch.start);
+  watch.result = { ms, steps: watch.steps, says: status().trim() };
+})(), null)`;
+const result = `(async () => {
+  while (!watch.result) await new Promise((done) => setTimeout(done, 20));
+  await new Promise((done) => setTimeout(done, 500)); // The list may still be growing
+  const longestPauses = watch.pauses.sort(([a], [b]) => b - a).slice(0, 4).map(([ms, end]) => ms + " ms until " + end);
+  const result = { ...watch.result, longestPauses };
+  watch.result = null;
+  return result;
+})()`;
+
+async function drop(browser, folder) {
+  await browser.evaluate(startClock);
+  const data = { items: [], files: [toWindows(folder)], dragOperationsMask: 1 };
+  for (const type of ["dragEnter", "dragOver", "drop"]) {
+    await browser.send("Input.dispatchDragEvent", { type, x: 200, y: 200, data });
+  }
+  return browser.evaluate(result);
+}
+
+/** Firefox cannot choose a folder under automation, so every file is named, and the page is told its path. */
+async function choose(browser, folder) {
+  const paths = Array.from({ length: songs }, (_, n) => FILES.map((file) => `${folderOf(n)}/${file}`)).flat();
+  await browser.evaluate(`(() => {
+    const input = document.querySelector("input[type=file]");
+    input.webkitdirectory = false;
+    const paths = Array.from({ length: ${songs} }, (_, n) => ${JSON.stringify(FILES)}.map((file) =>
+      "${NAME}/Pack " + Math.floor(n / 100) + "/Synthetic Song " + n + "/" + file)).flat();
+    input.addEventListener("change", () => {
+      [...input.files].forEach((file, i) => Object.defineProperty(file, "webkitRelativePath", { value: paths[i] }));
+      watch.start = performance.now();
+      watch.pauses = [];
+    }, { capture: true, once: true });
+    return null;
+  })()`);
+  await browser.evaluate(startClock);
+  const { result: input } = await browser.send("script.evaluate", {
+    expression: "document.querySelector('input[type=file]')",
+    target: { context: browser.context },
+    awaitPromise: false,
+  });
+  const base = toWindows(folder);
+  const files = paths.map((path) => `${base}\\${path.replaceAll("/", "\\")}`);
+  const element = { sharedId: input.sharedId };
+  await browser.send("input.setFiles", { context: browser.context, element, files });
+  return browser.evaluate(result);
+}
+
+const add = { edge: drop, firefox: choose };
+
+async function measure(name, url, folder) {
+  let browser = await open(name, url);
+  const { profile } = browser;
+  try {
+    console.log(`\n${name}`);
+    console.log("import:", JSON.stringify(await add[name](browser, folder)));
+    console.log("the same folder again:", JSON.stringify(await add[name](browser, folder)));
+    const times = [];
+    for (let i = 0; i < restarts; i += 1) {
+      await browser.close();
+      browser = await open(name, url, profile);
+      const { listed, rows } = await browser.evaluate(waitForSongs);
+      times.push(rows === songs ? listed : `${rows} songs after ${listed}`);
+    }
+    console.log(`listed after a restart, in ms: ${times.join(", ")}`);
+  } finally {
+    await browser.close();
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+  }
+}
+
+// Chromium does not remember folders inside AppData, where the temporary folder is
+const home = execFileSync("wslpath", ["-u", powershell("$env:USERPROFILE")])
+  .toString()
+  .trim();
+const disk = mkdtempSync(`${home}/strumfall-library-`);
+const server = await serve();
+try {
+  makeLibrary(disk);
+  for (const name of browsers) await measure(name, server.url, join(disk, NAME));
+} finally {
+  server.close();
+  rmSync(disk, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+}

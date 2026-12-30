@@ -12,6 +12,8 @@ The production code of the game. One folder per domain, and what each may import
 | `app/kept-settings.ts` | Settings in use, and their saved copies |
 | `storage/saved-data.ts` | The one interface for saved data, and its problem codes |
 | `storage/in-browser.ts`, `storage/database.ts` | Saved data in IndexedDB. **A new version adds a step** to `STEPS`, and never changes one that was published |
+| `storage/chosen-files.ts`, `storage/remembered-folder.ts`, `storage/folder-files.ts` | Files that the player dropped or chose, and folders that the browser can open again. They are only ever read |
+| `storage/turns.ts`, `storage/protection.ts` | One page after the other changes the library, and the browser is asked to keep the saved data |
 | `storage/in-memory.ts` | The same interface for tests, and for browsers that refuse to save |
 | `audio/song-sound.ts` | **The only way into the audio:** starts, plays, pauses, and ends the sound of a song ([SPEC-003](../docs/specifications/features/SPEC-003-audio-subsystem.md)). Whoever uses it gets positions and codes, never errors |
 | `audio/audio-codes.ts` | Every problem of the audio |
@@ -30,15 +32,22 @@ The production code of the game. One folder per domain, and what each may import
 | `rendering/highway/rehearsal.ts` | A made-up moment with every kind of note and effect. **Whatever a song can show must be in it,** or its shaders are built during the song |
 | `chart/chart.ts` | The chart model of [ADR-0006](../docs/decisions/0006-chart-model.md) |
 | `chart/tempo-map.ts`, `chart/beats.ts` | From ticks to seconds, and the lines across the neck |
-| `formats/read-chart.ts` | **The way into a chart:** which file of a song is its chart, and reading it ([SPEC-006](../docs/specifications/features/SPEC-006-chart-formats.md)). Gives a chart or a code, never an error. Nothing in the game opens songs yet |
+| `formats/read-chart.ts` | **The way into a chart:** which file of a song is its chart, and reading it ([SPEC-006](../docs/specifications/features/SPEC-006-chart-formats.md)). Gives a chart or a code, never an error. The library uses it |
 | `formats/sng.ts` | The way into an `.sng` container. It reads parts of the file when they are asked for |
 | `formats/format-codes.ts` | Why a chart cannot be read, and what of it was not used |
 | `formats/chart-file.ts`, `chart-sections.ts`, `chart-track.ts` | The rules of `.chart` |
 | `formats/midi-file.ts`, `midi-events.ts`, `midi-part.ts` | The rules of MIDI charts |
 | `formats/build-chart.ts`, `spans.ts`, `song-ini.ts`, `text.ts` | What both formats share |
+| `library/library.ts` | **The only way into the library:** adds, scans, and removes songs and folders, one thing after the other, and opens a song ([SPEC-007](../docs/specifications/features/SPEC-007-local-library.md)). Whoever uses it gets a state and codes, never errors |
+| `library/song.ts`, `library/library-codes.ts` | What is saved of a song and a folder, and what can go wrong |
+| `library/scan-folder.ts` | The way of one folder into the library. It uses the rules in `same-folder.ts`, `scan.ts` (new, changed, moved, missing), and `copies.ts` (duplicates) |
+| `library/reader.ts`, `library/reader.worker.ts`, `library/song-reader.ts` | Reading in a worker, with `find-songs.ts`, `read-song.ts`, `song-contents.ts`, `titles.ts`, and `audio-files.ts` |
+| `library/folder-access.ts`, `library/open-song.ts`, `library/compare-audio.ts` | Files of songs that are known already |
+| `library/library-store.ts`, `library/work-queue.ts`, `library/sources.ts` | Saves only what has changed, does one thing after the other, and turns what the player added into folders and songs |
 | `settings/resolution-steps.ts`, `settings/graphics-levels.ts` | The heights that a picture can have, and the levels of its quality |
 | `shared/median.ts` | The middle value of a list |
-| `ui/` | The page: messages, the log, and "Delete everything" |
+| `app/game-library.ts` | Connects the library with the browser, the messages, and the page |
+| `ui/` | The page: messages, the library (`library-panel.tsx`), the log, and "Delete everything" |
 | `biome.json` | Written by [`scripts/borders.mjs`](../scripts/borders.mjs), which holds the import tables: change the script, not the file |
 
 - **Standard** for this code: [code quality](../docs/development/code-quality.md)

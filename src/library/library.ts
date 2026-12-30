@@ -154,14 +154,20 @@ export function createLibrary(options: LibraryOptions) {
 
   /** The browser can open the folder again in a later session. */
   const remember = (folderId: string, handles: Handles) => {
-    return queue.add(async () => {
-      const folders = store.current.folders.map((folder) => (folder.id === folderId ? { ...folder, handles } : folder));
-      await store.save({ ...store.current, folders });
-      show();
-    });
+    return queue.add(
+      async () => {
+        const folders = store.current.folders.map((folder) => {
+          return folder.id === folderId ? { ...folder, handles } : folder;
+        });
+        await store.save({ ...store.current, folders });
+        show();
+      },
+      { canStop: false },
+    );
   };
 
   async function addSource(source: Source, signal: AbortSignal) {
+    change({ step: { stage: "searching" } });
     let handles: Handles = [];
     // Never waited for: in some folders, the browser does not answer (SPK-024)
     void source.handles.then((arrived) => {
@@ -228,11 +234,14 @@ export function createLibrary(options: LibraryOptions) {
 
   /** Changes what the library knows. Copies are looked at again, because their first song may be gone. */
   const edit = (work: (before: Stored) => Stored) => {
-    return queue.add(async () => {
-      const { songs, folders } = work(store.current);
-      await store.save({ songs: await linkCopies(songs, (a, b) => compareAudio(a, b, access)), folders });
-      show();
-    });
+    return queue.add(
+      async () => {
+        const { songs, folders } = work(store.current);
+        await store.save({ songs: await linkCopies(songs, (a, b) => compareAudio(a, b, access)), folders });
+        show();
+      },
+      { canStop: false },
+    );
   };
   const setRemoved = (songId: string, isRemoved: boolean) => {
     return edit(({ songs, folders }) => {
