@@ -90,10 +90,28 @@ function readTracks(sections: ReadonlyMap<string, string[]>, notices: Notices): 
   return tracks;
 }
 
+const valuesIn = (sections: ReadonlyMap<string, string[]>) => readIni((sections.get("Song") ?? []).join("\n"));
+
+/** The title, artist, and so on that a .chart file holds itself. The year is often written as ", 2008". */
+export function readChartValues(text: string): SongIni {
+  const values = [...valuesIn(splitSections(text))];
+  return new Map(
+    values.map(([key, value]) => {
+      return [
+        key,
+        value
+          .replace(/^"(.*)"$/, "$1")
+          .replace(/^,/, "")
+          .trim(),
+      ];
+    }),
+  );
+}
+
 export function readChartFile(text: string, ini: SongIni): ReadResult {
   const notices: Notices = new Set();
   const sections = splitSections(text);
-  const song = readIni((sections.get("Song") ?? []).join("\n"));
+  const song = valuesIn(sections);
   if (song.has("hopo")) notices.add("old-hopo-setting");
   const resolution = readResolution(song, notices);
   const raw: RawChart = {

@@ -4,6 +4,18 @@ import { linesOf } from "./text";
 /** Keys are in lower case. */
 export type SongIni = ReadonlyMap<string, string>;
 
+/** Every key that decides what a chart becomes. Saved with a song, they are enough to read its chart again. */
+export const KEYS_THAT_CHANGE_CHARTS = [
+  "delay",
+  "eighthnote_hopo",
+  "end_events",
+  "hopo_frequency",
+  "hopofreq",
+  "multiplier_note",
+  "star_power_note",
+  "sustain_cutoff_threshold",
+];
+
 /** Also reads the `Name = value` lines in the [Song] section of a .chart file. */
 export function readIni(text: string): SongIni {
   const values = new Map<string, string>();

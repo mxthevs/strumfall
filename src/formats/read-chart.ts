@@ -1,4 +1,4 @@
-import { readChartFile } from "./chart-file";
+import { readChartFile, readChartValues } from "./chart-file";
 import { failureOf, type ReadResult } from "./format-codes";
 import { readMidiFile } from "./midi-file";
 import type { SongIni } from "./song-ini";
@@ -22,11 +22,24 @@ export function chooseChart(names: readonly string[]): string | null {
   return null;
 }
 
+const isChartFile = (name: string) => /\.chart$/i.test(name);
+
 /** The name decides the format. */
 export function readChart(name: string, bytes: Uint8Array, ini: SongIni): ReadResult {
   try {
-    return /\.chart$/i.test(name) ? readChartFile(decodeText(bytes), ini) : readMidiFile(bytes, ini);
+    return isChartFile(name) ? readChartFile(decodeText(bytes), ini) : readMidiFile(bytes, ini);
   } catch (error) {
     return failureOf(error);
+  }
+}
+
+/** The title, artist, and so on inside the chart itself, for songs whose song.ini lacks them. MIDI has none. */
+export function readValuesInChart(name: string, bytes: Uint8Array): SongIni {
+  if (!isChartFile(name)) return new Map();
+  try {
+    return readChartValues(decodeText(bytes));
+  } catch (error) {
+    failureOf(error); // Only a damaged file has no values. Whoever reads the chart learns why
+    return new Map();
   }
 }

@@ -1,9 +1,8 @@
 import { readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { expect, test } from "vitest";
-import { chooseAudio } from "../../src/library/audio-files";
-import type { SourceFile } from "../../src/library/find-songs";
 import { importSongs } from "../../src/library/import-songs";
+import type { SourceFile } from "../../src/library/read-song";
 import type { Song } from "../../src/library/song";
 import { expected, songFolders, writeFolders } from "./song-folders";
 
@@ -101,29 +100,4 @@ test("an empty folder and one song without a folder around it", async () => {
   const alone = Object.entries(songFolders).filter(([path]) => path.startsWith("Pack/Two/"));
   const songs = await importAll(sources(Object.fromEntries(alone.map(([path, bytes]) => [path.slice(9), bytes]))));
   expect(songs.map(show)).toEqual([["", "Song without a name", "lead expert 3"]]);
-});
-
-test("orders numbers in folder names by their value", async () => {
-  const { "Pack/Container.sng": file } = songFolders;
-  if (!file) throw new Error("The file is missing");
-  const songs = await importAll(sources({ "10.sng": file, "9.sng": file, "a.SNG": file }));
-  expect(songs.map(({ folder }) => folder)).toEqual(["9.sng", "10.sng", "a.SNG"]);
-});
-
-test.each([
-  [["song.ogg", "guitar.ogg", "crowd.opus"], ["song.ogg", "guitar.ogg", "crowd.opus"], false],
-  [["Song.OGG", "preview.ogg"], ["Song.OGG"], false],
-  [["drums.ogg", "drums_1.ogg", "drums_2.ogg"], ["drums_1.ogg", "drums_2.ogg"], false],
-  [["vocals.ogg", "vocals_1.ogg"], ["vocals_1.ogg"], false],
-  // The explicit files hold only the words that were cut from the others
-  [["vocals.ogg", "vocals_explicit.ogg"], ["vocals.ogg", "vocals_explicit.ogg"], false],
-  [["vocals.ogg", "vocals_explicit_1.ogg"], ["vocals.ogg", "vocals_explicit_1.ogg"], false],
-  [["vocals_explicit.ogg", "vocals_explicit_1.ogg"], ["vocals_explicit_1.ogg"], false],
-  // Two formats of one file
-  [["song.mp3", "song.ogg", "guitar.ogg"], ["song.ogg", "guitar.ogg"], true],
-  [["song.opus", "song.ogg"], ["song.opus"], true],
-  [["song.wav", "notes.txt"], [], true],
-  [["song.ogg", "my song.ogg"], ["song.ogg"], true],
-])("the audio of %j is %j", (names, play, others) => {
-  expect(chooseAudio(names)).toEqual({ play, others });
 });

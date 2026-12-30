@@ -1,6 +1,5 @@
-import type { SourceFile } from "./find-songs";
 import type { FromImport, ToImport } from "./import-messages";
-import { readPart } from "./read-song";
+import { readPart, type SourceFile } from "./read-song";
 import type { Part, Song } from "./song";
 
 export type LibraryState = {

@@ -3,9 +3,9 @@ import { type Beat, DIFFICULTIES, type Instrument, type Note } from "../../../sr
 import { chooseChart, readChart } from "../../../src/formats/read-chart";
 import { readIni, type SongIni } from "../../../src/formats/song-ini";
 import { decodeText } from "../../../src/formats/text";
-import { chooseAudio } from "./audio-files";
+import { chooseAudio } from "../../../src/library/audio-files";
+import { type FoundSong, isSng, isSongIni } from "../../../src/library/find-songs";
 import { failureWords, noticeWords } from "./chart-words";
-import { type Found, type SourceFile, songIni } from "./find-songs";
 import type { Part, Song } from "./song";
 
 const instruments: Instrument[] = ["lead", "coop", "rhythm", "bass"];
@@ -14,6 +14,10 @@ const byPart = (a: Part, b: Part) => {
   const instrument = instruments.indexOf(a.instrument) - instruments.indexOf(b.instrument);
   return instrument || DIFFICULTIES.indexOf(a.difficulty) - DIFFICULTIES.indexOf(b.difficulty);
 };
+
+/** A file below the chosen folder. The path begins with the name of that folder. */
+export type SourceFile = { path: string; bytes: () => Promise<ArrayBuffer> };
+type Files = FoundSong<SourceFile>["files"];
 
 const read = async (file: SourceFile) => new Uint8Array(await file.bytes());
 
@@ -28,8 +32,8 @@ function problemOf(error: unknown): string {
   return "The game failed while it read this song. This is a fault of the game.";
 }
 
-async function readFiles(files: Found["files"]) {
-  const iniFile = songIni(files);
+async function readFiles(files: Files) {
+  const iniFile = [...files].find(([name]) => isSongIni(name))?.[1];
   const ini = readIni(iniFile ? decodeText(await read(iniFile)) : "");
   const chartName = chooseChart([...files.keys()]);
   const chartFile = chartName === null ? undefined : files.get(chartName);
@@ -52,7 +56,7 @@ export type Playable = {
 
 /** Reads the notes of one part again, because the list does not keep them. Gives a text for the player if that fails. */
 export async function readPart(
-  files: Found["files"],
+  files: Files,
   { instrument, difficulty }: Pick<Part, "instrument" | "difficulty">,
 ): Promise<Playable | string> {
   try {
@@ -75,7 +79,7 @@ export async function readPart(
 }
 
 /** Never fails: whatever is wrong with a song becomes its problem, so the others are still read (F-4). */
-export async function readSong({ folder, files }: Found, id: number): Promise<Song> {
+export async function readSong({ path: folder, files }: FoundSong<SourceFile>, id: number): Promise<Song> {
   const song: Song = {
     id,
     folder,
@@ -87,7 +91,7 @@ export async function readSong({ folder, files }: Found, id: number): Promise<So
     notices: [],
   };
   try {
-    if (!files.size) throw new SongError("The game cannot read .sng files yet.");
+    if (isSng(folder)) throw new SongError("The game cannot read .sng files yet.");
     const { ini, chart: chartIn } = await readFiles(files);
     song.title = ini.get("name") || song.title;
     song.artist = ini.get("artist") ?? "";
@@ -101,7 +105,7 @@ export async function readSong({ folder, files }: Found, id: number): Promise<So
       throw new SongError("This folder has no audio that the game can play, such as song.ogg, song.opus, or song.mp3.");
     }
     const found = notices.map((notice) => noticeWords[notice]);
-    if (audio.others) found.push("audio files with other names or formats");
+    if (audio.hasOthers) found.push("audio files with other names or formats");
     song.notices = found;
     song.audio = audio.play;
     song.parts = chart.tracks

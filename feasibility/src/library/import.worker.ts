@@ -1,7 +1,7 @@
 // Reads the songs away from the page, so that a very large folder does not stop it.
-import type { SourceFile } from "./find-songs";
 import type { FromImport, ToImport } from "./import-messages";
 import { importSongs } from "./import-songs";
+import type { SourceFile } from "./read-song";
 import type { Song } from "./song";
 
 const sendEvery = 100; // Milliseconds. One message for each song would keep the page busy

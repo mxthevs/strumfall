@@ -1,5 +1,5 @@
-import { findSongs, type SourceFile } from "./find-songs";
-import { readSong } from "./read-song";
+import { findSongs } from "../../../src/library/find-songs";
+import { readSong, type SourceFile } from "./read-song";
 import type { Song } from "./song";
 
 const atOnce = 32; // As in SPK-024
