@@ -1,3 +1,4 @@
+import type { createDecoderDelays } from "../audio/decoder-delays";
 import { createMenuSound } from "../audio/menu-sound";
 import { createLibrary, type LibraryState } from "../library/library";
 import { openReader } from "../library/reader";
@@ -11,6 +12,7 @@ import type { createKeptSettings } from "./kept-settings";
 import type { Log } from "./log";
 import { createMenuMusic } from "./menu-music";
 import { MESSAGES } from "./messages";
+import type { SongToPlay } from "./playing";
 import type { Problems } from "./problems";
 import { createSongPictures } from "./song-pictures";
 import { createSongPreviews } from "./song-previews";
@@ -24,19 +26,22 @@ type GameLibraryOptions = {
   settings: ReturnType<typeof createKeptSettings>;
   log: Log;
   problems: Problems;
+  getDelays: ReturnType<typeof createDecoderDelays>;
+  play: (song: SongToPlay) => void;
   onChange: () => void;
 };
 
 /** What is heard in the menus. Browsers start sound only in a click or key press, wherever it is. */
-function openMenuSound() {
-  const sound = createMenuSound();
+function openMenuSound(getDelays: GameLibraryOptions["getDelays"]) {
+  const sound = createMenuSound(getDelays);
   // Capturing, because nothing on the page may keep a press from it
   for (const press of ["click", "keydown"]) addEventListener(press, sound.unlock, { capture: true });
   return sound;
 }
 
 /** Connects the library with the browser, the messages, the log, and the page. */
-export function openGameLibrary({ saved, settings, log, problems, onChange }: GameLibraryOptions) {
+export function openGameLibrary(options: GameLibraryOptions) {
+  const { saved, settings, log, problems, getDelays, play, onChange } = options;
   /** While songs are read, there are far more changes than pictures. */
   const changeSoon = soon(() => {
     music.look();
@@ -53,7 +58,7 @@ export function openGameLibrary({ saved, settings, log, problems, onChange }: Ga
     countProblem: ({ part, code }, songs) => log.add(part, code, { songs }),
     onFirstImport: askForProtection,
   });
-  const sound = openMenuSound();
+  const sound = openMenuSound(getDelays);
   const music = createMenuMusic({ library, sound, settings, onChange });
   const actions: LibraryActions = {
     addFiles: (files) => void library.add(chosenInForm(files)),
@@ -71,7 +76,7 @@ export function openGameLibrary({ saved, settings, log, problems, onChange }: Ga
   };
   return {
     actions,
-    checkSong: createSongCheck(library, actions.explain),
+    checkSong: createSongCheck(library, actions.explain, play),
     addDropped: (data: DataTransfer) => void library.add(chosenByDrop(data)),
     pictures: createSongPictures(library.openPicture),
     previews: createSongPreviews(library, sound),

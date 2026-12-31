@@ -296,4 +296,11 @@ export const MESSAGES: { readonly [P in Part]: Readonly<Record<Code<P>, MessageT
       offersReload: true,
     },
   },
+  input: {
+    "guitar-disconnected": {
+      what: "The guitar was disconnected, so the song is paused.",
+      works: "The song goes on from the same place.",
+      action: "Connect it again, or go on with the keyboard.",
+    },
+  },
 };

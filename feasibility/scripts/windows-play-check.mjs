@@ -3,7 +3,7 @@
 // Usage: node scripts/windows-play-check.mjs edge|firefox
 import { readFileSync } from "node:fs";
 import { chart } from "../../tests/formats/build-files.ts";
-import { installPlayer } from "../tests/scripted-player.ts";
+import { installPlayer } from "../../tests/smoke/scripted-player.ts";
 import { serve } from "./serve.mjs";
 import { openBrowser } from "./windows-browser.mjs";
 

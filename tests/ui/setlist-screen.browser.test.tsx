@@ -7,6 +7,7 @@ import { createSongPictures } from "../../src/app/song-pictures";
 import type { LibraryState } from "../../src/library/library";
 import { type SetlistView, STANDARD_CHOICE, STANDARD_VIEW } from "../../src/library/setlist-view";
 import type { Song } from "../../src/library/song";
+import { STANDARD_PLAY_SETTINGS } from "../../src/settings/play-settings";
 import { SetlistScreen } from "../../src/ui/setlist-screen";
 import type { CheckSong } from "../../src/ui/song-check";
 import { useClosedSections } from "../../src/ui/use-song-lines";
@@ -34,7 +35,12 @@ function show({ songs = three(), access = "open", picture = null, isLoaded = tru
   const back = vi.fn();
   const openLibrary = vi.fn();
   const previews = { play: vi.fn<(songId: string) => void>(), stop: vi.fn() };
-  const checkSong = vi.fn<CheckSong>(async () => ({ files: 2, unknownFiles: 0, notices: ["It also has drums."] }));
+  const play = vi.fn();
+  const checkSong = vi.fn<CheckSong>(async () => {
+    return { files: 2, unknownFiles: 0, notices: ["It also has drums."], play };
+  });
+  const guitar = { text: "No guitar is connected.", canChoose: false, choose: vi.fn() };
+  const preparation = { checkSong, guitar, settings: STANDARD_PLAY_SETTINGS, changeSettings: vi.fn() };
   const folders = songs.length
     ? [
         {
@@ -61,7 +67,7 @@ function show({ songs = three(), access = "open", picture = null, isLoaded = tru
     const library = { isLoaded, folders, listing: { listed: [...listed], questions: [], removed: [] } };
     return (
       <SetlistScreen
-        {...{ library, view, choice, sections, pictures, previews, isChoosing, choose, checkSong, openLibrary }}
+        {...{ library, view, choice, sections, pictures, previews, isChoosing, choose, preparation, openLibrary }}
         back={goBack}
         songToShow={songToShow}
         onShown={() => setSongToShow(null)}
@@ -80,6 +86,7 @@ function show({ songs = three(), access = "open", picture = null, isLoaded = tru
     back,
     openLibrary,
     checkSong,
+    play,
     draw,
   };
 }
@@ -487,7 +494,7 @@ const COOP = { instrument: "coop", difficulty: "hard", notes: 7 } as const;
 
 test("chooses instrument and difficulty with the keyboard, and checks the song (AC-9, AC-10)", async () => {
   const parts = [{ ...LEAD, difficulty: "medium", notes: 4 } as const, LEAD, COOP, BASS];
-  const { checkSong, back } = show({ songs: [aSong("one", { title: "One", parts })] });
+  const { checkSong, back, play } = show({ songs: [aSong("one", { title: "One", parts })] });
   await expect.element(list()).toHaveFocus();
   await userEvent.keyboard("{Enter}");
   await expect.element(pickList("Instrument")).toHaveFocus();
@@ -509,7 +516,10 @@ test("chooses instrument and difficulty with the keyboard, and checks the song (
   await expect.element(page.getByText("Ready, 4 notes")).toBeVisible();
   await expect.element(page.getByText("Ready, 2 files")).toBeVisible();
   await expect.element(page.getByText("It also has drums.")).toBeVisible();
-  expect(checkSong.mock.calls).toEqual([["one"]]);
+  expect(checkSong.mock.calls).toEqual([["one", { ...parts[0] }]]);
+  await expect.element(page.getByRole("button", { name: "Play", exact: true })).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  expect(play).toHaveBeenCalledOnce();
   await userEvent.keyboard("{Escape}");
   await expect.element(picked("Difficulty")).toMatchTextContent("Medium");
   await userEvent.keyboard("{Escape}{Escape}");
@@ -556,7 +566,7 @@ test("of several charts, the player chooses one with the mouse, and only those t
   await picked("Instrument").click();
   await picked("Difficulty").click();
   await expect.element(page.getByText("Ready, 9 notes")).toBeVisible();
-  expect(checkSong.mock.calls).toEqual([["2"]]);
+  expect(checkSong.mock.calls).toEqual([["2", LEAD]]);
 });
 
 test("the wheel moves through the parts, and stays at the ends (AC-9)", async () => {

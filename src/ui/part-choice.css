@@ -95,21 +95,13 @@
 
 .song-check {
   max-width: 34em;
-  overflow-y: auto;
-}
-
-.song-check h3 {
-  margin: 0;
-  outline: none;
-  font: 400 calc(34 * var(--u)) / 1.3 var(--heavy);
-  text-transform: uppercase;
 }
 
 .song-check dl {
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: calc(4 * var(--u)) calc(20 * var(--u));
-  margin: calc(14 * var(--u)) 0;
+  margin: 0;
 }
 
 .song-check dt {

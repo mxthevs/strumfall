@@ -33,8 +33,7 @@ export type ReadySong = {
 };
 
 /** Measures the decoders at once, so that the first song does not wait for it. */
-export function createSongSounds() {
-  const getDelays = createDecoderDelays();
+export function createSongSounds(getDelays = createDecoderDelays()) {
   void getDelays();
   return { open: (options: SongOptions) => openSong(options, getDelays) };
 }
@@ -172,4 +171,5 @@ function openSong(options: SongOptions, getDelays: () => Promise<DecoderDelays |
     },
   };
 }
+export type SongSounds = ReturnType<typeof createSongSounds>;
 export type SongSound = ReturnType<typeof openSong>;

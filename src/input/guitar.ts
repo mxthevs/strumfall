@@ -87,6 +87,7 @@ export function createGuitar({ emit, onChange, onReadFailed = () => {} }: Guitar
   const chosenReader = readerFor(navigator.userAgent);
   const devices = { WebHID: navigator.hid, WebUSB: navigator.usb, none: undefined }[chosenReader ?? "none"];
   const frets = trackFrets(emit);
+  let looking: AbortController | null = null; // Null while nobody wants the guitar
   let state: GuitarState = { reader: null, canChoose: chosenReader !== null, hidesList: false, problem: null };
   let reading: Reading | null = null;
 
@@ -94,7 +95,7 @@ export function createGuitar({ emit, onChange, onReadFailed = () => {} }: Guitar
     state = { ...state, ...next };
     onChange(state);
   }
-  function end(problem: GuitarProblem) {
+  function end(problem: GuitarProblem | null) {
     reading?.stop();
     reading = null;
     frets.letGo(performance.now());
@@ -123,7 +124,7 @@ export function createGuitar({ emit, onChange, onReadFailed = () => {} }: Guitar
   async function readRemembered() {
     try {
       const known = (await devices?.getDevices()) ?? [];
-      if (chosenReader && known.some(isGuitar)) useWorker(chosenReader);
+      if (looking && chosenReader && known.some(isGuitar)) useWorker(chosenReader);
     } catch (error) {
       // A page inside another one may not be allowed to look. The player can still try to choose the guitar
       onReadFailed(error instanceof Error ? error.name : "an unknown error");
@@ -143,16 +144,25 @@ export function createGuitar({ emit, onChange, onReadFailed = () => {} }: Guitar
   return {
     /** Looks for a guitar from now on. It may report a change at once. */
     start() {
-      addEventListener("gamepadconnected", ({ gamepad }) => useGamepad(gamepad.index));
+      looking = new AbortController();
+      const { signal } = looking;
+      addEventListener("gamepadconnected", ({ gamepad }) => useGamepad(gamepad.index), { signal });
       // One that was used while the page was still starting sends no second event
       const present = navigator.getGamepads().find((pad) => pad?.connected);
       if (present) useGamepad(present.index);
-      devices?.addEventListener("connect", () => void readRemembered());
-      devices?.addEventListener("disconnect", (event) => {
+      devices?.addEventListener("connect", () => void readRemembered(), { signal });
+      const onDisconnect = (event: Event) => {
         const { device } = event as Event & { device?: DeviceFilter };
         if (state.reader === chosenReader && device && isGuitar(device)) end("disconnected");
-      });
+      };
+      devices?.addEventListener("disconnect", onDisconnect, { signal });
       void readRemembered();
+    },
+    /** Nobody plays any more. It can start again later. */
+    stop() {
+      looking?.abort();
+      looking = null;
+      end(null);
     },
     get state() {
       return state;
@@ -167,7 +177,7 @@ export function createGuitar({ emit, onChange, onReadFailed = () => {} }: Guitar
         change({ problem: isNothing ? "nothing chosen" : "could not open" });
         return;
       }
-      useWorker(chosenReader);
+      if (looking) useWorker(chosenReader);
     },
     /** How long presses wait until they are read. Null without a guitar. */
     get waiting() {

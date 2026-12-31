@@ -3,8 +3,8 @@
 import { fileURLToPath } from "node:url";
 import { expect, type Page, test } from "@playwright/test";
 import { installNoDrawing } from "../../tests/smoke/graphics";
+import { installOutput } from "../../tests/smoke/scripted-player";
 import { serve } from "../scripts/serve.mjs";
-import { installOutput } from "./scripted-player";
 
 // The host of the copy serves it without our headers, and may put names of WebRTC there that cannot be removed. The game
 // itself must refuse to start then, so the copy leaves that protection out

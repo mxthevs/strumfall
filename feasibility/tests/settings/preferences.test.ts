@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { toGain, toPreferences, usualPreferences } from "../../src/settings/preferences";
+import { toPreferences, usualPreferences } from "../../src/settings/preferences";
 
 test("missing or damaged preferences become the usual ones, each for itself", () => {
   expect(usualPreferences).toEqual({ volume: 100, optionalStrumming: true, resolution: "automatic" });
@@ -19,8 +19,4 @@ test("missing or damaged preferences become the usual ones, each for itself", ()
     optionalStrumming: false,
   });
   expect(toPreferences({ resolution: 720 }).resolution).toBe(720);
-});
-
-test("the volume goes from silent to unchanged", () => {
-  expect([0, 50, 100].map(toGain)).toEqual([0, 0.25, 1]);
 });

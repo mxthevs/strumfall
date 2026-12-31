@@ -1,0 +1,239 @@
+/* The look of the last step before a song, and of the song itself, on top of menus.css */
+.play-step {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: calc(16 * var(--u));
+  min-height: 0;
+  margin-left: calc(-12 * var(--u)); /* Room for the slanted corner and the outline of Play */
+  padding: calc(6 * var(--u)) calc(12 * var(--u)) calc(10 * var(--u));
+  overflow-y: auto;
+  scrollbar-color: #ffffff8c #0000;
+  scrollbar-width: thin;
+}
+
+.play-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(8 * var(--u)) calc(34 * var(--u));
+  align-items: center;
+}
+
+.play-line .play {
+  margin: 0;
+  padding: calc(6 * var(--u)) calc(46 * var(--u));
+  border: 0;
+  background: var(--light);
+  color: var(--dark);
+  font: 400 calc(46 * var(--u)) / 1.2 var(--heavy);
+  text-transform: uppercase;
+  transform: var(--slant);
+}
+
+.play-options {
+  display: grid;
+  gap: calc(8 * var(--u));
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.play-options legend {
+  margin-bottom: calc(6 * var(--u));
+  padding: 0;
+  color: var(--soft);
+}
+
+.play-options > label:not(.switch) {
+  display: grid;
+  grid-template-columns: calc(74 * var(--u)) calc(210 * var(--u)) auto;
+  gap: calc(12 * var(--u));
+  align-items: center;
+}
+
+.play-options > label.timing:not(.switch) {
+  grid-template-columns: calc(74 * var(--u)) calc(76 * var(--u)) 1fr;
+}
+
+.play-options input[type="number"] {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--control);
+  padding: 0 calc(10 * var(--u));
+  border: 1px solid #ffffff80;
+  background: #000a;
+  color: inherit;
+  font: inherit;
+  appearance: textfield;
+}
+
+.play-options input[type="range"] {
+  --filled: var(--light);
+
+  width: 100%;
+  height: calc(22 * var(--u));
+  margin: 0;
+  background: linear-gradient(#ffffff80, #ffffff80) center / 100% calc(3 * var(--u)) no-repeat;
+  cursor: pointer;
+  appearance: none;
+}
+
+.play-options input[type="range"]::-webkit-slider-thumb {
+  width: calc(14 * var(--u));
+  height: calc(22 * var(--u));
+  border: 0;
+  border-radius: 0;
+  background: var(--light);
+  transform: var(--slant);
+  appearance: none;
+}
+
+.play-options input[type="range"]::-moz-range-thumb {
+  width: calc(14 * var(--u));
+  height: calc(22 * var(--u));
+  border: 0;
+  border-radius: 0;
+  background: var(--light);
+  transform: var(--slant);
+}
+
+.play-options p,
+.play-devices p {
+  margin: 0;
+  color: var(--soft);
+}
+
+.play-devices {
+  display: grid;
+  gap: calc(8 * var(--u));
+  justify-items: start;
+}
+
+.play-devices ul,
+.song-menu > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(20 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.song-screen {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  background: #000000;
+  color: var(--light);
+  font: calc(20 * var(--u)) / 1.35 var(--plain);
+}
+
+.song-stage {
+  position: relative;
+  width: min(100vw, 100vh * 16 / 9);
+  aspect-ratio: 16 / 9;
+}
+
+.picture,
+.picture canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.song-screen button {
+  margin: 0;
+  background: #000a;
+}
+
+.song-screen :is(button, input):focus-visible {
+  outline: 2px solid var(--light);
+  outline-offset: 2px;
+}
+
+.song-screen h1,
+.song-screen h2 {
+  margin: 0;
+  font: 400 calc(40 * var(--u)) / 1.1 var(--heavy);
+  text-transform: uppercase;
+}
+
+.song-screen p {
+  margin: 0;
+}
+
+/* Beside the notes, which are in the middle */
+.playing-title {
+  position: absolute;
+  top: calc(28 * var(--u));
+  left: calc(36 * var(--u));
+  width: 24%;
+  overflow-wrap: anywhere;
+}
+
+.combo {
+  position: absolute;
+  top: 56%;
+  right: calc(50 * var(--u));
+  color: var(--soft);
+  text-align: right;
+}
+
+.combo strong {
+  display: block;
+  color: var(--light);
+  font: 400 calc(84 * var(--u)) / 1 var(--heavy);
+}
+
+.song-screen .pause {
+  position: absolute;
+  top: calc(24 * var(--u));
+  right: calc(36 * var(--u));
+  padding: calc(4 * var(--u)) calc(14 * var(--u));
+}
+
+.song-menu {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: grid;
+  gap: calc(14 * var(--u));
+  box-sizing: border-box;
+  width: min(calc(600 * var(--u)), 100%);
+  max-height: 100%;
+  padding: calc(26 * var(--u)) calc(34 * var(--u));
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  transform: translate(-50%, -50%);
+}
+
+.song-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(10 * var(--u));
+}
+
+.song-result button {
+  padding: calc(2 * var(--u)) calc(12 * var(--u));
+}
+
+.song-result .hits strong {
+  font: 400 calc(84 * var(--u)) / 1 var(--heavy);
+}
+
+.song-result dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: calc(4 * var(--u)) calc(20 * var(--u));
+  margin: calc(10 * var(--u)) 0;
+}
+
+.song-result dt {
+  color: var(--soft);
+}
+
+.song-result dd {
+  margin: 0;
+}

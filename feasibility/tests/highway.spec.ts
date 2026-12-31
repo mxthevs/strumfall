@@ -4,9 +4,9 @@ import { dirname } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { chart } from "../../tests/formats/build-files";
 import { installNoDrawing, isGraphicsAdvice } from "../../tests/smoke/graphics";
+import { installOutput } from "../../tests/smoke/scripted-player";
 import { serve } from "../scripts/serve.mjs";
 import { writeFolders } from "./library/song-folders";
-import { installOutput } from "./scripted-player";
 
 // The real sound output of a busy test computer can jump, and the song would pause while a test looks at the picture
 test.beforeEach(({ page }) => page.addInitScript(installOutput, 1));

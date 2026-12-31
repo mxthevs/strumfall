@@ -3,6 +3,7 @@
 
 import { AUDIO_CODES } from "../audio/audio-codes";
 import { FORMAT_CODES } from "../formats/format-codes";
+import { INPUT_CODES } from "../input/input-codes";
 import { LIBRARY_CODES } from "../library/library-codes";
 import { PICTURE_CODES } from "../rendering/picture-codes";
 import { SAVED_DATA_CODES } from "../storage/saved-data";
@@ -17,6 +18,7 @@ export const CODES = {
   rendering: PICTURE_CODES,
   formats: FORMAT_CODES,
   library: LIBRARY_CODES,
+  input: INPUT_CODES,
 } as const;
 export type Part = keyof typeof CODES;
 export type Code<P extends Part> = (typeof CODES)[P][number];

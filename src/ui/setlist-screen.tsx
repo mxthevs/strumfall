@@ -8,7 +8,7 @@ import { isStop, jumpFrom, type Line, sectionOfLine } from "../library/song-line
 import { KeyHints } from "./key-hints";
 import { type MenuAction, useMenuActions } from "./menu-actions";
 import { PartChoice } from "./part-choice";
-import type { CheckSong } from "./song-check";
+import type { Preparation } from "./play-step";
 import type { SongPictures } from "./song-cover";
 import { SongDetails } from "./song-details";
 import { hasFilter, SongOptions, Switch } from "./song-options";
@@ -24,7 +24,7 @@ export type SetlistProps = {
   changeChoice: (change: Partial<SetlistChoice>) => void;
   pictures: SongPictures;
   previews: SongPreviews;
-  checkSong: CheckSong;
+  preparation: Preparation;
 };
 type SetlistScreenProps = SetlistProps & {
   library: Pick<LibraryState, "isLoaded" | "listing" | "folders">;
@@ -136,11 +136,14 @@ function useSongToShow({ songToShow, onShown, view, changeView, sections, entrie
 }
 
 /** The song whose parts are being chosen, or null in the list. If it is gone, the player is back in the list (F-13). */
-function useEntryToPlay({ isChoosing, back }: Pick<SetlistScreenProps, "isChoosing" | "back">, found: Chosen) {
+function useEntryToPlay(
+  { isChoosing, back, library }: Pick<SetlistScreenProps, "isChoosing" | "back" | "library">,
+  found: Chosen,
+) {
   const [isGone, setIsGone] = useState(false);
   const { entries, songId } = found;
   const entry = isChoosing ? entries.find(({ charts }) => charts.some(({ id }) => id === songId)) : undefined;
-  const isLost = isChoosing && !entry;
+  const isLost = isChoosing && library.isLoaded && !entry; // After a reload, the library comes later
   useEffect(() => {
     if (isChoosing) setIsGone(isLost);
     if (isLost) back();
@@ -174,7 +177,7 @@ export function SetlistScreen(props: SetlistScreenProps) {
     props.onShown();
   };
   useSongToShow({ songToShow: props.songToShow, onShown, view, changeView, sections, entries });
-  const toPlay = useEntryToPlay({ isChoosing, back }, place);
+  const toPlay = useEntryToPlay({ isChoosing, back, library }, place);
   const line = lines[chosen];
   useSongPreview(choice.hasPreview ? songToHear(line, choice.songId, availabilityOf) : null, props.previews);
   const list = useRef<HTMLDivElement>(null);
@@ -274,7 +277,11 @@ export function SetlistScreen(props: SetlistScreenProps) {
       {line && <SongDetails {...{ line, availabilityOf, pictures, openLibrary }} wanted={choice} />}
       {!hasSongs && <NoSongs {...{ library, openLibrary }} />}
       {toPlay.entry ? (
-        <PartChoice entry={toPlay.entry} {...{ choice, changeChoice, openLibrary, back }} checkSong={props.checkSong} />
+        <PartChoice
+          entry={toPlay.entry}
+          {...{ choice, changeChoice, openLibrary, back }}
+          preparation={props.preparation}
+        />
       ) : (
         <>
           {isLimited && hasSongs && (

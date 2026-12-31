@@ -22,10 +22,10 @@ function currentStep(): Step {
 
 /** The screen that is shown. It has its own address, and the back button of the browser goes through the screens. */
 export function useScreens() {
-  const [step, setStep] = useState(() => ({ ...currentStep(), isChoosing: false })); // A new page begins with the list
+  const [step, setStep] = useState(currentStep);
   useEffect(() => {
-    const { screen, depth } = currentStep();
-    history.replaceState({ depth }, "", ADDRESSES[screen]); // An unknown address becomes that of the main menu
+    const { screen, depth, isChoosing } = currentStep();
+    history.replaceState({ depth, isChoosing }, "", ADDRESSES[screen]); // An unknown address becomes that of the main menu
     const onMove = () => setStep(currentStep());
     addEventListener("popstate", onMove);
     return () => removeEventListener("popstate", onMove);

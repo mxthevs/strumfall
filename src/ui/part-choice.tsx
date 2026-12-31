@@ -6,7 +6,7 @@ import { InstrumentIcon } from "./instrument-icon";
 import { KeyHints } from "./key-hints";
 import { useMenuActions } from "./menu-actions";
 import { PickList, type PickOption } from "./pick-list";
-import { type CheckSong, SongCheckResult } from "./song-check";
+import { PlayStep, type Preparation } from "./play-step";
 import { DIFFICULTY_NAMES, INSTRUMENT_NAMES, lengthWords } from "./song-words";
 
 const HINTS = [
@@ -14,7 +14,11 @@ const HINTS = [
   { keys: "Enter", does: "Choose" },
   { keys: "Esc", does: "Back" },
 ];
-const LAST_HINTS = [{ keys: "Esc", does: "Back" }];
+const LAST_HINTS = [
+  { keys: "Tab", does: "Move" },
+  { keys: "Enter", does: "Play" },
+  { keys: "Esc", does: "Back" },
+];
 const STEP_NAMES = { chart: "Chart", instrument: "Instrument", difficulty: "Difficulty" } as const;
 type Step = keyof typeof STEP_NAMES;
 
@@ -56,13 +60,13 @@ export type PartChoiceProps = {
   entry: Entry;
   choice: SetlistChoice;
   changeChoice: (change: Partial<SetlistChoice>) => void;
-  checkSong: CheckSong;
+  preparation: Preparation;
   openLibrary: () => void;
   back: () => void;
 };
 
 /** Chart, instrument, and difficulty of the chosen song, one after the other (SPEC-008, F-22). */
-export function PartChoice({ entry, choice, changeChoice, checkSong, openLibrary, back }: PartChoiceProps) {
+export function PartChoice({ entry, choice, changeChoice, preparation, openLibrary, back }: PartChoiceProps) {
   const [at, setAt] = useState(0);
   const { front, charts } = entry;
   const song = charts.find(({ id }) => id === choice.songId) ?? front;
@@ -95,7 +99,7 @@ export function PartChoice({ entry, choice, changeChoice, checkSong, openLibrary
     instrument: INSTRUMENT_NAMES[part.instrument],
     difficulty: DIFFICULTY_NAMES[part.difficulty],
   };
-  const stepName = step ? STEP_NAMES[step] : "Check";
+  const stepName = step ? STEP_NAMES[step] : "Play";
   return (
     <>
       <section className="part-choice" aria-label="What to play">
@@ -130,7 +134,7 @@ export function PartChoice({ entry, choice, changeChoice, checkSong, openLibrary
             }}
           />
         ) : (
-          <SongCheckResult songId={song.id} notes={part.notes} {...{ checkSong, openLibrary }} />
+          <PlayStep songId={song.id} {...{ part, preparation, openLibrary }} />
         )}
       </section>
       <KeyHints status={`${stepName}, step ${at + 1} of ${steps.length + 1}`} hints={step ? HINTS : LAST_HINTS} />

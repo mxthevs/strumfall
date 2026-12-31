@@ -2,6 +2,7 @@ import { render } from "preact";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { type SetlistChoice, STANDARD_CHOICE, STANDARD_VIEW } from "../../src/library/setlist-view";
+import { STANDARD_PLAY_SETTINGS } from "../../src/settings/play-settings";
 import { Page, type PageProps } from "../../src/ui/page";
 import { aSong } from "../library/a-song";
 
@@ -32,8 +33,12 @@ function show(
     },
     ...{ prefer: nothing, removeSong: nothing, restoreSong: nothing, explain: () => ({ what: "", action: "" }) },
   };
+  const stopDevices = vi.fn();
+  const openDevices = vi.fn(() => stopDevices);
+  const songActions = { goOn: vi.fn(), beginAgain: vi.fn(), pause: vi.fn(), leave: vi.fn() };
   const props: PageProps = {
     music,
+    song: { state: null, actions: songActions, openDevices },
     ...{ messages: [], onClose: nothing, onReload: nothing, addDropped },
     log: { makeText: () => "", copy: async () => true, save: nothing } as unknown as PageProps["log"],
     deletion: { deleteEverything: async () => true },
@@ -49,11 +54,16 @@ function show(
       ...{ view: STANDARD_VIEW, changeView: nothing, choice: { ...STANDARD_CHOICE, ...choice }, changeChoice },
       pictures: { known: () => null, load: async () => {}, refuse: nothing },
       previews: { play: nothing, stop: nothing },
-      checkSong: async () => ({ files: 1, unknownFiles: 0, notices: [] }),
+      preparation: {
+        checkSong: async () => ({ files: 1, unknownFiles: 0, notices: [], play: nothing }),
+        guitar: { text: "", canChoose: false, choose: nothing },
+        settings: STANDARD_PLAY_SETTINGS,
+        changeSettings: nothing,
+      },
     },
   };
   render(<Page {...props} />, document.body);
-  return { addDropped, music, changeChoice };
+  return { addDropped, music, changeChoice, openDevices, stopDevices, songActions };
 }
 const title = (name: string) => page.getByRole("heading", { level: 1, name });
 const entry = (name: string) => page.getByRole("navigation").getByRole("button", { name });
@@ -83,7 +93,7 @@ test("each screen has its address, and the back button of the browser goes back 
   await expect.element(title("Songs")).toBeVisible();
 });
 
-test("the back button of the browser leaves the choice of the part, and a reload begins with the list (AC-1)", async () => {
+test("the back button of the browser leaves the choice of the part, and a reload keeps it (SPEC-009, F-8)", async () => {
   const songs = [aSong("1", { parts: [{ instrument: "bass", difficulty: "easy", notes: 5 }] })];
   show({ listing: { listed: songs, questions: [], removed: [] } }, { songId: "1" });
   await entry("Songs").click();
@@ -93,8 +103,6 @@ test("the back button of the browser leaves the choice of the part, and a reload
   expect(location.pathname).toBe("/songs");
   render(null, document.body);
   show({ listing: { listed: songs, questions: [], removed: [] } }, { songId: "1" });
-  await expect.element(page.getByRole("listbox", { name: "Songs" })).toHaveFocus(); // Then it also listens to keys
-  await userEvent.keyboard("{Enter}");
   await expect.element(page.getByRole("listbox", { name: "Instrument" })).toBeVisible();
   history.back();
   await expect.element(page.getByRole("listbox", { name: "Songs" })).toHaveFocus();

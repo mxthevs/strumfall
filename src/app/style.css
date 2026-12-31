@@ -2,6 +2,7 @@
 @import "../ui/menus.css";
 @import "../ui/music-player.css";
 @import "../ui/part-choice.css";
+@import "../ui/playing.css";
 @import "../ui/library.css";
 
 :root {

@@ -1,5 +1,5 @@
-import { beatsOf } from "../../../src/chart/beats";
-import { type Beat, DIFFICULTIES, type Instrument, type Note } from "../../../src/chart/chart";
+import { DIFFICULTIES, type Instrument } from "../../../src/chart/chart";
+import { type Playable, playableOf } from "../../../src/chart/playable";
 import { chooseChart, readChart } from "../../../src/formats/read-chart";
 import { readIni, type SongIni } from "../../../src/formats/song-ini";
 import { decodeText } from "../../../src/formats/text";
@@ -46,14 +46,6 @@ async function readFile({ name, file }: { name: string; file: SourceFile }, ini:
   return result;
 }
 
-export type Playable = {
-  notes: readonly Note[];
-  offsetMs: number;
-  /** For each note, whether it belongs to a star power phrase. */
-  stars: readonly boolean[];
-  beats: readonly Beat[];
-};
-
 /** Reads the notes of one part again, because the list does not keep them. Gives a text for the player if that fails. */
 export async function readPart(
   files: Files,
@@ -62,17 +54,8 @@ export async function readPart(
   try {
     const { ini, chart: found } = await readFiles(files);
     const chart = found && (await readFile(found, ini)).chart;
-    const track = chart?.tracks.find((each) => each.instrument === instrument && each.difficulty === difficulty);
-    if (!chart || !track) return "The chart of this song has changed. Choose the folder again.";
-    const { notes, phrases } = track;
-    const starPower = phrases.filter(({ kind }) => kind === "star power");
-    const lastTick = notes.reduce((last, { frets }) => Math.max(last, ...frets.map(({ end }) => end.tick)), 0);
-    return {
-      notes,
-      offsetMs: chart.offsetMs,
-      stars: notes.map(({ tick }) => starPower.some(({ start, end }) => tick >= start.tick && tick < end.tick)),
-      beats: beatsOf(chart, lastTick),
-    };
+    const playable = chart && playableOf(chart, { instrument, difficulty });
+    return playable ?? "The chart of this song has changed. Choose the folder again.";
   } catch (error) {
     return problemOf(error);
   }

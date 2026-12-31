@@ -3,9 +3,9 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
+import { installPlayer, type PlayerWindow } from "../../tests/smoke/scripted-player";
+import { skipWithoutSound } from "../../tests/smoke/sound";
 import { serve } from "../scripts/serve.mjs";
-import { installPlayer, type PlayerWindow } from "./scripted-player";
-import { skipWithoutSound } from "./sound";
 
 let server: Awaited<ReturnType<typeof serve>>;
 test.beforeAll(async () => {

@@ -1,6 +1,6 @@
 // A dense synthetic song and the presses that hit all of it (SPEC-001, AC-26)
 import { chart } from "../../tests/formats/build-files";
-import type { Script } from "../tests/scripted-player";
+import type { Script } from "../../tests/smoke/scripted-player";
 
 const keys = ["KeyA", "KeyS", "KeyJ", "KeyK", "KeyL"];
 export const stems = ["song", "guitar", "rhythm", "bass", "keys", "crowd", "vocals", "drums"];

@@ -7,8 +7,7 @@ import {
   understandView,
 } from "../library/setlist-view";
 import type { createKeptSettings } from "./kept-settings";
-
-const REST_MS = 500; // Moving through the list changes the song many times in a second
+import { rested } from "./rested";
 
 type Settings = Pick<ReturnType<typeof createKeptSettings>, "read" | "write">;
 
@@ -16,11 +15,8 @@ type Settings = Pick<ReturnType<typeof createKeptSettings>, "read" | "write">;
 export function createSetlistSettings(settings: Settings, onChange: () => void) {
   let view = STANDARD_VIEW;
   let choice = STANDARD_CHOICE;
-  let timer = 0;
-  const saveChoiceSoon = () => {
-    clearTimeout(timer);
-    timer = window.setTimeout(() => void settings.write("setlist-choice", choice), REST_MS);
-  };
+  // Moving through the list changes the song many times in a second
+  const savingChoice = rested(() => void settings.write("setlist-choice", choice));
   return {
     get state() {
       return { view, choice };
@@ -42,11 +38,11 @@ export function createSetlistSettings(settings: Settings, onChange: () => void) 
     changeChoice(change: Partial<SetlistChoice>) {
       choice = { ...choice, ...change };
       onChange();
-      saveChoiceSoon();
+      savingChoice.ask();
     },
     /** Everything was deleted. */
     forget() {
-      clearTimeout(timer);
+      savingChoice.cancel();
       view = STANDARD_VIEW;
       choice = STANDARD_CHOICE;
       onChange();

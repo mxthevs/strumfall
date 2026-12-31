@@ -67,8 +67,7 @@ function startTurn(context: AudioContext, { sound, seconds, volume }: Turn, lead
 
 const wait = (seconds: number) => new Promise((done) => setTimeout(done, seconds * 1000));
 
-export function createMenuSound() {
-  const getDelays = createDecoderDelays();
+export function createMenuSound(getDelays = createDecoderDelays()) {
   let output: Output | null = null;
   let isUnlocked = false;
   let isPaused = false;

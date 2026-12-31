@@ -23,6 +23,3 @@ export function toPreferences(saved: unknown): Preferences {
     resolution: isResolutionStep(resolution) ? resolution : usualPreferences.resolution,
   };
 }
-
-/** Squared, because the ear would otherwise notice little change in the upper half. The curve is an assumption. */
-export const toGain = (volume: number) => (volume / 100) ** 2;

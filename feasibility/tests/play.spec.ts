@@ -4,11 +4,11 @@ import { dirname } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { marker as change, chart, midi, note, track } from "../../tests/formats/build-files";
 import { isGraphicsAdvice, leaveOutDrawing } from "../../tests/smoke/graphics";
+import { installOutput, installPlayer, type PlayerWindow, type Script } from "../../tests/smoke/scripted-player";
+import { imitateMissingSound, skipThisWithoutSound } from "../../tests/smoke/sound";
 import { serve } from "../scripts/serve.mjs";
 import { marker, writeFolders } from "./library/song-folders";
 import { seePassingText } from "./passing-text";
-import { installOutput, installPlayer, type PlayerWindow, type Script } from "./scripted-player";
-import { imitateMissingSound, skipThisWithoutSound } from "./sound";
 
 imitateMissingSound();
 leaveOutDrawing();
