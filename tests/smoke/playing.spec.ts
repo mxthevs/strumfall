@@ -150,3 +150,33 @@ test("a reload keeps the choice of the part, also if the settings are slower tha
   await page.reload();
   await expect(page.getByRole("listbox", { name: "Instrument" })).toBeFocused();
 });
+
+test("a picture that the browser takes away pauses the song, which goes on with a new one (AC-9)", async ({
+  page,
+  server,
+  folder,
+}) => {
+  await prepare(page, server.url, folder);
+  await page.keyboard.press("Enter");
+  await expect(button(page, "Pause")).toBeVisible();
+  const picture = page.locator(".song-screen canvas");
+  await picture.evaluate((canvas: HTMLCanvasElement) => {
+    canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
+  });
+  await expect(page.getByRole("region", { name: "Pause" })).toContainText("The browser stopped drawing");
+  await button(page, "Continue").click();
+  await expect(button(page, "Pause")).toBeVisible();
+  const isLost = (canvas: HTMLCanvasElement) => canvas.getContext("webgl2")?.isContextLost();
+  expect(await picture.evaluate(isLost)).toBe(false);
+});
+
+test("a browser that cannot draw the notes says so instead of playing (AC-2)", async ({ page, server, folder }) => {
+  await prepare(page, server.url, folder);
+  await page.evaluate(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(button(page, "Back to the songs")).toBeVisible();
+  await expect(button(page, "Pause")).toBeHidden();
+});

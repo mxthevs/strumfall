@@ -1,15 +1,9 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
-import { messages, openScreen } from "./screens";
+import { messages, openLog } from "./screens";
 import { test } from "./server";
 
 const MARKER = "Private-Marker";
-
-const openLog = async (page: Page) => {
-  await openScreen(page, "About");
-  await page.getByRole("button", { name: "Open the log" }).click();
-  return page.getByRole("textbox").inputValue();
-};
 
 /** Every kind of problem that nobody expected, three times, each with the marker in its text. */
 async function causeProblems(page: Page) {

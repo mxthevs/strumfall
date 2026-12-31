@@ -8,3 +8,9 @@ export const openScreen = (page: Page, name: "Songs" | "Library" | "Settings" | 
 export const goBack = (page: Page) => page.getByRole("button", { name: "Back" }).click();
 /** What the game tells the player above every screen. */
 export const messages = (page: Page) => page.locator(".notes").getByRole("listitem");
+/** From the main menu to the text of the log. */
+export const openLog = async (page: Page) => {
+  await openScreen(page, "About");
+  await page.getByRole("button", { name: "Open the log" }).click();
+  return page.getByRole("textbox").inputValue();
+};

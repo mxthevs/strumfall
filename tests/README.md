@@ -17,4 +17,4 @@ Automated tests of the game and their fixtures. The folders mirror `src/`, and t
 - `library/library-page.ts` is a page of the game without a browser, `library/fake-folder.ts` a folder that such a page remembers, and `library/files.ts` builds song folders
 - `smoke/songs.ts` writes song folders and goes through the menus to a song. `scripted-player.ts` plays it with real key events by the clock of the sound output, and `sound.ts` replaces an output that is missing. The feasibility application uses the last two as well
 - Fixtures: [fixtures/](fixtures/README.md)
-- The feasibility application has its own tests in [`feasibility/tests/`](../feasibility/README.md).
+- The feasibility application has its own tests in [`feasibility/tests/`](https://github.com/mxthevs/strumfall/blob/feasibility-final/feasibility/README.md).
