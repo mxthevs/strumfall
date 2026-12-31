@@ -6,7 +6,7 @@ import { createHitWatch } from "../../../src/rendering/highway/new-hits";
 const notes: Note[] = [1, 2, 3].map((seconds) => ({ tick: 0, seconds, type: "strum", frets: [] }));
 const momentOf = (seconds: number, verdicts: HighwayMoment["verdicts"], shownAt: number[]): HighwayMoment => {
   const song = toHighwaySong({ notes, stars: [], beats: [] });
-  return { song, seconds, verdicts, shownAt, held: [], continued: null };
+  return { song, seconds, verdicts, shownAt, held: [], drops: new Map(), continued: null };
 };
 
 test("each hit is found once, and a miss never", () => {

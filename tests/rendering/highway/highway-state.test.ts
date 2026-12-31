@@ -23,7 +23,16 @@ const note = (seconds: number, frets: Fret[], type: NoteType = "strum", length =
 };
 const stateOf = ({ notes = [], stars = [], beats = [], isMirrored = false, ...moment }: Parts) => {
   const song = toHighwaySong({ notes, stars, beats, isMirrored });
-  return highwayState({ song, seconds: 10, verdicts: [], shownAt: [], held: [], continued: null, ...moment });
+  return highwayState({
+    song,
+    seconds: 10,
+    verdicts: [],
+    shownAt: [],
+    held: [],
+    drops: new Map(),
+    continued: null,
+    ...moment,
+  });
 };
 
 test("a note is at the strikeline at its time, and comes from the far end", () => {
@@ -154,7 +163,15 @@ test("the work for a frame does not grow with the song (N-2)", () => {
     const song = { ...toHighwaySong({ notes, stars: [], beats }), notes: counting(notes), beats: counting(beats) };
     const verdicts = Array(count - 40).fill("hit");
     const seconds = (count - 40) / 8;
-    const state = highwayState({ song, seconds, verdicts, shownAt: verdicts.map(() => 0), held: [], continued: null });
+    const state = highwayState({
+      song,
+      seconds,
+      verdicts,
+      shownAt: verdicts.map(() => 0),
+      held: [],
+      drops: new Map(),
+      continued: null,
+    });
     expect(state.notes.length).toBeGreaterThan(10);
     return reads;
   };
@@ -197,4 +214,26 @@ test("a hit that is shown long after its note still has all of its flames", () =
   expect(flames[2]?.power).toBeGreaterThan(1);
   expect(isLifted).toBe(true);
   expect(stateOf({ ...late, seconds: 9.9 }).flames.some(({ power }) => power > 0)).toBe(false);
+});
+
+test("a sustain that was let go leaves in gray, only on its lane, and without a flame (SPEC-009, F-14)", () => {
+  const scene = {
+    notes: [note(10, [1, 3], "strum", 2)],
+    verdicts: ["hit" as const],
+    shownAt: [10],
+    held: [false, false, true],
+  };
+  const drops = new Map([[0, [{ fret: 1 as Fret, shownAt: 10.5 }]]]);
+  const { notes, burning } = stateOf({ ...scene, seconds: 10.6, drops });
+  const [lost, played] = notes;
+  expect(lost).toMatchObject({ lane: 1, isGray: true, isHit: true });
+  expect(lost?.z).toBeCloseTo(0.1 * SPEED);
+  expect(lost?.length).toBeCloseTo(1.5 * SPEED);
+  expect(played).toMatchObject({ lane: 3, isGray: false, z: 0 });
+  expect(burning).toEqual([false, false, false, true, false, false]);
+
+  const before = new Map([[0, [{ fret: 1 as Fret, shownAt: Number.NEGATIVE_INFINITY }]]]);
+  const again = stateOf({ ...scene, seconds: 10, drops: before, continued: { seconds: 11, judged: 1 } });
+  const ofLane = again.notes.filter(({ lane }) => lane === 1);
+  expect(ofLane).toMatchObject([{ isGray: true, length: 2 * SPEED }]);
 });

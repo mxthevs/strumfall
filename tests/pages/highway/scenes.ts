@@ -16,7 +16,7 @@ const note = (seconds: number, frets: readonly Fret[], type: NoteType, length = 
     frets: frets.map((fret) => ({ fret, end: { tick: 0, seconds: seconds + length } })),
   };
 };
-const empty = { verdicts: [], shownAt: [], held: [], continued: null };
+const empty = { verdicts: [], shownAt: [], held: [], drops: new Map(), continued: null };
 
 /** Rows of one kind each, which never come closer. The farther half was missed. */
 function standing(content: Exclude<Content, "song">, seconds: number): HighwayMoment {

@@ -1,7 +1,8 @@
 // Decides which notes are hit (SPEC-001, F-21 to F-25). The rules follow YARG's behavior as described in RES-007.
 // All times are seconds of the song, on the scale of the notes, with the calibration already subtracted.
 import type { LaneFret, Note } from "../chart/chart";
-import { bitOf, fretsFit, isPart } from "./frets";
+import { bitOf, bitsOf, fretsFit, isPart } from "./frets";
+import { createSustains } from "./sustains";
 import { EXTRA_STRUM_ALLOWED, LATEST_ARRIVAL, ROUNDING, STRUM_WAIT, STRUM_WAIT_BEFORE_WINDOW, WINDOW } from "./timing";
 
 /** With `needsNoStrum`, pressing a fret also hits notes that are normally strummed (Optional Strumming, F-39). */
@@ -29,6 +30,10 @@ export function createJudge(track: readonly Note[]) {
   let strumMayFollow: JudgedNote | null = null;
   /** The last note was strummed, and no fret has moved since. */
   let restingSinceStrum = false;
+  /** After a wrong fret, the next note needs its strum, also as a HOPO or tap (SPEC-009, F-25). */
+  let isBlocked = false;
+  let longestCombo = 0;
+  const sustains = createSustains(notes);
 
   const nextNote = () => notes[verdicts.length];
 
@@ -36,6 +41,7 @@ export function createJudge(track: readonly Note[]) {
     verdicts.push("missed");
     combo = 0;
     restingSinceStrum = false;
+    isBlocked = false;
   }
 
   function hit(index: number, strummed: boolean, seconds: number) {
@@ -46,21 +52,29 @@ export function createJudge(track: readonly Note[]) {
     verdicts.push("hit");
     hits++;
     combo++;
+    longestCombo = Math.max(longestCombo, combo);
+    isBlocked = false;
     restingSinceStrum = strummed || byFretAlone;
     strumWaitsUntil = null;
     if (!strummed && !byFretAlone) extraStrumUntil = seconds + EXTRA_STRUM_ALLOWED + ROUNDING;
+    sustains.begin(index, seconds);
   }
 
-  function strumWasWrong() {
+  function strumWasWrong(seconds: number) {
     strumWaitsUntil = null;
-    if (verdicts.length === 0 || !nextNote()) return;
+    if (verdicts.length === 0 || (!nextNote() && !sustains.isPlaying)) return;
     wrongStrums++;
     combo = 0;
+    sustains.dropAll(seconds);
   }
 
-  /** Whether the note needs no strum by itself. */
-  function isLoose({ type }: Note, index: number) {
-    return type === "tap" || (type === "hopo" && (combo > 0 || index === 0));
+  /** Frets that stay down for a sustain do not count for the next note, unless it fits only with them. */
+  const fits = (note: Note) => fretsFit(note, held & ~sustains.fretsUnderNext) || fretsFit(note, held);
+
+  /** Whether a fret alone can hit the note. */
+  function needsNoStrumNow({ type }: Note, index: number, isOptional: boolean) {
+    if (type === "strum") return isOptional;
+    return !isBlocked && (isOptional || type === "tap" || combo > 0 || index === 0);
   }
 
   /**
@@ -70,12 +84,13 @@ export function createJudge(track: readonly Note[]) {
   function tryToHit(seconds: number, strummed: boolean, needsNoStrum = false) {
     const next = nextNote();
     // The frets of a chord never go down at the same moment, and the first one must not hit a later note
-    const beginsChord = needsNoStrum && !strummed && next !== undefined && isPart(next, held);
+    const beginsChord =
+      needsNoStrum && !strummed && next !== undefined && isPart(next, held & ~sustains.fretsUnderNext);
     const end = combo > 0 || beginsChord ? verdicts.length + 1 : notes.length; // With a combo, only the next note
     for (let index = verdicts.length; index < end; index++) {
       const note = notes[index];
       if (!note || note.opens > seconds) return false;
-      if ((strummed || needsNoStrum || isLoose(note, index)) && fretsFit(note, held)) {
+      if ((strummed || needsNoStrumNow(note, index, needsNoStrum)) && fits(note)) {
         errors.push(seconds - note.seconds);
         hit(index, strummed, seconds);
         return true;
@@ -87,21 +102,24 @@ export function createJudge(track: readonly Note[]) {
   /** A HOPO or tap whose frets are still down from a strummed note. There is no press to measure. */
   function restingNote() {
     const note = nextNote();
-    if (!restingSinceStrum || !note || !fretsFit(note, held)) return undefined;
+    if (!restingSinceStrum || !note || !fits(note)) return undefined;
     return note.type === "tap" || (note.type === "hopo" && combo > 0) ? note : undefined;
   }
 
   /** Applies everything that happens by itself before this time, in order. */
   function settle(until: number) {
-    for (let note = nextNote(); note; note = nextNote()) {
+    for (;;) {
+      const closes = nextNote()?.closes ?? Number.POSITIVE_INFINITY;
       const restingHit = restingNote()?.seconds ?? Number.POSITIVE_INFINITY;
       const strumEnds = strumWaitsUntil ?? Number.POSITIVE_INFINITY;
-      const first = Math.min(note.closes, restingHit, strumEnds);
-      if (first >= until) return;
+      const first = Math.min(closes, restingHit, strumEnds);
+      if (first >= until) break;
+      sustains.settle(first);
       if (first === restingHit) hit(verdicts.length, false, first);
-      else if (first === strumEnds) strumWasWrong();
+      else if (first === strumEnds) strumWasWrong(first);
       else miss();
     }
+    sustains.settle(until);
   }
 
   /** Whether this strum belongs to the note that its fret already hit, and not to the next one. */
@@ -115,7 +133,7 @@ export function createJudge(track: readonly Note[]) {
 
   function strum(seconds: number) {
     if (followsItsFret(seconds)) return;
-    if (strumWaitsUntil !== null) strumWasWrong();
+    if (strumWaitsUntil !== null) strumWasWrong(seconds);
     const mayBeExtra = seconds <= extraStrumUntil;
     extraStrumUntil = Number.NEGATIVE_INFINITY;
     if (tryToHit(seconds, true) || mayBeExtra) return;
@@ -124,15 +142,25 @@ export function createJudge(track: readonly Note[]) {
     strumWaitsUntil = seconds + wait + ROUNDING;
   }
 
+  /** The highest fret that is down has changed to one that the next note does not have. */
+  function isWrongFret(fret: LaneFret, before: number, seconds: number) {
+    const note = nextNote();
+    if (!note || verdicts.length === 0 || note.opens > seconds) return false;
+    return before !== 0 && bitOf(fret) > before && (held & bitsOf(note.frets)) === 0;
+  }
+
   function moveFret(fret: LaneFret, down: boolean, seconds: number, needsNoStrum: boolean) {
     const after = down ? held | bitOf(fret) : held & ~bitOf(fret);
     if (after === held) return;
     // The frets were right until now, so the note must not get lost
     const resting = restingNote();
     if (resting && resting.opens <= seconds) hit(verdicts.length, false, seconds);
+    const before = held;
     held = after;
     restingSinceStrum = false;
+    isBlocked ||= down && isWrongFret(fret, before, seconds);
     tryToHit(seconds, strumWaitsUntil !== null, down && needsNoStrum);
+    sustains.hold(held, seconds);
   }
 
   return {
@@ -141,6 +169,15 @@ export function createJudge(track: readonly Note[]) {
       settle(press.seconds);
       if (press.kind === "strum") strum(press.seconds);
       else moveFret(press.fret, press.kind === "fret down", press.seconds, press.needsNoStrum ?? false);
+    },
+
+    /** While the song waits, frets move without hitting anything. They count from this time on. */
+    takeFret(fret: LaneFret, isDown: boolean, seconds: number) {
+      const after = isDown ? held | bitOf(fret) : held & ~bitOf(fret);
+      if (after === held) return;
+      held = after;
+      restingSinceStrum = false;
+      sustains.hold(held, seconds);
     },
 
     /** Call this in every frame. Notes count as missed only when no press for them can still arrive. */
@@ -152,6 +189,13 @@ export function createJudge(track: readonly Note[]) {
     get state() {
       return { combo, hits, misses: verdicts.length - hits, wrongStrums };
     },
+
+    get longestCombo() {
+      return longestCombo;
+    },
+
+    /** Sustains that were let go too early. */
+    drops: sustains.drops,
 
     /** Whether the window of the next note is open. */
     canHitAt(seconds: number) {

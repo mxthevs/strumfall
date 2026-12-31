@@ -65,7 +65,7 @@ const prepare = (wish: Partial<PictureWish> = {}) => {
 function momentOf({ notes = [], stars = [], beats = [], isMirrored = false, isCalm = false, shownAt, ...rest }: Parts) {
   const song = toHighwaySong({ notes: notes.map((each) => later(each, now)), stars, beats, isMirrored, isCalm });
   const shown = shownAt?.map((away) => away + now) ?? [];
-  return { song, seconds: now, verdicts: [], held: [], continued: null, ...rest, shownAt: shown };
+  return { song, seconds: now, verdicts: [], held: [], drops: new Map(), continued: null, ...rest, shownAt: shown };
 }
 /** Draws, a second later than before, and gives a reader for the colors. */
 function look(parts: Parts = {}, goOn = 1) {

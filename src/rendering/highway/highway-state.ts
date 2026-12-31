@@ -39,6 +39,11 @@ export type HighwayMoment = {
   verdicts: readonly ("hit" | "missed")[];
   /** When each of them was first shown, on the scale of `seconds`. */
   shownAt: readonly number[];
+  /**
+   * For each note whose sustain was let go too early, the frets and when it was first shown. Minus infinity if that was
+   * before a pause.
+   */
+  drops: ReadonlyMap<number, readonly { fret: Fret; shownAt: number }[]>;
   /** From green to orange. */
   held: readonly boolean[];
   /** After a pause: its place, and how many notes were judged before it. */
@@ -56,9 +61,9 @@ export type DrawnNote = {
   z: number;
   /** Of its sustain. */
   length: number;
-  /** A sustain that is played keeps only its rest, which begins at the strikeline. */
+  /** Only the rest of its sustain is left, which begins at the strikeline while it is played. */
   isHit: boolean;
-  /** Missed, or judged before a pause. */
+  /** Missed, let go, or judged before a pause. */
   isGray: boolean;
 };
 export type Flame = { power: number; isOpen: boolean };
@@ -125,15 +130,18 @@ function lightHits(state: HighwayState, { song, seconds, verdicts, shownAt }: Hi
 }
 
 type Seen = Pick<DrawnNote, "type" | "isStar"> & { start: number; verdict: "hit" | "missed" | undefined };
+/** When the sustain was let go, or null. */
+type Dropped = { dropped: number | null };
 
 /** A note that was hit before a pause comes into sight again, up to the place of the pause (F-7). */
 function addPlayedBefore(
   { notes }: HighwayState,
   { song, seconds, continued }: HighwayMoment,
-  { type, isStar, start }: Seen,
+  { type, isStar, start, dropped }: Seen & Dropped,
   { fret, end }: FrettedLength,
 ) {
-  const until = Math.min(end.seconds, Math.max(start, continued?.seconds ?? start));
+  const isLost = dropped === Number.NEGATIVE_INFINITY;
+  const until = isLost ? end.seconds : Math.min(end.seconds, Math.max(start, continued?.seconds ?? start));
   if (until < seconds - NEAR_END / SPEED) return;
   const length = (until - start) * SPEED;
   notes.push({
@@ -169,6 +177,27 @@ function addRest(
   });
   if (from <= seconds && (fret === 0 || held[fret - 1])) state.burning[fret] = true;
 }
+/** A sustain that was let go passes the strikeline, from where it was at that moment (SPEC-009, F-14). */
+function addLost(
+  { notes }: HighwayState,
+  { song, seconds }: HighwayMoment,
+  { type, isStar, start, dropped }: Seen & { dropped: number },
+  { fret, end }: FrettedLength,
+) {
+  const from = Math.max(start, dropped);
+  if (dropped === Number.NEGATIVE_INFINITY || end.seconds <= from) return;
+  if (end.seconds < seconds - NEAR_END / SPEED) return;
+  notes.push({
+    lane: fret,
+    type,
+    isStar,
+    x: laneX(fret, song.isMirrored),
+    z: (seconds - from) * SPEED,
+    length: (end.seconds - from) * SPEED,
+    isHit: true,
+    isGray: true,
+  });
+}
 function addComing(
   { notes }: HighwayState,
   { song, seconds }: HighwayMoment,
@@ -192,7 +221,7 @@ function addComing(
 
 /** The note at this place of the song, or what is left of it. */
 function addNote(state: HighwayState, moment: HighwayMoment, i: number) {
-  const { song, verdicts, continued } = moment;
+  const { song, verdicts, continued, drops } = moment;
   const note = song.notes[i];
   if (!note) return;
   const verdict = verdicts[i];
@@ -200,8 +229,10 @@ function addNote(state: HighwayState, moment: HighwayMoment, i: number) {
   if (isOver && verdict !== "hit") return; // Missed before the pause
   const seen = { type: note.type, isStar: song.stars[i] ?? false, start: note.seconds, verdict };
   for (const fretted of note.frets) {
-    if (isOver) addPlayedBefore(state, moment, seen, fretted);
-    if (verdict === "hit") addRest(state, moment, seen, fretted);
+    const dropped = drops.get(i)?.find(({ fret }) => fret === fretted.fret)?.shownAt ?? null;
+    if (isOver) addPlayedBefore(state, moment, { ...seen, dropped }, fretted);
+    if (dropped !== null) addLost(state, moment, { ...seen, dropped }, fretted);
+    else if (verdict === "hit") addRest(state, moment, seen, fretted);
     else addComing(state, moment, seen, fretted);
   }
 }

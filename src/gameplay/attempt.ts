@@ -1,12 +1,15 @@
 // One attempt at a song. Turns the place that is heard into the time of the notes, and judges presses there (SPEC-001,
 // F-13, F-22, and F-28). "Heard" is always in seconds of the audio.
-import { FRETS, type LaneFret, type Note } from "../chart/chart";
+import { FRETS, type Fret, type LaneFret, type Note } from "../chart/chart";
 import { createJudge } from "./judge";
 import { LATEST_ARRIVAL, WINDOW } from "./timing";
 
 /** In milliseconds, as the calibration gives them. */
 export type Corrections = { sound: number; picture: number };
 export type Move = { kind: "fret down" | "fret up"; fret: LaneFret; needsNoStrum?: boolean } | { kind: "strum" };
+
+/** The rest of a sustain that was let go, from this time in the picture on. */
+export type ShownDrop = { fret: Fret; shownAt: number };
 
 export function createAttempt(notes: readonly Note[], offsetMs: number) {
   const judge = createJudge(notes);
@@ -16,11 +19,25 @@ export function createAttempt(notes: readonly Note[], offsetMs: number) {
   const shownAt: number[] = [];
   /** Where the song goes on after a pause, in the picture, and how many notes were judged before it. */
   let continued: { seconds: number; judged: number } | null = null;
+  /** For each note whose sustain was let go, when that was first shown for each fret. */
+  const drops = new Map<number, ShownDrop[]>();
   let from: number | null = null;
   let sound = 0;
   let picture = 0;
   const pressed = (heard: number) => heard - offset - sound; // Where the player meant to press
   const drawn = (heard: number) => heard - offset + picture;
+
+  /** The judge gives them in the order in which they were found. */
+  let shownDrops = 0;
+  function showDrops(at: number) {
+    for (const { note, fret } of judge.drops.slice(shownDrops)) {
+      const drop = { fret, shownAt: at };
+      const others = drops.get(note);
+      if (others) others.push(drop);
+      else drops.set(note, [drop]);
+    }
+    shownDrops = judge.drops.length;
+  }
 
   const begin = Math.min(0, (notes[0]?.seconds ?? 0) + offset);
 
@@ -38,18 +55,17 @@ export function createAttempt(notes: readonly Note[], offsetMs: number) {
       const judged = judge.verdicts.length;
       continued = isFirst ? null : { seconds: drawn(place), judged };
       shownAt.fill(Number.NEGATIVE_INFINITY); // The song goes back, and must not show these hits again
-      for (const fret of FRETS) {
-        // Before every note, so that it cannot hit one
-        judge.press({ kind: held[fret - 1] ? "fret down" : "fret up", fret, seconds: Number.NEGATIVE_INFINITY });
-      }
+      for (const drop of [...drops.values()].flat()) drop.shownAt = Number.NEGATIVE_INFINITY;
+      for (const fret of FRETS) judge.takeFret(fret, held[fret - 1] ?? false, pressed(place));
     },
 
     press(move: Move, heard: number) {
       const seconds = pressed(heard);
-      const isEarly = heard < (from ?? 0);
+      const place = from ?? 0;
+      const isEarly = heard < place;
       if (isEarly && continued) {
         // The song plays again up to the place of the pause. Until then only the frets are taken over (F-16)
-        if (move.kind !== "strum") judge.press({ ...move, seconds: Number.NEGATIVE_INFINITY });
+        if (move.kind !== "strum") judge.takeFret(move.fret, move.kind === "fret down", pressed(place));
         return;
       }
       // A strum in the countdown is not wrong, but the first notes can already be hit
@@ -61,6 +77,7 @@ export function createAttempt(notes: readonly Note[], offsetMs: number) {
     update(heard: number) {
       judge.update(pressed(heard));
       while (shownAt.length < judge.verdicts.length) shownAt.push(drawn(heard));
+      showDrops(drawn(heard));
     },
 
     /** From here on, no press can change anything, and the last sustain is over. */
@@ -72,6 +89,7 @@ export function createAttempt(notes: readonly Note[], offsetMs: number) {
     /** The time of the notes that belongs at the strikeline. */
     drawn,
     shownAt: shownAt as readonly number[],
+    drops: drops as ReadonlyMap<number, readonly ShownDrop[]>,
     get continued() {
       return continued;
     },
@@ -80,6 +98,9 @@ export function createAttempt(notes: readonly Note[], offsetMs: number) {
     },
     get state() {
       return judge.state;
+    },
+    get longestCombo() {
+      return judge.longestCombo;
     },
     timing: judge.timing,
     errors: judge.errors,

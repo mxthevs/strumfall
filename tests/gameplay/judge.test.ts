@@ -38,7 +38,7 @@ const tap = "tap";
 const first = note(1000, "1");
 const start: Script[number] = [1000, "+1", "s"];
 
-// Each row of F-23, and F-24. The results are written by hand
+// Each row of SPEC-001, F-23. The results are written by hand
 const cases: [rule: string, notes: Note[], script: Script, result: string][] = [
   ["single: its fret alone", [note(1000, "3")], [[1000, "+3", "s"]], "H wrong 0 combo 1"],
   ["single: lower frets may be down", [note(1000, "3")], [[1000, "+1", "+2", "+3", "s"]], "H wrong 0 combo 1"],
@@ -257,11 +257,85 @@ const cases: [rule: string, notes: Note[], script: Script, result: string][] = [
     "-- wrong 0 combo 0",
   ],
 
+  // SPEC-009, F-25
   [
-    "F-24: a wrong fret has no penalty",
+    "wrong fret: the right one alone does not help any more",
     [first, note(1200, "2", hopo)],
     [start, [1180, "+4"], [1190, "-4"], [1200, "+2"]],
+    "H- wrong 0 combo 0",
+  ],
+  [
+    "wrong fret: also before a tap",
+    [first, note(1200, "2", tap)],
+    [start, [1180, "+4"], [1190, "-4"], [1200, "+2"]],
+    "H- wrong 0 combo 0",
+  ],
+  [
+    "wrong fret: a strum still hits",
+    [first, note(1200, "2", hopo)],
+    [start, [1180, "+4"], [1190, "-4"], [1200, "+2", "s"]],
     "HH wrong 0 combo 2",
+  ],
+  [
+    "wrong fret: over with the note",
+    [first, note(1200, "2", hopo), note(1400, "3", tap)],
+    [start, [1180, "+4"], [1190, "-4"], [1200, "+2"], [1400, "+3"]],
+    "H-H wrong 0 combo 1",
+  ],
+  [
+    "wrong fret: not before the window",
+    [first, note(1200, "2", hopo)],
+    [start, [1129, "+4"], [1190, "-4"], [1200, "+2"]],
+    "HH wrong 0 combo 2",
+  ],
+  [
+    "wrong fret: not below the highest one that is down",
+    [note(1000, "4"), note(1200, "2", hopo)],
+    [
+      [1000, "+4", "s"],
+      [1180, "+1"],
+      [1190, "-4"],
+      [1200, "+2"],
+    ],
+    "HH wrong 0 combo 2",
+  ],
+  [
+    "wrong fret: not while a fret of the note is down",
+    [note(1000, "2"), note(1200, "2", hopo)],
+    [
+      [1000, "+2", "s"],
+      [1140, "+4"],
+      [1190, "-4"],
+    ],
+    "HH wrong 0 combo 2",
+  ],
+  [
+    "wrong fret: not the first one after none was down",
+    [note(1000, "0"), note(1200, "2", hopo)],
+    [
+      [1000, "s"],
+      [1180, "+4"],
+      [1190, "-4"],
+      [1200, "+2"],
+    ],
+    "HH wrong 0 combo 2",
+  ],
+  [
+    "wrong fret: not before the first note",
+    [note(1000, "2", hopo)],
+    [
+      [900, "+1"],
+      [980, "+4"],
+      [990, "-4"],
+      [1000, "+2"],
+    ],
+    "H wrong 0 combo 1",
+  ],
+  [
+    "wrong fret: an open note needs its strum",
+    [first, note(1200, "0", hopo)],
+    [start, [1180, "+4"], [1190, "-4"], [1200, "-1"]],
+    "H- wrong 0 combo 0",
   ],
 ];
 

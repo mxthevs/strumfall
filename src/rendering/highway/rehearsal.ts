@@ -39,6 +39,7 @@ export function rehearsal(frame: number): HighwayMoment {
     verdicts: ["hit", "hit", "hit", "missed"],
     shownAt: [0, 0, 0, 0],
     held: [true, false, false, false, true],
+    drops: new Map(),
     continued: null,
   };
 }

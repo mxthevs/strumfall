@@ -116,3 +116,38 @@ test("frets that are down at the start hit nothing by themselves", () => {
   attempt.start(0, none, [true]);
   expect(attempt.state.hits).toBe(0);
 });
+
+/** A green sustain from 1 to 4 seconds, hit at 1. */
+function playSustain() {
+  const attempt = createAttempt([note(1, 1, 3)], 0);
+  attempt.start(0, { sound: 0, picture: 20 }, [true]);
+  attempt.press(strum, 1);
+  attempt.update(1.1);
+  return attempt;
+}
+
+test("a sustain that was let go is shown from the frame that knows it, and not again after a pause", () => {
+  const attempt = playSustain();
+  attempt.press({ kind: "fret up", fret: 1 }, 2);
+  attempt.update(2.05);
+  expect(attempt.drops.size).toBe(0); // The fret can still come back in time
+  attempt.update(2.1);
+  expect(attempt.drops.get(0)).toEqual([{ fret: 1, shownAt: 2.12 }]);
+  attempt.start(2.5, none, []);
+  expect(attempt.drops.get(0)).toEqual([{ fret: 1, shownAt: Number.NEGATIVE_INFINITY }]);
+});
+
+test("a sustain goes on after a pause if its fret is down at the place of the pause (SPEC-009, F-17)", () => {
+  const isLost = (press: (attempt: ReturnType<typeof playSustain>) => void, held: boolean[]) => {
+    const attempt = playSustain();
+    attempt.start(2, none, held);
+    press(attempt);
+    attempt.update(2.2);
+    return attempt.drops.size > 0;
+  };
+  expect(isLost(() => {}, [true])).toBe(false);
+  expect(isLost((attempt) => attempt.press({ kind: "fret down", fret: 1 }, 1.8), [])).toBe(false);
+  expect(isLost((attempt) => attempt.press({ kind: "fret down", fret: 1 }, 2.02), [])).toBe(false);
+  expect(isLost((attempt) => attempt.press({ kind: "fret down", fret: 1 }, 2.1), [])).toBe(true);
+  expect(isLost((attempt) => attempt.press({ kind: "fret up", fret: 1 }, 1.8), [true])).toBe(true);
+});

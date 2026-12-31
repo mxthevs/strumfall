@@ -261,12 +261,13 @@ export function createPlayer(options: Options) {
         show({ text: "The song is over.", results: close("To the end"), begin: "Play" });
         return;
       }
-      const { verdicts, shownAt, continued } = now;
+      const { verdicts, shownAt, drops, continued } = now;
       const moment = {
         song: highwaySong,
         seconds: now.drawn(start === null ? time : goBack(time, begin, start)),
         verdicts,
         shownAt,
+        drops,
         held: held(),
         continued,
       };
