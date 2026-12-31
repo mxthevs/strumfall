@@ -111,7 +111,7 @@ body {
   padding: calc(18 * var(--u)) calc(50 * var(--u)) calc(10 * var(--u));
 }
 
-.setlist-options button,
+.song-options button,
 .screen header > button {
   margin: 0;
   padding: 0.35rem 0.9rem;
@@ -155,43 +155,48 @@ kbd {
   transform-origin: 0 100%;
 }
 
-.fret-lines i {
+.falling {
+  position: relative;
+}
+
+.falling i {
   position: absolute;
-  top: 97%;
+  top: 88%;
   width: calc(5 * var(--u));
   height: 60%;
+  margin-left: calc(-2.5 * var(--u));
   background: linear-gradient(var(--fret), #0000);
   transform-origin: 0 0;
   animation: ring 3.4s infinite ease-out;
 }
 
-.fret-lines .green {
+.falling .green {
   --fret: #1fc04f;
-  left: 60%;
+  left: 0;
   height: 42%;
 }
 
-.fret-lines .red {
+.falling .red {
   --fret: #e5302d;
-  left: 69.5%;
+  left: 25%;
   height: 72%;
 }
 
-.fret-lines .yellow {
+.falling .yellow {
   --fret: #f4cd1a;
-  left: 79%;
+  left: 50%;
   height: 55%;
 }
 
-.fret-lines .blue {
+.falling .blue {
   --fret: #2d7bf0;
-  left: 88.5%;
+  left: 75%;
   height: 90%;
 }
 
-.fret-lines .orange {
+.falling .orange {
   --fret: #ff8518;
-  left: 98%;
+  left: 100%;
   height: 34%;
 }
 
@@ -243,17 +248,42 @@ kbd {
   color: var(--dark);
 }
 
-/* Library and About */
-.plain-screen .scrolls {
+/* Search, order, and filters */
+.song-options {
+  position: relative;
+  z-index: 2;
+  display: flex;
   flex: 1;
-  padding: 0 calc(50 * var(--u)) 2rem;
-  overflow-y: auto;
-  background: #000a;
-  font: 1.05rem / 1.5 var(--plain);
+  flex-wrap: wrap;
+  gap: calc(12 * var(--u));
+  align-items: center;
+  justify-content: flex-end;
 }
 
-.plain-screen .scrolls > * {
-  max-width: 60rem;
+#song-filters:not([hidden]) {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 10 * var(--u));
+  right: 0;
+  display: grid;
+  grid-template-columns: max-content minmax(11em, 1fr);
+  gap: 0.6em 1em;
+  margin: 0;
+  padding: 0.9em 1.2em;
+  border: 1px solid #ffffff80;
+  background: #0b0c0c;
+}
+
+#song-filters > * {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+/* The names are as wide as the longest one, whatever the typeface */
+#song-filters label:has(select) {
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
 }
 
 /* Song list */
@@ -289,34 +319,6 @@ kbd {
   font-size: calc(28 * var(--u));
 }
 
-.setlist-options {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  gap: calc(12 * var(--u));
-  align-items: center;
-  justify-content: flex-end;
-}
-
-#setlist-filters:not([hidden]) {
-  position: absolute;
-  top: calc(100% + 10 * var(--u));
-  right: 0;
-  display: grid;
-  gap: 0.8rem;
-  padding: 1rem 1.4rem;
-  border: 1px solid #ffffff80;
-  background: #0b0c0cf2;
-}
-
-#setlist-filters label:has(select) {
-  display: grid;
-  grid-template-columns: 7rem 1fr;
-  align-items: center;
-}
-
 .song-view {
   --row: calc(84 * var(--u));
   position: relative;
@@ -337,12 +339,12 @@ kbd {
 
 .shelf {
   position: absolute;
-  top: calc(50% - var(--row) / 2);
+  top: 50%;
   right: calc(36 * var(--u));
   left: calc(-60 * var(--u));
-  height: var(--row);
+  height: calc(var(--height) * var(--row));
   background: var(--light);
-  transform: var(--slant);
+  transform: translateY(-50%) var(--slant);
 }
 
 /* While another control has the focus */
@@ -352,7 +354,7 @@ kbd {
 
 .moving-rows {
   position: absolute;
-  top: calc(50% - var(--row) / 2);
+  top: 50%;
   right: calc(70 * var(--u));
   left: calc(66 * var(--u));
   transform: translateY(calc(var(--position) * -1 * var(--row)));
@@ -361,14 +363,50 @@ kbd {
 
 .song-row {
   position: absolute;
-  top: calc(var(--index) * var(--row));
+  top: calc(var(--top) * var(--row));
   right: 0;
   left: 0;
   display: flex;
   gap: calc(16 * var(--u));
   align-items: center;
-  height: var(--row);
+  height: calc(var(--height) * var(--row));
   cursor: pointer;
+  user-select: none;
+}
+
+.fold {
+  display: inline-block;
+  width: 1.2em;
+}
+
+.song-row.section {
+  gap: 0;
+  color: var(--soft);
+  font-size: calc(22 * var(--u));
+}
+
+.song-row.section::before {
+  position: absolute;
+  right: 0;
+  bottom: calc(6 * var(--u));
+  left: 0;
+  height: 1px;
+  background: #ffffff40;
+  content: "";
+}
+
+.song-row.section[aria-selected="true"]::before {
+  content: none;
+}
+
+.song-row.section .name {
+  flex: 1;
+  font: 400 calc(28 * var(--u)) / 1.2 var(--heavy);
+  text-transform: uppercase;
+}
+
+.song-row.section[aria-selected="true"] .count {
+  color: inherit;
 }
 
 .song-row[aria-selected="true"] {
@@ -430,19 +468,45 @@ kbd {
 
 .rail {
   position: absolute;
-  top: calc(30 * var(--u));
-  right: calc(8 * var(--u));
-  bottom: calc(30 * var(--u));
-  width: calc(6 * var(--u));
+  top: calc(20 * var(--u));
+  right: 0;
+  bottom: calc(20 * var(--u));
+  width: calc(26 * var(--u));
+  cursor: pointer;
+  touch-action: none;
+}
+
+.rail::before {
+  position: absolute;
+  inset: 0 calc(10 * var(--u));
   background: #ffffff2b;
+  content: "";
 }
 
 .rail i {
   position: absolute;
-  right: calc(-2 * var(--u));
-  left: calc(-2 * var(--u));
-  height: 12%;
+  right: calc(8 * var(--u));
+  left: calc(8 * var(--u));
+  background: var(--soft);
+}
+
+.rail:hover i,
+.rail.dragging i {
+  right: calc(6 * var(--u));
+  left: calc(6 * var(--u));
   background: var(--light);
+}
+
+.rail-label {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 14 * var(--u));
+  padding: calc(4 * var(--u)) calc(14 * var(--u));
+  border: 1px solid #ffffff80;
+  background: var(--dark);
+  font: 400 calc(34 * var(--u)) / 1.2 var(--heavy);
+  white-space: nowrap;
+  transform: translateY(-50%);
 }
 
 /* The chosen song */
@@ -471,6 +535,13 @@ kbd {
 
 img.cover {
   background: #050505;
+}
+
+/* Until the picture is known. Soft light, like a picture that is far out of focus */
+.cover.loading {
+  background:
+    radial-gradient(circle at 35% 30%, #565c5f, #0000 60%), radial-gradient(circle at 70% 75%, #3b4042, #0000 55%),
+    #1a1c1d;
 }
 
 .cover.drawn circle {
@@ -535,25 +606,17 @@ img.cover {
 }
 
 .instruments li {
-  display: grid;
-  gap: calc(5 * var(--u));
-  justify-items: center;
+  position: relative;
 }
 
 .instrument-icon {
   display: block;
-  width: calc(58 * var(--u));
-  height: calc(58 * var(--u));
+  width: calc(66 * var(--u));
+  height: calc(66 * var(--u));
 }
 
 .instrument-icon .plate {
   fill: #121415;
-}
-
-.instrument-icon .rim {
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 2.5;
 }
 
 .instrument-icon .wood {
@@ -580,16 +643,6 @@ img.cover {
   fill: #23282a;
 }
 
-.instrument-icon .strings {
-  fill: none;
-  stroke: #4a4e50;
-  stroke-width: 0.8;
-}
-
-.instrument-icon .strings.thick {
-  stroke-width: 1.6;
-}
-
 .instrument-icon .nut {
   stroke: #23282a;
   stroke-width: 2.4;
@@ -608,19 +661,22 @@ img.cover {
 }
 
 .intensity {
-  display: flex;
-  gap: calc(3 * var(--u));
+  position: absolute;
+  inset: 0;
 }
 
-.intensity i {
-  width: calc(7 * var(--u));
-  height: calc(7 * var(--u));
-  border-radius: 50%;
-  background: #ffffff40;
+.intensity path {
+  fill: none;
+  stroke: #ffffff33;
+  stroke-width: 4;
 }
 
-.intensity i.on {
-  background: var(--light);
+.intensity path.on {
+  stroke: var(--light);
+}
+
+.intensity.highest path.on {
+  stroke: #ff4a3d;
 }
 
 .best-score {
@@ -680,18 +736,18 @@ img.cover {
     width: 100%;
   }
 
-  .setlist-options {
+  .song-options {
     justify-content: flex-start;
   }
 
-  #setlist-filters:not([hidden]) {
+  #song-filters:not([hidden]) {
     position: static;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .screen,
-  .fret-lines i {
+  .falling i {
     animation: none;
   }
 

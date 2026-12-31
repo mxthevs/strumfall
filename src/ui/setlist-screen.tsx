@@ -1,26 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { availabilityIn } from "../library/availability";
 import type { LibraryState } from "../library/library";
-import { type Entry, filterEntries, genresOf, groupCharts, jumpFrom, sortEntries } from "../library/setlist";
+import type { SortedEntry } from "../library/setlist";
 import { NO_FILTER, type SetlistChoice, type SetlistView } from "../library/setlist-view";
-import type { Song } from "../library/song";
+import { isStop, jumpFrom, type Line, sectionOfLine } from "../library/song-lines";
 import { KeyHints } from "./key-hints";
 import { type MenuAction, useMenuActions } from "./menu-actions";
-import { hasFilter, SetlistOptions } from "./setlist-options";
-import type { LoadPicture } from "./song-cover";
-import { SongDetails } from "./song-details";
+import type { SongPictures } from "./song-cover";
+import { SectionDetails, SongDetails } from "./song-details";
+import { hasFilter, SongOptions, Switch } from "./song-options";
 import { SongRows } from "./song-rows";
 import { countWords } from "./song-words";
+import { type ClosedSections, useSongLines } from "./use-song-lines";
 
 export type SetlistProps = {
   view: SetlistView;
   changeView: (change: Partial<SetlistView>) => void;
   choice: SetlistChoice;
   changeChoice: (change: Partial<SetlistChoice>) => void;
-  loadPicture: LoadPicture;
+  pictures: SongPictures;
 };
 type SetlistScreenProps = SetlistProps & {
   library: Pick<LibraryState, "isLoaded" | "listing" | "folders">;
+  sections: ClosedSections;
   back: () => void;
   openLibrary: () => void;
 };
@@ -34,31 +35,37 @@ const HINTS = [
   { keys: "Esc", does: "Back" },
 ];
 
-/** The entries to show. Each step is done again only if something that it depends on has changed. */
-function useEntries({ library, view }: Pick<SetlistScreenProps, "library" | "view">, search: string) {
-  const { listing, folders } = library;
-  const { order, isDescending, isGrouped, instrument, difficulty, genre, isOpen } = view;
-  const songs = useMemo(() => listing.listed.filter(({ problem }) => problem === null), [listing]);
-  const availabilityOf = useMemo(() => availabilityIn(folders), [folders]);
-  const sorted = useMemo(() => {
-    return sortEntries(groupCharts(songs, isGrouped), order, isDescending);
-  }, [songs, isGrouped, order, isDescending]);
-  const entries = useMemo(() => {
-    const isOpenNow = (song: Song) => availabilityOf(song) === "open";
-    return filterEntries(sorted, { search, instrument, difficulty, genre, isOpen: isOpen ? isOpenNow : null });
-  }, [sorted, search, instrument, difficulty, genre, isOpen, availabilityOf]);
-  const genres = useMemo(() => genresOf(songs), [songs]);
-  return { entries, genres, availabilityOf, all: sorted.length };
-}
+const placeOfSong = (lines: readonly Line[], songId: string | null) => {
+  return lines.findIndex((line) => line.kind === "song" && line.entry.charts.some(({ id }) => id === songId));
+};
+const placeOfSection = (lines: readonly Line[], key: string | undefined) => {
+  return lines.findIndex((line) => line.kind === "section" && line.section.key === key);
+};
 
-/** The place of the chosen song. If it is gone, its old place counts, so the nearest song is chosen (F-13). */
-function useChosenPlace(entries: readonly Entry[], songId: string | null) {
+type Chosen = {
+  lines: readonly Line[];
+  entries: readonly SortedEntry[];
+  songId: string | null;
+  section: string | null;
+};
+
+/** The place of the chosen line. If it is gone, its old place counts, so the nearest song is chosen (F-13). */
+function useChosenPlace({ lines, entries, songId, section }: Chosen) {
   const last = useRef(0);
   const found = useMemo(() => {
-    return entries.findIndex(({ charts }) => charts.some(({ id }) => id === songId));
-  }, [entries, songId]);
+    const line = section === null ? -1 : placeOfSection(lines, section);
+    if (line >= 0) return line;
+    const song = placeOfSong(lines, songId);
+    if (song >= 0) return song;
+    // The song may be in a closed section
+    return placeOfSection(lines, entries.find(({ charts }) => charts.some(({ id }) => id === songId))?.section.key);
+  }, [lines, entries, songId, section]);
   if (found >= 0) last.current = found;
-  return Math.max(0, Math.min(last.current, entries.length - 1));
+  else {
+    last.current = Math.max(0, Math.min(last.current, lines.length - 1));
+    if (!isStop(lines[last.current])) last.current += 1; // An open section always has a song below it
+  }
+  return last.current;
 }
 
 const NoSongs = ({ library, openLibrary }: Pick<SetlistScreenProps, "library" | "openLibrary">) => {
@@ -79,6 +86,16 @@ const NoSongs = ({ library, openLibrary }: Pick<SetlistScreenProps, "library" | 
   );
 };
 
+const placeWords = (line: Line | undefined, songs: number) => {
+  if (!line) return "No song";
+  if (line.kind === "song") return `Song ${line.number} of ${songs}`;
+  return `${sectionOfLine(line).name}: ${countWords(line.songs)}`;
+};
+const hintsFor = (line: Line | undefined) => {
+  if (line?.kind !== "section") return HINTS;
+  return [{ keys: "Enter", does: line.isClosed ? "Open" : "Close" }, ...HINTS];
+};
+
 /** How many songs wait in the library for the player: those with a problem, and questions about copies (F-12). */
 const waitingWords = ({ listed, questions }: LibraryState["listing"]) => {
   const problems = listed.filter(({ problem }) => problem !== null).length;
@@ -91,11 +108,15 @@ const waitingWords = ({ listed, questions }: LibraryState["listing"]) => {
 };
 
 export function SetlistScreen(props: SetlistScreenProps) {
-  const { library, view, changeView, choice, changeChoice, loadPicture, back, openLibrary } = props;
+  const { library, sections, view, changeView, choice, changeChoice, pictures, back, openLibrary } = props;
   const [search, setSearch] = useState("");
-  const { entries, genres, availabilityOf, all } = useEntries(props, search);
-  const chosen = useChosenPlace(entries, choice.songId);
-  const entry = entries[chosen];
+  const [section, setSection] = useState<string | null>(null);
+  const { listing, folders } = library;
+  const songs = useMemo(() => listing.listed.filter(({ problem }) => problem === null), [listing]);
+  const found = useSongLines({ songs, folders, view, search, closed: sections.closed });
+  const { lines, entries, genres, availabilityOf, isSearching, all } = found;
+  const chosen = useChosenPlace({ lines, entries, songId: choice.songId, section });
+  const line = lines[chosen];
   const list = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const hasSongs = all > 0;
@@ -113,8 +134,18 @@ export function SetlistScreen(props: SetlistScreenProps) {
   };
 
   const moveTo = (index: number) => {
-    const next = entries[Math.max(0, Math.min(index, entries.length - 1))];
-    if (next) changeChoice({ songId: next.charts[0]?.id ?? null });
+    const next = lines[Math.max(0, Math.min(index, lines.length - 1))];
+    if (!next) return;
+    setSection(next.kind === "section" ? next.section.key : null);
+    if (next.kind === "song") changeChoice({ songId: next.entry.charts[0]?.id ?? null });
+  };
+  /** Past the line of an open section, which is only there to be closed. */
+  const moveToSong = (index: number) => moveTo(isStop(lines[index]) ? index : index + 1);
+  const chooseLine = (index: number) => {
+    const next = lines[index];
+    if (next?.kind !== "section") return;
+    moveTo(index);
+    if (!isSearching) sections.toggle(next.section.key);
   };
   const goBack = () => {
     if (field.current && document.activeElement === field.current) leaveSearch();
@@ -123,12 +154,13 @@ export function SetlistScreen(props: SetlistScreenProps) {
   const actions: Partial<Record<MenuAction, () => void>> = {
     up: () => moveTo(chosen - 1),
     down: () => moveTo(chosen + 1),
-    left: () => moveTo(jumpFrom(entries, chosen, view.order, -1)),
-    right: () => moveTo(jumpFrom(entries, chosen, view.order, 1)),
+    left: () => moveTo(jumpFrom(lines, chosen, -1)),
+    right: () => moveTo(jumpFrom(lines, chosen, 1)),
     "page-up": () => moveTo(chosen - PAGE),
     "page-down": () => moveTo(chosen + PAGE),
-    first: () => moveTo(0),
-    last: () => moveTo(entries.length - 1),
+    first: () => moveToSong(0),
+    last: () => moveTo(lines.length - 1),
+    choose: () => chooseLine(chosen),
     search: () => field.current?.focus(),
     back: goBack,
   };
@@ -143,7 +175,6 @@ export function SetlistScreen(props: SetlistScreenProps) {
     changeView(NO_FILTER);
   };
   const waiting = waitingWords(library.listing);
-  const place = entry ? `Song ${chosen + 1} of ${entries.length}` : "No song";
   return (
     <div className="screen setlist-screen">
       <header>
@@ -152,7 +183,19 @@ export function SetlistScreen(props: SetlistScreenProps) {
         </button>
         <h1>Songs</h1>
         {hasSongs && (
-          <SetlistOptions {...{ view, changeView, genres, search }} onSearch={setSearch} searchRef={field} />
+          <SongOptions
+            {...{ view, changeView, genres, search }}
+            onSearch={(next) => {
+              setSearch(next);
+              setSection(null); // The player looks for a song
+            }}
+            searchRef={field}
+            onOrdered={() => list.current?.focus()}
+          >
+            <Switch isOn={view.isGrouped} onChange={(isGrouped) => changeView({ isGrouped })}>
+              Show several charts of one song as one entry
+            </Switch>
+          </SongOptions>
         )}
       </header>
       {isLimited && hasSongs && (
@@ -165,10 +208,21 @@ export function SetlistScreen(props: SetlistScreenProps) {
           </button>
         </p>
       )}
-      {entry && (
+      {line && (
         <>
-          <SongRows {...{ entries, chosen, availabilityOf }} onMove={moveTo} onChoose={() => {}} listRef={list} />
-          <SongDetails {...{ entry, availabilityOf, loadPicture }} wanted={choice} />
+          <SongRows
+            {...{ lines, chosen, availabilityOf }}
+            songs={entries.length}
+            onMove={moveTo}
+            onScroll={moveToSong}
+            onChoose={chooseLine}
+            listRef={list}
+          />
+          {line.kind === "song" ? (
+            <SongDetails {...{ availabilityOf, pictures }} entry={line.entry} wanted={choice} />
+          ) : (
+            <SectionDetails {...line} />
+          )}
         </>
       )}
       {!hasSongs && <NoSongs {...{ library, openLibrary }} />}
@@ -180,7 +234,7 @@ export function SetlistScreen(props: SetlistScreenProps) {
           </button>
         </p>
       )}
-      <KeyHints status={place} hints={HINTS} />
+      <KeyHints status={placeWords(line, entries.length)} hints={hintsFor(line)} />
     </div>
   );
 }

@@ -15,6 +15,7 @@ term. Exact behavior in each source game is a research topic, not settled here.
 | **Duplicate** | A song whose chart file is identical to another one in the library. If its audio and settings are the same too, it is a **copy** |
 | **Library** | All content the user has imported, and the index built from it |
 | **Setlist** | The browsable list of playable songs presented from the library |
+| **List section** | Neighboring songs of the setlist with something in common, such as the first letter of the title. Not a section of a song |
 | **Chart format** | A file format and its conventions for representing a chart |
 | **Format adapter** | The component that converts one chart format into the domain model |
 | **Domain model** | The format-independent representation used by the rest of the game |

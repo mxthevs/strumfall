@@ -1,76 +1,121 @@
 // Round icons with a close view of a headstock (SPEC-008, F-25). All of them are our own drawings.
+import { HIGHEST_INTENSITY } from "../library/list-facts";
 import type { Part } from "../library/song";
 import { INSTRUMENT_NAMES } from "./song-words";
 
-/** The guitar has three tuners on each side. */
-const GUITAR_TUNERS = [-15, -4, 7].flatMap((y) => {
-  return [
-    { side: -1, y },
-    { side: 1, y },
-  ];
-});
-/** The bass has four large ones in a row. */
-const BASS_TUNERS = [-18, -8, 2, 12];
-
-const Guitar = () => {
-  return (
-    <>
-      {GUITAR_TUNERS.map(({ side, y }) => {
-        return (
-          <g key={`${side} ${y}`}>
-            <path className="metal" d={`M0 ${y}H${side * 15}`} />
-            <ellipse className="peg" cx={side * 17} cy={y} rx="3.6" ry="3.4" />
-          </g>
-        );
-      })}
-      <path className="wood" d="M-4.5 29V20L-9.5 13L-11 -21Q-5 -18 0 -25Q5 -18 11 -21L9.5 13L4.5 20V29Z" />
-      <path className="strings" d="M-3 29V20L-6 7M-1.2 29V20L-6 -15M1.2 29V20L6 -15M3 29V20L6 7" />
-      {GUITAR_TUNERS.map(({ side, y }) => {
-        return <circle key={`${side} ${y}`} className="post" cx={side * 6} cy={y} r="2" />;
-      })}
-      <path className="nut" d="M-5.5 20H5.5" />
-    </>
-  );
+type Tuner = { x: number; y: number };
+const onBothSides = (tuners: readonly Tuner[]) => {
+  return tuners.flatMap(({ x, y }) => {
+    return [
+      { x, y },
+      { x: -x, y },
+    ];
+  });
 };
-const Bass = () => {
+
+type HeadProps = { shape: string; nut: string; tuners: readonly Tuner[]; posts: readonly Tuner[]; isThick?: boolean };
+
+/** Pegs behind the wood, and posts on it. */
+const Head = ({ shape, nut, tuners, posts, isThick = false }: HeadProps) => {
   return (
     <>
-      {BASS_TUNERS.map((y) => {
+      {tuners.map(({ x, y }) => {
         return (
-          <g key={y}>
-            <path className="metal thick" d={`M0 ${y}H-16`} />
-            <ellipse className="peg" cx="-19" cy={y} rx="4.6" ry="3.8" />
+          <g key={`${x} ${y}`}>
+            <path className={isThick ? "metal thick" : "metal"} d={`M0 ${y}H${x}`} />
+            <ellipse className="peg" cx={x} cy={y} rx={isThick ? 3.8 : 3.4} ry={isThick ? 3.4 : 3.1} />
           </g>
         );
       })}
-      <path className="wood" d="M-5 29V22L-10 16L-9 -20Q-6 -27 3 -27Q15 -26 14 -17Q12 -10 7 -8Q8 8 5 22V29Z" />
-      <path className="strings thick" d="M-2.8 29V22L-4 12M-1 29V22L-4 2M1 29V22L-3 -8M2.8 29V22L-3 -18" />
-      {BASS_TUNERS.map((y) => {
-        return <circle key={y} className="post" cx="-3.5" cy={y} r="2.8" />;
+      <path className="wood" d={shape} />
+      {posts.map(({ x, y }) => {
+        return <circle key={`${x} ${y}`} className="post" cx={x} cy={y} r={isThick ? 2.4 : 1.9} />;
       })}
-      <path className="nut" d="M-6 22H6" />
+      <path className="nut" d={nut} />
     </>
   );
 };
 
-/** Sets the other guitars apart from the lead guitar. */
+/** Like an arrow, with three tuners along each edge. */
+const LEAD: HeadProps = {
+  shape: "M-4.2 25V17L-13 10Q-14.4 8.6 -13.4 6.4L-2.4 -21.6Q0 -25 2.4 -21.6L13.4 6.4Q14.4 8.6 13 10L4.2 17V25Z",
+  nut: "M-5.2 17.6H5.2",
+  tuners: onBothSides([7, -2.5, -12].map((y) => ({ x: 17.4 - (7 - y) * 0.39, y }))),
+  posts: onBothSides([7, -2.5, -12].map((y) => ({ x: 8.4 - (7 - y) * 0.29, y }))),
+};
+/** Wide, with an open book at its end, and three tuners on each side. */
+const OTHER_GUITAR: HeadProps = {
+  shape: "M-4.5 25V18L-9 11.5L-10.4 -19Q-5 -16.5 0 -22.5Q5 -16.5 10.4 -19L9 11.5L4.5 18V25Z",
+  nut: "M-5.5 18H5.5",
+  tuners: onBothSides([-13.5, -3.5, 6.5].map((y) => ({ x: 16, y }))),
+  posts: onBothSides([-13.5, -3.5, 6.5].map((y) => ({ x: 5.6, y }))),
+};
+/** Four large tuners in a row, and a slim, rounded end. */
+const BASS: HeadProps = {
+  shape:
+    "M-4.6 25V19Q-4.8 15.5 -8.4 13.5L-6.6 -17.5Q-5.6 -22.6 -0.4 -22.6Q6.6 -22.4 7 -17.2Q7 -13.4 3.6 -11.4Q2 -10 2.6 -6.5Q5 6 4.6 19V25Z",
+  nut: "M-5.6 19H5.6",
+  tuners: [-15, -6.4, 2.2, 10.8].map((y) => ({ x: -14.6 - (y + 15) * 0.06, y })),
+  posts: [-15, -6.4, 2.2, 10.8].map((y) => ({ x: -2.4 - (y + 15) * 0.05, y })),
+  isThick: true,
+};
+const HEADS: Readonly<Record<Part["instrument"], HeadProps>> = {
+  lead: LEAD,
+  rhythm: OTHER_GUITAR,
+  coop: OTHER_GUITAR,
+  bass: BASS,
+};
+
+/** Sets the other guitars apart from each other. */
 const MARKS: Readonly<Partial<Record<Part["instrument"], string>>> = { rhythm: "R", coop: "C" };
 
 export function InstrumentIcon({ instrument }: Pick<Part, "instrument">) {
   const mark = MARKS[instrument];
   return (
     <svg className="instrument-icon" viewBox="-32 -32 64 64" role="img" aria-label={INSTRUMENT_NAMES[instrument]}>
-      <circle className="plate" r="30" />
-      <g transform="rotate(28)">{instrument === "bass" ? <Bass /> : <Guitar />}</g>
-      <circle className="rim" r="30" />
+      <circle className="plate" r="27" />
+      <g transform="rotate(28)">
+        <Head {...HEADS[instrument]} />
+      </g>
       {mark && (
         <g className="mark">
-          <circle cx="20" cy="20" r="11" />
-          <text x="20" y="25">
+          <circle cx="19" cy="19" r="10" />
+          <text x="19" y="24">
             {mark}
           </text>
         </g>
       )}
+    </svg>
+  );
+}
+
+const SEGMENTS = [1, 2, 3, 4, 5];
+const RADIUS = 29.5;
+const HALF_GAP = 5; // Degrees
+
+const pointAt = (degrees: number) => {
+  const angle = (degrees * Math.PI) / 180;
+  return `${(RADIUS * Math.sin(angle)).toFixed(2)} ${(-RADIUS * Math.cos(angle)).toFixed(2)}`;
+};
+/** Clockwise from the top. */
+const segmentPath = (segment: number) => {
+  const width = 360 / SEGMENTS.length;
+  const start = (segment - 1) * width;
+  return `M${pointAt(start + HALF_GAP)}A${RADIUS} ${RADIUS} 0 0 1 ${pointAt(start + width - HALF_GAP)}`;
+};
+
+/** Around the icon, one more part is bright for each level. At the highest level, all of them are red (SPEC-008, F-9). */
+export function IntensityRing({ level }: { level: number }) {
+  return (
+    <svg
+      className={`intensity${level === HIGHEST_INTENSITY ? " highest" : ""}`}
+      viewBox="-32 -32 64 64"
+      role="img"
+      aria-label={`Intensity ${level} of ${HIGHEST_INTENSITY}`}
+    >
+      {SEGMENTS.map((segment) => {
+        return <path key={segment} className={segment <= level ? "on" : ""} d={segmentPath(segment)} />;
+      })}
     </svg>
   );
 }

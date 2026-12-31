@@ -51,16 +51,17 @@ This specification turns the owner's [choice of menus](../../vision/visual-direc
 | Options (sorting and filters) | Tab reaches them, as every other control |
 
   The keys that work on a screen are shown on it. While text is typed, only Enter, Escape, and up and down act on the list.
-- **F-5:** The back button of the browser goes back one screen. The address never contains anything about a song.
+- **F-5:** Each screen has an address: `/`, `/songs`, `/library`, and `/about`. Opening one shows that screen, also after a reload, and "Back" then leads to the main menu. The back button of the browser goes back one screen. An unknown address opens the main menu. The address never contains
+  anything about a song. The server must answer these addresses with the page of the game, with the same headers.
 - **F-6:** Messages of the game appear on every screen, and progress of the library too, in short form.
 
 ### The song list
 
 - **F-7:** It lists every song that the library lists and that can be played. The chosen song is large and in the middle, and the list moves under it. It shows its position, such as "Song 12 of 300". The mouse wheel and a click choose a song as well.
 - **F-8:** Beside it are the details of the chosen song: title, artist, album, year, genre, charter, length, its instruments with their intensity, and the best score. Unknown values are left out. An estimated length says so.
-- **F-9:** **Intensity:** for each instrument, how hard its chart is according to `song.ini` (`diff_guitar` and the others for our instruments), from 0 to 6. `-1`, a missing, or an unreadable value shows nothing. A value above 6 counts as 6. The library reads and saves it as one more fact.
+- **F-9:** **Intensity:** for each instrument, how hard its chart is according to `song.ini` (`diff_guitar` and the others for our instruments), from 0 to 6. `-1`, a missing, or an unreadable value shows nothing. A value above 6 counts as 6. The library reads and saves it as one more fact. It is drawn as five parts of a ring around the icon of the instrument, which fill up from 1 to 5. At 6, all five are red.
 - **F-10:** A long title slides after half a second, and stands still with reduced motion. Then it is shown completely in the details.
-- **F-11: Album picture:** the file `album` as PNG, JPEG, or WebP beside the chart or inside the `.sng`. It is read only for the chosen song, after the list has rested on it for a moment, and never changes the list. Without a picture, or if it cannot be opened or shown, a cover is drawn
+- **F-11: Album picture:** the file `album` as PNG, JPEG, or WebP beside the chart or inside the `.sng`. It is read only for the chosen song, after the list has rested on it for a moment, and never changes the list. Until it is known, there is a blur in its place, not the drawn cover. The last 60 pictures stay ready, so going back to a song shows its picture at once. Without a picture, or if it cannot be opened or shown, a cover is drawn
   from the identity of the chart, so a song always has the same one.
 - **F-12:** A song that cannot be opened now stays in the list, looks different, and says why and what to do. Songs with a problem, and questions about copies, stay on the library screen. The list says how many there are.
 - **F-13:** While the library changes, the chosen song stays chosen. If it is gone, the nearest one takes its place.
@@ -68,10 +69,20 @@ This specification turns the owner's [choice of menus](../../vision/visual-direc
 ### Search, sorting, and filters
 
 - **F-14: Search** looks in title, artist, album, genre, and charter. Every word that was typed must be in one of them, also as a part of a word. Case, accents, and punctuation do not matter. Results appear while typing, in the current order.
-- **F-15: Sorting** by title, artist, album, year, length, or date added, in both directions. Numbers in titles count as numbers, and case and accents do not matter. Songs without the value come last. Equal ones are ordered by artist and title. The default is title.
-- **F-16: Jumping:** left and right go to the next or previous first letter, artist, album, year, or minute, depending on the order.
+- **F-15: Sorting** by title, artist, album, year, length, or date added, in both directions. Symbols come first, then numbers, then letters, as in Clone Hero and YARG. Numbers in titles count as numbers, and case and accents do not matter. Songs without the value come last. Equal ones are ordered by artist and title. The default is title.
+- **F-16: Jumping:** left and right go to the next or previous section (F-30). In the order by date added, which has no visible sections, they go to the next or previous group of songs that were added together.
 - **F-17: Filters:** instrument, difficulty, genre, and "can be played now". Instrument and difficulty together mean that this very part exists. Search and filters combine. The screen always says that a filter is active, how many songs it leaves, and offers to remove it. No result
   is said in words, with the same offer.
+- **F-30: Sections:** a line above each section says its name and how many songs it has. It can be closed and opened with a click, or with Enter while it is chosen. Closed sections stay closed until the page is closed. A search also looks into them, and shows what it finds.
+
+| Order | Sections |
+| --- | --- |
+| Title, artist, album | The first character: "Symbols", "0-9", then each letter without its accent. Scripts other than Latin, Greek, and Cyrillic share "Other letters" |
+| Year | Each decade |
+| Length | Each minute |
+| Date added | None. The game does not save the date |
+
+- **F-31:** The bar beside the list shows the position, and can be dragged or clicked. While it is dragged, it names the section.
 - **F-18:** Order and filters are remembered between sessions, and so is the last song. The search text is not.
 
 ### Several charts of one song
@@ -97,7 +108,7 @@ This specification turns the owner's [choice of menus](../../vision/visual-direc
 
 Asked for by the owner on 2026-12-30, so that the page is close to what players know from YARG and Clone Hero.
 
-- **F-25: Icons:** each playable instrument of a song has a round icon with a close view of a headstock: one of a guitar with six tuners, and one of a bass with four. Rhythm and co-op guitar carry a mark that sets them apart. Every icon has a name for screen readers, and the name
+- **F-25: Icons:** each playable instrument of a song has a round icon with a close view of a headstock: one like an arrow with six tuners for the lead guitar, a wide one with six for the other guitars, and one of a bass with four. Rhythm and co-op guitar carry a mark that sets them apart. Every icon has a name for screen readers, and the name
   is also shown where the instrument is chosen. The icons are our own drawings. **Only instruments that the game can play have one.**
 - **F-26: Best score:** score and five stars have their place in the details and in the choice of the part. Until scoring exists, it says "Not played yet" beside empty stars. The game never shows an invented value.
 - **F-27: Preview:** when the list has rested on a song for 0.6 seconds, its audio plays, all files together except the crowd. It fades in and out within 1.25 seconds, and repeats. These values and the times are those of [YARG](../../research/findings/RES-015-player-aids-in-reference-games.md#preview-in-the-song-list), which the owner asked to consider. Moving on, leaving the screen, or hiding the page stops it.
@@ -112,13 +123,20 @@ Asked for by the owner on 2026-12-30, so that the page is close to what players 
 - **F-28:** The preview can be switched off among the options, and the game remembers it. It is on at first. Its volume is lower than that of a song, and fixed until there is a setting (FR-032).
 - **F-29:** The times of the preview are facts that the library reads and saves, together with the intensities of F-9.
 
+### The library screen
+
+- **F-32:** Songs are listed in columns: title, artist, length, and for each instrument of the library the difficulties, each in its own place. The order, the sections, the search, and the filters are those of the song list. Songs that cannot be played, questions about copies, and
+  removed songs each have a view of their own.
+- **F-33:** A folder that the browser can open by itself has **"Rescan"**. In every browser, "Add it again" opens the folder dialog, and the game recognizes the folder. Firefox and Safari cannot open a folder without the player
+  ([RES-004](../../research/findings/RES-004-library-access.md#ways-to-reach-a-folder)), so they offer only the second.
+
 ## Non-functional requirements
 
 - **N-1, size:** everything works with 5,000 songs (NFR-206). Only visible rows are drawn (ADR-0003).
 - **N-2, speed:** with 5,000 songs, a key press in the list, a letter in the search, and a new order show their result within 100 ms on the typical PC. While scrolling, the screen keeps the frame rate of the display, at least 60 per second. (100 ms is an assumption, as in SPEC-007.)
 - **N-3, readability:** text has a contrast of at least 4.5 to 1 against the brightest point of the background. Songs far from the chosen one may be fainter.
 - **N-4, sizes:** it works from 1280×720 to 2560×1440, and stays usable, though not pretty, in a smaller window or with text enlarged to 200%.
-- **N-9, files:** moving quickly through the list opens no file. Pictures and audio of earlier songs are released.
+- **N-9, files:** moving quickly through the list opens no file. Audio of earlier songs is released, and pictures beyond the last 60.
 - **N-5, borders:** search, order, filters, and groups are rules in `library`, without a page. The background belongs to `rendering`. `ui` gets both from `app`.
 - **N-6, screen readers:** the list tells the chosen song and its position. What a filter leaves is announced.
 - **N-7, privacy:** search text and titles never reach the log, the address, or the title of the window.
@@ -153,6 +171,10 @@ Asked for by the owner on 2026-12-30, so that the page is close to what players 
 - **AC-20:** Given songs with every combination of instruments, then exactly their icons appear, each with its name, and none for drums. Given no scores, then only F-26 is shown.
 - **AC-21:** Given songs with each row of F-27, then the preview begins and ends where the table says, and stops as described. Given it switched off, then nothing plays, also after a reload.
 - **AC-22:** Given the preview of a song with several files in Safari, Edge, and Firefox, then it sounds right to the owner.
+- **AC-23:** Given each address of F-5, an unknown one, and a reload, then the right screen appears, and back leads to the main menu.
+- **AC-24:** Given songs with titles of each kind in F-30, then the sections have the names, order, and numbers written by hand. Given a closed one, then its songs are gone until it is opened, except from a search.
+- **AC-25:** Given a drag of the bar, also beyond its ends, then the list follows, names the section, and no text is selected.
+- **AC-26:** Given the library screen with 5,000 songs, then a song is found with the search, only visible rows are drawn, and a scan again is offered as F-33 says.
 - **AC-17:** The owner accepts how the screens look and feel, on the typical PC and the MacBook (NFR-509).
 - **AC-18:** Given the MacBook, then the song list holds 60 frames per second in Safari and Chrome, in full screen.
 
@@ -178,8 +200,8 @@ Asked for by the owner on 2026-12-30, so that the page is close to what players 
 
 | Criterion | Test level or manual check |
 | --- | --- |
-| AC-4 to AC-6, AC-8, AC-9 | The rules in Node.js, with lists written by hand |
-| AC-1 to AC-3, AC-7, AC-10, AC-11, AC-13 to AC-16, AC-19 to AC-21 | Chromium, and the main path also as a smoke test in Chromium and Firefox. The agent also looks at pictures of each size |
+| AC-4 to AC-6, AC-8, AC-9, AC-24 | The rules in Node.js, with lists written by hand |
+| AC-1 to AC-3, AC-7, AC-10, AC-11, AC-13 to AC-16, AC-19 to AC-21, AC-23 to AC-26 | Chromium, and the main path also as a smoke test in Chromium and Firefox. The agent also looks at pictures of each size |
 | AC-12 | Agent, in the installed Edge and Firefox on the typical PC, with a generated library |
 | AC-17 | **Manual, by the owner.** It is a judgment. The first look comes early, before the details are finished |
 | AC-18, AC-22 | **Manual, by the owner,** in the round that is [saved for later](../../development/milestones.md#manual-checks-saved-for-later). Automation does not reach the MacBook, and cannot judge sound |
@@ -226,7 +248,17 @@ The look and behavior come from [SPK-017](../../../prototypes/SPK-017-moving-int
 | Menus and list (`menu.mjs`) | Rewritten in `src/ui/` | It kept every song on the page, knew only its own made-up songs, and nothing for screen readers |
 | Colors, slant, and sizes (`theme.mjs`, `index.html`) | Kept as values in `src/ui/menus.css` | The owner chose this look. The rules are in the [guide to the menus](../../vision/menu-guide.md) |
 
-**State on 2026-12-30:** everything up to the first look is built. Choosing the part, the last step, the preview, and the measurement are not, so "choose" does nothing in the song list yet. `feasibility/scripts/windows-library-check.mjs` still expects the page of SPEC-007, and is adapted with the measurement.
+**State on 2026-12-30:** everything up to the first look is built, with the changes that the owner asked for after it. Choosing the part, the last step, and the preview are not, so "choose" does nothing on a song yet.
+
+**First measurement (2026-12-30):** 5,000 synthetic songs in the installed browsers on the typical PC, without a visible window, by `node feasibility/scripts/windows-library-check.mjs`. Each value is the time from the input to the next frame after the list changed, measured once:
+
+| | Edge | Firefox |
+| --- | --- | --- |
+| Five keys, among them a jump, the start, and the end | 7 to 23 ms | 4 to 9 ms |
+| Three letters in the search, and clearing it | 5 to 14 ms | 6 to 32 ms |
+| Three new orders | 19 to 34 ms | 45 to 56 ms |
+
+These are below the 100 ms of N-2. An earlier version of the script took 141 to 144 ms for a jump to the end, and in the next run for the first new order. The cause was not looked into. The frame rate while scrolling is not measured yet, so AC-12 stays open.
 
 Order: rules for search, order, filters, and groups; intensity in the library; the screens and menu actions; the song list; the background; pictures, icons, and the place of the score; **a first look by the owner;** choosing the part; the preview; measurement; review.
 
@@ -237,4 +269,5 @@ Order: rules for search, order, filters, and groups; intensity in the library; t
 | 2026-12-30 | Written | |
 | 2026-12-30 | Album pictures, icons, best score, and preview added after the owner's first reading | |
 | 2026-12-30 | Approved | Owner |
+| 2026-12-30 | After the first look: sections (F-30), a bar that can be dragged (F-31), the library in columns with search (F-32), scanning again (F-33), an address for each screen (F-5), kept pictures (F-11), new icons, and intensity as a ring (F-9, F-25). AC-23 to AC-26 cover them | Asked for by the owner |
 | 2026-12-30 | The preview follows the times of YARG instead of our assumptions (F-27) | Asked for by the owner |

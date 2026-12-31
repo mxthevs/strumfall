@@ -55,7 +55,7 @@ test("from an empty game to a chosen song, which is chosen again after a reload 
     await expect(page.getByText(/^Done\./)).toBeVisible();
     await page.goBack();
     await expect(page.getByRole("listbox")).toBeFocused();
-    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowRight");
     const chosen = page.getByRole("listbox").getByRole("option", { selected: true });
     await expect(chosen).toContainText("Beta");
     await expect(page.getByRole("img", { name: "Intensity 3 of 6" })).toBeVisible();
@@ -63,9 +63,26 @@ test("from an empty game to a chosen song, which is chosen again after a reload 
     expect(await page.locator("img.cover").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1);
     await expect.poll(() => savedChoice(page)).not.toBe(""); // Saved when the list has rested for a moment
     await page.reload();
-    await openScreen(page, "Songs");
     await expect(chosen).toContainText("Beta");
+    await expect(page.getByRole("listbox")).toBeVisible(); // The same screen, by its address (AC-23)
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
+});
+
+test("every address of a screen is served with the headers, and a missing file is not (AC-23)", async ({
+  page,
+  server,
+}) => {
+  for (const [address, title] of [
+    ["/songs", "Songs"],
+    ["/library", "Library"],
+    ["/about", "About"],
+  ] as const) {
+    const response = await page.goto(server.url + address);
+    expect(response?.headers()["content-security-policy"]).toContain("default-src");
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe(address);
+  }
+  expect((await page.request.get(`${server.url}/assets/nothing.js`)).status()).toBe(404);
 });

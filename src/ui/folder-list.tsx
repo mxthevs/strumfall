@@ -1,12 +1,15 @@
 import { useState } from "preact/hooks";
 import type { FolderState } from "../library/library";
+import { type AddMusicProps, FileButton } from "./add-music";
 import { focusNeighbor } from "./keep-focus";
 import { resultWords } from "./scan-status";
 import { countWords } from "./song-words";
 
-export type FolderListProps = {
+export type FolderListProps = AddMusicProps & {
   folders: readonly FolderState[];
   openRemembered: () => void;
+  /** Looks for what has changed. Only for folders that the browser can open by itself. */
+  rescan: (folderId: string) => void;
   /** Reads every song again. */
   readCompletely: (folderId: string) => void;
   removeFolder: (folderId: string) => void;
@@ -22,15 +25,17 @@ export const ACCESS_WORDS = {
 
 type FolderRowProps = Omit<FolderListProps, "folders" | "openRemembered"> & { state: FolderState };
 
-function FolderRow({ state, readCompletely, removeFolder }: FolderRowProps) {
+function FolderRow({ state, addFiles, rescan, readCompletely, removeFolder }: FolderRowProps) {
   const [isAsking, setIsAsking] = useState(false);
   const { folder, songs, access, result } = state;
-  const { id, name } = folder;
+  const { id, name, handles } = folder;
+  const isRemembered = handles.length > 0;
   return (
     <li>
       <p>
         <strong>{name}</strong>: {access === "open" && result ? resultWords(result) : `${countWords(songs)}.`}{" "}
         {ACCESS_WORDS[access]}
+        {access === "open" && !isRemembered && "To find new songs in it, add it again."}
       </p>
       {isAsking && <p>Remove this folder and its songs from the library? The files stay on your computer.</p>}
       {isAsking ? (
@@ -52,14 +57,22 @@ function FolderRow({ state, readCompletely, removeFolder }: FolderRowProps) {
         </p>
       ) : (
         <p>
-          <button type="button" aria-label={`Remove: ${name}`} onClick={() => setIsAsking(true)}>
-            Remove
-          </button>
+          {access === "open" && isRemembered && (
+            <button type="button" aria-label={`Rescan: ${name}`} onClick={() => rescan(id)}>
+              Rescan
+            </button>
+          )}
+          {access !== "asks" && (
+            <FileButton label="Add it again" name={`Add it again: ${name}`} isFolder onFiles={addFiles} />
+          )}
           {access === "open" && (
             <button type="button" aria-label={`Read every song again: ${name}`} onClick={() => readCompletely(id)}>
               Read every song again
             </button>
           )}
+          <button type="button" aria-label={`Remove: ${name}`} onClick={() => setIsAsking(true)}>
+            Remove
+          </button>
         </p>
       )}
     </li>

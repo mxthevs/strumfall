@@ -5,14 +5,25 @@ import { STANDARD_CHOICE, STANDARD_VIEW } from "../../src/library/setlist-view";
 import { Page, type PageProps } from "../../src/ui/page";
 import { aSong } from "../library/a-song";
 
-beforeEach(() => history.replaceState(null, ""));
-afterEach(() => render(null, document.body));
+const TEST_PAGE = location.href;
+beforeEach(() => history.replaceState(null, "", "/"));
+afterEach(() => {
+  render(null, document.body);
+  history.replaceState(null, "", TEST_PAGE);
+});
 
 function show(change: Partial<PageProps["library"]["state"]> = {}) {
   const addDropped = vi.fn();
   const nothing = () => {};
   const actions = {
-    ...{ addFiles: nothing, stop: nothing, openRemembered: nothing, readCompletely: nothing, removeFolder: nothing },
+    ...{
+      addFiles: nothing,
+      stop: nothing,
+      openRemembered: nothing,
+      readCompletely: nothing,
+      rescan: nothing,
+      removeFolder: nothing,
+    },
     ...{ prefer: nothing, removeSong: nothing, restoreSong: nothing, explain: () => ({ what: "", action: "" }) },
   };
   const props: PageProps = {
@@ -29,7 +40,7 @@ function show(change: Partial<PageProps["library"]["state"]> = {}) {
     },
     setlist: {
       ...{ view: STANDARD_VIEW, changeView: nothing, choice: STANDARD_CHOICE, changeChoice: nothing },
-      loadPicture: async () => null,
+      pictures: { known: () => null, load: async () => {}, refuse: nothing },
     },
   };
   render(<Page {...props} />, document.body);
@@ -51,16 +62,36 @@ test("the main menu works with the keyboard alone, and goes round (AC-1)", async
   await expect.element(title("Strumfall")).toBeVisible();
 });
 
-test("the back button of the browser goes back a screen, and the address says nothing (AC-1)", async () => {
+test("each screen has its address, and the back button of the browser goes back one (AC-1)", async () => {
   show();
-  const address = location.href;
   await entry("Songs").click();
   await expect.element(title("Songs")).toBeVisible();
-  expect(location.href).toBe(address);
+  expect(location.pathname).toBe("/songs");
   history.back();
   await expect.element(title("Strumfall")).toBeVisible();
+  expect(location.pathname).toBe("/");
   history.forward();
   await expect.element(title("Songs")).toBeVisible();
+});
+
+test.each([
+  ["/library", "Library"],
+  ["/songs", "Songs"],
+  ["/about", "About"],
+])("%s opens that screen, and back leads to the main menu (AC-23)", async (address, name) => {
+  history.replaceState(null, "", address);
+  show();
+  await expect.element(title(name)).toBeVisible();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect.element(title("Strumfall")).toBeVisible();
+  expect(location.pathname).toBe("/");
+});
+
+test("an unknown address opens the main menu (AC-23)", async () => {
+  history.replaceState(null, "", "/nothing-here");
+  show();
+  await expect.element(title("Strumfall")).toBeVisible();
+  await expect.poll(() => location.pathname).toBe("/");
 });
 
 test("back on the main menu stays there", async () => {

@@ -105,7 +105,10 @@ export async function serve({ port = 0, withHeaders = true, folder = join(root, 
     if (page) return { extension: page[0], content: page[1]() };
     const build = builds.find(({ address }) => path.startsWith(address));
     const within = path.slice(build.address.length);
-    const name = within === "" || within.endsWith("/") ? within + build.start : within;
+    // Screens of the game have their own addresses, such as /songs. The page itself knows them, so all of them get it
+    const isScreen = build.address === "/" && !within.includes("/") && extname(within) === "";
+    const isFolder = within === "" || within.endsWith("/");
+    const name = isFolder ? within + build.start : (isScreen && build.start) || within;
     return { extension: extname(name), content: readInside(build.folder, name) };
   };
   const web = createServer((request, response) => {

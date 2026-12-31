@@ -2,9 +2,15 @@ import { useRef } from "preact/hooks";
 
 export type AddMusicProps = { addFiles: (files: readonly File[]) => void };
 
-type FileButtonProps = { label: string; isFolder: boolean; onFiles: AddMusicProps["addFiles"] };
+type FileButtonProps = {
+  label: string;
+  /** Says more than the label, for screen readers. */
+  name?: string;
+  isFolder: boolean;
+  onFiles: AddMusicProps["addFiles"];
+};
 
-function FileButton({ label, isFolder, onFiles }: FileButtonProps) {
+export function FileButton({ label, name = label, isFolder, onFiles }: FileButtonProps) {
   const input = useRef<HTMLInputElement>(null);
   const take = ({ currentTarget }: { currentTarget: HTMLInputElement }) => {
     const files = [...(currentTarget.files ?? [])];
@@ -13,7 +19,7 @@ function FileButton({ label, isFolder, onFiles }: FileButtonProps) {
   };
   return (
     <>
-      <button type="button" onClick={() => input.current?.click()}>
+      <button type="button" aria-label={name} onClick={() => input.current?.click()}>
         {label}
       </button>
       <input
@@ -22,7 +28,7 @@ function FileButton({ label, isFolder, onFiles }: FileButtonProps) {
         hidden
         multiple
         {...{ webkitdirectory: isFolder }}
-        aria-label={label}
+        aria-label={name}
         onChange={take}
       />
     </>

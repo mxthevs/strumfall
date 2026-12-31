@@ -1,17 +1,24 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef } from "preact/hooks";
-import { KeyHints } from "./key-hints";
+import { type KeyHint, KeyHints } from "./key-hints";
 import { useMenuActions } from "./menu-actions";
 
-const HINTS = [
+const HINTS: readonly KeyHint[] = [
   { keys: "Tab", does: "Move" },
   { keys: "Esc", does: "Back" },
 ];
 
-type PlainScreenProps = { title: string; status: string; back: () => void; children: ComponentChildren };
+type PlainScreenProps = {
+  title: string;
+  status: string;
+  /** Keys that work here in addition to those of every such screen. */
+  moreHints?: readonly KeyHint[];
+  back: () => void;
+  children: ComponentChildren;
+};
 
 /** A screen of ordinary text and controls, which scrolls like a page. */
-export function PlainScreen({ title, status, back, children }: PlainScreenProps) {
+export function PlainScreen({ title, status, moreHints = [], back, children }: PlainScreenProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   useMenuActions((action) => {
@@ -29,7 +36,7 @@ export function PlainScreen({ title, status, back, children }: PlainScreenProps)
         </h1>
       </header>
       <div className="scrolls">{children}</div>
-      <KeyHints status={status} hints={HINTS} />
+      <KeyHints status={status} hints={[...moreHints, ...HINTS]} />
     </div>
   );
 }

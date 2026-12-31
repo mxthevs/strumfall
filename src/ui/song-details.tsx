@@ -1,25 +1,11 @@
 import type { Availability } from "../library/availability";
-import { HIGHEST_INTENSITY } from "../library/list-facts";
 import { choosePart, type Entry } from "../library/setlist";
 import { INSTRUMENTS, type Part, type Song } from "../library/song";
+import type { SectionLine } from "../library/song-lines";
 import { ACCESS_WORDS } from "./folder-list";
-import { InstrumentIcon } from "./instrument-icon";
-import { type LoadPicture, SongCover } from "./song-cover";
-import { DIFFICULTY_NAMES, INSTRUMENT_NAMES, lengthWords } from "./song-words";
-
-const LEVELS = Array.from({ length: HIGHEST_INTENSITY }, (_, i) => i + 1);
-
-/** Nothing for a song that does not say how hard it is. */
-function Intensity({ level }: { level: number | undefined }) {
-  if (level === undefined) return null;
-  return (
-    <span className="intensity" role="img" aria-label={`Intensity ${level} of ${HIGHEST_INTENSITY}`}>
-      {LEVELS.map((each) => {
-        return <i key={each} className={each <= level ? "on" : ""} />;
-      })}
-    </span>
-  );
-}
+import { InstrumentIcon, IntensityRing } from "./instrument-icon";
+import { SongCover, type SongPictures } from "./song-cover";
+import { countWords, DIFFICULTY_NAMES, INSTRUMENT_NAMES, lengthWords } from "./song-words";
 
 const Instruments = ({ parts, intensities }: Song) => {
   const present = INSTRUMENTS.filter((instrument) => parts.some((part) => part.instrument === instrument));
@@ -29,7 +15,7 @@ const Instruments = ({ parts, intensities }: Song) => {
         return (
           <li key={instrument}>
             <InstrumentIcon instrument={instrument} />
-            <Intensity level={intensities?.[instrument]} />
+            {intensities?.[instrument] !== undefined && <IntensityRing level={intensities[instrument]} />}
           </li>
         );
       })}
@@ -64,11 +50,21 @@ export type SongDetailsProps = {
   entry: Entry;
   wanted: Pick<Part, "instrument" | "difficulty">;
   availabilityOf: (song: Song) => Availability;
-  loadPicture: LoadPicture;
+  pictures: SongPictures;
+};
+
+/** Instead of a song, while the line of a section is chosen. */
+export const SectionDetails = ({ section, songs }: SectionLine) => {
+  return (
+    <section className="song-details" aria-label="The chosen section">
+      <h2>{section.name}</h2>
+      <p>{countWords(songs)}</p>
+    </section>
+  );
 };
 
 /** Everything about the chosen song. What the song does not say is left out. */
-export function SongDetails({ entry, wanted, availabilityOf, loadPicture }: SongDetailsProps) {
+export function SongDetails({ entry, wanted, availabilityOf, pictures }: SongDetailsProps) {
   const [shown = entry.front] = entry.charts;
   const { title, artist, album, year, genre, charter, length } = shown;
   const availability = availabilityOf(shown);
@@ -81,7 +77,7 @@ export function SongDetails({ entry, wanted, availabilityOf, loadPicture }: Song
   ];
   return (
     <section className="song-details" aria-label="The chosen song">
-      <SongCover song={shown} isOpen={availability === "open"} load={loadPicture} />
+      <SongCover song={shown} isOpen={availability === "open"} pictures={pictures} />
       <h2 dir="auto">{title}</h2>
       <p className="artist" dir="auto">
         {artist}

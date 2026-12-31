@@ -5,6 +5,9 @@ import { openContents } from "./song-contents";
 
 const PICTURE = /^album\.(?:png|jpe?g|webp)$/i;
 
+/** False only if it surely has none. What is inside of an .sng is not known before it is opened. */
+export const mayHavePicture = ({ path, files }: Song) => isSng(path) || files.some(({ name }) => PICTURE.test(name));
+
 /** The album picture of a song, or null if it has none or the file cannot be opened. It is only for the eyes, so no
  * problem is worth a message. */
 export async function openPicture({ path, files }: Song, open: FileOpener): Promise<Blob | null> {

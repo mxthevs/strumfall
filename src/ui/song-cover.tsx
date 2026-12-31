@@ -2,46 +2,47 @@ import { useEffect, useState } from "preact/hooks";
 import type { Song } from "../library/song";
 import { DrawnCover } from "./drawn-cover";
 
-/** Null if the song has no picture, or it cannot be opened now. */
-export type LoadPicture = (songId: string) => Promise<Blob | null>;
+/** The album pictures of songs, as addresses for the page. */
+export type SongPictures = {
+  /** Null if the song has none, and undefined if nobody has looked yet. */
+  known: (song: Song) => string | null | undefined;
+  /** Resolves when the picture is known. */
+  load: (song: Song) => Promise<void>;
+  /** The browser could not show it. */
+  refuse: (song: Song) => void;
+};
 
-const REST_MS = 150; // Moving quickly through the list opens no file (SPEC-008, N-9)
+const REST_MS = 80; // Moving quickly through the list opens no file (SPEC-008, N-9)
 
-/** The address of the picture of this song, or null for as long as there is none to show. */
-function usePicture(songId: string, isOpen: boolean, load: LoadPicture) {
-  const [picture, setPicture] = useState<{ songId: string; address: string } | null>(null);
+type SongCoverProps = { song: Song; isOpen: boolean; pictures: SongPictures };
+
+/** The album picture. Without one, a drawn cover, and a blur for as long as nobody knows. */
+export function SongCover({ song, isOpen, pictures }: SongCoverProps) {
+  const [, setChanges] = useState(0);
+  const drawAgain = () => setChanges((before) => before + 1);
+  const address = isOpen ? pictures.known(song) : null;
+  const isUnknown = address === undefined;
   useEffect(() => {
-    if (!isOpen) return;
-    let address: string | null = null;
+    if (!isUnknown) return;
     let isOver = false;
     const timer = setTimeout(async () => {
-      const file = await load(songId);
-      if (!file || isOver) return;
-      address = URL.createObjectURL(file);
-      setPicture({ songId, address });
+      await pictures.load(song);
+      if (!isOver) drawAgain();
     }, REST_MS);
     return () => {
       isOver = true;
       clearTimeout(timer);
-      if (address) URL.revokeObjectURL(address);
-      setPicture(null);
     };
-  }, [songId, isOpen, load]);
-  return {
-    address: picture?.songId === songId ? picture.address : null,
-    giveUp: () => setPicture(null),
+  }, [song, isUnknown, pictures]);
+  const giveUp = () => {
+    pictures.refuse(song);
+    drawAgain();
   };
-}
-
-type SongCoverProps = { song: Song; isOpen: boolean; load: LoadPicture };
-
-/** The drawn cover is there at once, and the picture covers it when it has arrived. */
-export function SongCover({ song, isOpen, load }: SongCoverProps) {
-  const { address, giveUp } = usePicture(song.id, isOpen, load);
   return (
     <div className="cover-place">
-      <DrawnCover hash={song.chartHash ?? ""} />
-      {address && <img className="cover" src={address} alt="" onError={giveUp} />}
+      {isUnknown && <div className="cover loading" />}
+      {address === null && <DrawnCover hash={song.chartHash ?? ""} />}
+      {address && <img key={address} className="cover" src={address} alt="" decoding="sync" onError={giveUp} />}
     </div>
   );
 }

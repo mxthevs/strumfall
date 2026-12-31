@@ -1,0 +1,226 @@
+/* The look of Library and About, on top of menus.css. The background is dark enough for text everywhere, so there is no surface below it */
+.library-columns > * {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.library-songs > * {
+  flex: none;
+}
+
+.plain-screen .scrolls > * {
+  max-width: 60em;
+}
+
+.plain-screen .scrolls {
+  flex: 1;
+  min-height: 0;
+  padding: 0 calc(50 * var(--u)) calc(20 * var(--u));
+  overflow-y: auto;
+  font: calc(17 * var(--u)) / 1.5 var(--plain);
+}
+
+.plain-screen h2 {
+  margin: 0 0 0.5em;
+  outline: none;
+  font: 400 calc(26 * var(--u)) / 1.2 var(--heavy);
+  text-transform: uppercase;
+}
+
+.plain-screen h3 {
+  margin: 1em 0 0;
+}
+
+.plain-screen ul {
+  padding: 0;
+  list-style: none;
+}
+
+.plain-screen .scrolls button {
+  margin: 0 0.4em 0.4em 0;
+  padding: 0.25em 0.8em;
+}
+
+.plain-screen .scrolls > .library-columns {
+  display: grid;
+  grid-template: minmax(0, 1fr) / 17em minmax(0, 1fr);
+  gap: calc(40 * var(--u));
+  max-width: none;
+  height: 100%;
+}
+
+.library-songs {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The buttons below it say the same, but screen readers and the focus need a title */
+.library-songs h2:has(+ .views) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.library-songs p {
+  margin: 0 0 0.4em;
+}
+
+.library-songs .views button[aria-pressed="true"] {
+  background: var(--light);
+  color: var(--dark);
+}
+
+.library-songs .song-options {
+  flex: none;
+  justify-content: flex-start;
+  margin-bottom: 0.6em;
+}
+
+.library-songs .song-options button {
+  margin: 0;
+}
+
+.library-songs #song-filters:not([hidden]) {
+  right: auto;
+  left: 0;
+}
+
+.library-songs > :is(.song-table, .song-problems) {
+  flex: 1;
+  min-height: 12em;
+  overflow-y: auto;
+}
+
+.song-table {
+  border-top: 1px solid #ffffff59;
+  overflow-anchor: none;
+  scrollbar-color: #ffffff8c #0000;
+}
+
+.song-table table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.song-table col.wide {
+  width: 26%;
+}
+
+.song-table col.time {
+  width: 4.8em;
+}
+
+.song-table col.part {
+  width: 4.3em;
+}
+
+.song-table col.action {
+  width: 7.4em;
+}
+
+.song-table :is(th, td) {
+  padding: 0 0.45em;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.song-table td {
+  color: var(--soft);
+}
+
+.song-table td.name {
+  color: var(--light);
+  font-weight: 700;
+}
+
+.song-table :is(th, td).time {
+  padding-right: 0.9em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.song-table thead th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  height: 2.8em;
+  background: #17191a;
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.song-table .instrument-icon {
+  width: 2.4em;
+  height: 2.4em;
+  margin: 0 0.5em;
+}
+
+.song-table .levels {
+  display: grid;
+  grid-template-columns: repeat(4, 0.85em);
+  text-align: center;
+}
+
+.song-table .levels i {
+  font-style: normal;
+}
+
+.song-table tbody tr[aria-rowindex] {
+  border-bottom: 1px solid #ffffff1f;
+}
+
+.song-table tbody tr[aria-rowindex]:hover {
+  background: #ffffff1a;
+}
+
+.song-table .section th {
+  padding: 0;
+  background: #ffffff14;
+}
+
+.plain-screen .song-table td button {
+  margin: 0;
+  padding: 0.05em 0.7em;
+  border-color: #ffffff40;
+}
+
+.plain-screen .song-table .section button {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 0.6em;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.plain-screen .song-table .section button:focus-visible {
+  outline-offset: -2px;
+}
+
+.section .count {
+  font-weight: 400;
+}
+
+.song-table .section .count {
+  margin-left: 0.8em;
+}
+
+@media (max-width: 56rem), (max-height: 34rem) {
+  .plain-screen .scrolls > .library-columns {
+    display: block;
+    height: auto;
+  }
+
+  /* It must not grow with its rows, because only those that fit are drawn */
+  .library-songs > .song-table {
+    flex: none;
+    height: 24em;
+  }
+}

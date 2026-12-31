@@ -1,15 +1,7 @@
 import { expect, test } from "vitest";
 import type { Difficulty, Instrument } from "../../src/chart/chart";
 import { plainText } from "../../src/library/plain-text";
-import {
-  choosePart,
-  type Entry,
-  filterEntries,
-  genresOf,
-  groupCharts,
-  jumpFrom,
-  sortEntries,
-} from "../../src/library/setlist";
+import { choosePart, type Entry, filterEntries, genresOf, groupCharts, sortEntries } from "../../src/library/setlist";
 import { NO_FILTER, type Order, STANDARD_VIEW, understandChoice, understandView } from "../../src/library/setlist-view";
 import type { Part, Song } from "../../src/library/song";
 import { aSong } from "./a-song";
@@ -75,14 +67,47 @@ test.each<[Order, string, string]>([
   expect(ids(sortEntries(entries, order, true))).toBe(down);
 });
 
-test("jumps to the next section, and back to the beginning of this one first (AC-5)", () => {
-  const entries = alone(
-    ["1st", "alpha", "Ápple", "beta", "gamma", "Gun"].map((title, i) => aSong(title, { title, order: i })),
-  );
-  const next = [0, 1, 2, 3, 4, 5].map((from) => jumpFrom(entries, from, "title", 1));
-  const back = [0, 1, 2, 3, 4, 5].map((from) => jumpFrom(entries, from, "title", -1));
-  expect(next).toEqual([1, 3, 3, 4, 5, 5]);
-  expect(back).toEqual([0, 0, 1, 1, 3, 4]);
+test("symbols come first, then numbers, then letters, whatever comes behind them (F-30)", () => {
+  const titles = [
+    "Zoo",
+    "\u00c1pple",
+    "apple pie",
+    "10's",
+    "2 Hearts",
+    "(Alpha)",
+    "...And",
+    "\u00a1Viva!",
+    "\u00d8l",
+    "Ocean",
+    "\u0416\u0443\u043a",
+    "\u6771\u4eac",
+    "",
+  ];
+  const sorted = sortEntries(alone(titles.map((title, order) => aSong(title, { title, order }))), "title", false);
+  const sections = Map.groupBy(sorted, ({ section }) => section.name);
+  expect([...sections].map(([name, group]) => `${name}: ${group.map(({ front }) => front.title).join(", ")}`)).toEqual([
+    expect.stringMatching(/^Symbols: /),
+    "0-9: 2 Hearts, 10's",
+    "A: \u00c1pple, apple pie",
+    expect.stringMatching(/^O: /),
+    "Z: Zoo",
+    "\u0416: \u0416\u0443\u043a",
+    "Other letters: \u6771\u4eac",
+    "No title: ",
+  ]);
+  const names = (order: Order, isDescending = false) => {
+    const songs = [
+      aSong("1", { year: "1999", ...exactly(59_999) }),
+      aSong("2", { year: "2000", ...exactly(60_000) }),
+      aSong("3", { year: "1990", length: null }),
+      aSong("4"),
+    ];
+    return [...new Set(sortEntries(alone(songs), order, isDescending).map(({ section }) => section.name))];
+  };
+  expect(names("year")).toEqual(["1990s", "2000s", "No year"]);
+  expect(names("year", true)).toEqual(["2000s", "1990s", "No year"]);
+  expect(names("length")).toEqual(["0:00 to 0:59", "1:00 to 1:59", "2:00 to 2:59", "No length"]);
+  expect(names("added")).toEqual([null]);
 });
 
 test("filters work alone and together, and name exactly one part (AC-6)", () => {

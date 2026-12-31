@@ -8,6 +8,7 @@ import type { LibraryActions } from "../ui/library-panel";
 import type { Log } from "./log";
 import { MESSAGES } from "./messages";
 import type { Problems } from "./problems";
+import { createSongPictures } from "./song-pictures";
 
 /** Chromium hides song.ini in remembered folders on Windows (RES-004). */
 const HANDLES_SHOW_SETTINGS = !navigator.userAgent.includes("Windows");
@@ -38,6 +39,7 @@ export function openGameLibrary(saved: SavedData, log: Log, problems: Problems, 
   const actions: LibraryActions = {
     addFiles: (files) => void library.add(chosenInForm(files)),
     openRemembered: () => void library.openRemembered(),
+    rescan: (folderId) => void library.scan(folderId),
     readCompletely: (folderId) => void library.scan(folderId, true),
     stop: library.stop,
     removeFolder: (folderId) => void library.removeFolder(folderId),
@@ -51,7 +53,7 @@ export function openGameLibrary(saved: SavedData, log: Log, problems: Problems, 
   return {
     actions,
     addDropped: (data: DataTransfer) => void library.add(chosenByDrop(data)),
-    loadPicture: library.openPicture,
+    pictures: createSongPictures(library.openPicture),
     get state(): LibraryState {
       return library.state;
     },

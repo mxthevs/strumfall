@@ -1,26 +1,27 @@
 import type { Ref } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Availability } from "../library/availability";
-import type { Entry } from "../library/setlist";
 import type { Song } from "../library/song";
+import { type Line, type SectionLine, type SongLine, sectionOfLine } from "../library/song-lines";
+import { ScrollRail } from "./scroll-rail";
 import { SlidingTitle } from "./sliding-title";
-import { lengthWords } from "./song-words";
+import { countWords, lengthWords } from "./song-words";
 import { useReducedMotion } from "./use-reduced-motion";
 
-/** Rows above and below the chosen one that exist on the page. More than fit on the screen. */
-const ROWS_AROUND = 8;
+/** Lines above and below the chosen one that exist on the page. More than fit on the screen. */
+const ROWS_AROUND = 12;
 const GLIDE_MS = 62; // In this time, the list covers about two thirds of what is left
 const WHEEL_STEP = 40; // Pixels. Touchpads send many small steps
 
-/** Moves the list to the chosen row, and says which row is in the middle on the way. */
+/** Moves the list to the chosen row, and says roughly where it is on the way. */
 function useGlide(target: number, isStill: boolean, move: (position: number) => void) {
   const position = useRef(target);
-  const [middle, setMiddle] = useState(target);
+  const [middle, setMiddle] = useState(Math.floor(target));
   useEffect(() => {
     const place = (next: number) => {
       position.current = next;
       move(next);
-      setMiddle(Math.round(next));
+      setMiddle(Math.floor(next)); // Often enough to draw the lines that come near
     };
     // From far away, only the last rows glide by, because thousands would take too long to draw
     const nearest = Math.min(target + ROWS_AROUND, Math.max(target - ROWS_AROUND, position.current));
@@ -43,27 +44,91 @@ function useGlide(target: number, isStill: boolean, move: (position: number) => 
   return middle;
 }
 
+const SECTION_HEIGHT = 0.62; // Of a row with a song
+
+/** Where each line begins, in rows. */
+function placesOf(lines: readonly Line[]) {
+  let end = 0;
+  return lines.map(({ kind }) => {
+    const top = end;
+    const height = kind === "section" ? SECTION_HEIGHT : 1;
+    end += height;
+    return { top, height };
+  });
+}
+type Place = ReturnType<typeof placesOf>[number];
+const START: Place = { top: 0, height: 1 };
+
+/** The number of lines that begin at this position or above it. */
+function countAbove(places: readonly Place[], position: number) {
+  let [low, high] = [0, places.length];
+  while (low < high) {
+    const half = (low + high) >> 1;
+    if ((places[half]?.top ?? 0) <= position) low = half + 1;
+    else high = half;
+  }
+  return low;
+}
+
 export type SongRowsProps = {
-  entries: readonly Entry[];
+  lines: readonly Line[];
   chosen: number;
+  /** Also those in closed sections. */
+  songs: number;
   availabilityOf: (song: Song) => Availability;
   onMove: (index: number) => void;
-  onChoose: () => void;
+  /** With the scroll bar. */
+  onScroll: (index: number) => void;
+  onChoose: (index: number) => void;
   listRef: Ref<HTMLDivElement>;
 };
 
 const rowId = (index: number) => `song-row-${index}`;
 
-/** The moving list. Only the rows near the chosen one are drawn, however long the list is (ADR-0003). */
-export function SongRows({ entries, chosen, availabilityOf, onMove, onChoose, listRef }: SongRowsProps) {
+type SongTextProps = { line: SongLine; isSliding: boolean; isOpen: boolean };
+const SongText = ({ line, isSliding, isOpen }: SongTextProps) => {
+  const { front, charts } = line.entry;
+  return (
+    <>
+      <span className="words">
+        <SlidingTitle text={front.title} isSliding={isSliding} />
+        <span className="artist" dir="auto">
+          {front.artist}
+        </span>
+      </span>
+      {charts.length > 1 && <span className="tag">{charts.length} charts</span>}
+      {!isOpen && <span className="tag">Not open</span>}
+      <span className="time">{lengthWords(front.length)}</span>
+    </>
+  );
+};
+
+const SectionText = ({ section, songs, isClosed }: SectionLine) => {
+  return (
+    <>
+      <span className="fold" role="img" aria-label={isClosed ? "Closed" : "Open"}>
+        {isClosed ? "+" : "\u2212"}
+      </span>
+      <span className="name">{section.name}</span>
+      <span className="count">{countWords(songs)}</span>
+    </>
+  );
+};
+
+/** The moving list. Only the lines near the chosen one are drawn, however long the list is (ADR-0003). */
+export function SongRows(props: SongRowsProps) {
+  const { lines, chosen, songs, availabilityOf, onMove, onScroll, onChoose, listRef } = props;
   const rows = useRef<HTMLDivElement>(null);
   const view = useRef<HTMLDivElement>(null);
   const isStill = useReducedMotion();
-  const middle = useGlide(chosen, isStill, (position) => {
+  const places = useMemo(() => placesOf(lines), [lines]);
+  const { top, height } = places[chosen] ?? START;
+  // The middle of the chosen line, so that lines of each height stop in the middle of the list
+  const middle = useGlide(top + height / 2, isStill, (position) => {
     rows.current?.style.setProperty("--position", position.toFixed(4));
   });
-  const first = Math.max(0, middle - ROWS_AROUND);
-  const near = entries.slice(first, middle + ROWS_AROUND + 1);
+  const first = Math.max(0, countAbove(places, middle) - ROWS_AROUND);
+  const near = lines.slice(first, first + 2 * ROWS_AROUND);
 
   const onWheel = useRef((_: number) => {});
   onWheel.current = (by) => onMove(chosen + by);
@@ -81,9 +146,39 @@ export function SongRows({ entries, chosen, availabilityOf, onMove, onChoose, li
     return () => view.current?.removeEventListener("wheel", roll);
   }, []);
 
+  const rowOf = (line: Line, index: number) => {
+    const { top: begin, height: size } = places[index] ?? START;
+    const isChosen = index === chosen;
+    const isSection = line.kind === "section";
+    const isOpen = isSection || line.entry.charts.some((song) => availabilityOf(song) === "open");
+    return (
+      // biome-ignore lint/a11y/useKeyWithClickEvents: The list itself reacts to the keyboard
+      // biome-ignore lint/a11y/useFocusableInteractive: The focus stays on the list, which names the chosen line
+      <div
+        key={isSection ? line.section.key : line.entry.front.id}
+        id={rowId(index)}
+        className={`song-row${isSection ? " section" : ""}${isOpen ? "" : " unavailable"}`}
+        style={{ "--top": begin, "--height": size }}
+        role="option"
+        aria-selected={isChosen}
+        aria-posinset={isSection ? undefined : line.number}
+        aria-setsize={isSection ? undefined : songs}
+        onClick={() => (isSection || isChosen ? onChoose(index) : onMove(index))}
+      >
+        {isSection ? (
+          <SectionText {...line} />
+        ) : (
+          <SongText line={line} isSliding={isChosen && !isStill} isOpen={isOpen} />
+        )}
+      </div>
+    );
+  };
+
+  const line = lines[chosen];
+  const last = Math.max(1, lines.length - 1);
   return (
     <div className="song-view" ref={view}>
-      <div className="shelf" aria-hidden="true" />
+      <div className="shelf" style={{ "--height": height }} aria-hidden="true" />
       <div
         ref={listRef}
         className="song-rows"
@@ -93,41 +188,14 @@ export function SongRows({ entries, chosen, availabilityOf, onMove, onChoose, li
         aria-activedescendant={rowId(chosen)}
       >
         <div ref={rows} className="moving-rows" role="presentation">
-          {near.map(({ front, charts }, i) => {
-            const index = first + i;
-            const isChosen = index === chosen;
-            const isOpen = charts.some((song) => availabilityOf(song) === "open");
-            return (
-              // biome-ignore lint/a11y/useKeyWithClickEvents: The list itself reacts to the keyboard
-              // biome-ignore lint/a11y/useFocusableInteractive: The focus stays on the list, which names the chosen row
-              <div
-                key={front.id}
-                id={rowId(index)}
-                className={`song-row${isOpen ? "" : " unavailable"}`}
-                style={{ "--index": index }}
-                role="option"
-                aria-selected={isChosen}
-                aria-posinset={index + 1}
-                aria-setsize={entries.length}
-                onClick={() => (isChosen ? onChoose() : onMove(index))}
-              >
-                <span className="words">
-                  <SlidingTitle text={front.title} isSliding={isChosen && !isStill} />
-                  <span className="artist" dir="auto">
-                    {front.artist}
-                  </span>
-                </span>
-                {charts.length > 1 && <span className="tag">{charts.length} charts</span>}
-                {!isOpen && <span className="tag">Not open</span>}
-                <span className="time">{lengthWords(front.length)}</span>
-              </div>
-            );
-          })}
+          {near.map((each, i) => rowOf(each, first + i))}
         </div>
       </div>
-      <div className="rail" aria-hidden="true">
-        <i style={{ top: `${entries.length > 1 ? (chosen / (entries.length - 1)) * 88 : 0}%` }} />
-      </div>
+      <ScrollRail
+        position={chosen / last}
+        label={line ? sectionOfLine(line).name : null}
+        onMove={(position) => onScroll(Math.round(position * last))}
+      />
     </div>
   );
 }

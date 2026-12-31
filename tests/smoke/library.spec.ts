@@ -67,16 +67,18 @@ const test = base.extend<{ folder: string }>({
 });
 
 const addFolder = (page: Page, folder: string) => page.locator("input[type=file]").first().setInputFiles(folder);
-const rows = (page: Page, title: RegExp) => page.getByRole("region", { name: title }).last().getByRole("listitem");
-const songs = (page: Page) => rows(page, /^Songs \(/);
-const problems = (page: Page) => rows(page, /^Songs that cannot/);
+/** Songs in the table of the library. Its header and the lines of sections have no cells with a name. */
+const songs = (page: Page) => page.locator(".library-songs td.name");
+const show = (page: Page, view: RegExp) => page.locator(".views").getByRole("button", { name: view }).click();
 const done = (page: Page) => page.getByText(/^Done\./);
 
 async function expectAll(page: Page) {
   await expect(done(page)).toHaveText("Done. 5 songs: 5 new, 2 that cannot be played.");
   await expect(songs(page)).toHaveCount(3);
-  await expect(songs(page)).toContainText([`${SECRET} Boxed`, `${SECRET} First Someone`, `${SECRET} Two`]);
-  await expect(problems(page)).toHaveCount(2);
+  await expect(songs(page)).toHaveText([`${SECRET} Boxed`, `${SECRET} First`, `${SECRET} Two`]);
+  await show(page, /^Cannot be played/);
+  await expect(page.getByRole("region", { name: /^Cannot be played/ }).getByRole("listitem")).toHaveCount(2);
+  await show(page, /^Songs/);
 }
 
 test("adds a folder with the form, keeps it, and changes no file (AC-1, AC-9, AC-10)", async ({
@@ -92,9 +94,9 @@ test("adds a folder with the form, keeps it, and changes no file (AC-1, AC-9, AC
   await page.getByRole("button", { name: `Remove: ${SECRET} Two` }).click();
   await expect(songs(page)).toHaveCount(2);
   await page.reload();
-  await openScreen(page, "Library");
   await expect(songs(page)).toHaveCount(2);
-  await expect(rows(page, /^Removed songs/)).toContainText([`${SECRET} Two`]);
+  await show(page, /^Removed/);
+  await expect(songs(page)).toHaveText([`${SECRET} Two`]);
   await expect(page.getByRole("region", { name: "Folders" })).toContainText("Add it again to open its songs");
   // The same folder again, in another place
   const moved = join(dirname(folder), "Elsewhere");
@@ -122,7 +124,6 @@ test("a real drop is read, and the next page remembers the folder (AC-1, AC-6)",
   await expectAll(page);
   write(folder, { "New/notes.chart": chartWith(9), "New/song.ogg": "x" });
   await page.reload();
-  await openScreen(page, "Library");
   await expect(done(page)).toHaveText("Done. 6 songs: 1 new, 2 that cannot be played.");
   await expect(songs(page)).toHaveCount(4);
 });
@@ -181,6 +182,5 @@ test("deleting everything also deletes the library (AC-11)", async ({ page, serv
   await openScreen(page, "Library");
   await expect(page.getByText("You have not added any songs yet.")).toBeVisible();
   await page.reload();
-  await openScreen(page, "Library");
   await expect(page.getByText("You have not added any songs yet.")).toBeVisible();
 });

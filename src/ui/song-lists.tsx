@@ -1,8 +1,14 @@
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Listing } from "../library/copies";
+import type { FolderState } from "../library/library";
+import { type SetlistView, STANDARD_VIEW } from "../library/setlist-view";
 import type { Song, SongProblem } from "../library/song";
-import { focusNeighbor } from "./keep-focus";
-import { countWords, lengthWords, partWords, songName } from "./song-words";
+import { useMenuActions } from "./menu-actions";
+import { SongButton } from "./song-button";
+import { hasFilter, SongOptions } from "./song-options";
+import { SongTable } from "./song-table";
+import { countWords, lengthWords, partWords } from "./song-words";
+import { useClosedSections, useSongLines } from "./use-song-lines";
 
 export type SongActions = {
   /** Lists this one of several songs with the same chart. */
@@ -14,20 +20,6 @@ export type SongListsProps = SongActions & {
   listing: Listing;
   explain: (problem: SongProblem) => { what: string; action: string };
 };
-
-type SongButtonProps = { song: Song; label: string; onPress: (songId: string) => void };
-
-function SongButton({ song, label, onPress }: SongButtonProps) {
-  const press = ({ currentTarget }: { currentTarget: HTMLElement }) => {
-    focusNeighbor(currentTarget);
-    onPress(song.id);
-  };
-  return (
-    <button type="button" aria-label={`${label}: ${songName(song)}`} onClick={press}>
-      {label}
-    </button>
-  );
-}
 
 const SongText = ({ song }: { song: Song }) => {
   return (
@@ -41,12 +33,9 @@ const SongText = ({ song }: { song: Song }) => {
 };
 
 function Questions({ questions, prefer }: Pick<Listing, "questions"> & Pick<SongActions, "prefer">) {
-  if (!questions.length) return null;
   return (
-    <section aria-labelledby="questions-title">
-      <h2 id="questions-title" tabIndex={-1}>
-        Which one do you want?
-      </h2>
+    <div className="song-problems">
+      <h3>Which one do you want?</h3>
       <p>
         These songs have the same notes, but different audio or settings. Until you choose, the first one is listed.
       </p>
@@ -64,7 +53,7 @@ function Questions({ questions, prefer }: Pick<Listing, "questions"> & Pick<Song
           </ul>
         );
       })}
-    </section>
+    </div>
   );
 }
 
@@ -102,13 +91,9 @@ type ProblemsProps = Pick<SongListsProps, "explain" | "removeSong"> & { songs: r
 
 /** The reason is said once for all songs that share it. */
 function SongProblems({ songs, explain, removeSong }: ProblemsProps) {
-  if (!songs.length) return null;
   const groups = Map.groupBy(songs, ({ problem }) => problem?.code);
   return (
-    <section aria-labelledby="problems-title">
-      <h2 id="problems-title" tabIndex={-1}>
-        Songs that cannot be played ({songs.length})
-      </h2>
+    <div className="song-problems">
       {[...groups].map(([code, group]) => {
         const problem = group[0]?.problem;
         const words = problem && explain(problem);
@@ -120,51 +105,102 @@ function SongProblems({ songs, explain, removeSong }: ProblemsProps) {
           </div>
         );
       })}
-    </section>
+    </div>
   );
 }
 
-type SongsProps = {
-  title: string;
-  note?: string;
-  songs: readonly Song[];
-  label: string;
-  onPress: (id: string) => void;
+const VIEWS = ["songs", "problems", "questions", "removed"] as const;
+type View = (typeof VIEWS)[number];
+
+type ListedSongsProps = SongListsProps & { folders: readonly FolderState[]; shown: "songs" | "problems" | "removed" };
+
+/** One kind of songs, with search, order, and filters. */
+function ListedSongs({ listing, folders, shown, ...actions }: ListedSongsProps) {
+  const [view, setView] = useState<SetlistView>({ ...STANDARD_VIEW, isGrouped: false });
+  const [search, setSearch] = useState("");
+  const field = useRef<HTMLInputElement>(null);
+  const { closed, toggle } = useClosedSections();
+  const songs = useMemo(() => {
+    if (shown === "removed") return listing.removed;
+    return listing.listed.filter(({ problem }) => (problem === null) === (shown === "songs"));
+  }, [listing, shown]);
+  const { lines, entries, genres, isSearching } = useSongLines({ songs, folders, view, search, closed });
+  useMenuActions((action) => {
+    if (action === "search") field.current?.focus();
+    else if (action === "back" && field.current && document.activeElement === field.current) {
+      setSearch("");
+      field.current.blur();
+    } else return false;
+    return true;
+  });
+  const isLimited = hasFilter(view) || isSearching;
+  return (
+    <>
+      <SongOptions
+        {...{ view, genres, search }}
+        changeView={(change) => setView((before) => ({ ...before, ...change }))}
+        onSearch={setSearch}
+        searchRef={field}
+      />
+      {shown === "removed" && <p>Their files are still on your computer.</p>}
+      <p aria-live="polite">
+        {isLimited && `${entries.length} of ${countWords(songs.length)} fit your search and filters.`}
+      </p>
+      {shown === "problems" ? (
+        <SongProblems songs={entries.map(({ front }) => front)} {...actions} />
+      ) : (
+        <SongTable
+          lines={lines}
+          label={shown === "songs" ? "Remove" : "Bring back"}
+          onPress={shown === "songs" ? actions.removeSong : actions.restoreSong}
+          toggle={toggle}
+        />
+      )}
+    </>
+  );
+}
+
+const TITLES: Readonly<Record<View, string>> = {
+  songs: "Songs",
+  problems: "Cannot be played",
+  questions: "Questions about copies",
+  removed: "Removed",
 };
 
-function Songs({ title, note, songs, label, onPress }: SongsProps) {
-  const id = `${label.toLowerCase().replaceAll(" ", "-")}-title`;
-  if (!songs.length) return null;
+/** What the library knows about songs, one kind at a time. */
+export function SongLists({ folders, ...props }: SongListsProps & { folders: readonly FolderState[] }) {
+  const { listed, questions, removed } = props.listing;
+  const [wanted, setWanted] = useState<View>("songs");
+  const problems = listed.filter(({ problem }) => problem !== null).length;
+  const counts: Readonly<Record<View, number>> = {
+    songs: listed.length - problems,
+    ...{ problems, questions: questions.length, removed: removed.length },
+  };
+  const present = VIEWS.filter((view) => counts[view] > 0);
+  const [first] = present;
+  if (!first) return null;
+  const shown = present.includes(wanted) ? wanted : first;
   return (
-    <section aria-labelledby={id}>
-      <h2 id={id} tabIndex={-1}>
-        {title} ({countWords(songs.length)})
+    <section className="library-songs" aria-labelledby="library-songs-title">
+      <h2 id="library-songs-title" tabIndex={-1}>
+        {TITLES[shown]} ({counts[shown]})
       </h2>
-      {note && <p>{note}</p>}
-      <Rows songs={songs} label={label} onPress={onPress} />
+      {present.length > 1 && (
+        <p className="views">
+          {present.map((view) => {
+            return (
+              <button key={view} type="button" aria-pressed={view === shown} onClick={() => setWanted(view)}>
+                {TITLES[view]} ({counts[view]})
+              </button>
+            );
+          })}
+        </p>
+      )}
+      {shown === "questions" ? (
+        <Questions questions={questions} prefer={props.prefer} />
+      ) : (
+        <ListedSongs {...props} folders={folders} shown={shown} />
+      )}
     </section>
   );
-}
-
-/** Drawn again only if the songs have changed: thousands of rows would slow down every step of the progress. */
-export function SongLists({ listing, explain, prefer, removeSong, restoreSong }: SongListsProps) {
-  return useMemo(() => {
-    const { listed, questions, removed } = listing;
-    const playable = listed.filter(({ problem }) => problem === null);
-    const others = listed.filter(({ problem }) => problem !== null);
-    return (
-      <>
-        <Questions questions={questions} prefer={prefer} />
-        <SongProblems songs={others} explain={explain} removeSong={removeSong} />
-        <Songs title="Songs" songs={playable} label="Remove" onPress={removeSong} />
-        <Songs
-          title="Removed songs"
-          note="Their files are still on your computer."
-          songs={removed}
-          label="Bring back"
-          onPress={restoreSong}
-        />
-      </>
-    );
-  }, [listing, explain, prefer, removeSong, restoreSong]);
 }

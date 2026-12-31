@@ -48,10 +48,11 @@ The production code of the game. One folder per domain, and what each may import
 | `shared/median.ts` | The middle value of a list |
 | `app/game-library.ts` | Connects the library with the browser, the messages, and the page |
 | `ui/page.tsx`, `ui/use-screens.ts`, `ui/menu-actions.ts` | **The screens of the game,** the way between them, and what each key does ([guide to the menus](../docs/vision/menu-guide.md)) |
+| `ui/use-song-lines.ts`, `ui/song-options.tsx` | What the song list and the library share: the lines to show, and the bar with search, order, and filters |
 | `ui/setlist-screen.tsx`, `ui/song-rows.tsx`, `ui/song-details.tsx` | The song list, its moving rows, and everything about the chosen song ([SPEC-008](../docs/specifications/features/SPEC-008-setlist.md)) |
-| `ui/library-panel.tsx`, `ui/log-panel.tsx`, `ui/delete-panel.tsx`, `ui/messages.tsx` | Adding and removing songs, the log, "Delete everything", and the messages above every screen |
-| `library/setlist.ts`, `library/setlist-view.ts`, `library/plain-text.ts` | The rules of the song list: search, order, filters, and groups. `list-facts.ts` and `open-picture.ts` read what only the list needs |
-| `rendering/menu-background.ts`, `app/move-background.ts`, `app/setlist-settings.ts` | The background of the menus, and what the game remembers of the song list |
+| `ui/library-panel.tsx`, `ui/song-table.tsx`, `ui/log-panel.tsx`, `ui/delete-panel.tsx`, `ui/messages.tsx` | Adding and removing songs, the log, "Delete everything", and the messages above every screen |
+| `library/setlist.ts`, `library/list-sections.ts`, `library/song-lines.ts`, `library/setlist-view.ts`, `library/plain-text.ts` | The rules of the song list: search, order, filters, groups, and sections. `list-facts.ts` and `open-picture.ts` read what only the list needs |
+| `rendering/menu-background.ts`, `app/move-background.ts`, `app/setlist-settings.ts`, `app/song-pictures.ts` | The background of the menus, the album pictures that stay ready, and what the game remembers of the song list |
 | `biome.json` | Written by [`scripts/borders.mjs`](../scripts/borders.mjs), which holds the import tables: change the script, not the file |
 
 - **Standard** for this code: [code quality](../docs/development/code-quality.md)

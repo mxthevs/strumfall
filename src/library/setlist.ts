@@ -1,5 +1,6 @@
 // The songs of the library as the player browses them: charts of one song together, in order, and filtered (SPEC-008).
 import { DIFFICULTIES, type Difficulty, type Instrument } from "../chart/chart";
+import { type ListSection, sectionOf, yearOf } from "./list-sections";
 import { plainText } from "./plain-text";
 import type { Order, SetlistFilter } from "./setlist-view";
 import type { Part, Song } from "./song";
@@ -11,6 +12,7 @@ export type Entry = {
   /** All of them, or those that a filter leaves. Never empty. */
   charts: readonly Song[];
 };
+export type SortedEntry = Entry & { section: ListSection };
 
 const LONGEST_DIFFERENCE = 2000; // Milliseconds, as proposed in RES-013
 
@@ -49,7 +51,6 @@ export function groupCharts(songs: readonly Song[], isGrouped: boolean): Entry[]
 const { compare: compareTexts } = new Intl.Collator("en", {
   numeric: true,
   sensitivity: "base",
-  ignorePunctuation: true,
 });
 
 /** What each order compares. Null if the song does not say it. */
@@ -57,7 +58,7 @@ const VALUES: Readonly<Record<Order, (song: Song) => string | number | null>> = 
   title: ({ title }) => title || null,
   artist: ({ artist }) => artist || null,
   album: ({ album }) => album || null,
-  year: ({ year }) => Number(year.match(/\d{4}/)?.[0]) || null,
+  year: yearOf,
   length: ({ length }) => length?.ms ?? null,
   added: ({ order }) => order,
 };
@@ -68,17 +69,21 @@ const compareEqual = (a: Song, b: Song) => {
   return compareTexts(a.artist, b.artist) || compareTexts(a.title, b.title) || byOrder(a, b);
 };
 
-/** Songs without the value come last in both directions. */
-export function sortEntries(entries: readonly Entry[], order: Order, isDescending: boolean): Entry[] {
+/** Section by section, so that each is in one piece. Songs without the value come last in both directions. */
+export function sortEntries(entries: readonly Entry[], order: Order, isDescending: boolean): SortedEntry[] {
   const direction = isDescending ? -1 : 1;
-  const compare = ({ front: a }: Entry, { front: b }: Entry) => {
-    const [valueA, valueB] = [VALUES[order](a), VALUES[order](b)];
-    if (valueA === null || valueB === null) {
-      return Number(valueA === null) - Number(valueB === null) || compareEqual(a, b);
+  // Worked out once for each entry, because sorting compares each of them many times
+  const known = entries.map((entry) => {
+    return { ...entry, section: sectionOf(entry.front, order), value: VALUES[order](entry.front) };
+  });
+  known.sort((a, b) => {
+    if (a.value === null || b.value === null) {
+      return Number(a.value === null) - Number(b.value === null) || compareEqual(a.front, b.front);
     }
-    return direction * compareValues(valueA, valueB) || compareEqual(a, b);
-  };
-  return entries.toSorted(compare);
+    const sections = a.section.rank - b.section.rank || compareTexts(a.section.name ?? "", b.section.name ?? "");
+    return direction * (sections || compareValues(a.value, b.value)) || compareEqual(a.front, b.front);
+  });
+  return known.map(({ value, ...entry }) => entry);
 }
 
 /** Every text that the search looks into. Made once for each song, because every typed letter asks for all of them. */
@@ -103,10 +108,10 @@ const fitsPart = ({ instrument, difficulty }: SetlistFilter): Fits => {
 };
 
 /** Keeps the entries of which at least one chart fits the filter and the search, with only the charts that fit. */
-export function filterEntries(
-  entries: readonly Entry[],
+export function filterEntries<T extends Entry>(
+  entries: readonly T[],
   { search, isOpen, ...filter }: Omit<SetlistFilter, "isOpen"> & { search: string; isOpen: Fits | null },
-): Entry[] {
+): T[] {
   const words = plainText(search).split(" ").filter(Boolean);
   const genre = filter.genre === null ? null : plainText(filter.genre);
   const hasPart = fitsPart({ ...filter, isOpen: false });
@@ -129,31 +134,6 @@ export function genresOf(songs: readonly Song[]): string[] {
     if (plain && !genres.has(plain)) genres.set(plain, genre);
   }
   return [...genres.values()].sort(compareTexts);
-}
-
-/** What the songs between two jumps have in common. */
-const SECTIONS: Readonly<Record<Order, (song: Song) => string | number>> = {
-  title: ({ title }) => plainText(title).match(/^\p{L}/u)?.[0] ?? "",
-  artist: ({ artist }) => plainText(artist),
-  album: ({ album }) => plainText(album),
-  year: (song) => VALUES.year(song) ?? "",
-  length: ({ length }) => (length ? Math.floor(length.ms / 60_000) : ""),
-  added: ({ folderId }) => folderId, // Whatever was added together
-};
-
-/** The place of the next section, or the beginning of this one, and then of the one before. */
-export function jumpFrom(entries: readonly Entry[], from: number, order: Order, by: 1 | -1): number {
-  const sectionAt = (index: number) => {
-    const entry = entries[index];
-    return entry && SECTIONS[order](entry.front);
-  };
-  if (by > 0) {
-    const next = entries.findIndex((_, i) => i > from && sectionAt(i) !== sectionAt(from));
-    return next < 0 ? entries.length - 1 : next;
-  }
-  let to = sectionAt(from - 1) === sectionAt(from) ? from : from - 1;
-  while (to > 0 && sectionAt(to - 1) === sectionAt(to)) to -= 1;
-  return Math.max(0, to);
 }
 
 const levelOf = ({ difficulty }: Pick<Part, "difficulty">) => DIFFICULTIES.indexOf(difficulty);

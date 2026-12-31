@@ -1,4 +1,5 @@
-// Measures the library of the game with 5,000 synthetic songs in the installed Edge and Firefox (SPEC-007, AC-15).
+// Measures the library and the song list of the game with 5,000 synthetic songs in the installed Edge and Firefox
+// (SPEC-007, AC-15, and SPEC-008, AC-12).
 // Build the game first. Usage: node windows-library-check.mjs [edge|firefox] [restarts, default 5]
 // For Edge and Firefox together, it takes about two minutes, because they must not disturb each other
 import { execFileSync } from "node:child_process";
@@ -29,7 +30,9 @@ function makeLibrary(disk) {
   for (let n = 0; n < songs; n += 1) {
     const folder = join(work, NAME, folderOf(n));
     mkdirSync(folder, { recursive: true });
-    const ini = `[song]\nname = Synthetic Song ${n}\nartist = Test Fixture\n`;
+    // Mixed, so that each order of the song list is another one
+    const artist = `Test Fixture ${(n * 7919) % songs}`;
+    const ini = `[song]\nname = Synthetic Song ${n}\nartist = ${artist}\nyear = ${1950 + (n % 70)}\n`;
     for (const [i, content] of [sound, chartOf(n), ini, sound].entries()) {
       writeFileSync(join(folder, FILES[i]), content);
     }
@@ -60,13 +63,57 @@ async function open(name, url, profile) {
     await browser.send("Page.enable");
     await browser.send("Page.addScriptToEvaluateOnNewDocument", { source });
   } else await browser.send("script.addPreloadScript", { functionDeclaration: String(watchPage) });
-  await browser.navigate(url);
+  await browser.navigate(`${url}/library`);
   return browser;
 }
 
 const waitForSongs = `(async () => {
-  while (document.querySelectorAll(".songs li").length < ${songs}) await new Promise((done) => setTimeout(done, 10));
-  return { listed: watch.listed, rows: document.querySelectorAll(".songs li").length };
+  const listed = () => Number(document.querySelector(".library-songs h2")?.textContent.match(/\\d+/)?.[0] ?? 0);
+  while (listed() < ${songs}) await new Promise((done) => setTimeout(done, 10));
+  return { listed: watch.listed, rows: listed() };
+})()`;
+
+/** From the press of a key to the next picture that shows its result, for the song list (SPEC-008, AC-12). */
+const measureList = `(async () => {
+  const status = () => document.querySelector(".hints [role=status]")?.textContent ?? "";
+  while (!status().includes("of ${songs}")) await new Promise((done) => setTimeout(done, 10));
+  await new Promise((done) => setTimeout(done, 500));
+  const list = document.querySelector("[role=listbox]");
+  const field = document.querySelector("input[type=search]");
+  const press = (key) => list.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  const type = (text) => {
+    field.value = text;
+    field.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  };
+  const time = async (act) => {
+    const before = document.querySelector(".moving-rows").textContent + status();
+    const start = performance.now();
+    act();
+    while (document.querySelector(".moving-rows")?.textContent + status() === before) {
+      if (performance.now() - start > 3000) return "nothing happened";
+      await new Promise((done) => setTimeout(done));
+    }
+    await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+    return Math.round(performance.now() - start);
+  };
+  const several = async (acts) => {
+    const times = [];
+    for (const act of acts) {
+      times.push(await time(act));
+      await new Promise((done) => setTimeout(done, 400)); // The list still glides after a change
+    }
+    return times;
+  };
+  const order = document.querySelector(".song-options select");
+  const sort = (value) => () => {
+    order.value = value;
+    order.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  return {
+    keys: await several(["ArrowDown", "PageDown", "ArrowRight", "Home", "End"].map((key) => () => press(key))),
+    search: await several(["4", "49", "499", ""].map((text) => () => type(text))),
+    order: await several([sort("year"), sort("artist"), sort("title")]),
+  };
 })()`;
 
 /** Starts the clock, and gives the line with the result of the game. */
@@ -144,6 +191,8 @@ async function measure(name, url, folder) {
       times.push(rows === songs ? listed : `${rows} songs after ${listed}`);
     }
     console.log(`listed after a restart, in ms: ${times.join(", ")}`);
+    await browser.navigate(`${url}/songs`);
+    console.log("song list, in ms:", JSON.stringify(await browser.evaluate(measureList)));
   } finally {
     await browser.close();
     rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });

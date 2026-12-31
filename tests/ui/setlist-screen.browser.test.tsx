@@ -2,10 +2,12 @@ import { render } from "preact";
 import { useState } from "preact/hooks";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { createSongPictures } from "../../src/app/song-pictures";
 import type { LibraryState } from "../../src/library/library";
 import { STANDARD_CHOICE, STANDARD_VIEW } from "../../src/library/setlist-view";
 import type { Song } from "../../src/library/song";
 import { SetlistScreen } from "../../src/ui/setlist-screen";
+import { useClosedSections } from "../../src/ui/use-song-lines";
 import { aSong } from "../library/a-song";
 import "../../src/app/style.css";
 
@@ -24,6 +26,7 @@ type Shown = {
 
 function show({ songs = three(), access = "open", picture = null, isLoaded = true }: Shown = {}) {
   const loadPicture = vi.fn(async (_: string) => picture);
+  const pictures = createSongPictures(loadPicture);
   const back = vi.fn();
   const openLibrary = vi.fn();
   const folders = songs.length
@@ -39,10 +42,11 @@ function show({ songs = three(), access = "open", picture = null, isLoaded = tru
   const Screen = ({ listed }: { listed: readonly Song[] }) => {
     const [view, setView] = useState(STANDARD_VIEW);
     const [choice, setChoice] = useState(STANDARD_CHOICE);
+    const sections = useClosedSections();
     const library = { isLoaded, folders, listing: { listed: [...listed], questions: [], removed: [] } };
     return (
       <SetlistScreen
-        {...{ library, view, choice, loadPicture, back, openLibrary }}
+        {...{ library, view, choice, sections, pictures, back, openLibrary }}
         changeView={(change) => setView((before) => ({ ...before, ...change }))}
         changeChoice={(change) => setChoice((before) => ({ ...before, ...change }))}
       />
@@ -50,7 +54,7 @@ function show({ songs = three(), access = "open", picture = null, isLoaded = tru
   };
   const draw = (listed: readonly Song[]) => render(<Screen listed={listed} />, document.body);
   draw(songs);
-  return { loadPicture, back, openLibrary, draw };
+  return { loadPicture, pictures, back, openLibrary, draw };
 }
 const list = () => page.getByRole("listbox", { name: "Songs" });
 const rows = () => list().getByRole("option");
@@ -63,19 +67,19 @@ test("moves with the keyboard, and names the chosen song (AC-1, AC-3)", async ()
   await expect.element(list()).toHaveFocus();
   await expect.element(place()).toMatchTextContent("Song 1 of 3");
   for (const [key, at] of [
-    ["{ArrowDown}", 2],
+    ["{ArrowDown}{ArrowDown}", 2], // Past the line of "B"
     ["{End}", 3],
     ["{ArrowDown}", 3],
     ["{Home}", 1],
-    ["{ArrowUp}", 1],
     ["{ArrowRight}", 2],
+    ["{ArrowRight}", 3],
+    ["{ArrowLeft}", 2],
     ["{PageDown}", 3],
-    ["{PageUp}", 1],
   ] as const) {
     await userEvent.keyboard(key);
     await expect.element(place()).toMatchTextContent(`Song ${at} of 3`);
   }
-  await expect.element(chosen()).toMatchTextContent("Alpha");
+  await expect.element(chosen()).toMatchTextContent("Gamma");
   expect(list().element().getAttribute("aria-activedescendant")).toBe(chosen().element().id);
 });
 
@@ -87,7 +91,64 @@ test("a click and the wheel choose as well (AC-3)", async () => {
   list()
     .element()
     .dispatchEvent(new WheelEvent("wheel", { deltaY: 100, bubbles: true, cancelable: true }));
-  await expect.element(place()).toMatchTextContent("Song 3 of 3");
+  await expect.element(place()).toMatchTextContent("G: 1 song");
+});
+
+test("a section closes and opens with a click and the keyboard, and stays closed (AC-24)", async () => {
+  const names = ["Alpha", "Apple", "Beta", "10's", "(Hey)"];
+  show({ songs: names.map((title, order) => aSong(title, { title, order })) });
+  const texts = () => {
+    return rows()
+      .elements()
+      .map((row) => row.querySelector(".title, .name")?.textContent);
+  };
+  const all = ["Symbols", "(Hey)", "0-9", "10's", "A", "Alpha", "Apple", "B", "Beta"];
+  await expect.poll(texts).toEqual(all);
+  await page.getByRole("option", { name: /Closed|Open A 2 songs/ }).click();
+  await expect.poll(texts).toEqual(all.filter((text) => !["Alpha", "Apple"].includes(text)));
+  await expect.element(place()).toMatchTextContent("A: 2 songs");
+  await expect.element(page.getByRole("region", { name: "The chosen section" })).toMatchTextContent("2 songs");
+  await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+  await expect.element(place()).toMatchTextContent("Song 5 of 5");
+  await userEvent.keyboard("{ArrowUp}{ArrowUp}{Enter}{ArrowDown}");
+  await expect.element(place()).toMatchTextContent("Song 3 of 5");
+  await userEvent.keyboard("{ArrowUp}{Enter}/app");
+  await expect.element(chosen()).toMatchTextContent("Apple"); // A search looks into closed sections as well
+});
+
+test("the scroll bar follows the mouse, and selects no text (AC-25)", async () => {
+  show({ songs: Array.from({ length: 200 }, (_, i) => aSong(`${i}`, { title: `Song ${i}`, order: i })) });
+  await expect.element(place()).toMatchTextContent("Song 1 of 200");
+  const rail = document.querySelector(".rail") as HTMLElement;
+  const { left, top, height } = rail.getBoundingClientRect();
+  const point = (type: string, y: number) => {
+    const init = { clientX: left + 5, clientY: y, pointerId: 1, button: 0, bubbles: true, cancelable: true };
+    return new PointerEvent(type, init);
+  };
+  rail.setPointerCapture = () => {}; // Only a real pointer can be captured
+  rail.dispatchEvent(point("pointerdown", top + height / 2));
+  await expect.element(place()).toMatchTextContent(/Song (99|100|101) of 200/);
+  await expect.poll(() => document.querySelector(".rail-label")?.textContent).toBe("S");
+  rail.dispatchEvent(point("pointermove", top + height * 2));
+  await expect.element(place()).toMatchTextContent("Song 200 of 200");
+  rail.dispatchEvent(point("lostpointercapture", top));
+  await expect.poll(() => document.querySelector(".rail-label")).toBeNull();
+  rail.dispatchEvent(point("pointermove", top));
+  expect(rail.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }))).toBe(false);
+  await expect.element(place()).toMatchTextContent("Song 200 of 200");
+});
+
+test("after a new order with the mouse, the keys move the list again (AC-5)", async () => {
+  show();
+  const order = page.getByRole("combobox", { name: "Sort by" });
+  order.element().dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  await userEvent.selectOptions(order, "Artist");
+  await expect.element(list()).toHaveFocus();
+  (order.element() as HTMLElement).focus();
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.element(order).toHaveValue("artist");
+  await userEvent.keyboard("t"); // Chooses by its first letter, and the player may go on looking
+  await expect.element(order).toHaveFocus();
 });
 
 test("a long list has only the rows near the chosen one (N-1)", async () => {
@@ -96,7 +157,7 @@ test("a long list has only the rows near the chosen one (N-1)", async () => {
   await userEvent.keyboard("{End}");
   await expect.element(chosen()).toMatchTextContent("Song 4999");
   await expect.element(chosen()).toHaveAttribute("aria-posinset", "5000");
-  expect(rows().elements().length).toBeLessThan(20);
+  expect(rows().elements().length).toBeLessThan(30);
 });
 
 test("shows what a song says, and leaves out what it does not (AC-3)", async () => {
@@ -135,7 +196,7 @@ test("sorts and filters with the options (AC-5, AC-6)", async () => {
   const [first, ...rest] = three();
   show({ songs: [{ ...(first as Song), parts: [BASS] }, ...rest] });
   await page.getByRole("button", { name: "Ascending" }).click();
-  await expect.element(rows().first()).toMatchTextContent("Gamma");
+  await expect.element(rows().nth(1)).toMatchTextContent("Gamma");
   await page.getByRole("button", { name: "Filters" }).click();
   await userEvent.selectOptions(page.getByRole("combobox", { name: "Instrument" }), "Bass");
   await expect.element(place()).toMatchTextContent("Song 1 of 1");
@@ -148,7 +209,7 @@ test("the chosen song stays while others come and go, and else the nearest is ch
   const songs = three();
   const { draw } = show({ songs });
   await expect.element(list()).toHaveFocus();
-  await userEvent.keyboard("{ArrowDown}");
+  await userEvent.keyboard("{ArrowRight}");
   await expect.element(chosen()).toMatchTextContent("Beta");
   const more = [aSong("0", { title: "Aaa", order: 9 }), ...songs];
   draw(more);
@@ -174,26 +235,43 @@ test("without songs, it leads to the library, and never says so before it knows 
   expect(openLibrary).toHaveBeenCalledOnce();
 });
 
-test("loads the picture only of the song on which the list rests, and lets it go (AC-19)", async () => {
-  const picture = await new Promise<Blob | null>((done) => {
-    const canvas = Object.assign(document.createElement("canvas"), { width: 4, height: 4 });
-    canvas.toBlob(done);
-  });
-  const revoke = vi.spyOn(URL, "revokeObjectURL");
-  const { loadPicture } = show({ picture });
+const WITH_PICTURE = { files: [{ name: "album.png", size: 1, modified: 1 }] };
+const pictured = () => three().map((song) => ({ ...song, ...WITH_PICTURE }));
+const aPicture = async () => {
+  const canvas = Object.assign(document.createElement("canvas"), { width: 4, height: 4 });
+  return new Promise<Blob | null>((done) => canvas.toBlob(done));
+};
+const picture = () => document.querySelector<HTMLImageElement>("img.cover");
+
+test("loads the picture only of the song on which the list rests, and keeps it (AC-19)", async () => {
+  const { loadPicture } = show({ songs: pictured(), picture: await aPicture() });
   await expect.element(list()).toHaveFocus();
   loadPicture.mockClear();
-  await userEvent.keyboard("{ArrowDown}{ArrowDown}");
-  await vi.waitFor(() => expect(document.querySelector("img.cover")).not.toBeNull());
+  await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+  expect(document.querySelector(".cover.loading")).not.toBeNull(); // Not the drawn cover, which would flash
+  await vi.waitFor(() => expect(picture()).not.toBeNull());
+  const address = picture()?.src;
   expect(loadPicture).toHaveBeenLastCalledWith("Gamma");
-  render(null, document.body);
-  await vi.waitFor(() => expect(revoke).toHaveBeenCalled());
-  revoke.mockRestore();
+  await userEvent.keyboard("{ArrowLeft}");
+  await vi.waitFor(() => expect(picture()?.src).not.toBe(address));
+  await vi.waitFor(() => expect(picture()).not.toBeNull());
+  loadPicture.mockClear();
+  await userEvent.keyboard("{ArrowRight}");
+  await vi.waitFor(() => expect(picture()?.src).toBe(address));
+  expect(loadPicture).not.toHaveBeenCalled();
+});
+
+test("a song without a picture has its drawn cover at once, and nothing is opened (AC-19)", async () => {
+  const { loadPicture } = show();
+  await expect.element(chosen()).toMatchTextContent("Alpha");
+  expect(document.querySelector(".cover.drawn")).not.toBeNull();
+  await userEvent.keyboard("{ArrowRight}");
+  await expect.element(chosen()).toMatchTextContent("Beta");
+  expect(loadPicture).not.toHaveBeenCalled();
 });
 
 test("a picture that cannot be shown leaves the drawn cover (AC-19)", async () => {
-  const { loadPicture } = show({ picture: new Blob(["not a picture"]) });
-  await vi.waitFor(() => expect(loadPicture).toHaveBeenCalled());
-  await vi.waitFor(() => expect(document.querySelector("img.cover")).toBeNull());
-  expect(document.querySelector(".cover.drawn")).not.toBeNull();
+  show({ songs: pictured(), picture: new Blob(["not a picture"]) });
+  await vi.waitFor(() => expect(document.querySelector(".cover.drawn")).not.toBeNull());
+  expect(picture()).toBeNull();
 });

@@ -1,4 +1,5 @@
 @import "../ui/menus.css";
+@import "../ui/library.css";
 
 :root {
   color-scheme: dark;
@@ -47,16 +48,6 @@ textarea {
   margin-bottom: 1rem;
   padding: 0 1rem;
   border: 1px solid #e0a030;
-}
-
-/* The browser leaves out what is not on the screen, so that thousands of songs do not slow down the page */
-.songs li {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 5.5rem;
-}
-
-.songs button {
-  padding: 0.1rem 0.6rem;
 }
 
 /* Hidden while the game has a chance to start, then shown without any script */

@@ -42,12 +42,17 @@ export function MainMenu({ open, songs, isLoaded }: MainMenuProps) {
   return (
     <div className="screen main-menu">
       <h1>
-        Strumfall
-        <span className="fret-lines" aria-hidden="true">
-          {FRETS.map((fret) => {
-            return <i key={fret} className={fret} />;
-          })}
+        Strumf
+        {/* From the end of the F to the last L, in every typeface */}
+        <span className="falling">
+          al
+          <span aria-hidden="true">
+            {FRETS.map((fret) => {
+              return <i key={fret} className={fret} />;
+            })}
+          </span>
         </span>
+        l
       </h1>
       <nav ref={list} aria-label="Main menu">
         {ENTRIES.map(({ screen, label }, index) => {
