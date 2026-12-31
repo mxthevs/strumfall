@@ -8,6 +8,7 @@ import { createLog } from "./log";
 import { moveBackground } from "./move-background";
 import { createProblems } from "./problems";
 import { createSetlistSettings } from "./setlist-settings";
+import { soon } from "./soon";
 import { watchPage } from "./watch-page";
 
 function findPlace() {
@@ -18,7 +19,7 @@ function findPlace() {
 
 let messages: readonly Message[] = [];
 const draw = () => {
-  const { state, actions, pictures, previews, checkSong } = library;
+  const { state, actions, pictures, previews, music, checkSong } = library;
   const { changeView, changeChoice } = setlist;
   const problemList = { messages, onClose: problems.close, onReload: () => location.reload() };
   showPage(place, {
@@ -27,6 +28,7 @@ const draw = () => {
     deletion,
     library: { state, actions },
     setlist: { ...setlist.state, changeView, changeChoice, pictures, previews, checkSong },
+    music,
     addDropped: library.addDropped,
   });
 };
@@ -38,6 +40,8 @@ function show() {
     log.add("page", "unexpected-error"); // Only counted: another message would fail in the same way, without an end
   }
 }
+
+const showSoon = soon(show);
 
 const place = findPlace();
 const log = createLog({ now: () => performance.now(), build: __BUILD__, browser: navigator.userAgent });
@@ -51,14 +55,15 @@ const saved = keepInBrowser({
   onSolved: (code) => problems.solve("storage", code),
 });
 const settings = createKeptSettings(saved, () => problems.report("settings", "not-understood"));
-const library = openGameLibrary(saved, log, problems, show);
-const setlist = createSetlistSettings(settings, show);
+const library = openGameLibrary({ saved, settings, log, problems, onChange: showSoon });
+const setlist = createSetlistSettings(settings, showSoon);
 const deletion = {
   async deleteEverything() {
     const isDeleted = await library.deleteEverything(settings.deleteEverything);
     if (isDeleted) {
       setlist.forget();
       library.pictures.forget();
+      library.music.forget();
     }
     return isDeleted;
   },
@@ -69,4 +74,5 @@ document.getElementById("not-started")?.remove();
 const background = document.getElementById("background");
 if (background instanceof HTMLCanvasElement) moveBackground(background);
 void setlist.load();
+void library.music.load();
 void library.start();

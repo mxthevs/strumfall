@@ -1,0 +1,64 @@
+/* What plays in the main menu, on top of menus.css */
+.music-player {
+  display: flex;
+  gap: calc(8 * var(--u));
+  align-items: center;
+  min-width: 0;
+}
+
+.music-player :is(.now, .round) {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: var(--light);
+  cursor: pointer;
+}
+
+.music-player .now {
+  display: grid;
+  max-width: calc(420 * var(--u));
+  padding: 0 calc(10 * var(--u));
+  text-align: right;
+}
+
+.music-player :is(.song-title, .song-artist) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.music-player .song-title {
+  padding: 0 calc(4 * var(--u));
+  font: 400 calc(25 * var(--u)) / 1.15 var(--heavy);
+  text-transform: uppercase;
+  transform: var(--slant);
+}
+
+.music-player .song-artist {
+  color: var(--soft);
+  font-size: calc(16 * var(--u));
+  line-height: 1.1;
+}
+
+.music-player .now:hover .song-title {
+  text-decoration: underline;
+}
+
+.music-player .round {
+  flex: none;
+  width: calc(38 * var(--u));
+  height: calc(38 * var(--u));
+  padding: calc(5 * var(--u));
+  border: 1px solid #ffffff80;
+  border-radius: 50%;
+}
+
+.music-player .round:hover {
+  background: var(--light);
+  color: var(--dark);
+}
+
+.music-player svg {
+  display: block;
+  fill: currentcolor;
+}

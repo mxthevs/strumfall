@@ -1,8 +1,9 @@
 import { render } from "preact";
+import { useState } from "preact/hooks";
 import { DeletePanel, type DeletePanelProps } from "./delete-panel";
 import { LibraryPanel, type LibraryPanelProps } from "./library-panel";
 import { LogPanel, type LogPanelProps } from "./log-panel";
-import { MainMenu } from "./main-menu";
+import { MainMenu, type MenuMusic } from "./main-menu";
 import { Messages, type MessagesProps } from "./messages";
 import { PlainScreen } from "./plain-screen";
 import { ProgressNote } from "./progress-note";
@@ -17,24 +18,37 @@ export type PageProps = MessagesProps & {
   deletion: DeletePanelProps;
   library: LibraryPanelProps;
   setlist: SetlistProps;
+  music: MenuMusic;
   addDropped: AddDropped;
 };
 
 const LIBRARY_HINTS = [{ keys: "/", does: "Search" }];
 
-export function Page({ log, deletion, library, setlist, addDropped, ...messages }: PageProps) {
+export function Page({ log, deletion, library, setlist, music, addDropped, ...messages }: PageProps) {
   const { screen, isChoosing, open, back } = useScreens();
   const sections = useClosedSections();
   useDrop(addDropped);
   const { state } = library;
   const songs = state.listing.listed.length;
   const openLibrary = () => open("library");
+  const [songToShow, setSongToShow] = useState<string | null>(null);
+  const showSong = (songId: string) => {
+    setlist.changeChoice({ songId });
+    setSongToShow(songId);
+    open("songs");
+  };
 
   const screens: Record<Screen, () => preact.JSX.Element> = {
-    menu: () => <MainMenu open={open} songs={songs} isLoaded={state.isLoaded} />,
+    menu: () => <MainMenu {...{ open, songs, music, showSong }} isLoaded={state.isLoaded} />,
     songs: () => {
       const choose = () => open("songs", true);
-      return <SetlistScreen {...setlist} {...{ sections, isChoosing, choose, back, openLibrary }} library={state} />;
+      const onShown = () => setSongToShow(null);
+      return (
+        <SetlistScreen
+          {...{ ...setlist, sections, isChoosing, choose, back, openLibrary, songToShow, onShown }}
+          library={state}
+        />
+      );
     },
     library: () => {
       return (

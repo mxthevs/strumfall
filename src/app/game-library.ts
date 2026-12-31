@@ -1,3 +1,4 @@
+import { createMenuSound } from "../audio/menu-sound";
 import { createLibrary, type LibraryState } from "../library/library";
 import { openReader } from "../library/reader";
 import { chosenByDrop, chosenInForm } from "../storage/chosen-files";
@@ -6,27 +7,41 @@ import type { SavedData } from "../storage/saved-data";
 import { takeTurn } from "../storage/turns";
 import type { LibraryActions } from "../ui/library-panel";
 import { createSongCheck } from "./check-song";
+import type { createKeptSettings } from "./kept-settings";
 import type { Log } from "./log";
+import { createMenuMusic } from "./menu-music";
 import { MESSAGES } from "./messages";
 import type { Problems } from "./problems";
 import { createSongPictures } from "./song-pictures";
 import { createSongPreviews } from "./song-previews";
+import { soon } from "./soon";
 
 /** Chromium hides song.ini in remembered folders on Windows (RES-004). */
 const HANDLES_SHOW_SETTINGS = !navigator.userAgent.includes("Windows");
 
+type GameLibraryOptions = {
+  saved: SavedData;
+  settings: ReturnType<typeof createKeptSettings>;
+  log: Log;
+  problems: Problems;
+  onChange: () => void;
+};
+
+/** What is heard in the menus. Browsers start sound only in a click or key press, wherever it is. */
+function openMenuSound() {
+  const sound = createMenuSound();
+  // Capturing, because nothing on the page may keep a press from it
+  for (const press of ["click", "keydown"]) addEventListener(press, sound.unlock, { capture: true });
+  return sound;
+}
+
 /** Connects the library with the browser, the messages, the log, and the page. */
-export function openGameLibrary(saved: SavedData, log: Log, problems: Problems, onChange: () => void) {
-  let isWaiting = false;
+export function openGameLibrary({ saved, settings, log, problems, onChange }: GameLibraryOptions) {
   /** While songs are read, there are far more changes than pictures. */
-  const changeSoon = () => {
-    if (isWaiting) return;
-    isWaiting = true;
-    queueMicrotask(() => {
-      isWaiting = false;
-      onChange();
-    });
-  };
+  const changeSoon = soon(() => {
+    music.look();
+    onChange();
+  });
   const library = createLibrary({
     saved,
     openReader,
@@ -38,6 +53,8 @@ export function openGameLibrary(saved: SavedData, log: Log, problems: Problems, 
     countProblem: ({ part, code }, songs) => log.add(part, code, { songs }),
     onFirstImport: askForProtection,
   });
+  const sound = openMenuSound();
+  const music = createMenuMusic({ library, sound, settings, onChange });
   const actions: LibraryActions = {
     addFiles: (files) => void library.add(chosenInForm(files)),
     openRemembered: () => void library.openRemembered(),
@@ -57,7 +74,8 @@ export function openGameLibrary(saved: SavedData, log: Log, problems: Problems, 
     checkSong: createSongCheck(library, actions.explain),
     addDropped: (data: DataTransfer) => void library.add(chosenByDrop(data)),
     pictures: createSongPictures(library.openPicture),
-    previews: createSongPreviews(library),
+    previews: createSongPreviews(library, sound),
+    music,
     get state(): LibraryState {
       return library.state;
     },

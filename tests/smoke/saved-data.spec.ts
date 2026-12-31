@@ -75,7 +75,7 @@ test("an old page lets go of the data for a newer game (AC-14)", async ({ contex
   await save(page, "saved");
   const old = await context.newPage();
   await old.goto(server.url);
-  await expect(old.getByRole("status")).toContainText("The game is ready");
+  await expect(old.getByRole("status")).toHaveText("0 songs");
   const newer = await context.newPage();
   await openCheck(newer, `${server.url}/checks/?newer`, "1");
   await expect(messages(old)).toContainText("A newer version of the game");
@@ -153,6 +153,6 @@ test("starts in a browser that refuses to open a database (AC-18)", async ({ pag
     };
   });
   await page.goto(server.url);
-  await expect(page.getByRole("status")).toContainText("The game is ready");
+  await expect(page.getByRole("status")).toHaveText("0 songs");
   await expect(messages(page)).toContainText("does not let the game save");
 });

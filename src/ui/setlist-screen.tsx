@@ -34,6 +34,9 @@ type SetlistScreenProps = SetlistProps & {
   choose: () => void;
   back: () => void;
   openLibrary: () => void;
+  /** The player asked for this song on another screen. */
+  songToShow: string | null;
+  onShown: () => void;
 };
 
 const PAGE = 8; // Rows
@@ -114,6 +117,24 @@ const hintsFor = (line: Line | undefined) => {
   return [{ keys: "Enter", does: line.isClosed ? "Open" : "Close" }, ...HINTS];
 };
 
+type HiddenSong = Pick<SetlistScreenProps, "songToShow" | "onShown" | "view" | "changeView" | "sections"> & {
+  entries: readonly SortedEntry[];
+};
+
+/** Takes away the filter or opens the section that hides the song which the player wants to see (F-40). */
+function useSongToShow({ songToShow, onShown, view, changeView, sections, entries }: HiddenSong) {
+  useEffect(() => {
+    if (songToShow === null) return;
+    const entry = entries.find(({ charts }) => charts.some(({ id }) => id === songToShow));
+    if (!entry && hasFilter(view)) {
+      changeView(NO_FILTER);
+      return; // The next drawing has the song
+    }
+    if (entry && sections.closed.has(entry.section.key)) sections.toggle(entry.section.key);
+    onShown();
+  }, [songToShow, entries]);
+}
+
 /** The song whose parts are being chosen, or null in the list. If it is gone, the player is back in the list (F-13). */
 function useEntryToPlay({ isChoosing, back }: Pick<SetlistScreenProps, "isChoosing" | "back">, found: Chosen) {
   const [isGone, setIsGone] = useState(false);
@@ -148,6 +169,11 @@ export function SetlistScreen(props: SetlistScreenProps) {
   const { lines, entries, genres, availabilityOf, isSearching, all } = found;
   const place = { lines, entries, songId: choice.songId, section };
   const chosen = useChosenPlace(place);
+  const onShown = () => {
+    setSection(null);
+    props.onShown();
+  };
+  useSongToShow({ songToShow: props.songToShow, onShown, view, changeView, sections, entries });
   const toPlay = useEntryToPlay({ isChoosing, back }, place);
   const line = lines[chosen];
   useSongPreview(choice.hasPreview ? songToHear(line, choice.songId, availabilityOf) : null, props.previews);

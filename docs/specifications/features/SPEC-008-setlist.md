@@ -127,6 +127,14 @@ Asked for by the owner on 2026-12-30, so that the page is close to what players 
 - **F-28:** The preview can be switched off among the options, and the game remembers it. It is on at first. Its volume is lower than that of a song, and fixed until there is a setting (FR-032).
 - **F-29:** The times of the preview are facts that the library reads and saves, together with the intensities of F-9.
 
+### Music in the main menu
+
+- **F-38: Music:** while the main menu is shown, whole songs play one after the other from their beginning, without the crowd. Each is chosen at random among all songs that can be played and opened now, and never the same twice in a row unless there is only one. This is how [YARG](../../research/findings/RES-015-player-aids-in-reference-games.md#music-in-the-main-menu)
+  does it. Audio that cannot be played is passed. Leaving the menu ends the music, and hiding the page pauses it. It is quieter than a preview, and its volume is fixed until there is a setting (FR-032).
+- **F-39: Player:** the bar at the bottom shows title and artist, with "Pause" or "Play" and "Another song", also on the keys P and N. The game remembers a pause. Then the next session opens no audio until the player goes on. Before the first press on the page, browsers allow no sound, and the player shows "Play". Without a song to play, the
+  bar shows the number of songs instead. That is the case in Firefox and Safari after a restart, until a folder is added again.
+- **F-40: Show song:** the title, and the key S, open the song list at the song that plays. A filter that hides it is taken away, and its section is opened.
+
 ### The library screen
 
 - **F-32:** Songs are listed in columns: title, artist, length, and for each instrument of the library the difficulties, each in its own place. The order, the sections, the search, and the filters are those of the song list. Songs that cannot be played, questions about copies, and
@@ -183,6 +191,9 @@ Asked for by the owner on 2026-12-30, so that the page is close to what players 
 - **AC-28:** Given songs with and without a picture and the line of a section, then the backdrop shows what F-34 says.
 - **AC-29:** Given a list of names, then every key and click of F-35 does what it says, and nothing is chosen by only looking.
 - **AC-30:** Given both screens, then the filters close as F-36 says without leaving the screen, and everything in the line of the search has the same height.
+- **AC-31:** Given songs of which some cannot be played or opened now, then the main menu plays only the others, as F-38 says, and it stops with the menu.
+- **AC-32:** Given a pause, then it holds after a reload, and no audio is opened. Given no song to play, then there is no player and its keys do nothing.
+- **AC-33:** Given a song that a filter or a closed section hides, then F-40 shows it.
 - **AC-17:** The owner accepts how the screens look and feel, on the typical PC and the MacBook (NFR-509).
 - **AC-18:** Given the MacBook, then the song list holds 60 frames per second in Safari and Chrome, in full screen.
 
@@ -209,7 +220,7 @@ Asked for by the owner on 2026-12-30, so that the page is close to what players 
 | Criterion | Test level or manual check |
 | --- | --- |
 | AC-4 to AC-6, AC-8, AC-9, AC-24 | The rules in Node.js, with lists written by hand |
-| AC-1 to AC-3, AC-7, AC-10, AC-11, AC-13 to AC-16, AC-19 to AC-21, AC-23 to AC-30 | Chromium, and the main path also as a smoke test in Chromium and Firefox. The agent also looks at pictures of each size |
+| AC-1 to AC-3, AC-7, AC-10, AC-11, AC-13 to AC-16, AC-19 to AC-21, AC-23 to AC-33 | Chromium, and the main path also as a smoke test in Chromium and Firefox. The agent also looks at pictures of each size |
 | AC-12 | Agent, in the installed Edge and Firefox on the typical PC, with a generated library |
 | AC-17 | **Manual, by the owner.** It is a judgment. The first look comes early, before the details are finished |
 | AC-18, AC-22 | **Manual, by the owner,** in the round that is [saved for later](../../development/milestones.md#manual-checks-saved-for-later). Automation does not reach the MacBook, and cannot judge sound |
@@ -299,10 +310,16 @@ Order: rules for search, order, filters, and groups; intensity in the library; t
 
 For an `.sng` file, the page itself unmasks the audio before that. A test in Node.js on the typical PC took 3 to 6 ms for 4 MB, and about 30 ms before this was improved. It has not been measured in a browser.
 
+### How the menu music plays
+
+**Verified on 2026-12-31,** in the installed Edge and Firefox on the typical PC, without a visible window: with twelve short synthetic songs, the main menu began to play after the first click, and went on to another song each time. In 14 seconds with five songs, Edge drew 177 frames per second and Firefox 179. The longest pause between two frames was 239 ms in Edge and 44 ms in
+Firefox. When it came was not recorded. How it sounds was not judged, and Safari was not checked.
+
 ## Change log
 
 | Date | Change | Approval |
 | --- | --- | --- |
+| 2026-12-31 | Music in the main menu, with a player (F-38 to F-40). AC-31 to AC-33 cover it. "The game is ready" makes room for it | Asked for and approved by the owner |
 | 2026-12-31 | The mouse wheel moves through the parts of F-22, and pointing at one marks it. In the chosen row, the icon and its ring have inverted colors (F-25) | Asked for by the owner |
 | 2026-12-31 | Choosing the part, the last step, and the preview are built. The preview uses the player of SPEC-003 | Within the approval |
 | 2026-12-31 | Typefaces of our own (F-37). A smoke test covers them | Chosen by the owner (D-5) |

@@ -10,7 +10,7 @@ test("starts without an error, isolated, and keeps to itself (AC-21)", async ({ 
   page.on("console", (message) => written.push(message.text()));
   page.on("pageerror", (error) => written.push(error.message));
   await page.goto(server.url);
-  await expect(page.getByRole("status")).toContainText("The game is ready");
+  await expect(page.getByRole("status")).toHaveText("0 songs");
   expect(await page.evaluate(() => crossOriginIsolated)).toBe(true);
   expect(written).toEqual([]);
   expect(outside).toEqual([]);
@@ -19,7 +19,7 @@ test("starts without an error, isolated, and keeps to itself (AC-21)", async ({ 
 
 test("shows its own typefaces, whatever the computer has", async ({ page, server }) => {
   await page.goto(server.url);
-  await expect(page.getByRole("status")).toContainText("The game is ready");
+  await expect(page.getByRole("status")).toHaveText("0 songs");
   const loaded = await page.evaluate(async () => {
     await Promise.all([...document.fonts].map((font) => font.load())); // Rejects if the security policy blocks one
     return [...document.fonts].map(({ family, status }) => `${family.replaceAll('"', "")}: ${status}`);

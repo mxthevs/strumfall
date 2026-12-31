@@ -128,6 +128,39 @@ test("from the list to the last step, which has checked the files (AC-9, AC-10)"
   await expect(page.getByRole("listbox", { name: "Songs" })).toBeFocused();
 });
 
+/** Three songs, and the main menu with its player. */
+async function showPlayer(page: Page, url: string, folder: string) {
+  for (const [i, name] of ["Alpha", "Beta", "Gamma"].entries()) writeSong({ folder, name, number: i + 1 });
+  await addSongs(page, url, folder);
+  await goBack(page);
+  const player = page.getByRole("region", { name: "Music" }); // Only one: strict locators refuse several
+  await expect(player).toBeVisible();
+  return player;
+}
+
+test("the main menu leads to the song of its player (AC-33)", async ({ page, server, folder }) => {
+  const player = await showPlayer(page, server.url, folder);
+  const text = await player.getByRole("button", { name: "Show in the song list" }).innerText();
+  const [name] = text.match(/Alpha|Beta|Gamma/i) ?? [];
+  if (!name) throw new Error("The player names no song");
+  await page.keyboard.press("s");
+  const chosen = page.getByRole("listbox", { name: "Songs" }).getByRole("option", { selected: true });
+  await expect(chosen).toContainText(new RegExp(name, "i"));
+});
+
+test("the main menu plays, and remembers a pause (AC-31, AC-32)", async ({ page, server, folder, browserName }) => {
+  test.skip(browserName !== "chromium", "Playwright's Firefox may have no sound output, and then nothing can play");
+  const player = await showPlayer(page, server.url, folder);
+  await expect(player.getByRole("button", { name: "Pause" })).toBeVisible();
+  await page.keyboard.press("p");
+  await expect(player.getByRole("button", { name: "Play" })).toBeVisible();
+  await openScreen(page, "Songs");
+  await goBack(page);
+  await expect(player.getByRole("button", { name: "Play" })).toBeVisible();
+  await page.keyboard.press("n");
+  await expect(player.getByRole("button", { name: "Pause" })).toBeVisible();
+});
+
 test("the preview stays off after a reload (AC-21)", async ({ page, server, folder }) => {
   writeSong({ folder, name: "Alpha", number: 1 });
   await addSongs(page, server.url, folder);

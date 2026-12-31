@@ -2,8 +2,10 @@
 // same actions later (FR-027).
 import { useEffect, useRef } from "preact/hooks";
 
+type MusicAction = "pause" | "next-song" | "show-song";
 export type MenuAction =
-  "up" | "down" | "left" | "right" | "page-up" | "page-down" | "first" | "last" | "choose" | "back" | "search";
+  | ("up" | "down" | "left" | "right" | "page-up" | "page-down" | "first" | "last" | "choose" | "back" | "search")
+  | MusicAction;
 
 const KEYS: Readonly<Record<string, MenuAction>> = {
   ArrowUp: "up",
@@ -18,7 +20,13 @@ const KEYS: Readonly<Record<string, MenuAction>> = {
   Escape: "back",
   Backspace: "back", // In full screen, the browser keeps Escape for itself
   "/": "search",
+  p: "pause",
+  n: "next-song",
+  s: "show-song",
 };
+
+/** Holding these must not do them again. */
+const ONCE: readonly MenuAction[] = ["pause", "next-song", "show-song"];
 
 const KEYS_WHILE_TYPING: readonly string[] = ["ArrowUp", "ArrowDown", "Enter", "Escape"];
 
@@ -32,14 +40,20 @@ function belongsToControl(target: EventTarget | null, key: string) {
   return key === "Enter" && target.matches("button, a, summary");
 }
 
+function actionOf({ key, repeat, ctrlKey, metaKey, altKey }: KeyboardEvent) {
+  if (ctrlKey || metaKey || altKey) return undefined; // Shortcuts of the browser
+  const action = KEYS[key] ?? KEYS[key.toLowerCase()];
+  return action && repeat && ONCE.includes(action) ? undefined : action;
+}
+
 /** Gives each action to the screen. It answers false for one that it does not use, which the browser then handles. */
 export function useMenuActions(onAction: (action: MenuAction) => boolean) {
   const latest = useRef(onAction);
   latest.current = onAction;
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      const action = KEYS[event.key];
-      if (!action || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      const action = actionOf(event);
+      if (!action || event.defaultPrevented) return;
       if (belongsToControl(event.target, event.key)) return;
       if (latest.current(action)) event.preventDefault();
     };

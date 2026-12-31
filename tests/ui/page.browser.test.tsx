@@ -12,7 +12,13 @@ afterEach(() => {
   history.replaceState(null, "", TEST_PAGE);
 });
 
-function show(change: Partial<PageProps["library"]["state"]> = {}, choice: Partial<SetlistChoice> = {}) {
+function show(
+  change: Partial<PageProps["library"]["state"]> = {},
+  choice: Partial<SetlistChoice> = {},
+  playing: PageProps["music"]["state"] = null,
+) {
+  const music = { enter: vi.fn(), leave: vi.fn(), toggle: vi.fn(), next: vi.fn(), state: playing };
+  const changeChoice = vi.fn();
   const addDropped = vi.fn();
   const nothing = () => {};
   const actions = {
@@ -27,6 +33,7 @@ function show(change: Partial<PageProps["library"]["state"]> = {}, choice: Parti
     ...{ prefer: nothing, removeSong: nothing, restoreSong: nothing, explain: () => ({ what: "", action: "" }) },
   };
   const props: PageProps = {
+    music,
     ...{ messages: [], onClose: nothing, onReload: nothing, addDropped },
     log: { makeText: () => "", copy: async () => true, save: nothing } as unknown as PageProps["log"],
     deletion: { deleteEverything: async () => true },
@@ -39,14 +46,14 @@ function show(change: Partial<PageProps["library"]["state"]> = {}, choice: Parti
       actions,
     },
     setlist: {
-      ...{ view: STANDARD_VIEW, changeView: nothing, choice: { ...STANDARD_CHOICE, ...choice }, changeChoice: nothing },
+      ...{ view: STANDARD_VIEW, changeView: nothing, choice: { ...STANDARD_CHOICE, ...choice }, changeChoice },
       pictures: { known: () => null, load: async () => {}, refuse: nothing },
       previews: { play: nothing, stop: nothing },
       checkSong: async () => ({ files: 1, unknownFiles: 0, notices: [] }),
     },
   };
   render(<Page {...props} />, document.body);
-  return { addDropped };
+  return { addDropped, music, changeChoice };
 }
 const title = (name: string) => page.getByRole("heading", { level: 1, name });
 const entry = (name: string) => page.getByRole("navigation").getByRole("button", { name });
@@ -86,7 +93,7 @@ test("the back button of the browser leaves the choice of the part, and a reload
   expect(location.pathname).toBe("/songs");
   render(null, document.body);
   show({ listing: { listed: songs, questions: [], removed: [] } }, { songId: "1" });
-  await expect.element(page.getByRole("listbox", { name: "Songs" })).toBeVisible();
+  await expect.element(page.getByRole("listbox", { name: "Songs" })).toHaveFocus(); // Then it also listens to keys
   await userEvent.keyboard("{Enter}");
   await expect.element(page.getByRole("listbox", { name: "Instrument" })).toBeVisible();
   history.back();
@@ -103,6 +110,36 @@ test.each([
   await expect.element(title(name)).toBeVisible();
   await page.getByRole("button", { name: "Back" }).click();
   await expect.element(title("Strumfall")).toBeVisible();
+  expect(location.pathname).toBe("/");
+});
+
+test("the player in the main menu works with keys and the mouse, and leads to the song (AC-32, AC-33)", async () => {
+  const { music, changeChoice } = show({}, {}, { song: aSong("1", { title: "Now" }), isPlaying: true });
+  await expect.element(entry("Songs")).toHaveFocus();
+  expect(music.enter).toHaveBeenCalledOnce();
+  await userEvent.keyboard("p");
+  await userEvent.keyboard("N");
+  expect(music.toggle).toHaveBeenCalledOnce();
+  expect(music.next).toHaveBeenCalledOnce();
+  const player = page.getByRole("region", { name: "Music" });
+  await player.getByRole("button", { name: "Pause" }).click();
+  await player.getByRole("button", { name: "Another song" }).click();
+  expect(music.toggle).toHaveBeenCalledTimes(2);
+  expect(music.next).toHaveBeenCalledTimes(2);
+  await player.getByRole("button", { name: /Show in the song list: Now/ }).click();
+  await expect.element(title("Songs")).toBeVisible();
+  expect(changeChoice).toHaveBeenCalledWith({ songId: "1" });
+  await vi.waitFor(() => expect(music.leave).toHaveBeenCalledOnce());
+});
+
+test("without a song to play, there is no player, and its keys do nothing (AC-32)", async () => {
+  const { music } = show();
+  await expect.element(entry("Songs")).toHaveFocus();
+  await expect.element(page.getByRole("status")).toHaveTextContent("1 song");
+  expect(page.getByRole("region", { name: "Music" }).elements()).toHaveLength(0);
+  await userEvent.keyboard("pns");
+  expect(music.toggle).not.toHaveBeenCalled();
+  expect(music.next).not.toHaveBeenCalled();
   expect(location.pathname).toBe("/");
 });
 

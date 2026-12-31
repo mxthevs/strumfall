@@ -97,6 +97,6 @@ test("the page says so too if the game cannot draw itself (AC-6)", async ({ page
 
 test("a game that starts does not say that it did not", async ({ page, server }) => {
   await page.goto(server.url);
-  await expect(page.getByRole("status")).toContainText("The game is ready");
+  await expect(page.getByRole("status")).toHaveText("0 songs");
   await expect(page.getByText("did not start")).toHaveCount(0);
 });

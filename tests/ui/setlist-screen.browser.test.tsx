@@ -5,7 +5,7 @@ import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { createSongPictures } from "../../src/app/song-pictures";
 import type { LibraryState } from "../../src/library/library";
-import { STANDARD_CHOICE, STANDARD_VIEW } from "../../src/library/setlist-view";
+import { type SetlistView, STANDARD_CHOICE, STANDARD_VIEW } from "../../src/library/setlist-view";
 import type { Song } from "../../src/library/song";
 import { SetlistScreen } from "../../src/ui/setlist-screen";
 import type { CheckSong } from "../../src/ui/song-check";
@@ -25,9 +25,10 @@ type Shown = {
   access?: LibraryState["folders"][number]["access"];
   picture?: Blob | null;
   isLoaded?: boolean;
+  view?: Partial<SetlistView>;
 };
 
-function show({ songs = three(), access = "open", picture = null, isLoaded = true }: Shown = {}) {
+function show({ songs = three(), access = "open", picture = null, isLoaded = true, view: first = {} }: Shown = {}) {
   const loadPicture = vi.fn(async (_: string) => picture);
   const pictures = createSongPictures(loadPicture);
   const back = vi.fn();
@@ -44,10 +45,16 @@ function show({ songs = three(), access = "open", picture = null, isLoaded = tru
         },
       ]
     : [];
+  let showSong: (songId: string) => void = () => {};
   const Screen = ({ listed }: { listed: readonly Song[] }) => {
-    const [view, setView] = useState(STANDARD_VIEW);
+    const [view, setView] = useState({ ...STANDARD_VIEW, ...first });
     const [choice, setChoice] = useState(STANDARD_CHOICE);
     const [isChoosing, setIsChoosing] = useState(false);
+    const [songToShow, setSongToShow] = useState<string | null>(null);
+    showSong = (songId) => {
+      setChoice((before) => ({ ...before, songId }));
+      setSongToShow(songId);
+    };
     const sections = useClosedSections();
     const choose = () => setIsChoosing(true);
     const goBack = () => (isChoosing ? setIsChoosing(false) : back());
@@ -56,6 +63,8 @@ function show({ songs = three(), access = "open", picture = null, isLoaded = tru
       <SetlistScreen
         {...{ library, view, choice, sections, pictures, previews, isChoosing, choose, checkSong, openLibrary }}
         back={goBack}
+        songToShow={songToShow}
+        onShown={() => setSongToShow(null)}
         changeView={(change) => setView((before) => ({ ...before, ...change }))}
         changeChoice={(change) => setChoice((before) => ({ ...before, ...change }))}
       />
@@ -63,7 +72,16 @@ function show({ songs = three(), access = "open", picture = null, isLoaded = tru
   };
   const draw = (listed: readonly Song[]) => render(<Screen listed={listed} />, document.body);
   draw(songs);
-  return { loadPicture, pictures, previews, back, openLibrary, checkSong, draw };
+  return {
+    showSong: (songId: string) => showSong(songId),
+    loadPicture,
+    pictures,
+    previews,
+    back,
+    openLibrary,
+    checkSong,
+    draw,
+  };
 }
 const list = () => page.getByRole("listbox", { name: "Songs" });
 const rows = () => list().getByRole("option");
@@ -615,4 +633,16 @@ test("a song that cannot be opened says why, and one that is gone leads back to 
   await expect.element(page.getByRole("alert")).toMatchTextContent("no longer in the list");
   await expect.element(list()).toHaveFocus();
   await expect.element(place()).toMatchTextContent("Song 2 of 2");
+});
+
+test("a song from the main menu is shown, also behind a filter and in a closed section (AC-33)", async () => {
+  const { showSong } = show({ view: { instrument: "bass" } });
+  await expect.element(page.getByText(/No song fits/)).toBeVisible();
+  showSong("Beta");
+  await expect.element(chosen()).toMatchTextContent("Beta");
+  await expect.element(page.getByText(/your search and filters/)).not.toBeInTheDocument();
+  await rows().getByText("B", { exact: true }).click(); // Closes its section
+  await expect.element(chosen()).not.toMatchTextContent("Beta");
+  showSong("Beta");
+  await expect.element(chosen()).toMatchTextContent("Beta");
 });

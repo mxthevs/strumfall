@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { KeyHints } from "./key-hints";
+import { KeyList } from "./key-hints";
 import { type MenuAction, useMenuActions } from "./menu-actions";
+import { type MusicActions, MusicPlayer, type MusicState } from "./music-player";
 import { countWords } from "./song-words";
 import type { Screen } from "./use-screens";
 
@@ -15,9 +16,26 @@ const HINTS = [
 ];
 const FRETS = ["green", "red", "yellow", "blue", "orange"] as const;
 
-export type MainMenuProps = { open: (screen: Screen) => void; songs: number; isLoaded: boolean };
+const musicHints = (isPlaying: boolean) => {
+  return [
+    { keys: "P", does: isPlaying ? "Pause" : "Play" },
+    { keys: "N", does: "Next song" },
+    { keys: "S", does: "Show song" },
+  ];
+};
 
-export function MainMenu({ open, songs, isLoaded }: MainMenuProps) {
+/** Null while there is nothing to play. */
+export type MenuMusic = MusicActions & { state: MusicState | null };
+export type MainMenuProps = {
+  open: (screen: Screen) => void;
+  songs: number;
+  isLoaded: boolean;
+  music: MenuMusic;
+  /** Opens the song list at this song. */
+  showSong: (songId: string) => void;
+};
+
+export function MainMenu({ open, songs, isLoaded, music, showSong }: MainMenuProps) {
   const list = useRef<HTMLElement>(null);
   const [chosen, setChosen] = useState(0);
   // The focus goes along, so that screen readers agree about the choice. The page itself may not have the focus
@@ -27,12 +45,19 @@ export function MainMenu({ open, songs, isLoaded }: MainMenuProps) {
     list.current?.querySelectorAll("button")[place]?.focus();
   };
   useEffect(() => choose(0), []);
+  useEffect(() => {
+    music.enter();
+    return music.leave;
+  }, []);
+  const { state } = music;
+  const showCurrent = () => state && showSong(state.song.id);
 
   const moves: Partial<Record<MenuAction, () => void>> = {
     up: () => choose(chosen - 1),
     down: () => choose(chosen + 1),
     first: () => choose(0),
     last: () => choose(-1),
+    ...(state && { pause: music.toggle, "next-song": music.next, "show-song": showCurrent }),
   };
   useMenuActions((action) => {
     moves[action]?.();
@@ -70,10 +95,14 @@ export function MainMenu({ open, songs, isLoaded }: MainMenuProps) {
           );
         })}
       </nav>
-      <KeyHints
-        status={`The game is ready, but songs cannot be played yet. ${isLoaded ? `${countWords(songs)}.` : "Loading your songs..."}`}
-        hints={HINTS}
-      />
+      <footer className="hints">
+        <KeyList hints={state ? [...HINTS, ...musicHints(state.isPlaying)] : HINTS} />
+        {state ? (
+          <MusicPlayer {...state} toggle={music.toggle} next={music.next} onShow={showCurrent} />
+        ) : (
+          <p role="status">{isLoaded ? countWords(songs) : "Loading your songs..."}</p>
+        )}
+      </footer>
     </div>
   );
 }

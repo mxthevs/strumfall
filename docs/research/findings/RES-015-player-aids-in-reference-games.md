@@ -99,6 +99,15 @@ Added on 2026-12-30, when the owner asked how YARG does it, for [SPEC-008](../..
 
 YARG's audio library can begin anywhere in a file and mixes the files itself. Browsers offer no such thing for several files, so this does not settle how our game plays them.
 
+### Music in the main menu
+
+Added on 2026-12-31, when the owner asked for it. Clone Hero was not checked.
+
+- **Which song:** any of the library, each with the same chance [S22]. Only the one that played last is not taken again. After 20 songs in a row that cannot be loaded, it gives up [S21].
+- **What:** the whole song from its beginning, without the crowd. At its end, another one follows [S21].
+- **Controls:** pause and next song. "Go to currently playing" opens the song list at this song [S21], [S18].
+- **Volume:** a setting of its own, 15% at first [S23].
+
 ## Alternatives
 
 Not applicable.
@@ -143,3 +152,6 @@ No code was copied from any project.
 | S18 | [YARG, `MusicLibraryMenu.cs`](https://github.com/YARC-Official/YARG/blob/f5bfbe6996b4af35722d4204a93c6cc5c8f52a45/Assets/Script/Menu/MusicLibrary/MusicLibraryMenu.cs) | Primary | `f5bfbe6` | 2026-12-30 | When a preview begins, fades, volume |
 | S19 | [YARG.Core, `PreviewContext.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Audio/PreviewContext.cs) | Primary | `6450892` | 2026-12-30 | Times, and repeating |
 | S20 | [YARG.Core, `SongEntry.UnpackedIni.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Song/Entries/Ini/SongEntry.UnpackedIni.cs) | Primary | `6450892` | 2026-12-30 | Which files are played |
+| S21 | [YARG, `MusicPlayer.cs`](https://github.com/YARC-Official/YARG/blob/f5bfbe6996b4af35722d4204a93c6cc5c8f52a45/Assets/Script/Menu/Persistent/MusicPlayer.cs) | Primary | `f5bfbe6` | 2026-12-31 | Music in the main menu |
+| S22 | [YARG, `SongContainer.cs`](https://github.com/YARC-Official/YARG/blob/f5bfbe6996b4af35722d4204a93c6cc5c8f52a45/Assets/Script/Song/SongContainer.cs) | Primary | `f5bfbe6` | 2026-12-31 | How the song is chosen |
+| S23 | [YARG, `SettingsManager.Settings.cs`](https://github.com/YARC-Official/YARG/blob/f5bfbe6996b4af35722d4204a93c6cc5c8f52a45/Assets/Script/Settings/SettingsManager.Settings.cs) | Primary | `f5bfbe6` | 2026-12-31 | Its standard volume |

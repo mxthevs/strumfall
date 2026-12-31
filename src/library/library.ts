@@ -3,10 +3,12 @@ import type { Chosen } from "../storage/chosen-files";
 import type { FolderContents } from "../storage/folder-files";
 import { areThere, askToOpen, canOpen, type Handles } from "../storage/remembered-folder";
 import type { SavedData } from "../storage/saved-data";
+import { chooseMusic } from "./audio-files";
 import { type Listing, linkCopies, listSongs, markRemoved, preferSong } from "./copies";
 import { compareAudio, type FileOpener, openerOfFiles, openerOfHandles } from "./folder-access";
 import type { LibraryCode } from "./library-codes";
 import { createLibraryStore } from "./library-store";
+import { openNamedFiles } from "./named-files";
 import { openPicture } from "./open-picture";
 import { openPreview, type Preview } from "./open-preview";
 import { type OpenedSong, openSong } from "./open-song";
@@ -316,6 +318,12 @@ export function createLibrary(options: LibraryOptions) {
       const song = findSong(songId);
       const opener = song && access.get(song.folderId);
       return opener ? openPreview(song, opener) : null;
+    },
+    /** All audio of the song but its crowd. Empty if there is nothing to hear now. */
+    async openMusic(songId: string): Promise<Blob[]> {
+      const song = findSong(songId);
+      const opener = song && access.get(song.folderId);
+      return opener ? openNamedFiles(song, opener, chooseMusic) : [];
     },
     /** Resolves to whether nothing is left, as `deleteSaved` tells. */
     async deleteEverything(deleteSaved: () => Promise<boolean>): Promise<boolean> {

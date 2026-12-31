@@ -35,9 +35,14 @@ export function chooseAudio(names: readonly string[]): AudioFiles {
 
 const PREVIEW = /^preview\.(?:opus|ogg|mp3)$/i;
 
+/** The song without its crowd, for the menus. */
+export const chooseMusic = (names: readonly string[]) => {
+  return chooseAudio(names).play.filter((name) => !name.toLowerCase().startsWith("crowd."));
+};
+
 /** What the song list plays: the file that was made for it, or otherwise all but the crowd (SPEC-008, F-27). */
 export function choosePreviewAudio(names: readonly string[]) {
   const own = names.find((name) => PREVIEW.test(name));
   if (own !== undefined) return { files: [own], isOwn: true };
-  return { files: chooseAudio(names).play.filter((name) => !name.toLowerCase().startsWith("crowd.")), isOwn: false };
+  return { files: chooseMusic(names), isOwn: false };
 }
