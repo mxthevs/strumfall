@@ -7,12 +7,20 @@ import type { Song } from "./song";
 
 type Songs = Pick<LibraryState, "listing" | "folders">;
 
-/** Songs that can be played, and heard now. */
-export function songsToHear({ listing, folders }: Songs): Song[] {
+/** Tells whether a song can be played, and heard now. */
+function audibleIn(folders: Songs["folders"]) {
   const availabilityOf = availabilityIn(folders);
-  return listing.listed.filter((song) => {
+  return (song: Song) => {
     return song.problem === null && availabilityOf(song) === "open" && chooseMusic(song.audio).length > 0;
-  });
+  };
+}
+
+export const songsToHear = ({ listing, folders }: Songs): Song[] => listing.listed.filter(audibleIn(folders));
+
+/** For one song alone, because the library changes many times while it reads a folder. */
+export function isStillToHear({ listing, folders }: Songs, songId: string): boolean {
+  const song = listing.listed.find(({ id }) => id === songId);
+  return song !== undefined && audibleIn(folders)(song);
 }
 
 /** Any of them, but not the last one again if there is another. `random` gives numbers from 0 up to 1, as Math.random. */

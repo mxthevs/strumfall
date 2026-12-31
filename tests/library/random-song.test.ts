@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { LibraryState } from "../../src/library/library";
-import { chooseAtRandom, songsToHear } from "../../src/library/random-song";
+import { chooseAtRandom, isStillToHear, songsToHear } from "../../src/library/random-song";
 import { aSong } from "./a-song";
 
 const folder = (id: string, access: LibraryState["folders"][number]["access"]) => {
@@ -18,8 +18,10 @@ test("only songs that can be played and opened now are possible (AC-31)", () => 
     aSong("damaged", { problem: { part: "library", code: "no-chart" } }),
   ];
   const folders = [folder("f", "open"), folder("c", "closed"), folder("a", "asks")];
-  const found = songsToHear({ listing: { listed, questions: [], removed: [] }, folders });
-  expect(found.map(({ id }) => id)).toEqual(["good"]);
+  const library = { listing: { listed, questions: [], removed: [] }, folders };
+  expect(songsToHear(library).map(({ id }) => id)).toEqual(["good"]);
+  const still = [...listed.map(({ id }) => id), "gone"].filter((id) => isStillToHear(library, id));
+  expect(still).toEqual(["good"]);
 });
 
 test("every song has the same chance, and the last one is not repeated at once (AC-31)", () => {

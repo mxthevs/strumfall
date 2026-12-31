@@ -1,6 +1,6 @@
 import type { MenuSound } from "../audio/menu-sound";
 import type { Library } from "../library/library";
-import { chooseAtRandom, songsToHear } from "../library/random-song";
+import { chooseAtRandom, isStillToHear, songsToHear } from "../library/random-song";
 import type { Song } from "../library/song";
 import type { MusicActions, MusicState } from "../ui/music-player";
 import type { createKeptSettings } from "./kept-settings";
@@ -72,8 +72,7 @@ export function createMenuMusic({ library, sound, settings, onChange, random = M
   /** The library or the screen has changed. */
   function look() {
     if (!isLoaded || !isShown) return;
-    const id = song?.id;
-    if (id === undefined || !songsToHear(library.state).some((each) => each.id === id)) change();
+    if (!song || !isStillToHear(library.state, song.id)) change();
   }
 
   const want = (next: boolean) => {
