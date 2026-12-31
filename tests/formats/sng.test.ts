@@ -122,3 +122,13 @@ test("a file that is gone is no fault of the container", async () => {
   const gone = new Error("gone");
   await expect(openSng(100, () => Promise.reject(gone))).rejects.toBe(gone);
 });
+
+test("a file of any length is unmasked from any place, up to its last byte", async () => {
+  const audio = Uint8Array.from({ length: 1027 }, (_, i) => (i * 31) % 251);
+  const bytes = sng({}, [["song.ogg", audio]]);
+  const pack = await openSng(bytes.length, async (start, end) => bytes.slice(start, end));
+  if ("failure" in pack) throw new Error(pack.failure);
+  for (const start of [0, 1, 2, 3, 15, 255, 256, 257, 1024, 1026]) {
+    expect(await pack.read("song.ogg", start)).toEqual(audio.slice(start));
+  }
+});

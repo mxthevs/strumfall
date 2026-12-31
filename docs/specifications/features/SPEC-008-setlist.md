@@ -268,16 +268,19 @@ The look and behavior come from [SPK-017](../../../prototypes/SPK-017-moving-int
 
 These are below the 100 ms of N-2. An earlier version of the script took 141 to 144 ms for a jump to the end, and in the next run for the first new order. The cause was not looked into.
 
-**Second measurement (2026-12-31),** by the same script, with a picture for each song and the finished screens. Keys, search, and orders took 4 to 71 ms, so N-2 holds. The frames of the list, on a display with 180 Hz, over 6 seconds each:
+**Second measurement (2026-12-31),** by the same script, with a picture for each song and the finished screens. Keys, search, and orders took 3 to 57 ms, so the first half of N-2 holds. The frames of the list, on a display with 180 Hz, over 6 seconds each:
 
 | | Edge | Firefox |
 | --- | --- | --- |
 | At rest, for 3 seconds | 180 per second, longest 6 ms, 0 above 17 ms | 180 per second, longest 6 ms, 0 above 17 ms |
-| An arrow key held down | 178 per second, longest 22 ms, 1 above 17 ms | 87 per second, longest 178 ms, 19 above 17 ms |
-| The wheel | 178 per second, longest 28 ms, 2 above 17 ms | 117 per second, longest 17 ms, 0 above 17 ms |
-| A stop at every song, with its picture and the backdrop | 177 per second, longest 28 ms, 2 above 17 ms | 38 per second, longest 56 ms, 139 above 17 ms |
+| An arrow key held down | 178 per second, longest 22 ms, 1 above 17 ms | 164 per second, longest 233 ms, 3 above 17 ms |
+| The wheel | 179 per second, longest 28 ms, 2 above 17 ms | 179 per second, longest 11 ms, 0 above 17 ms |
+| A stop at every song, with its picture and the backdrop | 178 per second, longest 28 ms, 1 above 17 ms | 109 per second, longest 22 ms, 5 above 17 ms |
 
-The list keeps far more than 60 frames per second. In Edge, single frames came late. The window was not visible, and the MacBook is not measured (AC-18).
+- **On average, both stay above 60 per second.** Firefox does not reach the 180 of this display while the backdrop changes.
+- **One pause of 233 ms** came in Firefox while the key was held, and one of 178 ms in the run before. The cause is not known. That run began right after 5,000 songs had been added.
+- **The backdrop is drawn blurred once.** At first the page blurred it, which left Firefox only 38 frames per second at the stops.
+- The window was not visible, and the MacBook is not measured (AC-18).
 
 ### How the preview plays
 
@@ -293,6 +296,8 @@ The first row was measured without the time to find and open the files. The thir
 Safari was not measured (AC-22). It starts sound only in a click or key press, so the first one anywhere on the page prepares the output.
 
 Order: rules for search, order, filters, and groups; intensity in the library; the screens and menu actions; the song list; the background; pictures, icons, and the place of the score; **a first look by the owner;** choosing the part; the preview; measurement; review.
+
+For an `.sng` file, the page itself unmasks the audio before that. A test in Node.js on the typical PC took 3 to 6 ms for 4 MB, and about 30 ms before this was improved. It has not been measured in a browser.
 
 ## Change log
 

@@ -331,6 +331,9 @@ const WITH_PICTURE = { files: [{ name: "album.png", size: 1, modified: 1 }] };
 const pictured = () => three().map((song) => ({ ...song, ...WITH_PICTURE }));
 const aPicture = async () => {
   const canvas = Object.assign(document.createElement("canvas"), { width: 4, height: 4 });
+  const context = canvas.getContext("2d");
+  if (context) context.fillStyle = "white"; // The brightest that a picture can be
+  context?.fillRect(0, 0, 4, 4);
   return new Promise<Blob | null>((done) => canvas.toBlob(done));
 };
 const picture = () => document.querySelector<HTMLImageElement>("img.cover");
@@ -353,15 +356,21 @@ test("loads the picture only of the song on which the list rests, and keeps it (
   expect(loadPicture).not.toHaveBeenCalled();
 });
 
+/** The color of each backdrop at its right side, where it is not faded. It is empty until it has been drawn. */
 const backdrop = () => {
-  return [...document.querySelectorAll<HTMLImageElement>(".backdrop img:not(.leaving)")].map(({ src }) => src);
+  return [...document.querySelectorAll<HTMLCanvasElement>(".backdrop canvas:not(.leaving)")].map((canvas) => {
+    const [red = 0, green = 0, blue = 0, alpha = 0] = canvas.getContext("2d")?.getImageData(200, 128, 1, 1).data ?? [];
+    return { brightest: Math.max(red, green, blue), alpha };
+  });
 };
 
 test("the picture is also behind the details, and the last one stays until the next is known (AC-28)", async () => {
   const [first, ...rest] = pictured();
   show({ songs: [first as Song, ...rest.map((song) => ({ ...song, files: [] }))], picture: await aPicture() });
-  await vi.waitFor(() => expect(backdrop()).toEqual([picture()?.src]));
+  await vi.waitFor(() => expect(backdrop()).toEqual([expect.objectContaining({ alpha: 255 })]));
   const before = backdrop();
+  expect(before[0]?.brightest).toBeGreaterThan(0);
+  expect(before[0]?.brightest).toBeLessThan(94); // Dark enough for the text, as in the background of the menus (N-3)
   await userEvent.keyboard("{ArrowDown}"); // The line of a section
   await expect.element(page.getByRole("region", { name: "The chosen section" })).toBeVisible();
   expect(backdrop()).toEqual(before);

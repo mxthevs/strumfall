@@ -51,7 +51,7 @@ The production code of the game. One folder per domain, and what each may import
 | `ui/page.tsx`, `ui/use-screens.ts`, `ui/menu-actions.ts` | **The screens of the game,** the way between them, and what each key does ([guide to the menus](../docs/vision/menu-guide.md)) |
 | `ui/choice.tsx` | Our own control for one of several names. Use it instead of `select`, and `Switch` in `ui/song-options.tsx` for on and off |
 | `ui/use-song-lines.ts`, `ui/song-options.tsx` | What the song list and the library share: the lines to show, and the bar with search, order, and filters |
-| `ui/setlist-screen.tsx`, `ui/song-rows.tsx`, `ui/song-details.tsx`, `ui/song-backdrop.tsx` | The song list, its moving rows, and everything about the chosen song ([SPEC-008](../docs/specifications/features/SPEC-008-setlist.md)) |
+| `ui/setlist-screen.tsx`, `ui/song-rows.tsx`, `ui/song-details.tsx`, `ui/song-backdrop.tsx`, `ui/blurred-picture.tsx` | The song list, its moving rows, and everything about the chosen song ([SPEC-008](../docs/specifications/features/SPEC-008-setlist.md)) |
 | `ui/part-choice.tsx`, `ui/pick-list.tsx`, `ui/song-check.tsx`, `app/check-song.ts`, `app/notice-words.ts` | Choosing chart, instrument, and difficulty, and the last step, which checks the files |
 | `ui/use-song-preview.ts`, `app/song-previews.ts`, `library/open-preview.ts` | When the preview of a song plays, and which part of which files |
 | `ui/library-panel.tsx`, `ui/song-table.tsx`, `ui/log-panel.tsx`, `ui/delete-panel.tsx`, `ui/messages.tsx` | Adding and removing songs, the log, "Delete everything", and the messages above every screen |

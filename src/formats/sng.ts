@@ -66,6 +66,21 @@ function readIndex(fields: FieldReader, sngSize: number): Map<string, Place> {
   return places;
 }
 
+const KEY_LENGTH = 256; // Bytes, after which the mask and the position repeat together
+
+/** Four bytes at a time, because songs hold many megabytes of audio, and the page must not stop for them. */
+function unmask(masked: Uint8Array, mask: Uint8Array, start: number) {
+  const key = Uint8Array.from({ length: KEY_LENGTH }, (_, i) => {
+    return (mask[(start + i) % mask.length] ?? 0) ^ ((start + i) % KEY_LENGTH);
+  });
+  const bytes = new Uint8Array(masked);
+  const words = new Uint32Array(bytes.buffer, 0, Math.floor(bytes.length / 4));
+  const keyWords = new Uint32Array(key.buffer);
+  for (let i = 0; i < words.length; i++) words[i] = (words[i] ?? 0) ^ (keyWords[i % keyWords.length] ?? 0);
+  for (let i = words.length * 4; i < bytes.length; i++) bytes[i] = (bytes[i] ?? 0) ^ (key[i % KEY_LENGTH] ?? 0);
+  return bytes;
+}
+
 async function open(sngSize: number, readRange: RangeReader): Promise<Sng> {
   const bytesAt = async (start: number, length: number) => {
     if (start + length > sngSize) throw new Unreadable("cut-off");
@@ -99,7 +114,7 @@ async function open(sngSize: number, readRange: RangeReader): Promise<Sng> {
       const last = Math.min(end, place.size);
       if (start >= last) return new Uint8Array();
       const masked = await readRange(place.position + start, place.position + last);
-      return masked.map((byte, i) => byte ^ (mask[(start + i) % mask.length] ?? 0) ^ ((start + i) & 0xff));
+      return unmask(masked, mask, start);
     },
   };
 }

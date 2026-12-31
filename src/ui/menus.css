@@ -740,21 +740,19 @@ kbd {
   inset: 0 0 0 auto;
   width: calc(820 * var(--u));
   overflow: hidden;
-  mask: linear-gradient(90deg, #0000, #000 60%);
   pointer-events: none;
 }
 
-.backdrop img {
+.backdrop canvas {
   position: absolute;
   inset: -10%;
   width: 120%;
   height: 120%;
   object-fit: cover;
-  filter: blur(calc(26 * var(--u))) brightness(0.35);
   animation: appear 0.4s;
 }
 
-.backdrop img.leaving {
+.backdrop canvas.leaving {
   animation: leave 0.4s forwards;
 }
 
@@ -1034,11 +1032,11 @@ img.cover {
     transition: none;
   }
 
-  .backdrop img {
+  .backdrop canvas {
     animation: none;
   }
 
-  .backdrop img.leaving {
+  .backdrop canvas.leaving {
     display: none;
   }
 }

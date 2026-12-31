@@ -20,9 +20,11 @@ type Step = keyof typeof STEP_NAMES;
 
 type Pick = PickOption & { change: Partial<SetlistChoice> };
 
+const charterName = (charter: string) => charter || "Unknown charter";
+
 const chartsToPick = ({ charts }: Entry): Pick[] => {
   return charts.map(({ id, charter, length }) => {
-    return { key: id, name: charter || "Unknown charter", detail: lengthWords(length), change: { songId: id } };
+    return { key: id, name: charterName(charter), detail: lengthWords(length), change: { songId: id } };
   });
 };
 const instrumentsToPick = ({ parts, intensities }: Song, wanted: SetlistChoice): Pick[] => {
@@ -89,7 +91,7 @@ export function PartChoice({ entry, choice, changeChoice, checkSong, openLibrary
     if (step && option && option.key !== pickedKeys[step]) changeChoice(option.change);
   };
   const done: Readonly<Record<Step, string>> = {
-    chart: song.charter || "Unknown charter",
+    chart: charterName(song.charter),
     instrument: INSTRUMENT_NAMES[part.instrument],
     difficulty: DIFFICULTY_NAMES[part.difficulty],
   };

@@ -192,7 +192,7 @@ const measureFrames = `(async () => {
     key: await record(() => press("ArrowDown"), 33, 6000),
     wheel: await record(turn, 50, 6000),
     stops: await record(() => press("ArrowDown"), 400, 6000),
-    pictures: Boolean(document.querySelector("img.cover")) && Boolean(document.querySelector(".backdrop img")),
+    pictures: Boolean(document.querySelector("img.cover")) && Boolean(document.querySelector(".backdrop canvas")),
   };
 })()`;
 
