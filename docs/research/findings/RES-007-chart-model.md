@@ -92,6 +92,16 @@ How YARG decides with its default settings (S4, S8, S11, S12), read to learn the
 The sustain rule was added on 2026-12-27 from S4, S8, and `BaseEngine.Generic.cs` beside S12. The owner expects the same of Strumfall for a missed note: pressing its fret in the middle of the sustain does not resume it. Whether a sustain that was hit and
 then let go should also be lost is for the gameplay specification.
 
+### Sustains while playing
+
+**Fact, added on 2026-12-31** from S8 and [`BaseEngine.Generic.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Engine/BaseEngine.Generic.cs), read to learn the behavior. It describes YARG only:
+
+- **Which frets keep it:** a single note needs its fret, and lower ones may be down. A chord with equal lengths is checked as when it was hit. In a chord with different lengths, each fret has its own sustain. An open note needs that no fret is down.
+- **Under a following note,** the frets of the sustain are taken out before the new note is checked, and it needs only its own frets. An open one then goes on whatever is pressed. The full set of held frets is tried second. A new note on the same fret ends the sustain. A remark in the code says that such a note may not be hittable yet.
+- **Letting go** starts a short wait, in which the right frets keep the sustain. After it, the sustain does not come back.
+- **A wrong strum** calls a function that ends all sustains. Its body was not in the part that could be read. **A missed note** does not touch them in the parts that were read.
+- **Close to its end,** a sustain already counts as complete. How close was not looked up. It matters for the score.
+
 ## Alternatives
 
 | Option | For | Against |
