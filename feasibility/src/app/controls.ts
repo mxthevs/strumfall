@@ -1,9 +1,10 @@
 // Connects the devices with the page, the songs, and the report.
-import type { Action, Emit } from "../input/action";
+import type { Action, Emit } from "../../../src/input/action";
+import { createGuitar, type GuitarState } from "../../../src/input/guitar";
+import { guitarSupport } from "../../../src/input/guitar-support";
+import { readKeyboard } from "../../../src/input/keyboard";
+import type { Waiting } from "../../../src/input/waiting";
 import { runCheck, type StepResult } from "../input/check";
-import { createGuitar, type GuitarState } from "../input/guitar";
-import { readKeyboard } from "../input/keyboard";
-import type { Waiting } from "../input/waiting";
 import type { ControlsView } from "../ui/controls-panel";
 
 const busyMs = 10; // In every frame (AC-14)
@@ -25,14 +26,6 @@ function keepBusy() {
   };
 }
 
-/** Where the owner's guitar was tried (F-18). The page must not promise more. */
-function isTested() {
-  const { userAgent } = navigator;
-  const isEdge = userAgent.includes("Edg/");
-  if (userAgent.includes("Windows")) return isEdge || userAgent.includes("Firefox/");
-  return userAgent.includes("Macintosh") && userAgent.includes("Chrome/") && !isEdge;
-}
-
 function guitarText({ reader, canChoose, hidesList, problem }: GuitarState) {
   if (hidesList) {
     return "A controller is connected. If it is not the guitar, disconnect it. Then the guitar can be chosen here.";
@@ -42,10 +35,11 @@ function guitarText({ reader, canChoose, hidesList, problem }: GuitarState) {
     ? "Press Choose the guitar and pick it from the browser's list. It may take about five seconds to appear there. " +
       "Edge asks again after a restart."
     : "Press any fret on the guitar.";
-  if (navigator.vendor.startsWith("Apple")) {
+  const support = guitarSupport(navigator);
+  if (support === "impossible") {
     return "This guitar does not work in Safari. Use Chrome on a Mac, or play with the keyboard.";
   }
-  const untested = isTested() ? "" : " Guitars were not tested in this browser on this system.";
+  const untested = support === "tested" ? "" : " Guitars were not tested in this browser on this system.";
   return `${problem ? `${problems[problem]} ` : ""}${how}${untested}`;
 }
 const problems = {
@@ -77,6 +71,8 @@ export function createControls(
   let counted = 0;
   let running: AbortController | null = null;
   let hadGuitar = false;
+  let disconnections = 0;
+  const failures = new Map<string, number>();
 
   const heldFrets = () => [1, 2, 3, 4, 5].map((fret) => held.has(fret));
   const current = (): ControlsView => {
@@ -105,19 +101,23 @@ export function createControls(
     view();
     onAction(action, isKeyboard);
   };
-  const guitar = createGuitar(
-    (action) => {
+  const guitar = createGuitar({
+    emit(action) {
       handle(action, false);
       for (const listener of listeners) listener(action);
     },
-    (state) => {
+    onReadFailed(error) {
+      failures.set(error, (failures.get(error) ?? 0) + 1);
+    },
+    onChange(state) {
+      if (state.problem === "disconnected" && hadGuitar) disconnections++;
       if (state.problem === "could not open") onOpenFailed();
       if (!state.reader) running?.abort();
       if (hadGuitar && !state.reader) onGuitarLost();
       hadGuitar = state.reader !== null;
       view();
     },
-  );
+  });
   async function check() {
     if (prompt || !guitar.state.reader) return;
     const { reader } = guitar.state;
@@ -134,16 +134,12 @@ export function createControls(
       onStep: guitar.measureAgain,
     });
     checkLines = [`Reader: ${reader}`, ...results.map(resultText)];
-    // Start is the last step, so these are its signals if its place in WebHID is another one
-    const signals = guitar.facts.signals.map(({ byte, value }) => `${byte}=${value}`);
-    if (signals.length) checkLines.push(`Signals without a meaning during the last step: ${signals.join(" ")}`);
-
     if (!signal.aborted) {
       show(`Play anything for ${measureSeconds} seconds, with many strums.`);
       const rest = keepBusy();
       guitar.measureAgain();
       await wait(measureSeconds * 1000);
-      const { waiting } = guitar.facts;
+      const { waiting } = guitar;
       rest();
       const result = signal.aborted || !waiting ? "not measured" : waitingText(waiting);
       checkLines.push(`Page busy for ${busyMs} ms in every frame: ${result}`);
@@ -171,7 +167,8 @@ export function createControls(
     check,
     /** The lines of the report (F-35). */
     lines(): string[] {
-      const { reader, waiting, disconnections, failures } = guitar.facts;
+      const { waiting } = guitar;
+      const { reader } = guitar.state;
       return [
         `Reader: ${reader ?? "none"}`,
         ...(waiting ? [`Since the start or the last check: ${waitingText(waiting)}`] : []),

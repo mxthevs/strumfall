@@ -1,8 +1,7 @@
 // Reads the guitar away from the page, because a busy page makes WebHID and WebUSB up to 12 ms late (SPK-021).
-import { createComparison, fromHid, fromUsb, guitar, knownHidBits } from "./layout";
-import { createSearch } from "./unknown-signals";
+import { createComparison, fromHid, fromUsb, isGuitar } from "./guitar-layout";
+import type { FromWorker, ToWorker } from "./guitar-messages";
 import { createWaiting } from "./waiting";
-import type { FromWorker, ToWorker } from "./worker-messages";
 
 const send = (message: FromWorker) => postMessage(message);
 const waiting = createWaiting();
@@ -12,9 +11,7 @@ const compare = createComparison((action) => {
 
 async function find<Device extends DeviceFilter>(devices: DeviceList<Device> | undefined) {
   const all = (await devices?.getDevices()) ?? [];
-  const found = all.find(({ vendorId, productId }) => {
-    return vendorId === guitar.vendorId && productId === guitar.productId;
-  });
+  const found = all.find(isGuitar);
   if (!found) throw new DOMException("The worker sees no guitar", "NotFoundError");
   return found;
 }
@@ -25,16 +22,11 @@ function handle(pressed: number | null, time: number) {
   compare(pressed, time);
 }
 
-const search = createSearch(knownHidBits, (signal) => send({ kind: "unknown signal", signal }));
-
 async function readHid() {
   const device = await find(navigator.hid);
   if (!device.opened) await device.open();
   // Neither WebHID nor WebUSB says when a press happened, so the arrival counts
-  device.oninputreport = ({ data }) => {
-    handle(fromHid(data), performance.now());
-    search.read(data);
-  };
+  device.oninputreport = ({ data }) => handle(fromHid(data), performance.now());
   send({ kind: "reading" });
 }
 
@@ -60,7 +52,6 @@ async function readUsb() {
 addEventListener("message", async ({ data: message }: MessageEvent<ToWorker>) => {
   if (message.kind === "measure again") {
     waiting.reset();
-    search.again();
     return;
   }
   setInterval(() => send({ kind: "waiting", waiting: waiting.result() }), 1000);

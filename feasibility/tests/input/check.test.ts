@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import type { Action, Emit } from "../../src/input/action";
+import type { Action, Emit } from "../../../src/input/action";
 import { type CheckOptions, runCheck, type Step, steps } from "../../src/input/check";
 
 afterEach(() => vi.useRealTimers());

@@ -1,5 +1,5 @@
 // The guided check of the guitar (AC-13): every prompted movement must give exactly the prompted actions.
-import type { Action, Emit, FretNumber } from "./action";
+import type { Action, Emit, FretNumber } from "../../../src/input/action";
 
 export type Step = { say: string; frets: FretNumber[]; strums: number; pauses: number };
 export type StepResult = { say: string; tries: number; ok: boolean; skipped: boolean; got: string };

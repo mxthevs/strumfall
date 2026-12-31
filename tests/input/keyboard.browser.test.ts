@@ -76,3 +76,18 @@ test("stops when asked", () => {
   key("keydown", "KeyS");
   expect(names()).toEqual(["fret down 1", "fret up 1"]);
 });
+
+test("while a menu is open, only the frets are followed, and its keys are left alone", () => {
+  stop();
+  let isPlaying = false;
+  stop = readKeyboard(
+    (action) => actions.push(action),
+    () => isPlaying,
+  );
+  const events = [key("keydown", "KeyA"), key("keydown", "ArrowDown"), key("keydown", "Escape")];
+  expect(events.some(({ defaultPrevented }) => defaultPrevented)).toBe(false);
+  expect(names()).toEqual(["fret down 1"]);
+  isPlaying = true;
+  key("keydown", "Escape");
+  expect(names()).toEqual(["fret down 1", "pause"]);
+});

@@ -1,4 +1,4 @@
-// Signals of the owner's guitar, made from the tables in SPK-004 and SPK-021, and Start in WebHID from SPEC-001. Everything else in them is zero.
+// Signals of the tested guitar, made from the tables in SPK-004 and SPK-021, and Start in WebHID from SPEC-001. Everything else in them is zero.
 export type Controls = { frets?: number[]; up?: boolean; down?: boolean; start?: boolean; whammy?: number };
 
 export function hidReport({ frets = [], up, down, start, whammy = 0 }: Controls): DataView {

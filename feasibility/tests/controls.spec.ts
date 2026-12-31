@@ -176,7 +176,6 @@ test("the guided check asks for every control, and its results are in the report
   const yellow = 8;
   const orange = 16;
   const start = 128;
-  const unknown = 2; // Made up, in a byte that the layout does not know
   const pressed: [say: string, frets: number, strum?: number, other?: number][] = [
     ["release: green", green],
     ["release: red", red],
@@ -208,10 +207,6 @@ test("the guided check asks for every control, and its results are in the report
   await expect(prompt).toContainText("Let go");
   await page.clock.fastForward(700);
   await expect(prompt).toContainText("Press Start once");
-  await send(page, [0, 0, 0, 0, 0, 0, 0, unknown]);
-  await page.waitForTimeout(100); // Nothing on the page shows this signal before the end
-  await send(page, []);
-  await page.waitForTimeout(100);
   await send(page, [0, 0, 0, 0, 0, 0, start]);
   await expect(page.getByText(/Pause \(\d+\)/)).toBeVisible();
   await send(page, []);
@@ -223,7 +218,6 @@ test("the guided check asks for every control, and its results are in the report
   const text = await report(page);
   expect(text.match(/: ok$/gm)).toHaveLength(13);
   expect(text).toContain("Press Start once: ok");
-  expect(text).toContain("Signals without a meaning during the last step: 7=2 7=0");
   expect(text).toMatch(/Page busy for 10 ms in every frame: \d+ readings/);
   await page.close();
 });

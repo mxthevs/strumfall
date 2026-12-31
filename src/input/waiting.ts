@@ -8,20 +8,20 @@ export type Waiting = {
   longestMs: number;
 };
 
-const step = 0.05; // Milliseconds. The results are rounded up to it
-const steps = 2000; // The last one also holds everything longer
+const STEP = 0.05; // Milliseconds. The results are rounded up to it
+const STEPS = 2000; // The last one also holds everything longer
 
-/** Its memory is reserved once, so it can run during a whole song (F-37). */
+/** Its memory is reserved once, so it can run during a whole song (SPEC-001, F-37). */
 export function createWaiting() {
-  const counts = new Float64Array(steps);
-  const sums = new Float64Array(steps);
+  const counts = new Float64Array(STEPS);
+  const sums = new Float64Array(STEPS);
   let last: number | null = null;
   let longest = 0;
   return {
     read(time: number) {
       if (last !== null) {
         const gap = Math.max(0, time - last);
-        const index = Math.min(steps - 1, Math.floor(gap / step));
+        const index = Math.min(STEPS - 1, Math.floor(gap / STEP));
         counts[index] = (counts[index] ?? 0) + 1;
         sums[index] = (sums[index] ?? 0) + gap;
         longest = Math.max(longest, gap);
@@ -43,10 +43,10 @@ export function createWaiting() {
       const waitFor = (share: number) => {
         let count = 0;
         let sum = 0;
-        for (let i = steps - 1; i >= 0; i--) {
+        for (let i = STEPS - 1; i >= 0; i--) {
           count += counts[i] ?? 0;
           sum += sums[i] ?? 0;
-          if ((sum - count * i * step) / total > share) return Math.min(longest, (i + 1) * step);
+          if ((sum - count * i * STEP) / total > share) return Math.min(longest, (i + 1) * STEP);
         }
         return 0;
       };

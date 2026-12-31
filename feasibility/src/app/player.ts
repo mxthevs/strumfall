@@ -6,6 +6,7 @@ import { createSongSounds, type SongSound } from "../../../src/audio/song-sound"
 import { isGone } from "../../../src/audio/stem-failure";
 import { readStemInfo } from "../../../src/audio/stem-info";
 import { type Attempt, type Corrections, createAttempt } from "../../../src/gameplay/attempt";
+import type { Action } from "../../../src/input/action";
 import { createHighway } from "../../../src/rendering/highway/highway";
 import { type HighwayMoment, toHighwaySong } from "../../../src/rendering/highway/highway-state";
 import { createPicture, type LoweredStep, type Picture } from "../../../src/rendering/picture";
@@ -13,7 +14,6 @@ import type { PictureCode } from "../../../src/rendering/picture-codes";
 import type { GraphicsLevel } from "../../../src/settings/graphics-levels";
 import { createClockError } from "../../../tests/audio/clock-error";
 import { createFrameTimes } from "../../../tests/rendering/frame-times";
-import type { Action } from "../input/action";
 import type { Playable } from "../library/read-song";
 import { type Preferences, toGain } from "../settings/preferences";
 import type { PlayView } from "../ui/play-panel";

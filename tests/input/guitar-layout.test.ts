@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { Action } from "../../src/input/action";
-import { createComparison, fromGamepad, fromHid, fromUsb } from "../../src/input/layout";
+import { createComparison, fromGamepad, fromHid, fromUsb } from "../../src/input/guitar-layout";
 import { type Controls, gamepad, hidReport, usbPacket } from "./guitar-signals";
 
 /** The actions of a series of readings, as "kind fret@time". The first reading comes at 0, the next at 1. */
