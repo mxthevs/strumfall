@@ -977,11 +977,21 @@ img.cover {
     min-height: 100vh;
   }
 
+  /* The list comes before the details */
   .setlist-screen {
-    display: block;
+    display: flex;
+  }
+
+  .setlist-screen > .song-details {
+    order: 1;
+  }
+
+  .setlist-screen > .hints {
+    order: 2;
   }
 
   .song-view {
+    flex: none;
     height: calc(5 * var(--row));
   }
 

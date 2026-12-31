@@ -18,7 +18,7 @@ function findPlace() {
 
 let messages: readonly Message[] = [];
 const draw = () => {
-  const { state, actions, pictures } = library;
+  const { state, actions, pictures, checkSong } = library;
   const { changeView, changeChoice } = setlist;
   const problemList = { messages, onClose: problems.close, onReload: () => location.reload() };
   showPage(place, {
@@ -26,7 +26,7 @@ const draw = () => {
     log: logPanel,
     deletion,
     library: { state, actions },
-    setlist: { ...setlist.state, changeView, changeChoice, pictures },
+    setlist: { ...setlist.state, changeView, changeChoice, pictures, checkSong },
     addDropped: library.addDropped,
   });
 };

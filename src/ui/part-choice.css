@@ -1,0 +1,117 @@
+/* The look of choosing what to play in a song, on top of menus.css */
+.part-choice {
+  display: flex;
+  grid-area: 2 / 1 / 5;
+  flex-direction: column;
+  min-height: 0;
+  padding: calc(20 * var(--u)) calc(36 * var(--u)) 0 calc(66 * var(--u));
+}
+
+.part-choice h2 {
+  display: -webkit-box;
+  flex: none;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin: 0;
+  overflow: hidden;
+  font: 400 calc(56 * var(--u)) / 1.1 var(--heavy);
+  text-transform: uppercase;
+  transform: var(--slant);
+}
+
+.part-choice p {
+  margin: 0;
+}
+
+.part-choice .path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(10 * var(--u));
+  align-items: center;
+  margin: calc(18 * var(--u)) 0 calc(10 * var(--u));
+  color: var(--soft);
+}
+
+.part-choice .path button {
+  margin: 0;
+  padding: calc(2 * var(--u)) calc(12 * var(--u));
+}
+
+.pick-list {
+  min-height: 0;
+  margin-left: calc(-66 * var(--u));
+  overflow: hidden auto;
+  outline: none; /* The white bar shows the focus */
+}
+
+.pick-list [role="option"] {
+  display: flex;
+  gap: calc(16 * var(--u));
+  align-items: center;
+  box-sizing: border-box;
+  height: calc(74 * var(--u));
+  margin: 0 calc(12 * var(--u)) 0 calc(-20 * var(--u));
+  padding: 0 calc(30 * var(--u)) 0 calc(86 * var(--u));
+  transform: var(--slant);
+  cursor: pointer;
+}
+
+.pick-list [role="option"][aria-selected="true"] {
+  background: var(--light);
+  color: var(--dark);
+}
+
+.pick-list .instrument-icon {
+  flex: none;
+  transform: skewX(7deg);
+}
+
+.pick-list .name {
+  flex: 1;
+  overflow: hidden;
+  font: 400 calc(40 * var(--u)) / 1.2 var(--heavy);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pick-list .detail {
+  font-size: calc(22 * var(--u));
+}
+
+.song-check {
+  max-width: 34em;
+  overflow-y: auto;
+}
+
+.song-check h3 {
+  margin: 0;
+  outline: none;
+  font: 400 calc(34 * var(--u)) / 1.3 var(--heavy);
+  text-transform: uppercase;
+}
+
+.song-check dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: calc(4 * var(--u)) calc(20 * var(--u));
+  margin: calc(14 * var(--u)) 0;
+}
+
+.song-check dt {
+  color: var(--soft);
+}
+
+.song-check dd {
+  margin: 0;
+}
+
+.song-check ul {
+  padding-left: 1.2em;
+}
+
+@media (max-width: 56rem), (max-height: 34rem) {
+  .part-choice {
+    padding-bottom: calc(20 * var(--u));
+  }
+}

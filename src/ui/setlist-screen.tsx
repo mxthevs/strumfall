@@ -5,6 +5,8 @@ import { NO_FILTER, type SetlistChoice, type SetlistView } from "../library/setl
 import { isStop, jumpFrom, type Line, sectionOfLine } from "../library/song-lines";
 import { KeyHints } from "./key-hints";
 import { type MenuAction, useMenuActions } from "./menu-actions";
+import { PartChoice } from "./part-choice";
+import type { CheckSong } from "./song-check";
 import type { SongPictures } from "./song-cover";
 import { SongDetails } from "./song-details";
 import { hasFilter, SongOptions, Switch } from "./song-options";
@@ -18,10 +20,14 @@ export type SetlistProps = {
   choice: SetlistChoice;
   changeChoice: (change: Partial<SetlistChoice>) => void;
   pictures: SongPictures;
+  checkSong: CheckSong;
 };
 type SetlistScreenProps = SetlistProps & {
   library: Pick<LibraryState, "isLoaded" | "listing" | "folders">;
   sections: ClosedSections;
+  /** The player chooses what to play in the chosen song. */
+  isChoosing: boolean;
+  choose: () => void;
   back: () => void;
   openLibrary: () => void;
 };
@@ -92,9 +98,22 @@ const placeWords = (line: Line | undefined, songs: number) => {
   return `${sectionOfLine(line).name}: ${countWords(line.songs)}`;
 };
 const hintsFor = (line: Line | undefined) => {
-  if (line?.kind !== "section") return HINTS;
+  if (line?.kind !== "section") return [{ keys: "Enter", does: "Choose" }, ...HINTS];
   return [{ keys: "Enter", does: line.isClosed ? "Open" : "Close" }, ...HINTS];
 };
+
+/** The song whose parts are being chosen, or null in the list. If it is gone, the player is back in the list (F-13). */
+function useEntryToPlay({ isChoosing, back }: Pick<SetlistScreenProps, "isChoosing" | "back">, found: Chosen) {
+  const [isGone, setIsGone] = useState(false);
+  const { entries, songId } = found;
+  const entry = isChoosing ? entries.find(({ charts }) => charts.some(({ id }) => id === songId)) : undefined;
+  const isLost = isChoosing && !entry;
+  useEffect(() => {
+    if (isChoosing) setIsGone(isLost);
+    if (isLost) back();
+  }, [isChoosing, isLost]);
+  return { entry, note: isGone && !isChoosing ? "That song is no longer in the list." : "" };
+}
 
 /** How many songs wait in the library for the player: those with a problem, and questions about copies (F-12). */
 const waitingWords = ({ listed, questions }: LibraryState["listing"]) => {
@@ -108,20 +127,25 @@ const waitingWords = ({ listed, questions }: LibraryState["listing"]) => {
 };
 
 export function SetlistScreen(props: SetlistScreenProps) {
-  const { library, sections, view, changeView, choice, changeChoice, pictures, back, openLibrary } = props;
+  const { library, sections, view, changeView, choice, changeChoice, pictures, isChoosing, back, openLibrary } = props;
   const [search, setSearch] = useState("");
   const [section, setSection] = useState<string | null>(null);
   const { listing, folders } = library;
   const songs = useMemo(() => listing.listed.filter(({ problem }) => problem === null), [listing]);
   const found = useSongLines({ songs, folders, view, search, closed: sections.closed });
   const { lines, entries, genres, availabilityOf, isSearching, all } = found;
-  const chosen = useChosenPlace({ lines, entries, songId: choice.songId, section });
+  const place = { lines, entries, songId: choice.songId, section };
+  const chosen = useChosenPlace(place);
+  const toPlay = useEntryToPlay({ isChoosing, back }, place);
   const line = lines[chosen];
   const list = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const hasSongs = all > 0;
   // The list may only appear with the next drawing: with the first songs, or after a search that found nothing
   const wantsFocus = useRef(true);
+  useEffect(() => {
+    wantsFocus.current = !isChoosing;
+  }, [isChoosing]);
   useEffect(() => {
     if (!wantsFocus.current || !list.current) return;
     list.current.focus();
@@ -143,9 +167,11 @@ export function SetlistScreen(props: SetlistScreenProps) {
   const moveToSong = (index: number) => moveTo(isStop(lines[index]) ? index : index + 1);
   const chooseLine = (index: number) => {
     const next = lines[index];
-    if (next?.kind !== "section") return;
-    moveTo(index);
-    if (!isSearching) sections.toggle(next.section.key);
+    if (!next) return;
+    // Before the first move, the first line is chosen, but nobody has saved its song
+    if (index !== chosen || placeOfSong([next], choice.songId) < 0) moveTo(index);
+    if (next.kind === "song") props.choose();
+    else if (!isSearching) sections.toggle(next.section.key);
   };
   const goToSearch = () => {
     wantsFocus.current = false; // Else the list would take it back with the next drawing
@@ -169,6 +195,7 @@ export function SetlistScreen(props: SetlistScreenProps) {
     back: goBack,
   };
   useMenuActions((action) => {
+    if (toPlay.entry) return false;
     actions[action]?.();
     return action in actions;
   });
@@ -186,7 +213,7 @@ export function SetlistScreen(props: SetlistScreenProps) {
           Back
         </button>
         <h1>Songs</h1>
-        {hasSongs && (
+        {hasSongs && !toPlay.entry && (
           <SongOptions
             {...{ view, changeView, genres, search }}
             onSearch={(next) => {
@@ -202,39 +229,49 @@ export function SetlistScreen(props: SetlistScreenProps) {
           </SongOptions>
         )}
       </header>
-      {isLimited && hasSongs && (
-        <p className="limited">
-          <span aria-live="polite">
-            {entries.length ? `${entries.length} of ${countWords(all)} fit` : "No song fits"} your search and filters.
-          </span>{" "}
-          <button type="button" onClick={showAll}>
-            Show all songs
-          </button>
-        </p>
-      )}
-      {line && (
+      {line && <SongDetails {...{ line, availabilityOf, pictures, openLibrary }} wanted={choice} />}
+      {!hasSongs && <NoSongs {...{ library, openLibrary }} />}
+      {toPlay.entry ? (
+        <PartChoice entry={toPlay.entry} {...{ choice, changeChoice, openLibrary, back }} checkSong={props.checkSong} />
+      ) : (
         <>
-          <SongRows
-            {...{ lines, chosen, availabilityOf }}
-            songs={entries.length}
-            onMove={moveTo}
-            onScroll={moveToSong}
-            onChoose={chooseLine}
-            listRef={list}
-          />
-          <SongDetails {...{ line, availabilityOf, pictures, openLibrary }} wanted={choice} />
+          {isLimited && hasSongs && (
+            <p className="limited">
+              <span aria-live="polite">
+                {entries.length ? `${entries.length} of ${countWords(all)} fit` : "No song fits"} your search and
+                filters.
+              </span>{" "}
+              <button type="button" onClick={showAll}>
+                Show all songs
+              </button>
+            </p>
+          )}
+          {line && (
+            <SongRows
+              {...{ lines, chosen, availabilityOf }}
+              songs={entries.length}
+              onMove={moveTo}
+              onScroll={moveToSong}
+              onChoose={chooseLine}
+              listRef={list}
+            />
+          )}
+          {toPlay.note && (
+            <p className="waiting" role="alert">
+              {toPlay.note}
+            </p>
+          )}
+          {waiting && hasSongs && !toPlay.note && (
+            <p className="waiting">
+              {waiting}.{" "}
+              <button type="button" onClick={openLibrary}>
+                Open the library
+              </button>
+            </p>
+          )}
+          <KeyHints status={placeWords(line, entries.length)} hints={hintsFor(line)} />
         </>
       )}
-      {!hasSongs && <NoSongs {...{ library, openLibrary }} />}
-      {waiting && hasSongs && (
-        <p className="waiting">
-          {waiting}.{" "}
-          <button type="button" onClick={openLibrary}>
-            Open the library
-          </button>
-        </p>
-      )}
-      <KeyHints status={placeWords(line, entries.length)} hints={hintsFor(line)} />
     </div>
   );
 }

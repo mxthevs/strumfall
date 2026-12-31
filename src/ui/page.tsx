@@ -23,7 +23,7 @@ export type PageProps = MessagesProps & {
 const LIBRARY_HINTS = [{ keys: "/", does: "Search" }];
 
 export function Page({ log, deletion, library, setlist, addDropped, ...messages }: PageProps) {
-  const { screen, open, back } = useScreens();
+  const { screen, isChoosing, open, back } = useScreens();
   const sections = useClosedSections();
   useDrop(addDropped);
   const { state } = library;
@@ -33,7 +33,8 @@ export function Page({ log, deletion, library, setlist, addDropped, ...messages 
   const screens: Record<Screen, () => preact.JSX.Element> = {
     menu: () => <MainMenu open={open} songs={songs} isLoaded={state.isLoaded} />,
     songs: () => {
-      return <SetlistScreen {...setlist} sections={sections} library={state} back={back} openLibrary={openLibrary} />;
+      const choose = () => open("songs", true);
+      return <SetlistScreen {...setlist} {...{ sections, isChoosing, choose, back, openLibrary }} library={state} />;
     },
     library: () => {
       return (

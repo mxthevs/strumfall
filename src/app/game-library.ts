@@ -5,6 +5,7 @@ import { askForProtection } from "../storage/protection";
 import type { SavedData } from "../storage/saved-data";
 import { takeTurn } from "../storage/turns";
 import type { LibraryActions } from "../ui/library-panel";
+import { createSongCheck } from "./check-song";
 import type { Log } from "./log";
 import { MESSAGES } from "./messages";
 import type { Problems } from "./problems";
@@ -52,6 +53,7 @@ export function openGameLibrary(saved: SavedData, log: Log, problems: Problems, 
   };
   return {
     actions,
+    checkSong: createSongCheck(library, actions.explain),
     addDropped: (data: DataTransfer) => void library.add(chosenByDrop(data)),
     pictures: createSongPictures(library.openPicture),
     get state(): LibraryState {

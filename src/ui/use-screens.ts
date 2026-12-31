@@ -5,18 +5,24 @@ const ADDRESSES = { menu: "/", songs: "/songs", library: "/library", about: "/ab
 export type Screen = keyof typeof ADDRESSES;
 const SCREENS = Object.keys(ADDRESSES) as Screen[];
 
-/** `depth` counts the screens that the player opened before this one, and the browser remembers it with each. */
-type Step = { screen: Screen; depth: number };
+/** The browser remembers this with each screen. */
+type Step = {
+  screen: Screen;
+  /** How many screens the player opened before this one. */
+  depth: number;
+  /** What to play in the chosen song. It has the address of the song list, because the address never names a song. */
+  isChoosing: boolean;
+};
 
 function currentStep(): Step {
-  const { depth } = (history.state ?? {}) as Partial<Step>;
+  const { depth, isChoosing } = (history.state ?? {}) as Partial<Step>;
   const screen = SCREENS.find((each) => ADDRESSES[each] === location.pathname) ?? "menu";
-  return { screen, depth: typeof depth === "number" ? depth : 0 };
+  return { screen, depth: typeof depth === "number" ? depth : 0, isChoosing: isChoosing === true };
 }
 
 /** The screen that is shown. It has its own address, and the back button of the browser goes through the screens. */
 export function useScreens() {
-  const [step, setStep] = useState(currentStep);
+  const [step, setStep] = useState(() => ({ ...currentStep(), isChoosing: false })); // A new page begins with the list
   useEffect(() => {
     const { screen, depth } = currentStep();
     history.replaceState({ depth }, "", ADDRESSES[screen]); // An unknown address becomes that of the main menu
@@ -26,17 +32,18 @@ export function useScreens() {
   }, []);
   return {
     screen: step.screen,
-    open(screen: Screen) {
+    isChoosing: step.isChoosing,
+    open(screen: Screen, isChoosing = false) {
       const depth = step.depth + 1;
-      history.pushState({ depth }, "", ADDRESSES[screen]);
-      setStep({ screen, depth });
+      history.pushState({ depth, isChoosing }, "", ADDRESSES[screen]);
+      setStep({ screen, depth, isChoosing });
     },
     back() {
       if (step.depth > 0) history.back();
       else if (step.screen !== "menu") {
         // The game was opened here, so what comes before is another page
         history.replaceState({ depth: 0 }, "", ADDRESSES.menu);
-        setStep({ screen: "menu", depth: 0 });
+        setStep({ screen: "menu", depth: 0, isChoosing: false });
       }
     },
   };

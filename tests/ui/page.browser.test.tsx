@@ -1,7 +1,7 @@
 import { render } from "preact";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { STANDARD_CHOICE, STANDARD_VIEW } from "../../src/library/setlist-view";
+import { type SetlistChoice, STANDARD_CHOICE, STANDARD_VIEW } from "../../src/library/setlist-view";
 import { Page, type PageProps } from "../../src/ui/page";
 import { aSong } from "../library/a-song";
 
@@ -12,7 +12,7 @@ afterEach(() => {
   history.replaceState(null, "", TEST_PAGE);
 });
 
-function show(change: Partial<PageProps["library"]["state"]> = {}) {
+function show(change: Partial<PageProps["library"]["state"]> = {}, choice: Partial<SetlistChoice> = {}) {
   const addDropped = vi.fn();
   const nothing = () => {};
   const actions = {
@@ -39,8 +39,9 @@ function show(change: Partial<PageProps["library"]["state"]> = {}) {
       actions,
     },
     setlist: {
-      ...{ view: STANDARD_VIEW, changeView: nothing, choice: STANDARD_CHOICE, changeChoice: nothing },
+      ...{ view: STANDARD_VIEW, changeView: nothing, choice: { ...STANDARD_CHOICE, ...choice }, changeChoice: nothing },
       pictures: { known: () => null, load: async () => {}, refuse: nothing },
+      checkSong: async () => ({ files: 1, unknownFiles: 0, notices: [] }),
     },
   };
   render(<Page {...props} />, document.body);
@@ -72,6 +73,23 @@ test("each screen has its address, and the back button of the browser goes back 
   expect(location.pathname).toBe("/");
   history.forward();
   await expect.element(title("Songs")).toBeVisible();
+});
+
+test("the back button of the browser leaves the choice of the part, and a reload begins with the list (AC-1)", async () => {
+  const songs = [aSong("1", { parts: [{ instrument: "bass", difficulty: "easy", notes: 5 }] })];
+  show({ listing: { listed: songs, questions: [], removed: [] } }, { songId: "1" });
+  await entry("Songs").click();
+  await expect.element(page.getByRole("listbox", { name: "Songs" })).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByRole("listbox", { name: "Instrument" })).toBeVisible();
+  expect(location.pathname).toBe("/songs");
+  render(null, document.body);
+  show({ listing: { listed: songs, questions: [], removed: [] } }, { songId: "1" });
+  await expect.element(page.getByRole("listbox", { name: "Songs" })).toBeVisible();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByRole("listbox", { name: "Instrument" })).toBeVisible();
+  history.back();
+  await expect.element(page.getByRole("listbox", { name: "Songs" })).toHaveFocus();
 });
 
 test.each([

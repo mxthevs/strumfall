@@ -1,5 +1,6 @@
 import type { Availability } from "../library/availability";
 import { choosePart, type Entry } from "../library/setlist";
+import type { SetlistChoice } from "../library/setlist-view";
 import { INSTRUMENTS, type Part, type Song } from "../library/song";
 import type { Line, SectionLine } from "../library/song-lines";
 import { InstrumentIcon } from "./instrument-icon";
@@ -113,7 +114,7 @@ const SectionDetails = ({ section, songs }: SectionLine) => {
 
 export type SongDetailsProps = {
   line: Line;
-  wanted: Pick<Part, "instrument" | "difficulty">;
+  wanted: Pick<SetlistChoice, "songId" | "instrument" | "difficulty">;
   availabilityOf: (song: Song) => Availability;
   pictures: SongPictures;
   openLibrary: () => void;
@@ -122,7 +123,7 @@ export type SongDetailsProps = {
 /** Beside the list: what belongs to the chosen line. */
 export function SongDetails({ line, wanted, availabilityOf, pictures, openLibrary }: SongDetailsProps) {
   const entry = line.kind === "song" ? line.entry : null;
-  const song = entry && (entry.charts[0] ?? entry.front);
+  const song = entry && (entry.charts.find(({ id }) => id === wanted.songId) ?? entry.charts[0] ?? entry.front);
   const availability = song ? availabilityOf(song) : "open";
   const picture = useSongPicture(song, availability === "open", pictures);
   return (

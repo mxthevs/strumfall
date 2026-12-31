@@ -8,6 +8,7 @@ import type { LibraryState } from "../../src/library/library";
 import { STANDARD_CHOICE, STANDARD_VIEW } from "../../src/library/setlist-view";
 import type { Song } from "../../src/library/song";
 import { SetlistScreen } from "../../src/ui/setlist-screen";
+import type { CheckSong } from "../../src/ui/song-check";
 import { useClosedSections } from "../../src/ui/use-song-lines";
 import { aSong } from "../library/a-song";
 import "../../src/app/style.css";
@@ -31,6 +32,7 @@ function show({ songs = three(), access = "open", picture = null, isLoaded = tru
   const pictures = createSongPictures(loadPicture);
   const back = vi.fn();
   const openLibrary = vi.fn();
+  const checkSong = vi.fn<CheckSong>(async () => ({ files: 2, unknownFiles: 0, notices: ["It also has drums."] }));
   const folders = songs.length
     ? [
         {
@@ -44,11 +46,15 @@ function show({ songs = three(), access = "open", picture = null, isLoaded = tru
   const Screen = ({ listed }: { listed: readonly Song[] }) => {
     const [view, setView] = useState(STANDARD_VIEW);
     const [choice, setChoice] = useState(STANDARD_CHOICE);
+    const [isChoosing, setIsChoosing] = useState(false);
     const sections = useClosedSections();
+    const choose = () => setIsChoosing(true);
+    const goBack = () => (isChoosing ? setIsChoosing(false) : back());
     const library = { isLoaded, folders, listing: { listed: [...listed], questions: [], removed: [] } };
     return (
       <SetlistScreen
-        {...{ library, view, choice, sections, pictures, back, openLibrary }}
+        {...{ library, view, choice, sections, pictures, isChoosing, choose, checkSong, openLibrary }}
+        back={goBack}
         changeView={(change) => setView((before) => ({ ...before, ...change }))}
         changeChoice={(change) => setChoice((before) => ({ ...before, ...change }))}
       />
@@ -56,7 +62,7 @@ function show({ songs = three(), access = "open", picture = null, isLoaded = tru
   };
   const draw = (listed: readonly Song[]) => render(<Screen listed={listed} />, document.body);
   draw(songs);
-  return { loadPicture, pictures, back, openLibrary, draw };
+  return { loadPicture, pictures, back, openLibrary, checkSong, draw };
 }
 const list = () => page.getByRole("listbox", { name: "Songs" });
 const rows = () => list().getByRole("option");
@@ -375,4 +381,102 @@ test("a picture that cannot be shown leaves the drawn cover (AC-19)", async () =
   show({ songs: pictured(), picture: new Blob(["not a picture"]) });
   await vi.waitFor(() => expect(document.querySelector(".cover.drawn")).not.toBeNull());
   expect(picture()).toBeNull();
+});
+
+const pickList = (name: string) => page.getByRole("listbox", { name });
+const picked = (name: string) => pickList(name).getByRole("option", { selected: true });
+const COOP = { instrument: "coop", difficulty: "hard", notes: 7 } as const;
+
+test("chooses instrument and difficulty with the keyboard, and checks the song (AC-9, AC-10)", async () => {
+  const parts = [{ ...LEAD, difficulty: "medium", notes: 4 } as const, LEAD, COOP, BASS];
+  const { checkSong, back } = show({ songs: [aSong("one", { title: "One", parts })] });
+  await expect.element(list()).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(pickList("Instrument")).toHaveFocus();
+  const names = () => {
+    return page
+      .getByRole("option")
+      .elements()
+      .map((option) => option.querySelector(".name")?.textContent);
+  };
+  expect(names()).toEqual(["Guitar", "Co-op guitar", "Bass"]);
+  await expect.element(picked("Instrument")).toMatchTextContent("9 notes on Expert");
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(picked("Instrument")).toMatchTextContent("7 notes on Hard"); // The nearest easier one
+  await userEvent.keyboard("{ArrowUp}{Enter}");
+  await expect.element(pickList("Difficulty")).toHaveFocus();
+  expect(names()).toEqual(["Medium", "Expert"]);
+  await expect.element(picked("Difficulty")).toMatchTextContent("Expert");
+  await userEvent.keyboard("{ArrowUp}{Enter}");
+  await expect.element(page.getByText("Ready, 4 notes")).toBeVisible();
+  await expect.element(page.getByText("Ready, 2 files")).toBeVisible();
+  await expect.element(page.getByText("It also has drums.")).toBeVisible();
+  expect(checkSong.mock.calls).toEqual([["one"]]);
+  await userEvent.keyboard("{Escape}");
+  await expect.element(picked("Difficulty")).toMatchTextContent("Medium");
+  await userEvent.keyboard("{Escape}{Escape}");
+  await expect.element(list()).toHaveFocus();
+  expect(back).not.toHaveBeenCalled();
+});
+
+test("what a song lacks stays the wish for the next one (AC-9)", async () => {
+  show({
+    songs: [aSong("a", { title: "A", parts: [BASS] }), aSong("b", { title: "B", order: 2, parts: [LEAD, BASS] })],
+  });
+  await expect.element(list()).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(picked("Instrument")).toMatchTextContent("Bass");
+  await userEvent.keyboard("{Enter}");
+  await expect.element(picked("Difficulty")).toMatchTextContent("Easy");
+  await userEvent.keyboard("{Escape}{Escape}");
+  await expect.element(list()).toHaveFocus();
+  await userEvent.keyboard("{ArrowRight}{Enter}");
+  await expect.element(picked("Instrument")).toMatchTextContent("Guitar");
+});
+
+test("of several charts, the player chooses one with the mouse, and only those that fit (AC-8, AC-9)", async () => {
+  const chart = (id: string, charter: string, parts = [LEAD]) => aSong(id, { title: "Same", charter, parts });
+  const { checkSong } = show({
+    songs: [chart("1", "First"), chart("2", "Second"), { ...chart("3", "Third"), parts: [BASS] }],
+  });
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  await page.getByRole("combobox", { name: "Instrument" }).click();
+  await page.getByRole("option", { name: "Guitar", exact: true }).click();
+  await page.getByRole("button", { name: "Close the filters" }).click();
+  await page.getByRole("option", { name: /Same/ }).click();
+  await expect.element(pickList("Chart")).toBeVisible();
+  expect(pickList("Chart").getByRole("option").elements()).toHaveLength(2);
+  await pickList("Chart")
+    .getByRole("option", { name: /Second/ })
+    .click();
+  await pickList("Instrument")
+    .getByRole("option", { name: /Guitar/ })
+    .click();
+  await page.getByRole("button", { name: "Change the chart: Second" }).click();
+  await expect.element(picked("Chart")).toMatchTextContent("Second");
+  await picked("Chart").click();
+  await picked("Instrument").click();
+  await picked("Difficulty").click();
+  await expect.element(page.getByText("Ready, 9 notes")).toBeVisible();
+  expect(checkSong.mock.calls).toEqual([["2"]]);
+});
+
+test("a song that cannot be opened says why, and one that is gone leads back to the list (AC-10, AC-11)", async () => {
+  const songs = three();
+  const { checkSong, openLibrary, draw } = show({ songs });
+  checkSong.mockResolvedValue({ problem: { what: "It is closed.", action: "Open it." } });
+  await expect.element(list()).toHaveFocus();
+  await userEvent.keyboard("{ArrowRight}{Enter}");
+  await expect.element(pickList("Instrument")).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(pickList("Difficulty")).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByText("It is closed.")).toBeVisible();
+  await expect.element(page.getByText("Open it.")).toBeVisible();
+  await page.getByRole("button", { name: "Open the library" }).click();
+  expect(openLibrary).toHaveBeenCalledOnce();
+  draw(songs.filter(({ title }) => title !== "Beta"));
+  await expect.element(page.getByRole("alert")).toMatchTextContent("no longer in the list");
+  await expect.element(list()).toHaveFocus();
+  await expect.element(place()).toMatchTextContent("Song 2 of 2");
 });
