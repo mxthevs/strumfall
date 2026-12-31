@@ -7,11 +7,11 @@ import { ScrollRail } from "./scroll-rail";
 import { SlidingTitle } from "./sliding-title";
 import { countWords, lengthWords } from "./song-words";
 import { useReducedMotion } from "./use-reduced-motion";
+import { useWheel } from "./use-wheel";
 
 /** Lines above and below the chosen one that exist on the page. More than fit on the screen. */
 const ROWS_AROUND = 12;
 const GLIDE_MS = 62; // In this time, the list covers about two thirds of what is left
-const WHEEL_STEP = 40; // Pixels. Touchpads send many small steps
 
 /** Moves the list to the chosen row, and says roughly where it is on the way. */
 function useGlide(target: number, isStill: boolean, move: (position: number) => void) {
@@ -130,21 +130,7 @@ export function SongRows(props: SongRowsProps) {
   const first = Math.max(0, countAbove(places, middle) - ROWS_AROUND);
   const near = lines.slice(first, first + 2 * ROWS_AROUND);
 
-  const onWheel = useRef((_: number) => {});
-  onWheel.current = (by) => onMove(chosen + by);
-  useEffect(() => {
-    let rolled = 0;
-    const roll = (event: WheelEvent) => {
-      if (event.ctrlKey) return; // The browser enlarges the page
-      event.preventDefault();
-      rolled += event.deltaY;
-      if (Math.abs(rolled) < WHEEL_STEP) return;
-      onWheel.current(Math.sign(rolled));
-      rolled = 0;
-    };
-    view.current?.addEventListener("wheel", roll, { passive: false });
-    return () => view.current?.removeEventListener("wheel", roll);
-  }, []);
+  useWheel(view, (by) => onMove(chosen + by));
 
   const rowOf = (line: Line, index: number) => {
     const { top: begin, height: size } = places[index] ?? START;

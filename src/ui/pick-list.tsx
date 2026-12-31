@@ -1,6 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { useMenuActions } from "./menu-actions";
+import { useWheel } from "./use-wheel";
 
 export type PickOption = { key: string; name: string; detail: string; icon?: ComponentChildren };
 type PickListProps = {
@@ -13,15 +14,17 @@ type PickListProps = {
 
 const optionId = (index: number) => `pick-${index}`;
 
-/** A few big choices below each other. The keys move, and Enter or a click chooses. */
+/** A few big choices below each other. The keys and the wheel move, and Enter or a click chooses. */
 export function PickList({ label, options, picked, onMove, onChoose }: PickListProps) {
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => list.current?.focus(), []);
   useEffect(() => list.current?.children[picked]?.scrollIntoView({ block: "nearest" }), [picked]);
   const last = options.length - 1;
+  const moveBy = (by: number) => onMove(Math.min(last, Math.max(0, picked + by)));
+  useWheel(list, moveBy);
   useMenuActions((action) => {
-    if (action === "up") onMove(Math.max(0, picked - 1));
-    else if (action === "down") onMove(Math.min(last, picked + 1));
+    if (action === "up") moveBy(-1);
+    else if (action === "down") moveBy(1);
     else if (action === "first") onMove(0);
     else if (action === "last") onMove(last);
     else if (action === "choose") onChoose(picked);

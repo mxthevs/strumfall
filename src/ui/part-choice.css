@@ -38,6 +38,7 @@
 }
 
 .pick-list {
+  flex: 1; /* The wheel also works below the last choice */
   min-height: 0;
   margin-left: calc(-66 * var(--u));
   overflow: hidden auto;
@@ -56,7 +57,15 @@
   cursor: pointer;
 }
 
+.pick-list [role="option"]:hover {
+  background: #ffffff1a;
+}
+
 .pick-list [role="option"][aria-selected="true"] {
+  --ring-on: var(--dark);
+  --ring-off: #0b0c0c33;
+  --ring-highest: #c4160a;
+
   background: var(--light);
   color: var(--dark);
 }
@@ -64,6 +73,11 @@
 .pick-list .instrument-icon {
   flex: none;
   transform: skewX(7deg);
+}
+
+/* A dark ring would melt into the dark icon, so the icon changes along with the row */
+.pick-list [aria-selected="true"] .instrument-icon svg:not(.intensity) {
+  filter: invert(1);
 }
 
 .pick-list .name {

@@ -104,7 +104,7 @@ This specification turns the owner's [choice of menus](../../vision/visual-direc
 
 ### Choosing what to play
 
-- **F-22:** Choosing a song opens the choice of **chart** (if there are several, with charter and length), **instrument,** and **difficulty,** each with its number of notes and its intensity. Only what exists is offered. The result is one song, instrument, and difficulty.
+- **F-22:** Choosing a song opens the choice of **chart** (if there are several, with charter and length), **instrument,** and **difficulty,** each with its number of notes and its intensity. Keys, the wheel, and a click work as in the song list. Only what exists is offered. The result is one song, instrument, and difficulty.
 - **F-23:** The last instrument and difficulty are chosen already, also in the next session. If the song lacks that difficulty, the nearest easier one is chosen, then the nearest harder one.
 - **F-24:** **Until gameplay exists,** the last step checks the song: it opens chart and audio through the library and says whether both are ready, and that it cannot be played yet (D-2). Notices about the chart are shown there.
 
@@ -303,6 +303,7 @@ For an `.sng` file, the page itself unmasks the audio before that. A test in Nod
 
 | Date | Change | Approval |
 | --- | --- | --- |
+| 2026-12-31 | The mouse wheel moves through the parts of F-22, and pointing at one marks it. In the chosen row, the icon and its ring have inverted colors (F-25) | Asked for by the owner |
 | 2026-12-31 | Choosing the part, the last step, and the preview are built. The preview uses the player of SPEC-003 | Within the approval |
 | 2026-12-31 | Typefaces of our own (F-37). A smoke test covers them | Chosen by the owner (D-5) |
 | 2026-12-31 | Our own list of names and switch (F-35), and filters of dark glass that close from inside (F-36). AC-29 and AC-30 cover them | Asked for by the owner |

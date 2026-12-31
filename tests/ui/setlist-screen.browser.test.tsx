@@ -541,6 +541,62 @@ test("of several charts, the player chooses one with the mouse, and only those t
   expect(checkSong.mock.calls).toEqual([["2"]]);
 });
 
+test("the wheel moves through the parts, and stays at the ends (AC-9)", async () => {
+  const { checkSong } = show({
+    songs: [aSong("1", { title: "Both", parts: [LEAD, { ...BASS, difficulty: "expert" }] })],
+  });
+  await list().getByRole("option", { name: /Both/ }).click();
+  await expect.element(picked("Instrument")).toMatchTextContent("Guitar");
+  const roll = (deltaY: number) => {
+    const event = new WheelEvent("wheel", { deltaY, bubbles: true, cancelable: true });
+    pickList("Instrument").element().dispatchEvent(event);
+  };
+  // The list may begin to listen shortly after it has appeared
+  await vi.waitFor(() => {
+    roll(100);
+    expect(picked("Instrument").element().textContent).toContain("Bass");
+  });
+  roll(100);
+  await expect.element(picked("Instrument")).toMatchTextContent("Bass");
+  roll(-100);
+  await expect.element(picked("Instrument")).toMatchTextContent("Guitar");
+  expect(checkSong).not.toHaveBeenCalled(); // Only a click or Enter goes on
+});
+
+/** How well two colors can be told apart, from 1 to 21 (WCAG 2.2). */
+const contrast = (...colors: readonly [string, string]) => {
+  const [low = 0, high = 0] = colors
+    .map((color) => {
+      const [red = 0, green = 0, blue = 0] = (color.match(/[\d.]+/g) ?? []).map((part) => {
+        const share = Number(part) / 255;
+        return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue + 0.05;
+    })
+    .toSorted((a, b) => a - b);
+  return high / low;
+};
+
+test.each([3, 6])(
+  "intensity %i can be seen in the chosen row, and the mouse marks another one (AC-9)",
+  async (level) => {
+    const song = aSong("1", { title: "Both", parts: [LEAD, BASS], intensities: { lead: level, bass: level } });
+    show({ songs: [song] });
+    await list().getByRole("option", { name: /Both/ }).click();
+    await expect.element(picked("Instrument")).toBeVisible();
+    const ring = picked("Instrument").element().querySelector(".intensity .on");
+    if (!ring) throw new Error("There is no ring");
+    const background = getComputedStyle(picked("Instrument").element()).backgroundColor;
+    expect(contrast(getComputedStyle(ring).stroke, background)).toBeGreaterThan(4.5);
+    const other = pickList("Instrument").getByRole("option", { selected: false });
+    await page.getByRole("heading", { name: "Songs" }).hover(); // After the click, the mouse may lie on a row
+    const before = getComputedStyle(other.element()).backgroundColor;
+    await other.hover();
+    await vi.waitFor(() => expect(getComputedStyle(other.element()).backgroundColor).not.toBe(before));
+    await expect.element(picked("Instrument")).toMatchTextContent("Guitar"); // Pointing at it chooses nothing
+  },
+);
+
 test("a song that cannot be opened says why, and one that is gone leads back to the list (AC-10, AC-11)", async () => {
   const songs = three();
   const { checkSong, openLibrary, draw } = show({ songs });

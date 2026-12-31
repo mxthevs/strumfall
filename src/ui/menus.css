@@ -915,16 +915,16 @@ img.cover {
 
 .intensity path {
   fill: none;
-  stroke: #ffffff33;
+  stroke: var(--ring-off, #ffffff33);
   stroke-width: 4;
 }
 
 .intensity path.on {
-  stroke: var(--light);
+  stroke: var(--ring-on, var(--light));
 }
 
 .intensity.highest path.on {
-  stroke: #ff4a3d;
+  stroke: var(--ring-highest, #ff4a3d);
 }
 
 .best-score {
