@@ -28,7 +28,7 @@ const { values, positionals } = parseArgs({
 const [name, page] = positionals;
 if (!name || !page) throw new Error("Name a browser and a page");
 
-const NEEDS_A_PERSON = "Changed device";
+const NEEDS_A_PERSON = "Change the device";
 const HOSTED = join(resolve(import.meta.dirname, "../.."), "dist-hosted");
 
 /** Runs in the page. A hidden window is small, but the picture is to be drawn as large as on a full screen. */
