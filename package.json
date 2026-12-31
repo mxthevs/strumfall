@@ -19,6 +19,7 @@
     "check": "node scripts/checks.mjs",
     "test": "vitest run",
     "build": "vite build && node scripts/write-licenses.mjs && node scripts/check-build.mjs && vite build --config vite.checks.config.ts",
+    "build:hosted": "vite build --config vite.hosted.config.ts",
     "smoke": "playwright test",
     "serve": "node scripts/serve.mjs",
     "prove": "pnpm run \"/^prove:/\"",

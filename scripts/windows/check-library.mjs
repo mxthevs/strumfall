@@ -1,14 +1,15 @@
 // Measures the library and the song list of the game with 5,000 synthetic songs in the installed Edge and Firefox
 // (SPEC-007, AC-15, and SPEC-008, AC-12).
-// Build the game first. Usage: node windows-library-check.mjs [edge|firefox] [restarts, default 5]
+// Build the game first. Usage: node scripts/windows/check-library.mjs [edge|firefox] [restarts, default 5]
 // For Edge and Firefox together, it takes about two minutes, because they must not disturb each other
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
-import { serve } from "../../scripts/serve.mjs";
-import { openBrowser, powershell, toWindows } from "./windows-browser.mjs";
+import { serve } from "../serve.mjs";
+import { openBrowser } from "./browser.mjs";
+import { toWindows, windowsHomeFolder } from "./powershell.mjs";
 
 const songs = 5000;
 const browsers = process.argv[2] ? [process.argv[2]] : ["edge", "firefox"];
@@ -82,12 +83,8 @@ function watchPage() {
 }
 
 async function open(name, url, profile) {
-  const browser = await openBrowser(name, { headless: true, timeoutMs: 150_000, profile, keepProfile: true });
-  const source = `(${watchPage})()`;
-  if (name === "edge") {
-    await browser.send("Page.enable");
-    await browser.send("Page.addScriptToEvaluateOnNewDocument", { source });
-  } else await browser.send("script.addPreloadScript", { functionDeclaration: String(watchPage) });
+  const browser = await openBrowser(name, { limitMs: 150_000, profile, keepProfile: true });
+  await browser.runBeforePages(String(watchPage));
   await browser.navigate(`${url}/library`);
   return browser;
 }
@@ -283,10 +280,7 @@ async function measure(name, url, folder) {
 }
 
 // Chromium does not remember folders inside AppData, where the temporary folder is
-const home = execFileSync("wslpath", ["-u", powershell("$env:USERPROFILE")])
-  .toString()
-  .trim();
-const disk = mkdtempSync(`${home}/strumfall-library-`);
+const disk = mkdtempSync(join(windowsHomeFolder(), "strumfall-library-"));
 const server = await serve();
 try {
   makeLibrary(disk);

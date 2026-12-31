@@ -18,6 +18,7 @@ CLAUDE.local.md
 node_modules/
 dist/
 dist-checks/
+dist-hosted/
 coverage/
 *.log
 
