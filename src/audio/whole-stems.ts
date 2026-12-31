@@ -4,7 +4,7 @@ import type { StemInfo } from "./stem-info";
 /** One audio file of a song, decoded as a whole. */
 export type WholeStem = {
   buffer: AudioBuffer;
-  /** How many samples of the buffer come before the true start. Negative if the start is missing. */
+  /** How many samples of the buffer come before the beginning of the song. Negative if the beginning is missing. */
   late: number;
 };
 
@@ -15,10 +15,19 @@ function delayOf(info: StemInfo, delays: DecoderDelays) {
   return 0;
 }
 
-/** Rejects if the browser cannot decode the file. It is converted to the given sample rate. */
-export async function decodeStem(file: Blob, info: StemInfo, rate: number, delays: DecoderDelays): Promise<WholeStem> {
+type DecodeOptions = {
+  /** The file is converted to this one. */
+  rate: number;
+  delays: DecoderDelays;
+  /** The place in the file, in seconds, that counts as its beginning. */
+  startAt: number;
+};
+
+/** Rejects if the browser cannot decode the file. */
+export async function decodeStem(file: Blob, info: StemInfo, options: DecodeOptions): Promise<WholeStem> {
+  const { rate, delays, startAt } = options;
   const buffer = await new OfflineAudioContext(2, 1, rate).decodeAudioData(await file.arrayBuffer());
-  return { buffer, late: Math.round(delayOf(info, delays) * rate) };
+  return { buffer, late: Math.round((delayOf(info, delays) + startAt) * rate) };
 }
 
 export const lengthOf = (stems: readonly WholeStem[]) => {

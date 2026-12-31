@@ -10,6 +10,7 @@ import type { Log } from "./log";
 import { MESSAGES } from "./messages";
 import type { Problems } from "./problems";
 import { createSongPictures } from "./song-pictures";
+import { createSongPreviews } from "./song-previews";
 
 /** Chromium hides song.ini in remembered folders on Windows (RES-004). */
 const HANDLES_SHOW_SETTINGS = !navigator.userAgent.includes("Windows");
@@ -56,6 +57,7 @@ export function openGameLibrary(saved: SavedData, log: Log, problems: Problems, 
     checkSong: createSongCheck(library, actions.explain),
     addDropped: (data: DataTransfer) => void library.add(chosenByDrop(data)),
     pictures: createSongPictures(library.openPicture),
+    previews: createSongPreviews(library),
     get state(): LibraryState {
       return library.state;
     },

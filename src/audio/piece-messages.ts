@@ -1,8 +1,11 @@
 import type { InPieces } from "./stem-info";
 
-/** All positions are frames of the song at the rate of the output. One piece lasts one second. */
+/**
+ * All positions are frames of the song at the rate of the output. One piece lasts one second. `startAt` is the place in the
+ * files, in seconds, that counts as the beginning of the song.
+ */
 export type ToDecoder =
-  | { kind: "open"; files: { file: Blob; info: InPieces }[]; rate: number; mp3DecoderDelay: number }
+  | { kind: "open"; files: { file: Blob; info: InPieces }[]; rate: number; mp3DecoderDelay: number; startAt: number }
   | { kind: "play"; from: number; port: MessagePort }
   | { kind: "stop" };
 export type FromDecoder =

@@ -57,3 +57,15 @@ export async function measureDecoderDelays(): Promise<DecoderDelays> {
   ]);
   return { untaggedMp3, vorbis, mp3InPieces };
 }
+
+/** Measured once for the page, and again only if it failed. */
+export function createDecoderDelays() {
+  let measuring: Promise<DecoderDelays | null> | null = null;
+  return () => {
+    measuring ??= measureDecoderDelays().catch(() => {
+      measuring = null;
+      return null;
+    });
+    return measuring;
+  };
+}

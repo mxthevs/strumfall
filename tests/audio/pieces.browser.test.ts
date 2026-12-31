@@ -40,7 +40,7 @@ afterEach(() => {
 });
 
 /** The real decoder. Its pieces stay here until `giveBack`, so that nothing depends on time. */
-async function decoder(blobs: readonly Blob[], rate: number) {
+async function decoder(blobs: readonly Blob[], rate: number, startAt = 0) {
   const worker = new Worker(new URL("../../src/audio/pieces.worker.ts", import.meta.url), { type: "module" });
   open.push({ stop: () => worker.terminate() });
   const send = (message: ToDecoder, memory: Transferable[] = []) => worker.postMessage(message, memory);
@@ -51,7 +51,7 @@ async function decoder(blobs: readonly Blob[], rate: number) {
       if (data.kind === "opened") done(data.seconds);
       else failed.push({ stem: data.stem, isGone: data.isGone });
     };
-    send({ kind: "open", files, rate, mp3DecoderDelay });
+    send({ kind: "open", files, rate, mp3DecoderDelay, startAt });
   });
   const play = (from: number) => {
     const { port1, port2 } = new MessageChannel();
@@ -93,6 +93,39 @@ test("every sound of every file is in its place, at both rates", async () => {
       }
     }
   }
+});
+
+test("a later place can be the beginning, and every sound after it is in its place (SPEC-008, F-27)", async () => {
+  const rate = 48000;
+  const startAt = 1.5;
+  const { seconds, play } = await decoder(await Promise.all(audioFiles.map(({ name }) => load(name))), rate, startAt);
+  const player = play(0);
+  for (const [slot, { name, channels }] of audioFiles.entries()) {
+    expect(Math.abs((seconds[slot] ?? 0) - 1.5), name).toBeLessThan(0.06);
+    await expect.poll(() => player.pieces(slot).length).toBe(2);
+    for (let channel = 0; channel < channels; channel++) {
+      const all = new Float32Array(3 * rate);
+      for (const { from, piece } of player.pieces(slot)) all.set(piece[channel] ?? [], from);
+      const times = pulseTimes(slot, channel).map((time) => time - startAt);
+      const later = times.filter((time) => time > 0);
+      expect(later.length).toBeGreaterThan(1);
+      for (const late of findPulses(all, rate, later, 8)) {
+        expect(Math.abs(late ?? Infinity) / rate, name).toBeLessThan(0.0001);
+      }
+    }
+  }
+});
+
+test("what comes before a later beginning is not decoded", async () => {
+  const count = async ({ packets }: Awaited<ReturnType<typeof openOgg>>) => {
+    let packetCount = 0;
+    for await (const _ of packets()) packetCount++;
+    return packetCount;
+  };
+  const opus = (await repeatOpus(await load("guitar.opus"), 60)).file;
+  const mp3 = (await repeatMp3(await load("bass.mp3"), 60)).file;
+  expect((await count(await openOgg(opus, 45))) / (await count(await openOgg(opus)))).toBeLessThan(0.3);
+  expect((await count(await openMp3(mp3, 0, 45))) / (await count(await openMp3(mp3, 0)))).toBeLessThan(0.3);
 });
 
 test("decodes three seconds ahead, and goes on when a piece was played", async () => {

@@ -41,6 +41,7 @@ function show(change: Partial<PageProps["library"]["state"]> = {}, choice: Parti
     setlist: {
       ...{ view: STANDARD_VIEW, changeView: nothing, choice: { ...STANDARD_CHOICE, ...choice }, changeChoice: nothing },
       pictures: { known: () => null, load: async () => {}, refuse: nothing },
+      previews: { play: nothing, stop: nothing },
       checkSong: async () => ({ files: 1, unknownFiles: 0, notices: [] }),
     },
   };

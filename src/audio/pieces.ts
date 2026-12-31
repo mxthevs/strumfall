@@ -21,12 +21,15 @@ type OpenOptions = {
   files: { file: Blob; info: InPieces }[];
   rate: number;
   mp3DecoderDelay: number;
+  /** The place in the files, in seconds, that counts as their beginning. */
+  startAt?: number | undefined;
   /** A file turned out to be damaged or gone after the song began. It is silent from there on. */
   onFailed: (stem: number, isGone: boolean) => void;
 };
 
 /** Null if none of the files can be decoded in pieces. */
-export async function openPieces({ files, rate, mp3DecoderDelay, onFailed }: OpenOptions): Promise<Pieces | null> {
+export async function openPieces(options: OpenOptions): Promise<Pieces | null> {
+  const { files, rate, mp3DecoderDelay, startAt = 0, onFailed } = options;
   const worker = new Worker(new URL("./pieces.worker.ts", import.meta.url), { type: "module" });
   const send = (message: ToDecoder, memory: Transferable[] = []) => worker.postMessage(message, memory);
   const seconds = await new Promise<(number | null)[]>((done) => {
@@ -44,7 +47,7 @@ export async function openPieces({ files, rate, mp3DecoderDelay, onFailed }: Ope
       done(files.map(() => null));
       for (const [stem, each] of (opened ?? []).entries()) if (each !== null) onFailed(stem, false);
     };
-    send({ kind: "open", files: files.map(({ file, info }) => ({ file, info })), rate, mp3DecoderDelay });
+    send({ kind: "open", files: files.map(({ file, info }) => ({ file, info })), rate, mp3DecoderDelay, startAt });
   });
   if (seconds.every((each) => each === null)) {
     worker.terminate();

@@ -5,6 +5,7 @@ import { NotInPieces, type PackedStem } from "./packed-stem";
 
 const LARGEST_SHIFT = 48000; // Samples, so a second or less
 const OPUS_RATE = 48000;
+const WARM_UP = 0.2; // Seconds that a decoder needs before it is right, more than the 80 ms of Opus (RFC 7845)
 
 /** How each of the two codecs states what we need to know. */
 type Codec = {
@@ -14,6 +15,8 @@ type Codec = {
   config: (headers: readonly Uint8Array[]) => { codec: string; description?: Uint8Array };
   /** The most samples that this packet can hold. */
   mostSamples: (packet: Uint8Array, first: DataView) => number;
+  /** Packets that give no sound at the start of decoding. */
+  silentPackets: number;
 };
 
 /** The description that WebCodecs wants for Vorbis: the three headers, with the sizes of the first two before them. */
@@ -29,6 +32,7 @@ const VORBIS: Codec = {
   read: (first) => ({ sampleRate: first.getUint32(12, true), numberOfChannels: first.getUint8(11), skip: 0 }),
   config: (headers) => ({ codec: "vorbis", description: describeVorbis(headers) }),
   mostSamples: (_, first) => 2 ** (first.getUint8(28) >> 4) / 2, // Half of a long block, whose size is in the header
+  silentPackets: 1,
 };
 
 /** From the first bytes of the packet (RFC 6716, section 3.1). */
@@ -48,6 +52,7 @@ const OPUS: Codec = {
   },
   config: () => ({ codec: "opus" }),
   mostSamples: opusSamples,
+  silentPackets: 0,
 };
 
 function findCodec(first: Uint8Array) {
@@ -56,29 +61,34 @@ function findCodec(first: Uint8Array) {
   throw new NotInPieces("The Ogg file holds another codec");
 }
 
+const viewOf = ({ buffer, byteOffset }: Uint8Array) => new DataView(buffer, byteOffset);
+
 /** Goes through the whole file, so that its length is known and damage is found before the song begins. */
 async function survey(file: Blob) {
   const headers: Uint8Array[] = [];
   const early: Uint8Array[] = []; // Packets with sound, up to the first position
   let codec: Codec | null = null;
   let begin: number | null = null; // That position
-  let end = 0;
+  let count = 0; // Packets, with the headers
+  const pages: { count: number; position: number }[] = [];
   for await (const { packets, position } of readOggPages(file)) {
     for (const packet of packets) {
       codec ??= findCodec(packet);
       if (headers.length < codec.headerCount) headers.push(packet);
       else if (begin === null) early.push(packet);
     }
+    count += packets.length;
+    pages.push({ count, position });
     if (early.length && position >= 0) begin ??= position;
-    end = Math.max(end, position);
   }
   const [first] = headers;
+  const end = pages.reduce((latest, { position }) => Math.max(latest, position), 0);
   if (!codec || !first || headers.length < codec.headerCount) throw new NotInPieces("The Ogg file has no headers");
-  return { codec, headers, first: new DataView(first.buffer, first.byteOffset), early, begin: begin ?? 0, end };
+  return { codec, headers, first: viewOf(first), early, begin: begin ?? 0, end, pages };
 }
 
-async function* packetsAfter(file: Blob, headerCount: number) {
-  let left = headerCount;
+async function* packetsAfter(file: Blob, count: number) {
+  let left = count;
   for await (const { packets } of readOggPages(file)) {
     for (const packet of packets) {
       if (left) left--;
@@ -87,8 +97,9 @@ async function* packetsAfter(file: Blob, headerCount: number) {
   }
 }
 
-export async function openOgg(file: Blob): Promise<PackedStem> {
-  const { codec, headers, first, early, begin, end } = await survey(file);
+/** The sound from this place on, in seconds. */
+export async function openOgg(file: Blob, from = 0): Promise<PackedStem> {
+  const { codec, headers, first, early, begin, end, pages } = await survey(file);
   const { sampleRate, numberOfChannels, skip } = codec.read(first);
   // The browser knows how to mix them down to two, and we do not
   if (numberOfChannels > 2) throw new NotInPieces("The Ogg file has more than two channels");
@@ -96,10 +107,14 @@ export async function openOgg(file: Blob): Promise<PackedStem> {
   // encoders are a few milliseconds off, which only makes the end of the song a little later
   const most = early.reduce((sum, packet) => sum + codec.mostSamples(packet, first), 0);
   if (begin > most + LARGEST_SHIFT) throw new NotInPieces("The positions of the Ogg file do not begin at zero");
+  const start = skip + Math.round(from * sampleRate);
+  // Decoding can begin after any page, a little before the place
+  const page = pages.findLast(({ position }) => position > 0 && position <= start - WARM_UP * sampleRate);
+  const before = page ? page.count - codec.silentPackets : codec.headerCount;
   return {
     config: { ...codec.config(headers), sampleRate, numberOfChannels },
-    skip,
-    samples: Math.max(0, end - skip),
-    packets: () => packetsAfter(file, codec.headerCount),
+    skip: start - (page?.position ?? 0),
+    samples: Math.max(0, end - start),
+    packets: () => packetsAfter(file, before),
   };
 }

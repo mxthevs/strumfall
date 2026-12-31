@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import type { Availability } from "../library/availability";
 import type { LibraryState } from "../library/library";
 import type { SortedEntry } from "../library/setlist";
 import { NO_FILTER, type SetlistChoice, type SetlistView } from "../library/setlist-view";
+import type { Song } from "../library/song";
 import { isStop, jumpFrom, type Line, sectionOfLine } from "../library/song-lines";
 import { KeyHints } from "./key-hints";
 import { type MenuAction, useMenuActions } from "./menu-actions";
@@ -13,6 +15,7 @@ import { hasFilter, SongOptions, Switch } from "./song-options";
 import { SongRows } from "./song-rows";
 import { countWords } from "./song-words";
 import { type ClosedSections, useSongLines } from "./use-song-lines";
+import { type SongPreviews, useSongPreview } from "./use-song-preview";
 
 export type SetlistProps = {
   view: SetlistView;
@@ -20,6 +23,7 @@ export type SetlistProps = {
   choice: SetlistChoice;
   changeChoice: (change: Partial<SetlistChoice>) => void;
   pictures: SongPictures;
+  previews: SongPreviews;
   checkSong: CheckSong;
 };
 type SetlistScreenProps = SetlistProps & {
@@ -46,6 +50,14 @@ const placeOfSong = (lines: readonly Line[], songId: string | null) => {
 };
 const placeOfSection = (lines: readonly Line[], key: string | undefined) => {
   return lines.findIndex((line) => line.kind === "section" && line.section.key === key);
+};
+
+/** Of several charts, the chosen one. They can have different audio. Null if its files cannot be opened now. */
+const songToHear = (line: Line | undefined, songId: string | null, availabilityOf: (song: Song) => Availability) => {
+  if (line?.kind !== "song") return null;
+  const { charts, front } = line.entry;
+  const song = charts.find(({ id }) => id === songId) ?? charts[0] ?? front;
+  return availabilityOf(song) === "open" ? song.id : null;
 };
 
 type Chosen = {
@@ -138,6 +150,7 @@ export function SetlistScreen(props: SetlistScreenProps) {
   const chosen = useChosenPlace(place);
   const toPlay = useEntryToPlay({ isChoosing, back }, place);
   const line = lines[chosen];
+  useSongPreview(choice.hasPreview ? songToHear(line, choice.songId, availabilityOf) : null, props.previews);
   const list = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const hasSongs = all > 0;
@@ -225,6 +238,9 @@ export function SetlistScreen(props: SetlistScreenProps) {
           >
             <Switch isOn={view.isGrouped} onChange={(isGrouped) => changeView({ isGrouped })}>
               Show several charts of one song as one entry
+            </Switch>
+            <Switch isOn={choice.hasPreview} onChange={(hasPreview) => changeChoice({ hasPreview })}>
+              Play a preview of the chosen song
             </Switch>
           </SongOptions>
         )}

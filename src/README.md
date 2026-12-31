@@ -15,7 +15,8 @@ The production code of the game. One folder per domain, and what each may import
 | `storage/chosen-files.ts`, `storage/remembered-folder.ts`, `storage/folder-files.ts` | Files that the player dropped or chose, and folders that the browser can open again. They are only ever read |
 | `storage/turns.ts`, `storage/protection.ts` | One page after the other changes the library, and the browser is asked to keep the saved data |
 | `storage/in-memory.ts` | The same interface for tests, and for browsers that refuse to save |
-| `audio/song-sound.ts` | **The only way into the audio:** starts, plays, pauses, and ends the sound of a song ([SPEC-003](../docs/specifications/features/SPEC-003-audio-subsystem.md)). Whoever uses it gets positions and codes, never errors |
+| `audio/song-sound.ts` | **The way into the audio:** starts, plays, pauses, and ends the sound of a song ([SPEC-003](../docs/specifications/features/SPEC-003-audio-subsystem.md)). Whoever uses it gets positions and codes, never errors |
+| `audio/preview-sound.ts` | The other way in: plays a part of a song again and again, for the song list. It has no song clock and says nothing about problems |
 | `audio/audio-codes.ts` | Every problem of the audio |
 | `audio/playback.ts`, `audio/song-clock.ts`, `audio/clock-jumps.ts`, `audio/output-delay.ts` | Song time, and the pauses that a song makes by itself ([ADR-0011](../docs/decisions/0011-song-clock.md)) |
 | `audio/sound.ts` | Chooses for each file: in pieces (`pieces.ts`, its worker, and its worklet), or as a whole (`whole-stems.ts`) ([ADR-0010](../docs/decisions/0010-audio-playback.md)) |
@@ -51,8 +52,10 @@ The production code of the game. One folder per domain, and what each may import
 | `ui/choice.tsx` | Our own control for one of several names. Use it instead of `select`, and `Switch` in `ui/song-options.tsx` for on and off |
 | `ui/use-song-lines.ts`, `ui/song-options.tsx` | What the song list and the library share: the lines to show, and the bar with search, order, and filters |
 | `ui/setlist-screen.tsx`, `ui/song-rows.tsx`, `ui/song-details.tsx`, `ui/song-backdrop.tsx` | The song list, its moving rows, and everything about the chosen song ([SPEC-008](../docs/specifications/features/SPEC-008-setlist.md)) |
+| `ui/part-choice.tsx`, `ui/pick-list.tsx`, `ui/song-check.tsx`, `app/check-song.ts`, `app/notice-words.ts` | Choosing chart, instrument, and difficulty, and the last step, which checks the files |
+| `ui/use-song-preview.ts`, `app/song-previews.ts`, `library/open-preview.ts` | When the preview of a song plays, and which part of which files |
 | `ui/library-panel.tsx`, `ui/song-table.tsx`, `ui/log-panel.tsx`, `ui/delete-panel.tsx`, `ui/messages.tsx` | Adding and removing songs, the log, "Delete everything", and the messages above every screen |
-| `library/setlist.ts`, `library/list-sections.ts`, `library/song-lines.ts`, `library/setlist-view.ts`, `library/plain-text.ts` | The rules of the song list: search, order, filters, groups, and sections. `list-facts.ts` and `open-picture.ts` read what only the list needs |
+| `library/setlist.ts`, `library/list-sections.ts`, `library/song-lines.ts`, `library/setlist-view.ts`, `library/plain-text.ts` | The rules of the song list: search, order, filters, groups, and sections. `list-facts.ts`, `open-picture.ts`, and `named-files.ts` read what only the list needs |
 | `rendering/menu-background.ts`, `app/move-background.ts`, `app/setlist-settings.ts`, `app/song-pictures.ts` | The background of the menus, the album pictures that stay ready, and what the game remembers of the song list |
 | `biome.json` | Written by [`scripts/borders.mjs`](../scripts/borders.mjs), which holds the import tables: change the script, not the file |
 

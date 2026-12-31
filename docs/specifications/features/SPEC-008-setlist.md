@@ -243,7 +243,7 @@ On 2026-12-30, with the approval of this specification:
 | Question | Blocks | Who |
 | --- | --- | --- |
 | Do the grouping rules hold in larger libraries, with live versions and covers? | Nothing. The player can switch grouping off | Owner, when a larger library is at hand |
-| Does the preview use the browser's own player, or the one of SPEC-003? The first can begin anywhere but does not promise to keep several files together. The second does, but must decode everything before | The preview only | Agent, with a small experiment before building it |
+| Does the preview use the browser's own player, or the one of SPEC-003? | Nothing | Answered: [the one of SPEC-003](#how-the-preview-plays), which can now begin at a later place |
 | How many songs have an intensity? | Nothing. In the owner's samples, 53 of 133 `song.ini` files have one for the lead guitar | Answered |
 
 ## Implementation plan
@@ -256,7 +256,7 @@ The look and behavior come from [SPK-017](../../../prototypes/SPK-017-moving-int
 | Menus and list (`menu.mjs`) | Rewritten in `src/ui/` | It kept every song on the page, knew only its own made-up songs, and nothing for screen readers |
 | Colors, slant, and sizes (`theme.mjs`, `index.html`) | Kept as values in `src/ui/menus.css` | The owner chose this look. The rules are in the [guide to the menus](../../vision/menu-guide.md) |
 
-**State on 2026-12-30:** everything up to the first look is built, with the changes that the owner asked for after it. Choosing the part, the last step, and the preview are not, so "choose" does nothing on a song yet.
+**State on 2026-12-31:** everything is built. The criteria that only the owner can judge are open: AC-17, AC-18, and AC-22.
 
 **First measurement (2026-12-30):** 5,000 synthetic songs in the installed browsers on the typical PC, without a visible window, by `node feasibility/scripts/windows-library-check.mjs`. Each value is the time from the input to the next frame after the list changed, measured once:
 
@@ -266,7 +266,31 @@ The look and behavior come from [SPK-017](../../../prototypes/SPK-017-moving-int
 | Three letters in the search, and clearing it | 5 to 14 ms | 6 to 32 ms |
 | Three new orders | 19 to 34 ms | 45 to 56 ms |
 
-These are below the 100 ms of N-2. An earlier version of the script took 141 to 144 ms for a jump to the end, and in the next run for the first new order. The cause was not looked into. The frame rate while scrolling is not measured yet, so AC-12 stays open.
+These are below the 100 ms of N-2. An earlier version of the script took 141 to 144 ms for a jump to the end, and in the next run for the first new order. The cause was not looked into.
+
+**Second measurement (2026-12-31),** by the same script, with a picture for each song and the finished screens. Keys, search, and orders took 4 to 71 ms, so N-2 holds. The frames of the list, on a display with 180 Hz, over 6 seconds each:
+
+| | Edge | Firefox |
+| --- | --- | --- |
+| At rest, for 3 seconds | 180 per second, longest 6 ms, 0 above 17 ms | 180 per second, longest 6 ms, 0 above 17 ms |
+| An arrow key held down | 178 per second, longest 22 ms, 1 above 17 ms | 87 per second, longest 178 ms, 19 above 17 ms |
+| The wheel | 178 per second, longest 28 ms, 2 above 17 ms | 117 per second, longest 17 ms, 0 above 17 ms |
+| A stop at every song, with its picture and the backdrop | 177 per second, longest 28 ms, 2 above 17 ms | 38 per second, longest 56 ms, 139 above 17 ms |
+
+The list keeps far more than 60 frames per second. In Edge, single frames came late. The window was not visible, and the MacBook is not measured (AC-18).
+
+### How the preview plays
+
+**Verified on 2026-12-31,** in the installed Edge and Firefox on the typical PC, without a visible window: eight copies of one synthetic file of 240 seconds played together, as Opus and as MP3. All times are from the request to the sound.
+
+| | Start | Together |
+| --- | --- | --- |
+| The browser's own player (`<audio>`), at 60 seconds | 20 to 157 ms | Exactly in Edge, and with Opus in Firefox. **In Firefox, one of eight MP3 files was 78 to 131 ms late** in both runs, which is heard as an echo |
+| The player of SPEC-003, decoding from the beginning, at 60 seconds | 1.2 s with Opus, 8.5 s with MP3 (Edge) | Exactly, by design |
+| **Chosen:** the player of SPEC-003, which now begins shortly before the place, at 60 and at 180 seconds | 0.4 to 0.9 s, with the fade | Exactly. A test compares every sound with its place |
+
+The first row was measured without the time to find and open the files. The third holds everything after opening them. While it loads, the longest pause between two frames was below 10 ms, except in the first preview of a page: 126 ms in Edge and 48 ms in Firefox.
+Safari was not measured (AC-22). It starts sound only in a click or key press, so the first one anywhere on the page prepares the output.
 
 Order: rules for search, order, filters, and groups; intensity in the library; the screens and menu actions; the song list; the background; pictures, icons, and the place of the score; **a first look by the owner;** choosing the part; the preview; measurement; review.
 
@@ -274,6 +298,7 @@ Order: rules for search, order, filters, and groups; intensity in the library; t
 
 | Date | Change | Approval |
 | --- | --- | --- |
+| 2026-12-31 | Choosing the part, the last step, and the preview are built. The preview uses the player of SPEC-003 | Within the approval |
 | 2026-12-31 | Typefaces of our own (F-37). A smoke test covers them | Chosen by the owner (D-5) |
 | 2026-12-31 | Our own list of names and switch (F-35), and filters of dark glass that close from inside (F-36). AC-29 and AC-30 cover them | Asked for by the owner |
 | 2026-12-31 | Fixed places in the details, without title and artist (F-8). The picture as a backdrop (F-34). The notice about a closed folder lies on the cover (F-12). Icons of the lead guitar and the bass drawn again (F-25). AC-27 and AC-28 cover them, and AC-20 now expects faint icons | Asked for by the owner |

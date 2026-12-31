@@ -1,6 +1,6 @@
 // The sound of songs, as the rest of the game sees it (SPEC-003).
 import type { AudioCode, StartFailure } from "./audio-codes";
-import { type DecoderDelays, measureDecoderDelays } from "./decoder-delays";
+import { createDecoderDelays, type DecoderDelays } from "./decoder-delays";
 import { catchUp, closeOutput, openOutput } from "./output";
 import type { Gaps } from "./piece-messages";
 import { preparePieces } from "./pieces";
@@ -32,21 +32,9 @@ export type ReadySong = {
   play: (options: PlayOptions) => Promise<Playback | StartFailure | null>;
 };
 
-/** Measured once for the page, and again only if it failed. */
-function createDelays() {
-  let measuring: Promise<DecoderDelays | null> | null = null;
-  return () => {
-    measuring ??= measureDecoderDelays().catch(() => {
-      measuring = null;
-      return null;
-    });
-    return measuring;
-  };
-}
-
 /** Measures the decoders at once, so that the first song does not wait for it. */
 export function createSongSounds() {
-  const getDelays = createDelays();
+  const getDelays = createDecoderDelays();
   void getDelays();
   return { open: (options: SongOptions) => openSong(options, getDelays) };
 }

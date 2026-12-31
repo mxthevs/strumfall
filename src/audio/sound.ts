@@ -23,6 +23,8 @@ type LoadOptions = {
   /** The one of the output. */
   rate: number;
   delays: DecoderDelays;
+  /** The place in the files, in seconds, that counts as the beginning of the song. */
+  startAt?: number;
   /** A file turned out to be damaged after the song began. It is silent from there on. */
   onFailed: (failure: StemFailure) => void;
 };
@@ -48,7 +50,7 @@ async function recognize({ index, file }: { index: number; file: Blob }): Promis
   return { index, file, info };
 }
 
-export async function loadSound({ files, rate, delays, onFailed }: LoadOptions): Promise<Loaded> {
+export async function loadSound({ files, rate, delays, startAt = 0, onFailed }: LoadOptions): Promise<Loaded> {
   const recognized = await forEachFile(
     files.map((file, index) => ({ index, file })),
     recognize,
@@ -62,13 +64,14 @@ export async function loadSound({ files, rate, delays, onFailed }: LoadOptions):
         files: sources,
         rate,
         mp3DecoderDelay: delays.mp3InPieces ?? 0,
+        startAt,
         onFailed: (stem, isGoneNow) => onFailed({ file: sources[stem]?.index ?? 0, isGone: isGoneNow }),
       })
     : null;
   const inPieces = new Set<Source>(sources.filter((_, stem) => (pieces?.seconds[stem] ?? null) !== null));
   const decoded = await forEachFile(
     recognized.good.filter((source) => !inPieces.has(source)),
-    ({ file, info }) => decodeStem(file, info, rate, delays),
+    ({ file, info }) => decodeStem(file, info, { rate, delays, startAt }),
   );
   const seconds = Math.max(lengthOf(decoded.good), ...(pieces?.seconds ?? []).map((each) => each ?? 0));
   return { sound: { whole: decoded.good, pieces, seconds }, failures: [...recognized.failures, ...decoded.failures] };

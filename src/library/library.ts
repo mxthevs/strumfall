@@ -8,6 +8,7 @@ import { compareAudio, type FileOpener, openerOfFiles, openerOfHandles } from ".
 import type { LibraryCode } from "./library-codes";
 import { createLibraryStore } from "./library-store";
 import { openPicture } from "./open-picture";
+import { openPreview, type Preview } from "./open-preview";
 import { type OpenedSong, openSong } from "./open-song";
 import type { Reader } from "./reader";
 import { type FolderToScan, type ScanResult, type ScanStep, type Stored, scanFolder } from "./scan-folder";
@@ -309,6 +310,12 @@ export function createLibrary(options: LibraryOptions) {
       const song = findSong(songId);
       const opener = song && access.get(song.folderId);
       return opener ? openPicture(song, opener) : null;
+    },
+    /** What the song list plays of the song, or null if there is nothing to hear now. */
+    async openPreview(songId: string): Promise<Preview | null> {
+      const song = findSong(songId);
+      const opener = song && access.get(song.folderId);
+      return opener ? openPreview(song, opener) : null;
     },
     /** Resolves to whether nothing is left, as `deleteSaved` tells. */
     async deleteEverything(deleteSaved: () => Promise<boolean>): Promise<boolean> {

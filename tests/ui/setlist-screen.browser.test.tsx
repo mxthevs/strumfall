@@ -32,6 +32,7 @@ function show({ songs = three(), access = "open", picture = null, isLoaded = tru
   const pictures = createSongPictures(loadPicture);
   const back = vi.fn();
   const openLibrary = vi.fn();
+  const previews = { play: vi.fn<(songId: string) => void>(), stop: vi.fn() };
   const checkSong = vi.fn<CheckSong>(async () => ({ files: 2, unknownFiles: 0, notices: ["It also has drums."] }));
   const folders = songs.length
     ? [
@@ -53,7 +54,7 @@ function show({ songs = three(), access = "open", picture = null, isLoaded = tru
     const library = { isLoaded, folders, listing: { listed: [...listed], questions: [], removed: [] } };
     return (
       <SetlistScreen
-        {...{ library, view, choice, sections, pictures, isChoosing, choose, checkSong, openLibrary }}
+        {...{ library, view, choice, sections, pictures, previews, isChoosing, choose, checkSong, openLibrary }}
         back={goBack}
         changeView={(change) => setView((before) => ({ ...before, ...change }))}
         changeChoice={(change) => setChoice((before) => ({ ...before, ...change }))}
@@ -62,7 +63,7 @@ function show({ songs = three(), access = "open", picture = null, isLoaded = tru
   };
   const draw = (listed: readonly Song[]) => render(<Screen listed={listed} />, document.body);
   draw(songs);
-  return { loadPicture, pictures, back, openLibrary, checkSong, draw };
+  return { loadPicture, pictures, previews, back, openLibrary, checkSong, draw };
 }
 const list = () => page.getByRole("listbox", { name: "Songs" });
 const rows = () => list().getByRole("option");
@@ -381,6 +382,76 @@ test("a picture that cannot be shown leaves the drawn cover (AC-19)", async () =
   show({ songs: pictured(), picture: new Blob(["not a picture"]) });
   await vi.waitFor(() => expect(document.querySelector(".cover.drawn")).not.toBeNull());
   expect(picture()).toBeNull();
+});
+
+test("plays the preview of a song only after a rest, and stops it (AC-21)", async () => {
+  const { previews, draw } = show();
+  await expect.element(list()).toHaveFocus();
+  await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+  await expect.poll(() => previews.play.mock.calls).toEqual([["Gamma"]]); // Not the ones that were passed
+  const stops = previews.stop.mock.calls.length;
+  vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+  document.dispatchEvent(new Event("visibilitychange"));
+  await expect.poll(() => previews.stop.mock.calls.length).toBe(stops + 1);
+  vi.restoreAllMocks();
+  document.dispatchEvent(new Event("visibilitychange"));
+  await expect.poll(() => previews.play).toHaveBeenCalledTimes(2);
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  await page.getByRole("checkbox", { name: "Play a preview of the chosen song" }).click();
+  await expect.poll(() => previews.stop.mock.calls.length).toBe(stops + 2);
+  await page.getByRole("checkbox", { name: "Play a preview of the chosen song" }).click();
+  await expect.poll(() => previews.play).toHaveBeenCalledTimes(3);
+  render(null, document.body);
+  await expect.poll(() => previews.stop.mock.calls.length).toBe(stops + 3);
+  draw([]);
+});
+
+test("nothing is opened for the preview of a song whose folder is not open (AC-21)", async () => {
+  const { previews } = show({ access: "closed" });
+  await expect.element(list()).toHaveFocus();
+  await userEvent.keyboard("{ArrowDown}");
+  await new Promise((done) => setTimeout(done, 800)); // Longer than the rest. Nothing tells that nothing comes
+  expect(previews.play).not.toHaveBeenCalled();
+});
+
+test("a quick walk through many songs opens none of those that were passed (AC-19, AC-21)", async () => {
+  const songs = Array.from({ length: 101 }, (_, i) => {
+    const files = [{ name: "album.png", size: 1, modified: 1 }];
+    return aSong(`${i}`, { title: `Song ${String(i).padStart(3, "0")}`, order: i, files, parts: [LEAD] });
+  });
+  const { loadPicture, previews } = show({ songs });
+  await expect.element(list()).toHaveFocus();
+  loadPicture.mockClear();
+  for (let i = 0; i < 100; i += 1) {
+    list()
+      .element()
+      .dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+    await new Promise((done) => requestAnimationFrame(done));
+  }
+  await expect.element(place()).toMatchTextContent("Song 101 of 101");
+  await expect.poll(() => previews.play.mock.calls).toEqual([["100"]]);
+  expect(loadPicture.mock.calls).toEqual([["100"]]);
+});
+
+test("shows a bright icon with a name for exactly the instruments of a song (AC-20)", async () => {
+  const all = ["lead", "coop", "rhythm", "bass"] as const;
+  const names = { lead: "Guitar", coop: "Co-op guitar", rhythm: "Rhythm guitar", bass: "Bass" };
+  const combinations = Array.from({ length: 15 }, (_, i) => all.filter((_each, bit) => (i + 1) & (1 << bit)));
+  const songs = combinations.map((instruments, order) => {
+    const parts = instruments.map((instrument) => ({ instrument, difficulty: "easy", notes: 1 }) as const);
+    return aSong(`${order}`, { title: `S ${String(order).padStart(2, "0")}`, order, parts });
+  });
+  show({ songs });
+  await expect.element(list()).toHaveFocus();
+  for (const [i, instruments] of combinations.entries()) {
+    await expect.element(place()).toMatchTextContent(`Song ${i + 1} of 15`);
+    const icons = details().getByRole("list", { name: "Instruments" }).getByRole("img");
+    expect(icons.elements().map((icon) => icon.getAttribute("aria-label"))).toEqual(
+      instruments.map((instrument) => names[instrument]),
+    );
+    await userEvent.keyboard("{ArrowDown}");
+  }
+  await expect.element(details()).toMatchTextContent("Not played yet");
 });
 
 const pickList = (name: string) => page.getByRole("listbox", { name });

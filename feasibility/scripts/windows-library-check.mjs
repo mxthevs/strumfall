@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { crc32, deflateSync } from "node:zlib";
 import { serve } from "../../scripts/serve.mjs";
 import { openBrowser, powershell, toWindows } from "./windows-browser.mjs";
 
@@ -23,17 +24,41 @@ const chartOf = (n) => {
 };
 const folderOf = (n) => `Pack ${Math.floor(n / 100)}/Synthetic Song ${n}`;
 
+/** An album picture of a usual size, with a soft pattern of its own color. */
+function pictureOf(n) {
+  const size = 500;
+  const rows = Buffer.alloc((size * 3 + 1) * size); // Each row begins with the kind of its filter, which is none
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const at = y * (size * 3 + 1) + 1 + x * 3;
+      rows[at + (n % 3)] = (x + y) >> 2;
+      rows[at + ((n + 1) % 3)] = (x ^ y) >> 2;
+    }
+  }
+  const chunk = (kind, data) => {
+    const body = Buffer.concat([Buffer.from(kind, "latin1"), data]);
+    const [length, sum] = [Buffer.alloc(4), Buffer.alloc(4)];
+    length.writeUInt32BE(data.length);
+    sum.writeUInt32BE(crc32(body));
+    return Buffer.concat([length, body, sum]);
+  };
+  const head = Buffer.from([0, 0, size >> 8, size & 255, 0, 0, size >> 8, size & 255, 8, 2, 0, 0, 0]);
+  const start = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  return Buffer.concat([start, chunk("IHDR", head), chunk("IDAT", deflateSync(rows)), chunk("IEND", Buffer.alloc(0))]);
+}
+
 /** Writes the songs on the Windows disk. tar on both sides is much faster than file by file. */
 function makeLibrary(disk) {
   const work = mkdtempSync(join(tmpdir(), "strumfall-library-"));
   const sound = new Uint8Array(4000);
+  const pictures = Array.from({ length: 3 }, (_, n) => pictureOf(n));
   for (let n = 0; n < songs; n += 1) {
     const folder = join(work, NAME, folderOf(n));
     mkdirSync(folder, { recursive: true });
     // Mixed, so that each order of the song list is another one
     const artist = `Test Fixture ${(n * 7919) % songs}`;
     const ini = `[song]\nname = Synthetic Song ${n}\nartist = ${artist}\nyear = ${1950 + (n % 70)}\n`;
-    for (const [i, content] of [sound, chartOf(n), ini, sound].entries()) {
+    for (const [i, content] of [pictures[n % 3], chartOf(n), ini, sound].entries()) {
       writeFileSync(join(folder, FILES[i]), content);
     }
   }
@@ -121,6 +146,56 @@ const measureList = `(async () => {
   };
 })()`;
 
+/** Without loading the page again. */
+const goToSongs = `(async () => {
+  const press = async (name) => {
+    const find = () => [...document.querySelectorAll("button")].find((each) => each.textContent.trim() === name);
+    while (!find()) await new Promise((done) => setTimeout(done, 10));
+    find().click();
+  };
+  await press("Back");
+  await press("Songs");
+  while (!document.querySelector("[role=listbox]")) await new Promise((done) => setTimeout(done, 10));
+  return null;
+})()`;
+
+/**
+ * How even the pictures come while the list moves (SPEC-008, AC-12): with a key held down, with the wheel, and with a stop
+ * at every song that is long enough for its picture to appear, also behind the details.
+ */
+const measureFrames = `(async () => {
+  const list = document.querySelector("[role=listbox]");
+  const press = (key) => list.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  const turn = () => list.dispatchEvent(new WheelEvent("wheel", { deltaY: 100, bubbles: true, cancelable: true }));
+  const record = async (act, every, ms) => {
+    const gaps = [];
+    const begin = performance.now();
+    let last = await new Promise((done) => requestAnimationFrame(done));
+    let next = 0;
+    while (performance.now() - begin < ms) {
+      if (performance.now() - begin >= next) {
+        act?.();
+        next += every;
+      }
+      const now = await new Promise((done) => requestAnimationFrame(done));
+      gaps.push(now - last);
+      last = now;
+    }
+    const sorted = gaps.toSorted((a, b) => a - b);
+    const at = (share) => Number(sorted[Math.floor((sorted.length - 1) * share)].toFixed(1));
+    return { perSecond: Math.round((gaps.length * 1000) / ms), median: at(0.5), p99: at(0.99), longest: at(1), above17: gaps.filter((gap) => gap > 17.5).length };
+  };
+  press("Home");
+  await new Promise((done) => setTimeout(done, 1000));
+  return {
+    resting: await record(null, 0, 3000),
+    key: await record(() => press("ArrowDown"), 33, 6000),
+    wheel: await record(turn, 50, 6000),
+    stops: await record(() => press("ArrowDown"), 400, 6000),
+    pictures: Boolean(document.querySelector("img.cover")) && Boolean(document.querySelector(".backdrop img")),
+  };
+})()`;
+
 /** Starts the clock, and gives the line with the result of the game. */
 const startClock = `(watch.pauses = [], watch.start = performance.now(), watch.steps = {}, (async () => {
   const status = () => [...document.querySelectorAll("[aria-live]")].map((line) => line.textContent).join(" ");
@@ -188,6 +263,9 @@ async function measure(name, url, folder) {
     console.log(`\n${name}`);
     console.log("import:", JSON.stringify(await add[name](browser, folder)));
     console.log("the same folder again:", JSON.stringify(await add[name](browser, folder)));
+    // In the same session, because the folder can be opened now, and its pictures are part of the work
+    await browser.evaluate(goToSongs);
+    console.log("frames of the song list, in ms:", JSON.stringify(await browser.evaluate(measureFrames)));
     const times = [];
     for (let i = 0; i < restarts; i += 1) {
       await browser.close();

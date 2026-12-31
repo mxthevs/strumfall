@@ -1,11 +1,14 @@
-/** An audio file as packets for the browser's decoder. All numbers of samples are at the rate of the file. */
+/**
+ * An audio file as packets for the browser's decoder, from its start or a later place on. All numbers of samples are at the
+ * rate of the file.
+ */
 export type PackedStem = {
   config: AudioDecoderConfig;
-  /** How many decoded samples come before the true start. */
+  /** How many decoded samples come before that place. */
   skip: number;
-  /** From the true start to the true end. */
+  /** From there to the true end. */
   samples: number;
-  /** Begins at the start of the file each time. */
+  /** Begins again each time. */
   packets: () => AsyncGenerator<Uint8Array>;
 };
 

@@ -11,11 +11,11 @@ type PlayMessage = Extract<ToDecoder, { kind: "play" }>;
 const send = (message: FromDecoder) => postMessage(message);
 let stems: (StemDecoder | null)[] = []; // Null for a file that is not decoded here
 
-async function open({ files, rate, mp3DecoderDelay }: OpenMessage) {
+async function open({ files, rate, mp3DecoderDelay, startAt }: OpenMessage) {
   const opened = await Promise.all(
     files.map(async ({ file, info }, stem) => {
       try {
-        const packed = await (info.kind === "mp3" ? openMp3(file, mp3DecoderDelay) : openOgg(file));
+        const packed = await (info.kind === "mp3" ? openMp3(file, mp3DecoderDelay, startAt) : openOgg(file, startAt));
         const onFailed = (error: unknown) => send({ kind: "failed", stem, isGone: isGone(error) });
         const decoder = createStemDecoder({ packed, stem, rate, onFailed });
         await decoder.decode();
