@@ -260,6 +260,21 @@ It is on the branch `phase-5-foundation`, and completes no milestone.
 | Guided guitar check | Left out. The [list of controls](../specifications/features/SPEC-010-controls-and-calibration.md) shows what is pressed, but it does not notice by itself when a press counts twice |
 | Diagnostic report, and the recording of the audio clock | Left out. The game has its log, and the measurement page judges the song clock |
 
+**Measured with the new tools on 2026-12-31,** on the typical PC, in the installed Edge and Firefox with hidden windows:
+
+- One song of 20 s: all 100 notes hit, no gap in the sound, 99% of the song clock within 0.10 ms (Edge) and 0.30 ms (Firefox), 180 and 179 frames per second, no late frame. With 40 ms of extra work in every frame, the page reports a failure, as it should.
+- Ten songs of 20 s in a row, each with a pause, with both browsers open at once:
+
+| Memory of the whole browser | Edge | Firefox |
+| --- | --- | --- |
+| Highest | 966 MB, after one minute | 1,412 MB, after four and a half minutes |
+| From the fifth song on | 830 to 851 MB | 1,363 to 1,412 MB |
+| 20 s after the last song | 436 MB | 771 MB |
+
+It stays nearly level while songs follow each other, and falls by about half afterwards. There is no limit to pass or fail. The numbers cannot be compared with those of [SPEC-001](../specifications/features/SPEC-001-feasibility-application.md#memory-in-a-long-session-n-6), whose songs were longer and other ones. A session of 20 longer songs was not measured again.
+
+In that Firefox run, two of the ten songs had no presses at all. The mistake was in the made-up player, which played to an output that the game had closed already. It is corrected and has a test, and 14 short songs in a row passed afterwards.
+
 Code in `src/input` that only the report used, which measured how long presses wait and which systems were tested, is removed too.
 
 #### Manual checks saved for later
