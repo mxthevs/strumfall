@@ -22,12 +22,12 @@ The production code of the game. One folder per domain, and what each may import
 | `audio/sound.ts` | Chooses for each file: in pieces (`pieces.ts`, its worker, and its worklet), or as a whole (`whole-stems.ts`) ([ADR-0010](../docs/decisions/0010-audio-playback.md)) |
 | `audio/ogg-stem.ts`, `audio/mp3-stem.ts`, `audio/stem-info.ts` | Read audio files |
 | `audio/decoder-delays.ts`, `audio/known-sound.*` | Measure what this browser's decoders add. [`scripts/make-audio.mjs`](../scripts/make-audio.mjs) makes the two sounds |
-| `rendering/picture.ts` | **The only way into the picture:** draws any view, chooses and lowers its resolution, and prepares it before a song ([SPEC-004](../docs/specifications/features/SPEC-004-rendering-subsystem.md)). Nothing in the game shows one yet |
+| `rendering/picture.ts` | **The only way into the picture:** draws any view, chooses and lowers its resolution, and prepares it before a song ([SPEC-004](../docs/specifications/features/SPEC-004-rendering-subsystem.md)). |
 | `rendering/view.ts` | What a view, such as the highway, has to offer |
 | `rendering/measurement.ts`, `rendering/resolution.ts` | Find the resolution that this computer can keep up with ([ADR-0017](../docs/decisions/0017-rendering.md)) |
 | `rendering/renderer.ts`, `rendering/screen.ts` | Open Three.js, and finish each frame with glow, colors, and smooth edges |
 | `rendering/picture-codes.ts` | Every problem of the picture |
-| `rendering/highway/highway.ts` | **The view of a song:** places neck, frets, notes, sustains, flames, sparks, and stage ([SPEC-005](../docs/specifications/features/SPEC-005-note-highway.md)). Nothing in the game shows it yet |
+| `rendering/highway/highway.ts` | **The view of a song:** places neck, frets, notes, sustains, flames, sparks, and stage ([SPEC-005](../docs/specifications/features/SPEC-005-note-highway.md)). |
 | `rendering/highway/highway-state.ts` | What of a song is visible at a moment, without drawing it. `lanes.ts` says where each lane is |
 | `rendering/highway/notes.ts` | The notes as lists of parts, with their shapes and paints in `note-shapes.ts` and `note-paints.ts` |
 | `rendering/highway/rehearsal.ts` | A made-up moment with every kind of note and effect. **Whatever a song can show must be in it,** or its shaders are built during the song |
@@ -45,15 +45,22 @@ The production code of the game. One folder per domain, and what each may import
 | `library/reader.ts`, `library/reader.worker.ts`, `library/song-reader.ts` | Reading in a worker, with `find-songs.ts`, `read-song.ts`, `song-contents.ts`, `titles.ts`, and `audio-files.ts` |
 | `library/folder-access.ts`, `library/open-song.ts`, `library/compare-audio.ts` | Files of songs that are known already |
 | `library/library-store.ts`, `library/work-queue.ts`, `library/sources.ts` | Saves only what has changed, does one thing after the other, and turns what the player added into folders and songs |
-| `settings/resolution-steps.ts`, `settings/graphics-levels.ts` | The heights that a picture can have, and the levels of its quality |
+| `gameplay/attempt.ts` | **The way into judging:** one try at a song, from the place that is heard to hits, misses, and sustains that were let go ([SPEC-009](../docs/specifications/features/SPEC-009-playing-a-song.md)). It knows no device, sound, or picture |
+| `gameplay/judge.ts`, `gameplay/frets.ts`, `gameplay/sustains.ts`, `gameplay/timing.ts` | Its rules: which press hits which note, how long a sustain is held, and all times in one place |
+| `gameplay/resuming.ts` | Where a song goes on after a pause |
+| `input/keyboard.ts`, `input/guitar.ts`, `input/devices.ts` | From keys and the guitar to the same actions with a time ([ADR-0012](../docs/decisions/0012-input.md)). `guitar.worker.ts` reads it beside the page, and `guitar-layout.ts` knows what its signals mean |
+| `settings/resolution-steps.ts`, `settings/graphics-levels.ts`, `settings/play-settings.ts` | The heights that a picture can have, the levels of its quality, and what can be set for playing |
 | `shared/median.ts` | The middle value of a list |
 | `app/game-library.ts` | Connects the library with the browser, the messages, and the page |
+| `app/playing.ts` | **The song that is played now,** for the page. `song-session.ts` joins its sound, picture, and judging, `highway-picture.ts` draws it, and `play-devices.ts` reads keyboard and guitar |
+| `app/kept-play-settings.ts`, `app/resolution-memory.ts` | What is remembered for the next song |
+| `ui/song-screen.tsx`, `ui/song-result.tsx`, `ui/play-step.tsx`, `ui/play-options.tsx` | The screens of a song: preparing, playing, pause, problem, and result, and the step before it |
 | `ui/page.tsx`, `ui/use-screens.ts`, `ui/menu-actions.ts` | **The screens of the game,** the way between them, and what each key does ([guide to the menus](../docs/vision/menu-guide.md)) |
 | `ui/choice.tsx` | Our own control for one of several names. Use it instead of `select`, and `Switch` in `ui/song-options.tsx` for on and off |
 | `ui/use-song-lines.ts`, `ui/song-options.tsx` | What the song list and the library share: the lines to show, and the bar with search, order, and filters |
 | `ui/setlist-screen.tsx`, `ui/song-rows.tsx`, `ui/song-details.tsx`, `ui/song-backdrop.tsx`, `ui/blurred-picture.tsx` | The song list, its moving rows, and everything about the chosen song ([SPEC-008](../docs/specifications/features/SPEC-008-setlist.md)) |
 | `ui/use-wheel.ts` | The mouse wheel as single steps, for every list that moves its choice |
-| `ui/part-choice.tsx`, `ui/pick-list.tsx`, `ui/song-check.tsx`, `app/check-song.ts`, `app/notice-words.ts` | Choosing chart, instrument, and difficulty, and the last step, which checks the files |
+| `ui/part-choice.tsx`, `ui/pick-list.tsx`, `ui/song-check.tsx`, `app/check-song.ts`, `app/notice-words.ts` | Choosing chart, instrument, and difficulty, and checking its files |
 | `ui/music-player.tsx`, `app/menu-music.ts`, `library/random-song.ts` | The music in the main menu. Its sound, and that of the previews, comes from `audio/menu-sound.ts` |
 | `ui/use-song-preview.ts`, `app/song-previews.ts`, `library/open-preview.ts` | When the preview of a song plays, and which part of which files |
 | `ui/library-panel.tsx`, `ui/song-table.tsx`, `ui/log-panel.tsx`, `ui/delete-panel.tsx`, `ui/messages.tsx` | Adding and removing songs, the log, "Delete everything", and the messages above every screen |

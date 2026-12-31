@@ -1,6 +1,6 @@
 import { render } from "preact";
 import { afterEach, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { cdp, page, userEvent } from "vitest/browser";
 import "../../src/app/style.css";
 import { type PlaySettings, STANDARD_PLAY_SETTINGS } from "../../src/settings/play-settings";
 import { type PlayedSong, SongScreen, type SongStage } from "../../src/ui/song-screen";
@@ -40,6 +40,18 @@ test("while it prepares, it names song and part, and Escape leaves (F-3)", async
   await expect.element(button("Leave the song")).toHaveFocus();
   await userEvent.keyboard("{Escape}");
   expect(actions.leave).toHaveBeenCalledOnce();
+});
+
+test("Enter that is still held from the choice before does not leave the song", async () => {
+  const { actions } = show({ kind: "preparing" });
+  await expect.element(button("Leave the song")).toHaveFocus();
+  const enter = { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" } as const;
+  await cdp().send("Input.dispatchKeyEvent", { ...enter, autoRepeat: true });
+  expect(actions.leave).not.toHaveBeenCalled();
+  await cdp().send("Input.dispatchKeyEvent", { ...enter, type: "keyUp" });
+  await cdp().send("Input.dispatchKeyEvent", enter);
+  expect(actions.leave).toHaveBeenCalledOnce();
+  await cdp().send("Input.dispatchKeyEvent", { ...enter, type: "keyUp" });
 });
 
 test("beside the notes there is only the combo, and at the beginning the title (F-15)", async () => {

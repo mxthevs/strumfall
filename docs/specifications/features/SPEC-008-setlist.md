@@ -106,7 +106,7 @@ This specification turns the owner's [choice of menus](../../vision/visual-direc
 
 - **F-22:** Choosing a song opens the choice of **chart** (if there are several, with charter and length), **instrument,** and **difficulty,** each with its number of notes and its intensity. Keys, the wheel, and a click work as in the song list. Only what exists is offered. The result is one song, instrument, and difficulty.
 - **F-23:** The last instrument and difficulty are chosen already, also in the next session. If the song lacks that difficulty, the nearest easier one is chosen, then the nearest harder one.
-- **F-24:** **Until gameplay exists,** the last step checks the song: it opens chart and audio through the library and says whether both are ready, and that it cannot be played yet (D-2). Notices about the chart are shown there.
+- **F-24:** **Until gameplay exists,** the last step checks the song: it opens chart and audio through the library and says whether both are ready, and that it cannot be played yet (D-2). Notices about the chart are shown there. [SPEC-009](SPEC-009-playing-a-song.md), F-1, has replaced this: the last step now plays the song.
 
 ### Instruments, best score, and preview
 

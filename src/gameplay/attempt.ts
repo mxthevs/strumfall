@@ -23,6 +23,7 @@ export function createAttempt(notes: readonly Note[], offsetMs: number) {
   const drops = new Map<number, ShownDrop[]>();
   let from: number | null = null;
   let sound = 0;
+  let firstWithSound = 0; // The first press that was corrected with this value
   let picture = 0;
   const pressed = (heard: number) => heard - offset - sound; // Where the player meant to press
   const drawn = (heard: number) => heard - offset + picture;
@@ -50,6 +51,7 @@ export function createAttempt(notes: readonly Note[], offsetMs: number) {
     start(place: number, corrections: Corrections, held: readonly boolean[]) {
       const isFirst = from === null || place <= begin;
       from = place;
+      if (corrections.sound / 1000 !== sound) firstWithSound = judge.errors.length;
       sound = corrections.sound / 1000;
       picture = corrections.picture / 1000;
       const judged = judge.verdicts.length;
@@ -102,7 +104,8 @@ export function createAttempt(notes: readonly Note[], offsetMs: number) {
     get longestCombo() {
       return judge.longestCombo;
     },
-    timing: judge.timing,
+    /** Of the presses since the correction was last changed, because others say nothing about it. */
+    timing: () => judge.timing(firstWithSound),
     errors: judge.errors,
   };
 }

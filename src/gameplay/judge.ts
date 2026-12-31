@@ -211,11 +211,12 @@ export function createJudge(track: readonly Note[]) {
       return verdicts;
     },
 
-    /** Average and scatter (standard deviation) of the hits that had a press, or null without any. */
-    timing() {
-      if (errors.length === 0) return null;
-      const average = errors.reduce((sum, error) => sum + error, 0) / errors.length;
-      const variance = errors.reduce((sum, error) => sum + (error - average) ** 2, 0) / errors.length;
+    /** Average and scatter (standard deviation) of the presses that hit, from this one on. Null without any. */
+    timing(first = 0) {
+      const counted = errors.slice(first);
+      if (counted.length === 0) return null;
+      const average = counted.reduce((sum, error) => sum + error, 0) / counted.length;
+      const variance = counted.reduce((sum, error) => sum + (error - average) ** 2, 0) / counted.length;
       return { averageSeconds: average, scatterSeconds: Math.sqrt(variance) };
     },
   };

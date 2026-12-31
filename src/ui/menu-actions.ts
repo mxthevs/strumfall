@@ -26,7 +26,7 @@ const KEYS: Readonly<Record<string, MenuAction>> = {
 };
 
 /** Holding these must not do them again. */
-const ONCE: readonly MenuAction[] = ["pause", "next-song", "show-song"];
+const ONCE: readonly MenuAction[] = ["choose", "back", "pause", "next-song", "show-song"];
 
 const KEYS_WHILE_TYPING: readonly string[] = ["ArrowUp", "ArrowDown", "Enter", "Escape"];
 
@@ -52,6 +52,9 @@ export function useMenuActions(onAction: (action: MenuAction) => boolean) {
   latest.current = onAction;
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      // Browsers press the focused button again and again. After a choice, that is one of the next screen
+      const isHeldEnter = event.repeat && event.key === "Enter" && !(event.target instanceof HTMLTextAreaElement);
+      if (isHeldEnter) event.preventDefault();
       const action = actionOf(event);
       if (!action || event.defaultPrevented) return;
       if (belongsToControl(event.target, event.key)) return;

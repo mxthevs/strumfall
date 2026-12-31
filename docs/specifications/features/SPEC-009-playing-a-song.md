@@ -177,7 +177,6 @@ On 2026-12-31, with the approval of this specification:
 
 | Question | Blocks | Who |
 | --- | --- | --- |
-| How long does a song with many files take to start on the typical PC? | Nothing. It is measured with AC-17 | Agent |
 | Does the note of the same fret under a sustain feel right? YARG marks this case as unfinished in its code | Nothing. AC-18 can change it | Owner |
 
 ## Implementation plan
@@ -197,6 +196,27 @@ What comes from `feasibility/`:
 The feasibility application keeps its own player until calibration has moved, because its calibration check and its measurements use it. Judge and input exist only once, in `src/`.
 
 Order: judge; wrong frets and sustains; input; the session with start, pause, and end; screens and settings; smoke test; measurement; review.
+
+## Results
+
+**Verified** on 2026-12-31 on the typical PC, in the installed Edge and Firefox, in hidden windows of 1920 by 1080, with a build of the game that also reported its song clock (AC-17). The song was synthetic and dense: eight Opus files, chords, open notes, and sustains, pressed by a script on the page. A visible window is part of the [manual round](../../development/milestones.md#manual-checks-saved-for-later).
+
+| | Edge | Edge, second run | Firefox | Limit |
+| --- | --- | --- | --- | --- |
+| Length | 40 s | 20 s | 30 s | |
+| Notes hit | 225 of 225 | 100 of 100 | 159 of 159 | |
+| Frames per second | 131 | 180 | 180 | 60 |
+| 99% of frame times below | 20.6 ms | 5.7 ms | 5.6 ms | 25 ms |
+| Frames above 25 ms | 0 | 0 | 0 | 6 in a minute |
+| Longest gap in the first two seconds | 5.7 ms | Below 25 ms | 5.6 ms | 50 ms |
+| 99% of song clock readings within | 0.8 ms | 0.1 ms | 0.3 ms | 2 ms |
+| From a key press to the end of the next frame, median and 99% | 4.7 and 19.4 ms | 99%: 6.1 ms | 4.2 and 6.9 ms | None yet |
+| From Play to the song, first time in a new browser | 2.6 s | 2.6 s | 2.4 s | None |
+| The same with "Play again" | Not measured | 0.14 s | 0.18 s | None |
+
+- The first Edge run was slower than the second one. The cause was not investigated, and it stayed within the limits.
+- The first start also measures which resolution suits the computer. The silence of three seconds before the song is not included. The time from the browser to the display is not included in any row.
+- Presses came from a script, so this says nothing about the keyboard, the guitar, or the real sound output (AC-18).
 
 ## Change log
 

@@ -35,6 +35,19 @@ test("the calibration moves presses back and draws notes earlier (F-28)", () => 
   expect(early.timing()?.averageSeconds).toBeCloseTo(0);
 });
 
+test("the average leaves out presses that were corrected with another value (SPEC-009, F-18)", () => {
+  const attempt = createAttempt([note(1), note(3), note(5)], 0);
+  attempt.start(0, none, []);
+  attempt.press(strum, 0.95);
+  attempt.start(2, { sound: -50, picture: 0 }, []);
+  expect(attempt.timing()).toBeNull();
+  attempt.press(strum, 2.96);
+  attempt.start(4, { sound: -50, picture: 0 }, []);
+  attempt.press(strum, 4.96);
+  expect(attempt.timing()?.averageSeconds).toBeCloseTo(0.01);
+  expect(attempt.state.hits).toBe(3);
+});
+
 test("a note is missed only when no corrected press can still arrive (F-22)", () => {
   const attempt = createAttempt([note(1)], 0);
   attempt.start(0, { sound: 100, picture: 0 }, []);
