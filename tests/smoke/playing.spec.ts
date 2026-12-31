@@ -118,3 +118,35 @@ test("pauses with Escape, keeps the settings, and leaves nothing behind (AC-8, A
   await expect(page.getByRole("spinbutton", { name: "Timing" })).toHaveValue("-35");
   await expect(page.getByRole("checkbox", { name: /Optional Strumming/ })).not.toBeChecked();
 });
+
+test("a reload keeps the choice of the part, also if the settings are slower than the library (F-8)", async ({
+  page,
+  server,
+  folder,
+}) => {
+  await prepare(page, server.url, folder);
+  await page.waitForTimeout(600); // The chosen song is saved when it has rested for a moment
+  await page.addInitScript(() => {
+    // Everything that is read by its key comes late, which is how settings are read
+    const { get } = IDBObjectStore.prototype;
+    IDBObjectStore.prototype.get = function (key) {
+      const request = get.call(this, key);
+      const late = new EventTarget();
+      const pass = (event: Event) => setTimeout(() => late.dispatchEvent(new Event(event.type)), 300);
+      for (const type of ["success", "error"]) request.addEventListener(type, pass);
+      return new Proxy(request, {
+        get(target, name) {
+          if (name === "addEventListener") return late.addEventListener.bind(late);
+          return Reflect.get(target, name, target);
+        },
+        set(target, name, value) {
+          if (typeof name === "string" && name.startsWith("on")) late.addEventListener(name.slice(2), value);
+          else Reflect.set(target, name, value, target);
+          return true;
+        },
+      });
+    };
+  });
+  await page.reload();
+  await expect(page.getByRole("listbox", { name: "Instrument" })).toBeFocused();
+});

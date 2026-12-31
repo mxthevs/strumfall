@@ -93,8 +93,8 @@ const deletion = {
 watchPage(problems);
 draw(); // If this fails, the game has not started, and the page goes on saying so
 document.getElementById("not-started")?.remove();
-void setlist.load();
 void playSettings.load();
 void resolutionMemory.load();
 void library.music.load();
-void library.start();
+// The library comes second, or the song that was chosen before a reload would look as if it were gone
+void setlist.load().finally(library.start);
