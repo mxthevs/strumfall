@@ -17,7 +17,7 @@ beforeEach(() => {
     const action = toAction(press);
     if (action) actions.push(action);
   };
-  stop = readKeyboard({ emit, assignment: () => assignment, isPlaying: () => isPlaying });
+  stop = readKeyboard({ emit, assignment: () => assignment, isForSong: () => isPlaying });
 });
 afterEach(() => {
   stop();

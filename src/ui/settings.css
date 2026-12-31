@@ -8,6 +8,10 @@
   color: var(--light);
 }
 
+.controls-panel a {
+  color: var(--light);
+}
+
 .controls-panel table {
   margin: calc(12 * var(--u)) 0;
   margin-left: calc(-18 * var(--u));

@@ -14,6 +14,9 @@ import { createMenuPresses } from "./menu-presses";
 
 const ASSIGNING_LIMIT = 10_000; // Milliseconds without a press (F-9)
 
+/** Milliseconds. Who still presses when a song ends must not choose something in its result. The value is our choice. */
+const REST_AFTER_SONG = 500;
+
 const PROBLEMS: Readonly<Record<GuitarProblem, string>> = {
   "nothing chosen": "No guitar was chosen.",
   "could not open": "The guitar could not be opened. Close other programs that use it, and connect it again.",
@@ -25,10 +28,9 @@ function guitarText({ reader, canChoose, hidesList, problem }: GuitarState, supp
     return "A controller is connected. If it is not the guitar, disconnect it.";
   }
   if (reader) return `The ${kind} is connected.`;
-  if (support === "impossible") return "The tested guitar does not work in this browser. The keyboard does.";
+  if (support === "impossible") return "Guitars may not work in this browser. The keyboard does.";
   const next = canChoose ? "Connect it, and choose it once." : "Connect it, and press a fret.";
-  const doubt = support === "untested" ? " Nobody has tried it in this browser." : "";
-  return `${problem ? PROBLEMS[problem] : "No guitar is connected."} ${next}${doubt}`;
+  return `${problem ? PROBLEMS[problem] : "No guitar is connected."} ${next}`;
 }
 
 type Options = {
@@ -47,6 +49,7 @@ export function createDevices(options: Options) {
   const support = guitarSupport(navigator);
   let hadGuitar = false;
   let last: Source = "keyboard";
+  let lastSongPress = Number.NEGATIVE_INFINITY;
   let watchers = 0; // Of the list of controls, which shows every press
   let assigning: { device: DeviceKind; control: Control; stop: () => void } | null = null;
 
@@ -62,17 +65,26 @@ export function createDevices(options: Options) {
     isTurned: () => isLefty() && controls.state.padKind === "guitar",
   });
 
+  /** Also right after a song, until the player has stopped pressing. Nobody pauses by accident, so that ends it too. */
+  const isForSong = ({ control, time }: Pick<Press, "control" | "time">) => {
+    return isPlaying() || (control !== "pause" && time - lastSongPress < REST_AFTER_SONG);
+  };
+
   /** A press counts either in the song or in the menu, depending on where it began (F-16). */
+  function takeInMenu(press: Press, belongsToSong: boolean) {
+    if (press.isDown && !press.isOld) use("pad");
+    if (belongsToSong) menu.leave();
+    else menu.take(press);
+  }
   function onPress(press: Press, source: Source) {
     if (watchers) onChange();
-    const isForSong = isPlaying();
+    const belongsToSong = isForSong(press);
+    // Who pauses has stopped, and may use the menu at once
+    if (belongsToSong) lastSongPress = press.control === "pause" ? Number.NEGATIVE_INFINITY : press.time;
     const action = toAction(press);
     // Escape in a menu is for the menu. Frets are followed everywhere, because they may be held when the song goes on
-    if (action && (isForSong || source === "pad" || "fret" in action)) onAction(action, kindOf(source));
-    if (source !== "pad") return;
-    if (press.isDown && !press.isOld) use(source);
-    if (isForSong) menu.release();
-    else menu.take(press);
+    if (action && (isPlaying() || source === "pad" || "fret" in action)) onAction(action, kindOf(source));
+    if (source === "pad") takeInMenu(press, belongsToSong);
   }
   const devices = joinDevices(onPress);
 
@@ -158,7 +170,7 @@ export function createDevices(options: Options) {
       readKeyboard({
         emit: (press) => devices.take(press, "keyboard"),
         assignment: () => assignment("keyboard"),
-        isPlaying,
+        isForSong,
       });
       // Not for the keys that the menus get from a guitar or controller
       for (const type of ["keydown", "pointerdown"]) {

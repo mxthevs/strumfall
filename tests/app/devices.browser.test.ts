@@ -7,7 +7,10 @@ import type { Action } from "../../src/input/action";
 import { keepInMemory } from "../../src/storage/in-memory";
 import { gamepad } from "../input/guitar-signals";
 
+const state = { isPlaying: false };
+
 afterEach(() => {
+  state.isPlaying = false; // The devices of earlier tests still listen to the same page
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
@@ -19,7 +22,6 @@ function open() {
   vi.spyOn(navigator, "getGamepads").mockImplementation(() => {
     return [pad && ({ ...pad, index: 0, connected: true } as unknown as Gamepad)];
   });
-  const state = { isPlaying: false };
   const actions: string[] = [];
   const menu: string[] = [];
   const onGuitarGone = vi.fn();
@@ -42,7 +44,9 @@ function open() {
   };
   show({});
   const key = (code: string, more: KeyboardEventInit = {}) => {
-    dispatchEvent(new KeyboardEvent("keydown", { code, cancelable: true, ...more }));
+    const event = new KeyboardEvent("keydown", { code, cancelable: true, ...more });
+    Object.defineProperty(event, "timeStamp", { value: performance.now() }); // The clock of this test
+    dispatchEvent(event);
     dispatchEvent(new KeyboardEvent("keyup", { code }));
   };
   return { state, actions, menu, onGuitarGone, controls, devices, show, key };
@@ -135,4 +139,47 @@ test("says when an assigned button is not on the device", () => {
   const { pad } = devices.view.assignments;
   controls.change({ assignments: { ...controls.state.assignments, guitar: { ...pad, green: "button 20" } } });
   expect([devices.view.isMissing("button 20"), devices.view.isMissing("button 16")]).toEqual([true, false]);
+});
+
+test("who goes on pressing when a song ends chooses nothing in its result, until they have stopped (AC-9)", () => {
+  const { state, menu, controls, devices, show, key } = open();
+  controls.change({
+    assignments: {
+      ...controls.state.assignments,
+      keyboard: { ...devices.view.assignments.keyboard, "strum-down": "Enter" },
+    },
+  });
+  const wasForMenu = vi.fn();
+  const onKey = (event: KeyboardEvent) => event.defaultPrevented || wasForMenu();
+  addEventListener("keydown", onKey);
+  state.isPlaying = true;
+  show({ frets: [1] });
+  show({});
+  state.isPlaying = false;
+  for (let i = 0; i < 4; i++) {
+    vi.advanceTimersByTime(300);
+    show({ frets: [1] });
+    show({});
+  }
+  key("Enter");
+  expect(menu).toEqual([]);
+  expect(wasForMenu).not.toHaveBeenCalled();
+  key("Escape"); // Nobody presses it by accident
+  expect(wasForMenu).toHaveBeenCalledTimes(1);
+  vi.advanceTimersByTime(600);
+  key("Enter");
+  show({ frets: [1] });
+  removeEventListener("keydown", onKey);
+  expect(menu).toEqual(["choose"]);
+  expect(wasForMenu).toHaveBeenCalledTimes(2);
+});
+
+test("after the song was paused on purpose, the next press is for the menu at once", () => {
+  const { state, menu, show } = open();
+  state.isPlaying = true;
+  show({ start: true });
+  state.isPlaying = false;
+  show({});
+  show({ frets: [1] });
+  expect(menu).toEqual(["choose"]);
 });

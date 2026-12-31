@@ -39,7 +39,7 @@ test("a strum that is held repeats, until it is let go or a song begins", () => 
   vi.advanceTimersByTime(1000);
   expect(act).toHaveBeenCalledTimes(4);
   press("strum-up");
-  presses.release();
+  presses.leave();
   vi.advanceTimersByTime(1000);
   expect(act).toHaveBeenCalledTimes(5);
 });
@@ -58,4 +58,12 @@ test("a guitar that is turned around has its strum bar turned too (AC-11)", () =
   press("strum-up");
   press("strum-down");
   expect(seen()).toEqual(["down", "up"]);
+});
+
+test("orange that is let go in a song is not held in the next menu", () => {
+  const { press, presses, seen } = open();
+  press("orange");
+  presses.leave();
+  press("strum-down");
+  expect(seen()).toEqual(["down"]);
 });

@@ -307,7 +307,7 @@ test("the picture value draws notes earlier, and changes no judging (SPEC-010, A
   await song.reach(5);
   await vi.waitFor(() => expect(song.session.stage).toMatchObject({ kind: "over", result: { hits: 1 } }));
   const { stage } = song.session;
-  expect(stage.kind === "over" && Math.abs(stage.result.averageMs ?? 99)).toBeLessThan(30); // A frame at most
+  expect(stage.kind === "over" && Math.abs(stage.result.averageMs ?? 99)).toBeLessThan(30); // A frame or two, and not the 40 of the picture
 });
 
 test("Lefty Flip turns the lanes when the song goes on, and the same fret still hits (SPEC-010, AC-11)", async () => {

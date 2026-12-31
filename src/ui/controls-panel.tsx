@@ -25,6 +25,7 @@ export type ControlsActions = {
   watch: () => () => void;
 };
 
+const ISSUES = "https://github.com/mxthevs/strumfall/issues";
 const KIND_NAMES = { guitar: "Guitar", controller: "Controller" } as const;
 const KIND_CHOICES = [
   ["guitar", KIND_NAMES.guitar],
@@ -95,7 +96,13 @@ export function ControlsPanel({ view, actions }: { view: ControlsView; actions: 
           Choose the guitar
         </button>
       )}
-      <p>Only one guitar was tested. Other guitars and controllers may work once you have assigned their controls.</p>
+      <p>
+        If the buttons do not match, assign them below. If your guitar or controller still does not work,{" "}
+        <a href={ISSUES} target="_blank" rel="noreferrer">
+          open an issue
+        </a>
+        , and the team can have a look.
+      </p>
       <table>
         <thead>
           <tr>

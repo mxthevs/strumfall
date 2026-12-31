@@ -48,3 +48,10 @@ test("asks for the press, and says what the device does not have", async () => {
   await button("Reset the controller").click();
   expect(actions.reset).toHaveBeenCalledWith("controller");
 });
+
+test("invites the player to open an issue for a device that does not work (F-5)", async () => {
+  show();
+  const link = page.getByRole("link", { name: "open an issue" });
+  await expect.element(link).toHaveAttribute("href", "https://github.com/mxthevs/strumfall/issues");
+  await expect.element(link).toHaveAttribute("rel", "noreferrer");
+});

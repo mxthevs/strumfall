@@ -1,4 +1,4 @@
-// Where the tested guitar works (ADR-0012). The game must not promise more.
+// Where the tested guitar works (ADR-0012). The game says nothing about the others, and promises nothing.
 
 /** Safari has no way to read it. "untested" means that it may work. */
 export type GuitarSupport = "tested" | "untested" | "impossible";

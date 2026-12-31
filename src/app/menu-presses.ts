@@ -55,7 +55,10 @@ export function createMenuPresses({ act, isTurned }: Options) {
       const action = ACTIONS[control];
       if (action) act(action);
     },
-    /** The presses belong to a song from now on. */
-    release,
+    /** The presses belong to a song from now on, so nobody would say here that they have ended. */
+    leave() {
+      release();
+      isShifted = false;
+    },
   };
 }

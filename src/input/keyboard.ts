@@ -1,5 +1,5 @@
 import { type Assignment, CONTROLS, type Control } from "../settings/controls";
-import type { EmitPress } from "./action";
+import type { EmitPress, Press } from "./action";
 
 const isTyping = (target: EventTarget | null) => {
   return target instanceof HTMLTextAreaElement || (target instanceof HTMLInputElement && target.type === "number");
@@ -10,15 +10,15 @@ type KeyboardOptions = {
   emit: EmitPress;
   /** Places on the keyboard, not letters, so they are the same in every language (SPEC-010, F-11). */
   assignment: () => Assignment;
-  /** The keys belong to a song, and not to a menu. */
-  isPlaying?: () => boolean;
+  /** Whether a key that is pressed now belongs to a song, and not to a menu. */
+  isForSong?: (press: Pick<Press, "control" | "time">) => boolean;
 };
 
 /**
  * Reads the keyboard until the returned function is called. The events carry the time of the press. It is read in menus
  * too, because a player may hold frets before the song goes on, and the list of controls shows what is pressed.
  */
-export function readKeyboard({ emit, assignment, isPlaying = () => true }: KeyboardOptions): () => void {
+export function readKeyboard({ emit, assignment, isForSong = () => true }: KeyboardOptions): () => void {
   const held = new Map<string, Control>(); // By key, because the assignment can change while one is down
   const controlOf = (code: string) => {
     const assigned = assignment();
@@ -27,7 +27,7 @@ export function readKeyboard({ emit, assignment, isPlaying = () => true }: Keybo
   const onDown = (event: KeyboardEvent) => {
     const control = controlOf(event.code);
     if (!control || isShortcut(event) || isTyping(event.target)) return;
-    if (isPlaying()) event.preventDefault(); // The arrows would scroll the page
+    if (isForSong({ control, time: event.timeStamp })) event.preventDefault(); // The arrows would scroll the page
     if (event.repeat || held.has(event.code)) return; // Some systems do not mark a repeated key
     held.set(event.code, control);
     emit({ control, isDown: true, time: event.timeStamp });

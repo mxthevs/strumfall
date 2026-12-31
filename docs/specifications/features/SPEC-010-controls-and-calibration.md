@@ -41,7 +41,7 @@ changed, left-handed players get a mirrored highway, and a short calibration fin
 ### Devices
 
 - **F-4:** Guitar and controller are read on every screen, not only while playing. A press counts only while the window has the keyboard, so that playing another game does not move these menus.
-- **F-5: Any controller that the browser shows through the Gamepad API can be used,** if its controls were assigned or match the defaults. The game says which devices were tested, and claims nothing about others.
+- **F-5: Any controller that the browser shows through the Gamepad API can be used,** if its controls were assigned or match the defaults. The game claims nothing about devices that were not tested. It does not warn about them either: the settings invite the player to open an issue if one does not work (owner, 2026-12-31).
 - **F-6:** The player says whether the device is a **guitar or a controller.** The game cannot tell: Firefox gives the owner's guitar and PS3 controller the same name and layout
   ([RES-005](../../research/findings/RES-005-audio-and-input-timing.md)). It is a guitar until the player changes that. Each of the two has its own assignment. Optional Strumming applies to keyboard and controller, never to the guitar (FR-025).
 - **F-7:** The guitar has the same assignment whether it is read through WebHID, WebUSB, or the Gamepad API. An assignment made in Edge would mean the same in Firefox, although browsers do not share it.
@@ -71,6 +71,7 @@ changed, left-handed players get a mirrored highway, and a short calibration fin
 - **F-15:** Everything between the main menu and the result can be reached this way, also the settings, the filters, and the dialogs. Three steps need a key or a click, because browsers demand it, and the game says so when it happens:
   the first sound after the page was opened, access to a folder, and choosing the guitar from the browser's list.
 - **F-16:** A press that started in a menu does nothing in the song that it starts, and the reverse. A fret that is still down counts as held.
+  Who goes on pressing when a song ends has not chosen anything: presses count in the menu again after half a second without one, or at once after a pause that the player asked for. Pause and Escape always count.
 
 ### Lefty Flip
 
@@ -224,8 +225,40 @@ Increments, each with its tests: settings and assignments; readers; settings scr
 
 **Risk:** the menus were written for a keyboard. Guitar and controller therefore press the same keys for them, so that no screen needs a second way.
 
+## Results
+
+**Verified** on 2026-12-31 on the typical PC, in the installed Edge and Firefox, in hidden windows.
+
+**Playing (N-1),** with the dense synthetic song of [SPEC-009](SPEC-009-playing-a-song.md#results), 40 seconds, 1920 by 1080:
+
+| | Edge | Firefox | Limit |
+| --- | --- | --- | --- |
+| Notes hit | 225 of 225 | 225 of 225 | |
+| Frames per second | 180 | 180 | 60 |
+| Frames above 25 ms | 0 | 0 | 6 in a minute |
+| 99% of song clock readings within | 0.3 ms | 0.3 ms | 2 ms |
+
+**Calibration (N-2, AC-12),** where a made-up player strums with known delays on the page `/checks/calibration/`. Edge and Firefox gave the same values:
+
+| | Wanted | Found |
+| --- | --- | --- |
+| Slow display: timing, picture | 82 ms, 25 ms | 82 ms, 25 ms |
+| Quick display: timing, picture | 52 ms, 0 ms | 52 ms, 0 ms |
+
+This shows that the game adds no error of its own. It says nothing about how evenly a person strums.
+
+**Criteria:** AC-1 to AC-17 have automated tests that name them. AC-18 is open and waits for the [manual round](../../development/milestones.md). Limits of the evidence:
+
+- **AC-8:** the first sound and the access to a folder are tried in both browsers. The button that opens the browser's list of guitars has the same mark, but no test opens that list.
+- **AC-17:** the display lock is simulated. Nobody has seen a real display stay on yet.
+- **No real guitar or controller** was used.
+
+**Deviation:** where the highway cannot be drawn, the test with pictures is still offered after the one with sound. The page says why it cannot run when the player starts it, because the game only finds out then. The timing is already saved at that point.
+
 ## Change log
 
 | Date | Change | Approval |
 | --- | --- | --- |
 | 2026-12-31 | First version | Approved by the owner |
+| 2026-12-31 | Built. F-16 says when presses count in the menu again after a song, which the code review showed to be needed | Part of the approval, for the owner to confirm |
+| 2026-12-31 | F-5: an invitation to open an issue replaces the notes about what was tested | Asked for by the owner |
