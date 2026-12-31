@@ -1,0 +1,15 @@
+@import "../../../src/app/style.css";
+
+/* The page scrolls, and the game covers it only while a song is open */
+body {
+  margin: 1rem;
+  overflow: auto;
+}
+
+#app {
+  background: #0b0b0c;
+}
+
+#app[hidden] {
+  display: none;
+}

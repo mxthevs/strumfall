@@ -6,8 +6,8 @@
 import { repeatMp3, repeatOpus } from "../../tests/audio/long-files";
 import mp3Url from "../../tests/fixtures/audio/bass.mp3?url";
 import opusUrl from "../../tests/fixtures/audio/guitar.opus?url";
+import { makeDenseSong, STEMS as stems } from "../../tests/pages/playing/dense-song";
 import { installPlayer, type PlayerWindow, type Script } from "../../tests/smoke/scripted-player";
-import { makeDenseSong, stems } from "./dense-song";
 import { judgeReport, type Kind } from "./judge-report";
 import { recordClock } from "./record-clock";
 

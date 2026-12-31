@@ -2,6 +2,7 @@
 import type { PictureWish } from "../../../src/rendering/picture";
 import { createFrameTimes } from "../../rendering/frame-times";
 import type { Result } from "../check-page";
+import { describeFrames, holdsFrameLimits } from "../frame-limits";
 import { nextFrame, openWorkingPicture, wish } from "./test-picture";
 
 export const seconds = Number(new URLSearchParams(location.search).get("seconds") ?? 30);
@@ -27,13 +28,12 @@ export async function checkSmoothness(): Promise<Result[]> {
   picture.dispose();
   const judged = frames.judged();
   if (!judged) return [{ passed: false, lines: ["Smoothness: no frame was drawn"] }];
-  const { perSecond, p99, latePerMinute, longestAtStart } = judged;
   return [
     {
-      passed: perSecond >= 59.5 && p99 < 25 && latePerMinute <= 6 && longestAtStart <= 50,
+      passed: holdsFrameLimits(judged),
       lines: [
-        `Smoothness for ${seconds} s: ${perSecond.toFixed(1)} frames per second, 99% below ${ms(p99)}`,
-        `  Longer than 25 ms: ${latePerMinute.toFixed(1)} in a minute. Longest in the first two seconds: ${ms(longestAtStart)}`,
+        `Smoothness for ${seconds} s`,
+        ...describeFrames(judged),
         `  Lines: ${chosen} at the start, ${canvas.height} at the end. Measured: ${measured}`,
       ],
     },

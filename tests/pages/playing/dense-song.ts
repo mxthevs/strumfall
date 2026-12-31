@@ -1,9 +1,9 @@
-// A dense synthetic song and the presses that hit all of it (SPEC-001, AC-26)
-import { chart } from "../../tests/formats/build-files";
-import type { Script } from "../../tests/smoke/scripted-player";
+// A dense synthetic song and the presses that hit all of it
+import { chart } from "../../formats/build-files";
+import type { Script } from "../../smoke/scripted-player";
 
-const keys = ["KeyA", "KeyS", "KeyJ", "KeyK", "KeyL"];
-export const stems = ["song", "guitar", "rhythm", "bass", "keys", "crowd", "vocals", "drums"];
+const KEYS = ["KeyA", "KeyS", "KeyJ", "KeyK", "KeyL"];
+export const STEMS = ["song", "guitar", "rhythm", "bass", "keys", "crowd", "vocals", "drums"];
 
 /** Eight notes in a second at 120 BPM: chords, open notes, and a sustain in every other bar. A third are star power. */
 export function makeDenseSong(seconds: number) {
@@ -26,7 +26,7 @@ export function makeDenseSong(seconds: number) {
     }
     const low = (i * 3) % 4;
     for (const fret of [low, low + 1]) lines.push(`${tick} = N ${fret} ${length}`);
-    const chord = keys.slice(low, low + 2);
+    const chord = KEYS.slice(low, low + 2);
     script.push([at, ...chord.map((key) => `+${key}`), "ArrowDown"]);
     script.push([at + held, ...chord.map((key) => `-${key}`)]);
   }

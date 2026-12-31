@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { readChart } from "../../src/formats/read-chart";
-import { makeDenseSong, stems } from "../checks/dense-song";
+import { makeDenseSong, STEMS as stems } from "../../tests/pages/playing/dense-song";
 import { judgeReport, type Kind } from "../checks/judge-report";
 
 const good = `Audio
