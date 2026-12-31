@@ -1,14 +1,14 @@
 // The fields and the message of the calibration (SPEC-001, F-28 and F-29).
 import { render } from "preact";
 import { afterEach, expect, test } from "vitest";
-import { createCalibrator } from "../src/app/calibrator";
+import { createKeptCalibration } from "../src/app/kept-calibration";
 import type { SettingsStore } from "../src/storage/settings-store";
 import { CalibrationPanel } from "../src/ui/calibration-panel";
 
 const root = document.body.appendChild(document.createElement("div"));
 afterEach(() => render(null, root));
 
-/** The panel with the real calibrator. Each save waits until the test ends it. */
+/** The panel with the real calibration. Each save waits until the test ends it. */
 function open() {
   const saves: { done: () => void; fail: () => void }[] = [];
   const store: SettingsStore = {
@@ -17,13 +17,12 @@ function open() {
     remove: async () => {},
   };
   let failures = 0;
-  const calibrator = createCalibrator({
+  const calibration = createKeptCalibration({
     store,
     onView: () => show(),
     onStoreFailed: () => failures++,
-    onStart: () => {},
   });
-  const show = () => render(<CalibrationPanel {...calibrator} view={calibrator.view} />, root);
+  const show = () => render(<CalibrationPanel {...calibration} view={calibration.view} />, root);
   show();
   const field = root.querySelector("input");
   if (!field) throw new Error("no field");
@@ -32,7 +31,7 @@ function open() {
     field.dispatchEvent(new Event("change", { bubbles: true }));
   };
   const message = () => root.querySelector("[role=status]")?.textContent;
-  return { calibrator, field, enter, message, saves, failures: () => failures };
+  return { calibration, field, enter, message, saves, failures: () => failures };
 }
 
 const later = () => new Promise((done) => setTimeout(done, 100)); // Longer than two frames
@@ -47,8 +46,8 @@ test("typing right after a change is not undone", async () => {
 });
 
 test("a change from elsewhere reaches the field", () => {
-  const { calibrator, field } = open();
-  calibrator.set({ sound: -12 });
+  const { calibration, field } = open();
+  calibration.set({ sound: -12 });
   expect(field.value).toBe("-12");
 });
 

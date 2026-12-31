@@ -5,10 +5,10 @@ import type { Preferences } from "../settings/preferences";
 import { openSettings } from "../storage/settings-store";
 import type { Choice } from "../ui/songs-panel";
 import { type StartView, showStart } from "../ui/start";
-import { createCalibrator } from "./calibrator";
 import { createControls } from "./controls";
 import { measureEnvironment } from "./environment";
-import { createPlayer, type PauseCause } from "./player";
+import { createKeptCalibration } from "./kept-calibration";
+import { createPlayer } from "./player";
 import { createPreferences } from "./preferences";
 import { createReport } from "./report";
 import { createResolutionMemory } from "./resolution-memory";
@@ -43,13 +43,12 @@ const controls = createControls(
   (state) => show({ controls: state }),
   (action, isKeyboard) => {
     if (action.kind === "pause") {
-      pauseAll("the player");
+      player.pause("the player");
       return;
     }
     player.press(action, isKeyboard);
-    if (action.kind === "strum") calibrator.strum(action.time);
   },
-  () => pauseAll("the guitar was disconnected"),
+  () => player.pause("the guitar was disconnected"),
 );
 const store = openSettings();
 const onStoreFailed = () => report.problem("storage", "could not keep the settings");
@@ -65,21 +64,16 @@ const memory = createResolutionMemory(store, onStoreFailed);
 const player = createPlayer({
   onView: (state) => show({ play: state }),
   onProblem: () => report.problem("audio", "could not measure the decoders"),
-  corrections: () => calibrator.view.values,
+  corrections: () => calibration.view.values,
   held: () => controls.held,
   preferences: () => preferences.values,
   memory,
   refreshHz: () => environment().refreshHz,
 });
-const pauseAll = (cause: PauseCause) => {
-  player.pause(cause);
-  calibrator.pause(cause);
-};
-const calibrator = createCalibrator({
+const calibration = createKeptCalibration({
   store,
   onView: (state) => show({ calibration: state }),
   onStoreFailed,
-  onStart: () => player.pause("the player"),
 });
 const props = {
   report: {
@@ -89,7 +83,7 @@ const props = {
         ...player.lines(now.refreshHz),
         Input: controls.lines(),
         Preferences: preferences.lines(),
-        Calibration: calibrator.lines(),
+        Calibration: calibration.lines(),
         Import: library.lines(),
       });
     },
@@ -109,15 +103,12 @@ const props = {
       },
     },
     play: {
-      begin() {
-        calibrator.cancel();
-        player.begin();
-      },
+      begin: player.begin,
       pause: () => player.pause("the player"),
       end: player.end,
       canvas: player.canvas,
     },
-    calibration: calibrator,
+    calibration,
     preferences: {
       set(values: Partial<Preferences>) {
         if (values.resolution === "automatic") memory.forget(); // Chosen again, so it measures again
@@ -132,7 +123,7 @@ let view: StartView = {
   library: library.state,
   controls: controls.view,
   play: player.view,
-  calibration: calibrator.view,
+  calibration: calibration.view,
   preferences: preferences.values,
 };
 function show(next: Partial<StartView>) {
@@ -140,6 +131,6 @@ function show(next: Partial<StartView>) {
   showStart(place, { ...props, view });
 }
 controls.start();
-void calibrator.load(); // Nothing waits for these (F-29)
+void calibration.load(); // Nothing waits for these (F-29)
 void preferences.load();
 void memory.load();

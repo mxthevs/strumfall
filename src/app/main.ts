@@ -1,13 +1,17 @@
 import "./no-direct-connections"; // First, so that nothing can keep the feature
 import { createDecoderDelays } from "../audio/decoder-delays";
 import { createSongSounds } from "../audio/song-sound";
+import type { PictureCode } from "../rendering/picture-codes";
 import { keepInBrowser } from "../storage/in-browser";
 import type { NeedsKey } from "../ui/key-note";
 import type { Message } from "../ui/messages";
 import { actOnMenu, type PadMenuAction } from "../ui/pad-menu";
 import { showPage } from "../ui/page";
+import { createCalibrator } from "./calibrator";
 import { createDevices } from "./devices";
 import { openGameLibrary } from "./game-library";
+import { createHighwayPicture } from "./highway-picture";
+import { keepDisplayOn } from "./keep-display-on";
 import { createKeptControls, createKeptPlaySettings } from "./kept-play-settings";
 import { createKeptSettings } from "./kept-settings";
 import { createLog } from "./log";
@@ -32,7 +36,8 @@ const draw = () => {
   const { state: song, changeSettings } = playing;
   const controls = devices.view;
   const preparation = { checkSong, controls, settings: playSettings.state, changeSettings };
-  background?.show(song === null);
+  const calibration = calibrator.state;
+  background?.show(!song && !calibration?.canvas);
   const problemList = { messages, onClose: problems.close, onReload: () => location.reload() };
   showPage(place, {
     ...problemList,
@@ -43,6 +48,7 @@ const draw = () => {
     music,
     song: { state: song, actions: playing.actions },
     controls: { view: controls, actions: devices.actions },
+    calibration: { state: calibration, actions: calibrator.actions },
     usedDevice: devices.used,
     needsKey,
     addDropped: library.addDropped,
@@ -58,6 +64,11 @@ function show() {
 }
 
 const showSoon = soon(show);
+const isPlaying = () => playing.isPlaying || calibrator.isPlaying;
+const showSong = () => {
+  keepOn(isPlaying());
+  showSoon();
+};
 
 let needsKey: NeedsKey = null;
 function tellNeedsKey(next: NeedsKey) {
@@ -76,6 +87,7 @@ const place = findPlace();
 const backgroundCanvas = document.getElementById("background");
 const background = backgroundCanvas instanceof HTMLCanvasElement ? moveBackground(backgroundCanvas) : null;
 const log = createLog({ now: () => performance.now(), build: __BUILD__, browser: navigator.userAgent });
+const keepOn = keepDisplayOn(() => log.add("page", "display-may-turn-off"));
 const problems = createProblems(log, (now) => {
   messages = now;
   show();
@@ -92,22 +104,38 @@ const devices = createDevices({
   controls: keptControls,
   isLefty: () => playSettings.state.isLefty,
   ...{ onMenuAction, onChange: showSoon },
-  onAction: (action, device) => playing.take(action, device),
+  onAction(action, device) {
+    playing.take(action, device);
+    calibrator.take(action, device);
+  },
   onGuitarGone() {
     log.add("input", "guitar-disconnected");
     playing.onGuitarGone();
+    calibrator.pause("guitar-disconnected");
   },
-  isPlaying: () => playing.isPlaying,
+  isPlaying,
 });
 const resolutionMemory = createResolutionMemory(settings);
 const getDelays = createDecoderDelays();
 const playing = createPlaying({
-  ...{ log, problems, settings: playSettings, memory: resolutionMemory, onChange: showSoon },
+  ...{ log, problems, settings: playSettings, memory: resolutionMemory, onChange: showSong },
   held: () => devices.held,
   sounds: createSongSounds(getDelays),
 });
 const library = openGameLibrary({
   ...{ saved, settings, log, problems, getDelays, play: playing.play, onChange: showSoon },
+});
+const calibrator = createCalibrator({
+  settings: () => playSettings.state,
+  changeSettings: playing.changeSettings,
+  openPicture(onLost) {
+    const onProblem = (code: PictureCode) => {
+      log.add("rendering", code);
+      if (code === "picture-lost") onLost();
+    };
+    return createHighwayPicture({ memory: resolutionMemory, onProblem });
+  },
+  onChange: showSong,
 });
 const setlist = createSetlistSettings(settings, showSoon);
 const deletion = {

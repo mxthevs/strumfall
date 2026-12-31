@@ -1,6 +1,7 @@
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type { DeviceKind } from "../settings/controls";
+import { type CalibrationActions, CalibrationScreen, type CalibrationView } from "./calibration-screen";
 import { DeletePanel, type DeletePanelProps } from "./delete-panel";
 import { KeyNote, type NeedsKey } from "./key-note";
 import { LibraryPanel, type LibraryPanelProps } from "./library-panel";
@@ -30,6 +31,8 @@ export type PageProps = MessagesProps & {
     actions: PlayActions;
   };
   controls: SettingsProps["controls"];
+  /** The state is null outside of a calibration. */
+  calibration: { state: CalibrationView | null; actions: CalibrationActions };
   usedDevice: DeviceKind;
   needsKey: NeedsKey;
   addDropped: AddDropped;
@@ -38,8 +41,20 @@ export type PageProps = MessagesProps & {
 const LIBRARY_HINTS = [{ keys: "/", does: "Search" }];
 
 export function Page(props: PageProps) {
-  const { log, deletion, library, setlist, music, song, addDropped, controls, usedDevice, needsKey, ...messages } =
-    props;
+  const {
+    log,
+    deletion,
+    library,
+    setlist,
+    music,
+    song,
+    addDropped,
+    controls,
+    calibration,
+    usedDevice,
+    needsKey,
+    ...messages
+  } = props;
   const { screen, isChoosing, open, back } = useScreens();
   const sections = useClosedSections();
   useDrop(addDropped);
@@ -59,10 +74,11 @@ export function Page(props: PageProps) {
   useEffect(() => {
     if (!isChoosing) actions.leave();
   }, [isChoosing]);
+  useEffect(() => calibration.actions.leave, [screen]);
   useEffect(() => {
     document.documentElement.classList.toggle("by-pad", usedDevice !== "keyboard");
   }, [usedDevice]);
-  const isPlaying = played?.stage.kind === "playing";
+  const isPlaying = [played?.stage.kind, calibration.state?.stage.kind].includes("playing");
 
   const screens: Record<Screen, () => preact.JSX.Element> = {
     menu: () => <MainMenu {...{ open, songs, music, showSong }} isLoaded={state.isLoaded} />,
@@ -83,7 +99,9 @@ export function Page(props: PageProps) {
         </PlainScreen>
       );
     },
-    settings: () => <SettingsScreen {...{ settings, changeSettings, controls, back }} />,
+    settings: () => {
+      return <SettingsScreen {...{ settings, changeSettings, controls, back }} calibrate={calibration.actions.open} />;
+    },
     about: () => {
       return (
         <PlainScreen title="About" status="Strumfall" back={back}>
@@ -106,8 +124,9 @@ export function Page(props: PageProps) {
       {played ? (
         <SongScreen playing={played} actions={{ ...actions, leave: back }} {...{ settings, changeSettings }} />
       ) : (
-        screens[screen]()
+        !calibration.state && screens[screen]()
       )}
+      {calibration.state && <CalibrationScreen state={calibration.state} actions={calibration.actions} />}
     </UsedDevice.Provider>
   );
 }

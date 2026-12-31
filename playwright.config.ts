@@ -4,6 +4,9 @@ import { defineConfig } from "@playwright/test";
 // until it is closed (SPEC-004, results). This leaves the examination out of the decision
 const firefoxUserPrefs = { "webgl.force-enabled": true };
 
+// They play in real time, so on a busy computer the sound itself stops for moments. `game:sound` runs them alone
+const ALONE = /(audio|calibration)\.spec\.ts/;
+
 export default defineConfig({
   testDir: "tests/smoke",
   fullyParallel: true,
@@ -12,9 +15,8 @@ export default defineConfig({
   timeout: 30_000,
   reporter: "line",
   projects: [
-    { name: "chromium", testIgnore: "audio.spec.ts", use: { browserName: "chromium" } },
-    // Plays in real time, so on a busy computer the sound itself stops for moments. `game:sound` runs it alone
-    { name: "sound", testMatch: "audio.spec.ts", use: { browserName: "chromium" } },
+    { name: "chromium", testIgnore: ALONE, use: { browserName: "chromium" } },
+    { name: "sound", testMatch: ALONE, use: { browserName: "chromium" } },
     { name: "firefox", use: { browserName: "firefox", launchOptions: { firefoxUserPrefs } } },
   ],
 });

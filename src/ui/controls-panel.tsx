@@ -95,10 +95,7 @@ export function ControlsPanel({ view, actions }: { view: ControlsView; actions: 
           Choose the guitar
         </button>
       )}
-      <p>
-        Only one guitar was tested, with the browsers that the game names. Others may work once you have assigned their
-        controls.
-      </p>
+      <p>Only one guitar was tested. Other guitars and controllers may work once you have assigned their controls.</p>
       <table>
         <thead>
           <tr>

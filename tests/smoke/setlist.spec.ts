@@ -57,6 +57,7 @@ test("every address of a screen is served with the headers, and a missing file i
   for (const [address, title] of [
     ["/songs", "Songs"],
     ["/library", "Library"],
+    ["/settings", "Settings"],
     ["/about", "About"],
   ] as const) {
     const response = await page.goto(server.url + address);

@@ -10,7 +10,7 @@ import { SAVED_DATA_CODES } from "../storage/saved-data";
 
 /** Every code that the log accepts, by part of the game. */
 export const CODES = {
-  page: ["unexpected-error", "forgotten-failure", "blocked-by-policy"],
+  page: ["unexpected-error", "forgotten-failure", "blocked-by-policy", "display-may-turn-off"],
   log: ["copy-refused"],
   storage: SAVED_DATA_CODES,
   settings: ["not-understood"],

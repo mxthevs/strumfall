@@ -7,14 +7,14 @@ import type { LoweredStep } from "../rendering/picture";
 import type { PictureCode } from "../rendering/picture-codes";
 import type { DeviceKind } from "../settings/controls";
 import { type PlaySettings, toGain } from "../settings/play-settings";
-import type { Explanation, PlayActions, PlayedSong, SongStage } from "../ui/song-screen";
+import type { PlayActions, PlayedSong, SongStage } from "../ui/song-screen";
 import { createHighwayPicture } from "./highway-picture";
 import type { KeptPlaySettings } from "./kept-play-settings";
 import type { Log } from "./log";
-import { MESSAGES } from "./messages";
 import type { Problems } from "./problems";
 import type { ResolutionMemory } from "./resolution-memory";
-import { createSongSession, type PauseCause, type SongSession, type Stage } from "./song-session";
+import { whyFailed, whyPaused } from "./song-explanations";
+import { createSongSession, type SongSession, type Stage } from "./song-session";
 
 /** What the player chose, with its files open. */
 export type SongToPlay = { song: Song; part: Part; playable: Playable; audio: readonly Blob[] };
@@ -30,24 +30,10 @@ type Options = {
   onChange: () => void;
 };
 
-const HIDDEN: Explanation = {
-  what: "The page was hidden, so the song is paused.",
-  action: "Go on when you are ready.",
-};
-
-const whyPaused = (cause: PauseCause): Explanation | null => {
-  if (cause === "player") return null;
-  if (cause === "hidden") return HIDDEN;
-  if (cause === "picture-lost") return MESSAGES.rendering[cause];
-  if (cause === "guitar-disconnected") return MESSAGES.input[cause];
-  return MESSAGES.audio[cause];
-};
 function toView(stage: Stage): SongStage {
   if (stage.kind === "paused") return { kind: "paused", why: whyPaused(stage.cause) };
   if (stage.kind !== "failed") return stage;
-  const { failure } = stage;
-  const problem = failure === "could-not-draw" ? MESSAGES.rendering[failure] : MESSAGES.audio[failure];
-  return { kind: "failed", problem };
+  return { kind: "failed", problem: whyFailed(stage.failure) };
 }
 
 const wantsCalm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;

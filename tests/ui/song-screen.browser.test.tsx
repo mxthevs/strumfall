@@ -114,6 +114,7 @@ test("the result shows what was judged, and sets the timing that it suggests (F-
   for (const text of ["412 of 430 notes hit", "Longest combo99", "Wrong strums3", "20 ms early on average"]) {
     await expect.element(result).toMatchTextContent(text);
   }
+  await expect.element(button("Play again")).toHaveFocus(); // Not on "Set it", which only some results have
   await button("Set it").click();
   expect(changeSettings).toHaveBeenLastCalledWith({ timing: -15 });
   await expect.element(result).toMatchTextContent("should be -15 ms. It is now.");

@@ -6,6 +6,7 @@ import type { Playback, PlayOptions } from "../../src/audio/playback";
 import type { ReadySong } from "../../src/audio/song-sound";
 import type { Fret, Note } from "../../src/chart/chart";
 import type { HighwayMoment } from "../../src/rendering/highway/highway-state";
+import type { DeviceKind } from "../../src/settings/controls";
 import { STANDARD_PLAY_SETTINGS } from "../../src/settings/play-settings";
 
 const cleanUp: (() => void)[] = [];
@@ -65,7 +66,7 @@ function open(notes: readonly Note[], { offsetMs = 0, seconds = 5, failure = nul
   const stages: string[] = [];
   const session = createSongSession({
     playable: { notes, offsetMs, stars: notes.map(() => false), beats: [] },
-    ...{ sound, picture, settings: () => settings, held: () => held, isCalm: () => false },
+    ...{ sound, picture, settings: () => ({ ...settings }), held: () => held, isCalm: () => false },
     onChange() {
       if (stages.at(-1) !== session.stage.kind) stages.push(session.stage.kind);
     },
@@ -83,7 +84,7 @@ function open(notes: readonly Note[], { offsetMs = 0, seconds = 5, failure = nul
     ...{ session, sound, picture, played, moments, settings, held, stages, reach },
     playing: () => vi.waitFor(() => expect(session.stage.kind).toBe("playing")),
     /** By the time in the event, however late it comes. */
-    press(fret: 1 | 2 | 3 | 4 | 5, device: "keyboard" | "guitar" = "keyboard") {
+    press(fret: 1 | 2 | 3 | 4 | 5, device: DeviceKind = "keyboard") {
       session.take({ kind: "fret down", fret, time: performance.now() }, device);
       session.take({ kind: "fret up", fret, time: performance.now() }, device);
     },
@@ -292,5 +293,52 @@ test("leaving while it prepares, plays, or stands still leaves nothing behind (A
     expect(song.sound.close).toHaveBeenCalled();
     expect(song.picture.close).toHaveBeenCalled();
     if (moment === "preparing") expect(song.played).toHaveLength(0);
+  }
+});
+
+test("the picture value draws notes earlier, and changes no judging (SPEC-010, AC-15)", async () => {
+  const song = open([note(1, 1)]);
+  song.settings.picture = 40;
+  song.session.begin();
+  await song.playing();
+  await song.reach(1);
+  expect(lastDrawn(song).seconds).toBeCloseTo(1.04);
+  song.press(1);
+  await song.reach(5);
+  await vi.waitFor(() => expect(song.session.stage).toMatchObject({ kind: "over", result: { hits: 1 } }));
+  const { stage } = song.session;
+  expect(stage.kind === "over" && Math.abs(stage.result.averageMs ?? 99)).toBeLessThan(30); // A frame at most
+});
+
+test("Lefty Flip turns the lanes when the song goes on, and the same fret still hits (SPEC-010, AC-11)", async () => {
+  const song = open([note(1, 1)]);
+  song.session.begin();
+  await song.playing();
+  await song.reach(0.5);
+  expect(lastDrawn(song).song.isMirrored).toBe(false);
+  song.session.pause("player");
+  song.settings.isLefty = true;
+  song.session.begin();
+  await song.playing();
+  await song.reach(1);
+  expect(lastDrawn(song).song.isMirrored).toBe(true);
+  song.press(1);
+  await song.reach(1.1);
+  expect(lastDrawn(song).verdicts).toEqual(["hit"]);
+});
+
+test("Optional Strumming is for keyboard and controller, and never for the guitar (SPEC-010, AC-6)", async () => {
+  for (const [device, hits] of [
+    ["keyboard", 1],
+    ["controller", 1],
+    ["guitar", 0],
+  ] as const) {
+    const song = open([note(1, 1)]);
+    song.session.begin();
+    await song.playing();
+    await song.reach(1);
+    song.press(1, device);
+    await song.reach(5);
+    await vi.waitFor(() => expect(song.session.stage).toMatchObject({ kind: "over", result: { hits } }));
   }
 });

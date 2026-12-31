@@ -1,7 +1,8 @@
 // Where a song goes on after a pause (SPEC-009, F-4 and F-17). As in YARG, it goes back a little (RES-015). All places are
 // in seconds of the audio.
 
-const SILENCE = 3; // Before the song
+/** Seconds before a song. */
+export const SILENCE = 3;
 const REWIND = 1;
 const GLIDE = 0.5; // The picture goes back within this time
 

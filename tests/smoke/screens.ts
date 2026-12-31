@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 
 /** Goes there from the main menu, which the plain address opens. */
-export const openScreen = (page: Page, name: "Songs" | "Library" | "About") => {
+export const openScreen = (page: Page, name: "Songs" | "Library" | "Settings" | "About") => {
   return page.getByRole("navigation").getByRole("button", { name }).click();
 };
 /** Leaves the screen that the main menu has opened. */

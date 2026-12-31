@@ -27,4 +27,6 @@ export function jumpFocus(area: Element, by: 1 | -1) {
   (by > 0 ? beyond[0] : beyond.at(-1))?.focus();
 }
 
-export const focusFirst = (area: Element | null) => area && controlsIn(area)[0]?.focus();
+export const focusFirst = (area: Element | null) => {
+  if (area) controlsIn(area)[0]?.focus();
+};

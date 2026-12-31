@@ -229,8 +229,12 @@ kbd {
   }
 }
 
+/* It scrolls if a message leaves too little room */
 .main-menu nav {
   flex: 1;
+  min-height: calc(82 * var(--u));
+  overflow: hidden auto;
+  scrollbar-width: thin;
 }
 
 .main-menu nav button {

@@ -283,16 +283,8 @@ test("the report of a whole session is complete, and the same as shown, copied, 
   await page.goto(server.url);
   await choose(page, "Text");
 
-  // Late by 30 ms with sound and with pictures
-  const beats = Array.from({ length: 28 }, (_, i) => [0.53 + i * 0.6, "ArrowDown"] as const);
-  await setScript(page, beats as unknown as Script, true);
-  await button(page, "Calibrate").click();
-  for (let song = 1; song <= 6; song++) {
-    await expect(page.getByText(`Song ${song} of 10`)).toBeVisible({ timeout: 15_000 });
-    await button(page, "Start this song").click();
-  }
-  await button(page, "Finish with the songs so far").click({ timeout: 15_000 });
-  await expect(page.getByLabel("Sound, in milliseconds")).toHaveValue("30");
+  await page.getByLabel("Sound, in milliseconds").fill("30");
+  await page.getByLabel("Sound, in milliseconds").press("Tab");
 
   await setScript(page, later(0.03));
   await page.evaluate(() => (globalThis as unknown as { setSpeed: (speed: number) => void }).setSpeed(1));
@@ -320,7 +312,7 @@ test("the report of a whole session is complete, and the same as shown, copied, 
     /^Hits\n {2}To the end: Hits: \d, Misses: \d/m,
     /^Input\n {2}Reader: none/m,
     /^Preferences\n {2}Volume: 100%\n {2}Optional Strumming: on\n {2}Resolution: automatic/m,
-    /^Calibration\n {2}In use: sound 30 ms, picture 0 ms\n {2}Calibration 1: sound only: 30 ms, and the 3 songs/m,
+    /^Calibration\n {2}In use: sound 30 ms, picture 0 ms/m,
     /^Import\n {2}Result: done\n(.*\n)*? {2}Songs with a problem: 1\n {4}The chart file is cut off. 1/m,
     /^Errors\n {2}page: unexpected error: 1/m,
   ]) {
@@ -347,5 +339,4 @@ test("the report of a whole session is complete, and the same as shown, copied, 
   ]) {
     expect(empty).toContain(line);
   }
-  expect(empty).not.toContain("Calibration 1");
 });

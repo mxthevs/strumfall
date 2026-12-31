@@ -1,13 +1,10 @@
-import type { ComponentChildren } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import type { Part, Song } from "../library/song";
-import { type KeyHint, KeyList } from "./key-hints";
 import { PlayOptions, type PlayOptionsProps } from "./play-options";
+import { type Explanation, LEAVE, MOVE, SongMenu, SongPicture, Why } from "./song-menu";
 import { ResultTable, type SongResult } from "./song-result";
 import { DIFFICULTY_NAMES, INSTRUMENT_NAMES } from "./song-words";
-import { useFocusMoves } from "./use-focus-moves";
 
-export type Explanation = { what: string; action: string };
 export type SongStage =
   | { kind: "preparing" | "playing" }
   /** Without a reason, the player did it. */
@@ -28,17 +25,6 @@ export type PlayedSong = {
 export type PlayActions = { goOn: () => void; beginAgain: () => void; pause: () => void; leave: () => void };
 
 const TITLE_MS = 6000;
-const MOVE = [
-  { keys: "↑ ↓", does: "Move" },
-  { keys: "Enter", does: "Choose" },
-];
-const LEAVE = { keys: "Esc", does: "Leave" };
-
-function Picture({ canvas }: Pick<PlayedSong, "canvas">) {
-  const place = useRef<HTMLDivElement>(null);
-  useEffect(() => place.current?.replaceChildren(canvas), [canvas]);
-  return <div ref={place} className="picture" role="img" aria-label="Notes that move down to the frets" />;
-}
 
 const SongName = ({ song, part }: Pick<PlayedSong, "song" | "part">) => {
   return (
@@ -58,38 +44,13 @@ const SilentFiles = ({ silentFiles }: Pick<PlayedSong, "silentFiles">) => {
   );
 };
 
-type SongMenuProps = {
-  label: string;
-  hints: readonly KeyHint[];
-  /** What Escape does. */
-  back?: () => void;
-  children: ComponentChildren;
-};
-function SongMenu({ label, hints, back, children }: SongMenuProps) {
-  const menu = useRef<HTMLElement>(null);
-  useFocusMoves(menu, back && { back });
-  return (
-    <section ref={menu} className="song-menu frosted" aria-label={label}>
-      {children}
-      <KeyList hints={hints} />
-    </section>
-  );
-}
-
 type SongScreenProps = PlayOptionsProps & { playing: PlayedSong; actions: PlayActions };
 
 const Paused = ({ why, playing, actions, ...options }: SongScreenProps & { why: Explanation | null }) => {
   return (
     <SongMenu label="Pause" hints={MOVE}>
       <h2>Paused</h2>
-      {why && (
-        <div role="alert">
-          <p>
-            <strong>{why.what}</strong>
-          </p>
-          <p>{why.action}</p>
-        </div>
-      )}
+      {why && <Why {...why} />}
       <div className="song-buttons">
         <button type="button" onClick={actions.goOn}>
           Continue
@@ -193,7 +154,7 @@ export function SongScreen(props: SongScreenProps) {
   return (
     <div className="song-screen">
       <div className="song-stage">
-        <Picture canvas={canvas} />
+        <SongPicture canvas={canvas} />
         {stage.kind === "playing" && <WhilePlaying playing={playing} pause={actions.pause} />}
       </div>
       {stage.kind === "preparing" && <Preparing playing={playing} leave={actions.leave} />}

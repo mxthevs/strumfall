@@ -59,6 +59,7 @@ term. Exact behavior in each source game is a research topic, not settled here.
 | **HUD** | Everything shown over the highway during play, such as score, multiplier, and rock meter |
 | **Timing window** | The range around a note's exact time within which input counts as a hit |
 | **Highway** | The perspective surface along which notes approach the player |
+| **Assignment** | Which key, button, or axis the player presses for each control of the game |
 | **Lefty Flip** | The setting that mirrors the lanes for left-handed players. Each note keeps its fret |
 | **Strikeline** | The place on the highway where notes should be hit |
 

@@ -1,6 +1,16 @@
 /* The settings, and what appears for guitar and controller, on top of menus.css */
+.settings > section {
+  margin-top: calc(34 * var(--u));
+}
+
+.settings h2 {
+  margin: 0 0 calc(6 * var(--u));
+  color: var(--light);
+}
+
 .controls-panel table {
   margin: calc(12 * var(--u)) 0;
+  margin-left: calc(-18 * var(--u));
   border-spacing: calc(18 * var(--u)) calc(4 * var(--u));
   text-align: left;
 }
@@ -19,6 +29,7 @@
   min-width: calc(150 * var(--u));
   margin: 0;
   padding: 0.25em 0.8em;
+  text-align: center;
 }
 
 /* It is pressed now */

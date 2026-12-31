@@ -5,6 +5,7 @@
 //   /bare    the same attempts without the game
 //   /checks/ a page that saves synthetic values with the code of the game (tests/pages/saved-data.ts)
 //   /checks/audio/  a page that judges the audio of the game (tests/pages/audio/)
+//   /checks/calibration/  a made-up player that calibrates the game (tests/pages/calibration/)
 //   /checks/picture/  the same for its picture (tests/pages/picture/)
 //   /checks/highway/  a page that shows every kind of note (tests/pages/highway/)
 // Usage: node scripts/serve.mjs   (port 4300)

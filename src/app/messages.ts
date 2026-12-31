@@ -26,6 +26,11 @@ export const MESSAGES: { readonly [P in Part]: Readonly<Record<Code<P>, MessageT
       works: "Nothing left your computer that way, and the game goes on.",
       action: "A browser extension can cause this. If you use none, open the log under About and pass it on.",
     },
+    "display-may-turn-off": {
+      what: "The browser does not keep the display on.",
+      works: "The song plays as usual.",
+      action: "Charge the battery, or let your computer wait longer before it turns the display off.",
+    },
   },
   log: {
     "copy-refused": {

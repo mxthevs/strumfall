@@ -36,10 +36,14 @@ function show(
   };
   const songActions = { goOn: vi.fn(), beginAgain: vi.fn(), pause: vi.fn(), leave: vi.fn() };
   const controlsActions = { setPadKind: nothing, assign: nothing, reset: nothing, watch: () => nothing };
+  const calibrationActions = {
+    ...{ open: nothing, goOnWithPicture: nothing, begin: nothing, stopSong: nothing, accept: nothing, leave: nothing },
+  };
   const props: PageProps = {
     music,
     song: { state: null, actions: songActions },
     controls: { view: aControlsView(), actions: controlsActions },
+    calibration: { state: null, actions: calibrationActions },
     ...{ usedDevice: "keyboard", needsKey: null },
     ...{ messages: [], onClose: nothing, onReload: nothing, addDropped },
     log: { makeText: () => "", copy: async () => true, save: nothing } as unknown as PageProps["log"],

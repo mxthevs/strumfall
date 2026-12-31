@@ -48,14 +48,22 @@ The production code of the game. One folder per domain, and what each may import
 | `gameplay/attempt.ts` | **The way into judging:** one try at a song, from the place that is heard to hits, misses, and sustains that were let go ([SPEC-009](../docs/specifications/features/SPEC-009-playing-a-song.md)). It knows no device, sound, or picture |
 | `gameplay/judge.ts`, `gameplay/frets.ts`, `gameplay/sustains.ts`, `gameplay/timing.ts` | Its rules: which press hits which note, how long a sustain is held, and all times in one place |
 | `gameplay/resuming.ts` | Where a song goes on after a pause |
-| `input/keyboard.ts`, `input/guitar.ts`, `input/devices.ts` | From keys and the guitar to the same actions with a time ([ADR-0012](../docs/decisions/0012-input.md)). `guitar.worker.ts` reads it beside the page, and `guitar-layout.ts` knows what its signals mean |
+| `gameplay/calibration.ts` | The arithmetic of the calibration |
+| `input/keyboard.ts`, `input/guitar.ts` | From keys and from guitars and controllers to presses of the same controls, with a time ([ADR-0012](../docs/decisions/0012-input.md)). `guitar.worker.ts` reads the guitar beside the page, `pad-signals.ts` turns what it sends into numbers of buttons, and `pad-presses.ts` gives these their meaning |
+| `input/action.ts`, `input/join-devices.ts`, `input/capture-key.ts`, `input/capture-pad.ts` | What a song understands, several devices at once, and the next press for an assignment |
+| `settings/controls.ts`, `settings/pad-inputs.ts` | The controls of the game, and what is assigned to them on each device ([SPEC-010](../docs/specifications/features/SPEC-010-controls-and-calibration.md)) |
 | `settings/resolution-steps.ts`, `settings/graphics-levels.ts`, `settings/play-settings.ts` | The heights that a picture can have, the levels of its quality, and what can be set for playing |
 | `shared/median.ts` | The middle value of a list |
 | `app/game-library.ts` | Connects the library with the browser, the messages, and the page |
-| `app/playing.ts` | **The song that is played now,** for the page. `song-session.ts` joins its sound, picture, and judging, `highway-picture.ts` draws it, and `play-devices.ts` reads keyboard and guitar |
-| `app/kept-play-settings.ts`, `app/resolution-memory.ts` | What is remembered for the next song |
+| `app/playing.ts` | **The song that is played now,** for the page. `song-session.ts` joins its sound, picture, and judging, and `highway-picture.ts` draws it |
+| `app/devices.ts` | **Everything that is pressed:** gives it to the song, to the menus (`menu-presses.ts`), or to the list of controls |
+| `app/calibrator.ts`, `app/calibration-song.ts`, `ui/calibration-screen.tsx` | The steps of the calibration, one of its songs, and its screen |
+| `app/keep-display-on.ts` | Asks the browser to keep the display on during a song |
+| `app/kept-play-settings.ts`, `app/kept-value.ts`, `app/resolution-memory.ts` | What is remembered for the next song, and the controls |
 | `ui/song-screen.tsx`, `ui/song-result.tsx`, `ui/play-step.tsx`, `ui/play-options.tsx` | The screens of a song: preparing, playing, pause, problem, and result, and the step before it |
 | `ui/page.tsx`, `ui/use-screens.ts`, `ui/menu-actions.ts` | **The screens of the game,** the way between them, and what each key does ([guide to the menus](../docs/vision/menu-guide.md)) |
+| `ui/pad-menu.ts`, `ui/move-focus.ts`, `ui/key-note.tsx` | Guitar and controller in the menus: they press the keys that a player would press |
+| `ui/settings-screen.tsx`, `ui/controls-panel.tsx` | The settings, with the list of controls |
 | `ui/choice.tsx` | Our own control for one of several names. Use it instead of `select`, and `Switch` in `ui/song-options.tsx` for on and off |
 | `ui/use-song-lines.ts`, `ui/song-options.tsx` | What the song list and the library share: the lines to show, and the bar with search, order, and filters |
 | `ui/setlist-screen.tsx`, `ui/song-rows.tsx`, `ui/song-details.tsx`, `ui/song-backdrop.tsx`, `ui/blurred-picture.tsx` | The song list, its moving rows, and everything about the chosen song ([SPEC-008](../docs/specifications/features/SPEC-008-setlist.md)) |

@@ -177,7 +177,7 @@ On 2026-12-31, with the approval of this specification:
 
 | Question | Blocks | Who |
 | --- | --- | --- |
-| Does the display go dark while only the guitar is used for a long time? The game does not ask the browser to keep it on | Nothing. It belongs to the next specification, with the guitar in the menus | Agent |
+| Does the display go dark while only the guitar is used for a long time? | Answered by [SPEC-010](SPEC-010-controls-and-calibration.md), F-27: the game asks the browser to keep it on | Agent |
 | Does the note of the same fret under a sustain feel right? YARG marks this case as unfinished in its code | Nothing. AC-18 can change it | Owner |
 
 ## Implementation plan

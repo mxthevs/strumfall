@@ -1,5 +1,5 @@
 // The server of the repository, with the builds of this application.
-//   /audio-check/   plays a whole song by itself. /audio-check/calibration.html calibrates with a made-up player
+//   /audio-check/   plays a whole song by itself.
 // Usage: node scripts/serve.mjs   (port 4300)
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

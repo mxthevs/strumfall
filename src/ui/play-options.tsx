@@ -34,7 +34,7 @@ export function PlayOptions({ settings, changeSettings, hasAll }: PlayOptionsPro
   const { volume, timing, picture, hasOptionalStrumming, isLefty } = settings;
   return (
     <fieldset className="play-options">
-      <legend>{hasAll ? "Playing" : "Settings"}</legend>
+      <legend>{hasAll ? <h2>Playing</h2> : "Settings"}</legend>
       <label>
         <span>Volume</span>
         <input
