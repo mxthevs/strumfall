@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import type { Fret, Note, NoteType } from "../../../src/chart/chart";
-import { createTempoMap } from "../../../src/chart/tempo-map";
+import type { Fret, Note, NoteType } from "../../src/chart/chart";
+import { createTempoMap } from "../../src/chart/tempo-map";
 import { createJudge, type Press } from "../../src/gameplay/judge";
 
 /** A note at a time in milliseconds. Frets are digits, and 0 is open: "13" is a chord of green and yellow. */

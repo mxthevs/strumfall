@@ -1,8 +1,9 @@
 // Flames on the frets, and a low one over all lanes for open notes.
 import * as THREE from "three";
 import type { Fret } from "../../chart/chart";
+import { FRETS } from "../../chart/chart";
 import type { HighwayState } from "./highway-state";
-import { FRETS, laneX } from "./lanes";
+import { laneX } from "./lanes";
 import { FLAT_VERTEX, frameValues, NOISE } from "./shaders";
 import { paintOf } from "./theme";
 

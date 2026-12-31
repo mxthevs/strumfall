@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { Note } from "../../src/chart/chart";
+import { createAttempt } from "../../src/gameplay/attempt";
 import { createHitStats, resultLines } from "../src/app/hit-stats";
-import { createAttempt } from "../src/gameplay/attempt";
 
 const notes = [1, 2, 3, 4].map((seconds): Note => {
   return { tick: 0, seconds, type: "strum", frets: [{ fret: 0, end: { tick: 0, seconds } }] };

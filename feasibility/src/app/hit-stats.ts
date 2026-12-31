@@ -1,6 +1,6 @@
 // Hits and timing of the session, for the report (SPEC-001, F-35). Only totals, because a list of notes would show parts
 // of the chart.
-import type { Attempt } from "../gameplay/attempt";
+import type { Attempt } from "../../../src/gameplay/attempt";
 
 const attemptLimit = 50; // In the report (F-37)
 const binMs = 10;

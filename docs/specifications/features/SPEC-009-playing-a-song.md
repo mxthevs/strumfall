@@ -1,9 +1,9 @@
 # SPEC-009: Playing a song
 
-- **Status:** In review
+- **Status:** In progress
 - **Requirements:** FR-008, FR-009, FR-010, FR-011, FR-024, FR-025, NFR-203, NFR-204, NFR-605. In part: FR-019, FR-020, FR-032, NFR-201, NFR-401 (see [out of scope](#out-of-scope))
 - **Related ADRs:** Accepted: [0005](../../decisions/0005-component-boundaries.md), [0006](../../decisions/0006-chart-model.md), [0010](../../decisions/0010-audio-playback.md), [0011](../../decisions/0011-song-clock.md), [0012](../../decisions/0012-input.md)
-- **Approved:** pending
+- **Approved:** 2026-12-31, by the owner (G7), with the recommendations D-1 to D-4 as they are, and D-5 changed: a wrong fret blocks the next HOPO or tap, as in YARG. The branch `phase-5-foundation` may be pushed after each increment
 
 ## Objective
 
@@ -46,32 +46,36 @@ It joins parts that exist in production, which are the library, the sound, and t
 
 ### Judging
 
-- **F-9:** The rules of [SPEC-001](SPEC-001-feasibility-application.md#hits), F-21 to F-24 and F-39, stay as they were played and approved: 70 ms before and after each note, HOPOs and taps without a strum, waiting for the right frets after a strum, no penalty for a wrong fret without one (D-5), and Optional Strumming for the keyboard.
+- **F-9:** The rules of [SPEC-001](SPEC-001-feasibility-application.md#hits), F-21 to F-23 and F-39, stay as they were played and approved: 70 ms before and after each note, HOPOs and taps without a strum, waiting for the right frets after a strum, and Optional Strumming for the keyboard.
+- **F-25: A wrong fret** without a strum blocks the next note, as in [YARG](../../research/findings/RES-007-chart-model.md#wrong-frets-without-a-strum) (D-5). It replaces SPEC-001, F-24:
+  - It counts while the window of the next note is open, if a fret goes down above all others that were down, and none of the note's own frets is down then. The first note of a song cannot be blocked, and neither can the first fret after none was down.
+  - A blocked HOPO or tap can only be hit with a strum. The right fret alone does not help any more. The block ends when the note is hit or missed.
+  - Notes that Optional Strumming hits by their fret alone are not blocked, because YARG has no such setting. This is our choice.
 - **F-10:** A press is judged by its own time, not by the frame that handles it. A note counts as missed only when no press for it can still arrive.
 - **F-11: Sustains** can now be let go (D-4). They follow [YARG's behavior](../../research/findings/RES-007-chart-model.md#sustains-while-playing):
 
 | Situation | Result |
 | --- | --- |
-| A single note is held | It goes on while its fret is down. Lower frets may be down too. A higher one ends it |
-| A chord with equal lengths | All its frets must stay down |
-| A chord with different lengths | Each fret has a sustain of its own |
+| A note or a chord with equal lengths | It goes on while its frets would still hit it. For a single note, lower frets may be down too, and a higher one ends it |
+| A chord with different lengths | Each fret has a sustain of its own, which needs only that fret |
 | An open note | It goes on while no fret is down |
 | The frets are let go | The sustain ends after 25 ms. Within that time, the right frets keep it. After that, it does not come back |
-| Another note comes while the sustain is still going on | The frets of the sustain do not count for the new note, neither for nor against it. The sustain needs only its own frets from then on, and an open one needs none |
+| They are let go at most 70 ms before its end | It counts as held to the end. YARG has such a rule too. The value is our choice |
+| Another note begins before the sustain ends | The sustain needs only its own frets, from its start, and an open one needs none. For the new note, the frets of the sustain are left out. If that does not fit, all frets that are down count |
 | The new note has the same fret | The sustain ends, and the new note is judged as usual |
-| A wrong strum | Ends every sustain and the streak |
+| A wrong strum | Ends every sustain and the combo |
 | Another note is missed | The sustain goes on |
 
-- **F-12:** Letting a sustain go does not end the streak and is not a miss. What it costs is for the scoring to decide.
+- **F-12:** Letting a sustain go does not end the combo and is not a miss. What it costs is for the scoring to decide.
 - **F-13:** Judging gives plain facts for each note: hit or missed, when, and until when its sustains were held. Highway, result, and later the score read them, and nothing else judges.
 - **F-14:** The highway shows a sustain that ended early in gray, and its flame goes out.
 
 ### On the screen
 
-- **F-15:** Beside the highway, the player sees the streak, and nothing that would cover notes. The title of the song appears at the beginning and leaves after a few seconds.
+- **F-15:** Beside the highway, the player sees the combo, and nothing that would cover notes. The title of the song appears at the beginning and leaves after a few seconds.
 - **F-16: Pause** with Escape or the guitar's Start. The picture stays in sight behind a menu: continue, start again, settings (F-20), and leave. It works with keyboard and mouse.
 - **F-17:** Continuing works as in SPEC-001, F-16: the picture glides back by one second within half a second, the music plays from there, and until the place of the pause nothing is judged.
-- **F-18: The result** shows song and part, notes hit out of all, the longest streak, wrong strums, and how early or late the presses were on average. From there: play again, or back to the song list, at this song. Nothing is saved yet.
+- **F-18: The result** shows song and part, notes hit out of all, the longest combo, wrong strums, and how early or late the presses were on average. From there: play again, or back to the song list, at this song. Nothing is saved yet.
 
 ### Pauses by the game
 
@@ -112,7 +116,7 @@ It joins parts that exist in production, which are the library, the sound, and t
 - **AC-1:** Given a song that can be played, when Play is chosen, then sound and notes begin after the silence of F-4, and each note is at the strikeline at its time in the audio, also with an offset and with a note before the audio.
 - **AC-2:** Given missing files, a chart that cannot be read, or no playable audio, then the song does not start, and the message names the reason and an action. Given one silent file of several, then it starts and says so.
 - **AC-3:** Given an output that does not start, then the message of F-2 appears after 2 seconds, and trying again works.
-- **AC-4:** Given the test cases of the feasibility application for SPEC-001, F-21 to F-24 and F-39, then they pass with the judge in `src/gameplay`.
+- **AC-4:** Given the test cases of the feasibility application for SPEC-001, F-21 to F-24 and F-39, then they pass with the judge in `src/gameplay`. The one of F-24 follows F-25 instead, and each part of F-25 has a case of its own.
 - **AC-5:** Given each row of F-11, then the sustain ends or goes on as it says, exactly to the 25 ms, and the new note is judged as it says.
 - **AC-6:** Given presses that arrive up to 50 ms late and in any grouping into frames, then the result is the same as with presses on time.
 - **AC-7:** Given a sustain that was let go, a chord with one fret let go, and a wrong strum, then the highway shows what F-14 says, on exactly those lanes.
@@ -157,15 +161,17 @@ SPEC-003 to SPEC-008. **No new package, and no change to the security policy.**
 
 ## Open questions
 
-### For the owner
+### Decided by the owner
 
-| | Question | Recommendation | Why, and the alternative |
+On 2026-12-31, with the approval of this specification:
+
+| | Question | Decision | Why, and the alternative |
 | --- | --- | --- | --- |
 | D-1 | Build it now, before M5 is complete? | **Yes,** limited to this specification | Only manual checks keep M5 open. With it, the manual round can test the whole game at once |
 | D-2 | Does the guitar already play songs here? | **Yes, but only songs.** Guitar in the menus, assigning controls, and calibration follow in the next specification | The readers exist and were tested. Alternative: keyboard only, which is smaller, but the feel of the game would be judged without its main device |
 | D-3 | How is the timing corrected until calibration exists? | **By a number that the player sets,** helped by the average in the result | The owner's calibrated values were between -35 and -55 ms, which is much of the 70 ms window. The average counts only presses that hit, so with a large error it shows too little, and may need two tries. Alternative: calibration first, which delays playing |
 | D-4 | Is a sustain lost when its frets are let go? | **Yes, after 25 ms, as in YARG** | It is what players of the genre know, and scoring needs it. Alternative: pressing again brings it back, as the feasibility application shows it today |
-| D-5 | Does a wrong fret without a strum block the next HOPO or tap, as in YARG? | **No, as today** | The owner played without it, and found nothing wrong. It is stricter, and would hit keyboard players with Optional Strumming hardest (**assumption**). Alternative: a rule as in YARG |
+| D-5 | Does a wrong fret without a strum block the next HOPO or tap, as in YARG? | **Yes, from the start** | The owner chose it against the recommendation, which was to leave it out as in the feasibility application |
 
 ### Technical questions
 
@@ -176,10 +182,24 @@ SPEC-003 to SPEC-008. **No new package, and no change to the security policy.**
 
 ## Implementation plan
 
-Written after approval.
+What comes from `feasibility/`:
+
+| Part | Outcome | Reason | Tests that protect its behavior |
+| --- | --- | --- | --- |
+| `gameplay/judge.ts` | Refactored and moved to `src/gameplay`, then extended by F-11 and F-25 | The rules are right and approved. The rules for frets and for sustains become parts of their own | `judge.test.ts`, with a case for each rule |
+| `gameplay/attempt.ts` | Refactored and moved | It joins calibration, offset, and pause with the judge, as needed here | `attempt.test.ts` |
+| `input/action.ts`, `keyboard.ts`, `layout.ts`, `guitar.ts`, its worker, and `waiting.ts` | Refactored and moved to `src/input` | They were tested with the real guitar in three browsers | Their tests, and the recorded messages of the guitar |
+| `input/unknown-signals.ts` | Left out | It searched for the place of Start, which was found | None needed |
+| `input/check.ts`, `app/controls.ts` | Stay for now | The guided check belongs to the specification of controls | |
+| `app/player.ts`, `ui/play-panel.tsx` | Rewritten as the session of a song in `src/app` | It mixes sound, picture, judging, texts, and a report in one part of 500 lines | New tests, with the old ones as a reference |
+| `app/hit-stats.ts` | Left out, apart from the average timing | It serves the report of the feasibility decision | |
+
+The feasibility application keeps its own player until calibration has moved, because its calibration check and its measurements use it. Judge and input exist only once, in `src/`.
+
+Order: judge; wrong frets and sustains; input; the session with start, pause, and end; screens and settings; smoke test; measurement; review.
 
 ## Change log
 
 | Date | Change | Approval |
 | --- | --- | --- |
-| 2026-12-31 | First version | Pending |
+| 2026-12-31 | First version. D-5 changed by the owner, and F-25 added for it. F-11 made exact | Approved by the owner |

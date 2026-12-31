@@ -1,7 +1,7 @@
 // What the page shows: every kind of note standing still, or a made-up song that mixes them.
 import type { Fret, Note, NoteType } from "../../../src/chart/chart";
+import { FRETS } from "../../../src/chart/chart";
 import { type HighwayMoment, type HighwaySong, toHighwaySong } from "../../../src/rendering/highway/highway-state";
-import { FRETS } from "../../../src/rendering/highway/lanes";
 
 export type Content = "song" | "notes" | "stars" | "open";
 

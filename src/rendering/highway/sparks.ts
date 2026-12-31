@@ -1,9 +1,10 @@
 // Sparks that fly from a hit, and from a sustain while it is played.
 import * as THREE from "three";
 import type { Fret, Note } from "../../chart/chart";
+import { FRETS } from "../../chart/chart";
 import { drawnTexture } from "./drawn-texture";
 import type { HighwayState } from "./highway-state";
-import { FRETS, laneX } from "./lanes";
+import { laneX } from "./lanes";
 import { paintOf } from "./theme";
 
 const MOST = 500; // At once. The oldest ones go first

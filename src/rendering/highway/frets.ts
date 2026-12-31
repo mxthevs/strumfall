@@ -1,8 +1,9 @@
 // The five frets at the strikeline. A pressed one rises and lights up. An open note lifts all of them a little less, and
 // turns their centers yellow.
 import * as THREE from "three";
+import { FRETS } from "../../chart/chart";
 import type { HighwayMoment } from "./highway-state";
-import { FRETS, laneX } from "./lanes";
+import { laneX } from "./lanes";
 import { lathe } from "./shapes";
 import { paintOf } from "./theme";
 

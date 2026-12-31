@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import type { Fret, Note, NoteType } from "../../../src/chart/chart";
+import { FRETS } from "../../../src/chart/chart";
 import { createCamera } from "../../../src/rendering/highway/camera";
 import { createHighway } from "../../../src/rendering/highway/highway";
 import {
@@ -11,7 +12,6 @@ import {
   SPEED,
   toHighwaySong,
 } from "../../../src/rendering/highway/highway-state";
-import { FRETS } from "../../../src/rendering/highway/lanes";
 import { createPicture, type Picture, type PictureWish } from "../../../src/rendering/picture";
 import { GRAPHICS_LEVELS } from "../../../src/settings/graphics-levels";
 import { leaveOutDrawing } from "../leave-out-drawing";

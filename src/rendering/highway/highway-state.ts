@@ -1,7 +1,7 @@
 // What of a song is visible at one moment (SPEC-005, F-1 to F-7). Nothing here needs a browser. Distances are in lanes,
 // and 0 is the strikeline.
-import type { Beat, Fret, FrettedLength, Note, NoteType } from "../../chart/chart";
-import { FRETS, laneX } from "./lanes";
+import { type Beat, FRETS, type Fret, type FrettedLength, type Note, type NoteType } from "../../chart/chart";
+import { laneX } from "./lanes";
 
 export const SPEED = 13; // Lanes in a second
 export const FAR_END = 34;

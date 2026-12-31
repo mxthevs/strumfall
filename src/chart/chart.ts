@@ -9,6 +9,9 @@ export type Difficulty = (typeof DIFFICULTIES)[number];
 
 /** 0 is an open note, 1 is green, and 5 is orange. */
 export type Fret = 0 | 1 | 2 | 3 | 4 | 5;
+/** Those of the lanes, from green to orange. */
+export const FRETS = [1, 2, 3, 4, 5] as const;
+export type LaneFret = (typeof FRETS)[number];
 export type NoteType = "strum" | "hopo" | "tap";
 
 /** The end is the note's own position if it is not a sustain. */

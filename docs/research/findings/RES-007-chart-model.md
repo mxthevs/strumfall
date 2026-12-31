@@ -102,6 +102,16 @@ then let go should also be lost is for the gameplay specification.
 - **A wrong strum** calls a function that ends all sustains. Its body was not in the part that could be read. **A missed note** does not touch them in the parts that were read.
 - **Close to its end,** a sustain already counts as complete. How close was not looked up. It matters for the score.
 
+### Wrong frets without a strum
+
+**Fact, added on 2026-12-31** from S4 and S8. It describes YARG only, and makes the row "Wrong fret without a strum" above exact:
+
+- **It counts** if the window of the next note is open, the note is not the first one, the highest fret that is down rises through the press, and no fret of the note is down afterwards. Letting go never counts. The kind of the next note and the combo do not matter. If no fret was down before, the press does not count either. This follows from how the code stores an open note, not from a rule that is written there.
+- **It blocks** hitting the note as a HOPO or tap. A strum with the right frets still hits it. Pressing the right fret afterwards does not lift the block.
+- **It ends** when the note is hit or missed.
+- **Presets:** it is on in "Default", "Precision", and "Solo Taps", and off in "Casual".
+- The default wait after letting go of a sustain is 0.025, which is read as seconds.
+
 ## Alternatives
 
 | Option | For | Against |

@@ -151,7 +151,7 @@ installed browsers use them: `windows-browser.mjs` and `relay.ps1`. They stay di
 
   Step 6 begins with the [design of the notes](#note-design-before-the-highway). **It started early:** on 2026-12-30 the owner approved building
   [SPEC-005](../specifications/features/SPEC-005-note-highway.md) before M5 is complete and before the steps above, limited to that specification.
-  Step 1 followed on the same day with [SPEC-006](../specifications/features/SPEC-006-chart-formats.md), also before M5 is complete, step 2 with [SPEC-007](../specifications/features/SPEC-007-local-library.md), and steps 3 and 4 with [SPEC-008](../specifications/features/SPEC-008-setlist.md).
+  Step 1 followed on the same day with [SPEC-006](../specifications/features/SPEC-006-chart-formats.md), also before M5 is complete, step 2 with [SPEC-007](../specifications/features/SPEC-007-local-library.md), steps 3 and 4 with [SPEC-008](../specifications/features/SPEC-008-setlist.md), and steps 5 and 7 with [SPEC-009](../specifications/features/SPEC-009-playing-a-song.md).
 
   Requested by the owner on 2026-12-28:
 

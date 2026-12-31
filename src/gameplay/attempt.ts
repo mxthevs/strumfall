@@ -1,12 +1,12 @@
 // One attempt at a song. Turns the place that is heard into the time of the notes, and judges presses there (SPEC-001,
 // F-13, F-22, and F-28). "Heard" is always in seconds of the audio.
-import type { Fret, Note } from "../../../src/chart/chart";
-import { createJudge, latestArrival, windowSeconds } from "./judge";
+import { FRETS, type LaneFret, type Note } from "../chart/chart";
+import { createJudge } from "./judge";
+import { LATEST_ARRIVAL, WINDOW } from "./timing";
 
 /** In milliseconds, as the calibration gives them. */
 export type Corrections = { sound: number; picture: number };
-export type Move =
-  { kind: "fret down" | "fret up"; fret: Exclude<Fret, 0>; needsNoStrum?: boolean } | { kind: "strum" };
+export type Move = { kind: "fret down" | "fret up"; fret: LaneFret; needsNoStrum?: boolean } | { kind: "strum" };
 
 export function createAttempt(notes: readonly Note[], offsetMs: number) {
   const judge = createJudge(notes);
@@ -38,7 +38,7 @@ export function createAttempt(notes: readonly Note[], offsetMs: number) {
       const judged = judge.verdicts.length;
       continued = isFirst ? null : { seconds: drawn(place), judged };
       shownAt.fill(Number.NEGATIVE_INFINITY); // The song goes back, and must not show these hits again
-      for (const fret of [1, 2, 3, 4, 5] as const) {
+      for (const fret of FRETS) {
         // Before every note, so that it cannot hit one
         judge.press({ kind: held[fret - 1] ? "fret down" : "fret up", fret, seconds: Number.NEGATIVE_INFINITY });
       }
@@ -65,7 +65,7 @@ export function createAttempt(notes: readonly Note[], offsetMs: number) {
 
     /** From here on, no press can change anything, and the last sustain is over. */
     get end() {
-      return lastEnd + offset + windowSeconds + latestArrival + Math.max(0, sound);
+      return lastEnd + offset + WINDOW + LATEST_ARRIVAL + Math.max(0, sound);
     },
     finish: judge.finish,
 

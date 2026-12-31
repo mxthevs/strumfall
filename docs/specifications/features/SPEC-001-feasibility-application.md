@@ -129,7 +129,7 @@ All of these stay requirements of the game. Leaving them out is a limit of the p
 | Pressing or strumming in the middle of a missed sustain | Does not bring it back: the note stays missed (confirmed by the owner, 2026-12-27) |
 | Which note | The next one. At a combo of zero, a strum or tap may hit a later note in its window, and those before it are missed |
 
-- **F-24:** **Left out on purpose:** a wrong fret without a strum has no penalty. YARG blocks the next HOPO or tap after one.
+- **F-24:** **Left out on purpose:** a wrong fret without a strum has no penalty. YARG blocks the next HOPO or tap after one. Since 2026-12-31, [SPEC-009](SPEC-009-playing-a-song.md#judging) does the same, also in this application.
 - **F-25:** The player sees hits, misses, and the combo while playing, and at the end the number of hits, misses, wrong strums, and the average and scatter of their timing.
 
 - **F-39:** **Optional Strumming** (FR-025) is on by default and can be turned off. It concerns only the keyboard:
