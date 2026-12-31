@@ -52,7 +52,9 @@ export function songsToRead(
     if (!song) return true;
     // Reading an incomplete song again only helps if its settings can be seen now
     if (!wasRead(song) && (seesSettings || song.problem?.code !== "settings-hidden")) return true;
-    return !haveSameFiles(song.files, files, seesSettings || isSng(path));
+    const seesAll = seesSettings || isSng(path);
+    const isFromEarlierVersion = !song.intensities || !song.preview;
+    return (seesAll && isFromEarlierVersion) || !haveSameFiles(song.files, files, seesAll);
   });
 }
 

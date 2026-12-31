@@ -1,4 +1,4 @@
-import { type Chart, DIFFICULTIES, type Instrument } from "../chart/chart";
+import { type Chart, DIFFICULTIES } from "../chart/chart";
 import type { FormatCode } from "../formats/format-codes";
 import { chooseChart, readChart, readValuesInChart } from "../formats/read-chart";
 import { KEYS_THAT_CHANGE_CHARTS, type SongIni } from "../formats/song-ini";
@@ -6,11 +6,10 @@ import type { FolderFile } from "../storage/folder-files";
 import { chooseAudio } from "./audio-files";
 import { type FoundSong, isSng, nameIn } from "./find-songs";
 import type { LibraryCode } from "./library-codes";
-import { type Part, type SongFacts, type SongProblem, wasRead } from "./song";
+import { readIntensities, readPreviewTimes } from "./list-facts";
+import { INSTRUMENTS, type Part, type SongFacts, type SongProblem, wasRead } from "./song";
 import { openContents, type SongContents } from "./song-contents";
 import { readTitles, type Titles } from "./titles";
-
-const INSTRUMENTS: readonly Instrument[] = ["lead", "coop", "rhythm", "bass"];
 
 export type ReadOptions = {
   /** False where the browser hides song.ini (ADR-0013). */
@@ -67,6 +66,8 @@ const startFacts = (nameOfFolder: string): SongFacts => {
     audio: [],
     notices: [],
     problem: null,
+    intensities: {},
+    preview: { start: null, end: null },
   };
 };
 
@@ -78,18 +79,21 @@ function readFromChart(name: string, bytes: Uint8Array, values: SongIni): Partia
 }
 
 /** The titles and settings that count for a song. */
-type Written = { titles: Titles; values: SongIni };
+type Written = { titles: Titles; values: SongIni; forList: Pick<SongFacts, "intensities" | "preview"> };
 
 const writtenIn = (contents: SongContents, chartName: string, chart: Uint8Array, nameOfFolder: string): Written => {
   const { values } = contents;
-  return { titles: readTitles([values, readValuesInChart(chartName, chart)], nameOfFolder), values };
+  const inChart = readValuesInChart(chartName, chart);
+  const forList = { intensities: readIntensities(values), preview: readPreviewTimes(values, inChart) };
+  return { titles: readTitles([values, inChart], nameOfFolder), values, forList };
 };
 
 /** What an earlier import read, for a song.ini that the browser hides now. */
-function rememberedFrom({ title, artist, album, year, genre, charter, settings, length }: SongFacts): Written {
+function rememberedFrom(known: SongFacts): Written {
+  const { title, artist, album, year, genre, charter, settings, length, intensities, preview } = known;
   const values = new Map(Object.entries(settings));
   if (length && !length.isEstimate) values.set("song_length", String(length.ms));
-  return { titles: { title, artist, album, year, genre, charter }, values };
+  return { titles: { title, artist, album, year, genre, charter }, values, forList: { intensities, preview } };
 }
 
 async function readContents(contents: SongContents, nameOfFolder: string, options: ReadOptions): Promise<SongFacts> {
@@ -110,8 +114,15 @@ async function readContents(contents: SongContents, nameOfFolder: string, option
   if (!seesSettings && !known) return { ...found, problem: inLibrary("settings-hidden") };
 
   const isRemembered = !seesSettings && known;
-  const { titles, values } = isRemembered ? rememberedFrom(known) : writtenIn(contents, chartName, chart, nameOfFolder);
-  const read = { ...found, ...titles, settings: settingsIn(values), ...readFromChart(chartName, chart, values) };
+  const written = isRemembered ? rememberedFrom(known) : writtenIn(contents, chartName, chart, nameOfFolder);
+  const { titles, values, forList } = written;
+  const read = {
+    ...found,
+    ...titles,
+    ...forList,
+    settings: settingsIn(values),
+    ...readFromChart(chartName, chart, values),
+  };
   if (hasOthers) read.notices = [...read.notices, "other-audio"];
   if (read.problem || play.length) return read;
   return { ...read, problem: inLibrary(isLoose ? "chart-without-audio-chosen" : "no-audio") };

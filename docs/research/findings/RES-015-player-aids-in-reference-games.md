@@ -1,4 +1,4 @@
-# RES-015: Lefty Flip, countdown, solos, and lyrics in Clone Hero and YARG
+# RES-015: Lefty Flip, countdown, solos, lyrics, and previews in Clone Hero and YARG
 
 - **Status:** Complete
 - **Questions:** RQ-044
@@ -82,6 +82,23 @@ Added on 2026-12-28, when the owner asked whether YARG is silent while it goes b
 - Notes that were missed before the pause are removed when it goes back [S17].
 - How Clone Hero does this was not examined.
 
+### Preview in the song list
+
+Added on 2026-12-30, when the owner asked how YARG does it, for [SPEC-008](../../specifications/features/SPEC-008-setlist.md).
+
+- **When:** 0.6 seconds after the last move in the list, and at once for the first song. Choosing another song cancels a preview that is still loading [S18].
+- **What:** a file named `preview` if there is one. Otherwise all files of the song together, without the crowd [S20].
+- **Fades** take 1.25 seconds, or a quarter of the preview if that is shorter. At the end it fades out and begins again [S18], [S19].
+- **Volume:** a setting of its own. At zero, nothing is loaded [S18].
+
+| Times in the song | YARG plays [S19] |
+| --- | --- |
+| A start inside the song | From there to the end time. Without a usable end time, for 30 seconds, but never past the end of the song |
+| Only an end | The 30 seconds before it |
+| None | From 20 to 50 seconds. In a song shorter than 50 seconds, the middle 30. In one shorter than 30, all of it |
+
+YARG's audio library can begin anywhere in a file and mixes the files itself. Browsers offer no such thing for several files, so this does not settle how our game plays them.
+
 ## Alternatives
 
 Not applicable.
@@ -123,3 +140,6 @@ No code was copied from any project.
 | S15 | [YARG, `SongRunner.cs`](https://github.com/YARC-Official/YARG/blob/f5bfbe6996b4af35722d4204a93c6cc5c8f52a45/Assets/Script/Playback/SongRunner.cs) | Primary | `f5bfbe6` | 2026-12-28 | What the music does |
 | S16 | [YARG, `BasePlayer.cs`](https://github.com/YARC-Official/YARG/blob/f5bfbe6996b4af35722d4204a93c6cc5c8f52a45/Assets/Script/Gameplay/Player/BasePlayer.cs) | Primary | `f5bfbe6` | 2026-12-28 | Ignored presses |
 | S17 | [YARG, `NoteElement.cs`](https://github.com/YARC-Official/YARG/blob/f5bfbe6996b4af35722d4204a93c6cc5c8f52a45/Assets/Script/Gameplay/Visuals/TrackElements/NoteElement.cs) | Primary | `f5bfbe6` | 2026-12-28 | Missed notes |
+| S18 | [YARG, `MusicLibraryMenu.cs`](https://github.com/YARC-Official/YARG/blob/f5bfbe6996b4af35722d4204a93c6cc5c8f52a45/Assets/Script/Menu/MusicLibrary/MusicLibraryMenu.cs) | Primary | `f5bfbe6` | 2026-12-30 | When a preview begins, fades, volume |
+| S19 | [YARG.Core, `PreviewContext.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Audio/PreviewContext.cs) | Primary | `6450892` | 2026-12-30 | Times, and repeating |
+| S20 | [YARG.Core, `SongEntry.UnpackedIni.cs`](https://github.com/YARC-Official/YARG.Core/blob/64508923934d9b64c23595437408dcd9464e304c/YARG.Core/Song/Entries/Ini/SongEntry.UnpackedIni.cs) | Primary | `6450892` | 2026-12-30 | Which files are played |

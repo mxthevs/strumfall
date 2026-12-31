@@ -63,6 +63,15 @@ test("the first scan adds every song, and the next one reads nothing (AC-6)", as
   expect(second).toEqual({ songs: first.songs, toRead: [], counts: {} });
 });
 
+test("songs of an earlier version are read again for the song list, without counting as changed (SPEC-008, AC-15)", async () => {
+  const files = folderOf(song("One", 1, { diff_guitar: "4" }));
+  const first = await scan([], files);
+  const old = first.songs.map(({ intensities, preview, ...rest }) => rest);
+  const hidden = await scan(old, files, { seesSettings: false });
+  expect(hidden).toEqual({ songs: old, toRead: [], counts: {} });
+  expect(await scan(old, files)).toEqual({ songs: first.songs, toRead: ["One"], counts: {} });
+});
+
 test.each<[string, FolderFile[], string[], Record<string, number>, Record<string, string>]>([
   ["a new song", folderOf({ ...FIRST, ...song("Four", 4) }), ["Four"], { added: 1 }, { ...FIRST_IDS, 4: "Four 4" }],
   [

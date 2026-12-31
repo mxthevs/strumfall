@@ -100,12 +100,12 @@ Asked for by the owner on 2026-12-30, so that the page is close to what players 
 - **F-25: Icons:** each playable instrument of a song has a round icon with a close view of a headstock: one of a guitar with six tuners, and one of a bass with four. Rhythm and co-op guitar carry a mark that sets them apart. Every icon has a name for screen readers, and the name
   is also shown where the instrument is chosen. The icons are our own drawings. **Only instruments that the game can play have one.**
 - **F-26: Best score:** score and five stars have their place in the details and in the choice of the part. Until scoring exists, it says "Not played yet" beside empty stars. The game never shows an invented value.
-- **F-27: Preview:** when the list has rested on a song for a moment, its audio plays, all files together. It fades in and out, and repeats. Moving on, leaving the screen, or hiding the page stops it.
+- **F-27: Preview:** when the list has rested on a song for 0.6 seconds, its audio plays, all files together except the crowd. It fades in and out within 1.25 seconds, and repeats. These values and the times are those of [YARG](../../research/findings/RES-015-player-aids-in-reference-games.md#preview-in-the-song-list), which the owner asked to consider. Moving on, leaving the screen, or hiding the page stops it.
 
 | | Rule |
 | --- | --- |
-| Begins at | `preview_start_time` of `song.ini`, or `PreviewStart` of a `.chart`. Without a value, or with `-1`, at a quarter of the song (an assumption) |
-| Ends at | `preview_end_time` or `PreviewEnd`. Otherwise after 30 seconds (an assumption) |
+| Begins at | `preview_start_time` of `song.ini`, or `PreviewStart` of a `.chart`. If only the end is known, 30 seconds before it. If neither is, or they do not fit the song, at 20 seconds. A song shorter than 50 seconds plays its middle 30, and one shorter than 30 all of it |
+| Ends at | `preview_end_time` or `PreviewEnd`. Otherwise after 30 seconds, and never after the end of the song |
 | A file named `preview` | It is played instead, from its beginning |
 | Song that cannot be opened now, or audio that cannot be played | Silence. The details say why, as in F-12, and no message interrupts the player |
 
@@ -229,3 +229,4 @@ Order: rules for search, order, filters, and groups; intensity in the library; t
 | 2026-12-30 | Written | |
 | 2026-12-30 | Album pictures, icons, best score, and preview added after the owner's first reading | |
 | 2026-12-30 | Approved | Owner |
+| 2026-12-30 | The preview follows the times of YARG instead of our assumptions (F-27) | Asked for by the owner |

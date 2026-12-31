@@ -37,7 +37,24 @@ test("reads what the library saves, and nothing else (F-9)", async () => {
     audio: ["song.ogg"],
     notices: [],
     problem: null,
+    intensities: {},
+    preview: { start: null, end: null },
   });
+});
+
+test("reads how hard each instrument is, and the times of the preview (SPEC-008, AC-3)", async () => {
+  const ini = iniOf({
+    ...{ diff_guitar: "0", diff_bass: "6 ; hard", diff_rhythm: "7", diff_guitar_coop: "-1", diff_drums: "3" },
+    ...{ preview_start_time: "55000", preview_end_time: "-1" },
+  });
+  expect(await read({ ...GOOD, "One/song.ini": ini })).toMatchObject({
+    intensities: { lead: 0, bass: 6, rhythm: 6 },
+    preview: { start: 55000, end: null },
+  });
+  const none = await read({ ...GOOD, "One/song.ini": iniOf({ diff_guitar: "hard", preview_start_time: "-1" }) });
+  expect(none).toMatchObject({ intensities: {}, preview: { start: null, end: null } });
+  const chartOnly = { ...GOOD, "One/notes.chart": chartWith(1, "PreviewStart = 45.28\nPreviewEnd = 0") };
+  expect((await read(chartOnly)).preview).toEqual({ start: 45280, end: null });
 });
 
 test("the length is the written one if there is one (F-10)", async () => {

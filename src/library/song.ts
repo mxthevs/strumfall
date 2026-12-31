@@ -3,9 +3,15 @@ import type { Difficulty, Instrument } from "../chart/chart";
 import type { FormatCode, NoticeCode } from "../formats/format-codes";
 import type { LibraryCode } from "./library-codes";
 
+/** In the order for the player. */
+export const INSTRUMENTS: readonly Instrument[] = ["lead", "coop", "rhythm", "bass"];
+
 export type Part = { instrument: Instrument; difficulty: Difficulty; notes: number };
 export type SongProblem = { part: "formats"; code: FormatCode } | { part: "library"; code: LibraryCode };
 export type SongNotice = NoticeCode | "other-audio";
+
+/** Where the song list begins and ends its preview, in milliseconds. Null where the song does not say it. */
+export type PreviewTimes = { start: number | null; end: number | null };
 
 /** What reading its files tells about a song. */
 export type SongFacts = {
@@ -27,6 +33,10 @@ export type SongFacts = {
   notices: readonly SongNotice[];
   /** Why the song cannot be played, or null if it can. */
   problem: SongProblem | null;
+  /** How hard each instrument is, from 0 to 6. Missing in songs that an earlier version of the game has saved. */
+  intensities?: Readonly<Partial<Record<Instrument, number>>> | undefined;
+  /** Missing like the intensities. */
+  preview?: PreviewTimes | undefined;
 };
 
 /** How a changed file is noticed without opening it. */
