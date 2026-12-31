@@ -22,7 +22,7 @@ const Head = ({ shape, nut, tuners, posts, isThick = false }: HeadProps) => {
       {tuners.map(({ x, y }) => {
         return (
           <g key={`${x} ${y}`}>
-            <path className={isThick ? "metal thick" : "metal"} d={`M0 ${y}H${x}`} />
+            <path className={isThick ? "metal thick" : "metal"} d={`M${x / 2} ${y}H${x}`} />
             <ellipse className="peg" cx={x} cy={y} rx={isThick ? 3.8 : 3.4} ry={isThick ? 3.4 : 3.1} />
           </g>
         );
@@ -36,12 +36,14 @@ const Head = ({ shape, nut, tuners, posts, isThick = false }: HeadProps) => {
   );
 };
 
-/** Like an arrow, with three tuners along each edge. */
+/** Like a V, with three tuners along each arm. */
+const LEAD_ROWS = [6, -3, -12];
 const LEAD: HeadProps = {
-  shape: "M-4.2 25V17L-13 10Q-14.4 8.6 -13.4 6.4L-2.4 -21.6Q0 -25 2.4 -21.6L13.4 6.4Q14.4 8.6 13 10L4.2 17V25Z",
+  shape:
+    "M-4.2 25V17.5L-9.4 11.5L-13.8 -18.2Q-13.8 -20.8 -11.6 -19.8L0 -3.5L11.6 -19.8Q13.8 -20.8 13.8 -18.2L9.4 11.5L4.2 17.5V25Z",
   nut: "M-5.2 17.6H5.2",
-  tuners: onBothSides([7, -2.5, -12].map((y) => ({ x: 17.4 - (7 - y) * 0.39, y }))),
-  posts: onBothSides([7, -2.5, -12].map((y) => ({ x: 8.4 - (7 - y) * 0.29, y }))),
+  tuners: onBothSides(LEAD_ROWS.map((y) => ({ x: 16.6 - y * 0.15, y }))),
+  posts: onBothSides(LEAD_ROWS.map((y) => ({ x: 7.2 - y * 0.2, y }))),
 };
 /** Wide, with an open book at its end, and three tuners on each side. */
 const OTHER_GUITAR: HeadProps = {
@@ -50,13 +52,14 @@ const OTHER_GUITAR: HeadProps = {
   tuners: onBothSides([-13.5, -3.5, 6.5].map((y) => ({ x: 16, y }))),
   posts: onBothSides([-13.5, -3.5, 6.5].map((y) => ({ x: 5.6, y }))),
 };
-/** Four large tuners in a row, and a slim, rounded end. */
+/** Four large tuners in a row along a straight edge. The other edge swings out, in, and into a round end. */
+const BASS_ROWS = [-14.5, -5.8, 2.9, 11.6];
 const BASS: HeadProps = {
   shape:
-    "M-4.6 25V19Q-4.8 15.5 -8.4 13.5L-6.6 -17.5Q-5.6 -22.6 -0.4 -22.6Q6.6 -22.4 7 -17.2Q7 -13.4 3.6 -11.4Q2 -10 2.6 -6.5Q5 6 4.6 19V25Z",
-  nut: "M-5.6 19H5.6",
-  tuners: [-15, -6.4, 2.2, 10.8].map((y) => ({ x: -14.6 - (y + 15) * 0.06, y })),
-  posts: [-15, -6.4, 2.2, 10.8].map((y) => ({ x: -2.4 - (y + 15) * 0.05, y })),
+    "M-4.8 25V20Q-5.4 17 -9 15.4L-8 -17Q-7 -22.4 -1 -22.6Q7.4 -22.4 8.2 -16.4Q8.4 -12 5.4 -10.4Q4 -9.4 5 -6.6L9.4 6.4Q11 12.4 7.8 15.6Q5.4 17.6 4.8 20V25Z",
+  nut: "M-5.8 20H5.8",
+  tuners: BASS_ROWS.map((y) => ({ x: -16, y })),
+  posts: BASS_ROWS.map((y) => ({ x: -2.8, y })),
   isThick: true,
 };
 const HEADS: Readonly<Record<Part["instrument"], HeadProps>> = {

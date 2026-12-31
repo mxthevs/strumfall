@@ -159,7 +159,7 @@ test("lists songs in columns, problems with one reason for all, and removed song
   const cells = songs.getByRole("row", { name: /Song 1/ }).getByRole("cell");
   await expect.element(cells.nth(0)).toHaveTextContent("Song 1");
   await expect.element(cells.nth(1)).toHaveTextContent("Someone");
-  await expect.element(cells.nth(2)).toHaveTextContent("about 2:05");
+  await expect.element(cells.nth(2)).toHaveTextContent("~2:05");
   await expect.element(cells.nth(3).getByRole("img", { name: "Hard, Expert" })).toBeVisible();
   await expect.element(cells.nth(4).getByRole("img", { name: "Expert" })).toBeVisible();
   await expect.element(songs).toMatchTextContent("not where they were");

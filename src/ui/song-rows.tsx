@@ -85,19 +85,19 @@ export type SongRowsProps = {
 
 const rowId = (index: number) => `song-row-${index}`;
 
-type SongTextProps = { line: SongLine; isSliding: boolean; isOpen: boolean };
-const SongText = ({ line, isSliding, isOpen }: SongTextProps) => {
+type SongTextProps = { line: SongLine; isChosen: boolean; isStill: boolean; isOpen: boolean };
+const SongText = ({ line, isChosen, isStill, isOpen }: SongTextProps) => {
   const { front, charts } = line.entry;
   return (
     <>
       <span className="words">
-        <SlidingTitle text={front.title} isSliding={isSliding} />
+        <SlidingTitle text={front.title} {...{ isChosen, isStill }} />
         <span className="artist" dir="auto">
           {front.artist}
         </span>
       </span>
       {charts.length > 1 && <span className="tag">{charts.length} charts</span>}
-      {!isOpen && <span className="tag">Not open</span>}
+      {!isOpen && <span className="only-heard">Not open</span>}
       <span className="time">{lengthWords(front.length)}</span>
     </>
   );
@@ -165,11 +165,7 @@ export function SongRows(props: SongRowsProps) {
         aria-setsize={isSection ? undefined : songs}
         onClick={() => (isSection || isChosen ? onChoose(index) : onMove(index))}
       >
-        {isSection ? (
-          <SectionText {...line} />
-        ) : (
-          <SongText line={line} isSliding={isChosen && !isStill} isOpen={isOpen} />
-        )}
+        {isSection ? <SectionText {...line} /> : <SongText {...{ line, isChosen, isStill, isOpen }} />}
       </div>
     );
   };

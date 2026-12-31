@@ -1,21 +1,23 @@
 import type { Availability } from "../library/availability";
 import { choosePart, type Entry } from "../library/setlist";
 import { INSTRUMENTS, type Part, type Song } from "../library/song";
-import type { SectionLine } from "../library/song-lines";
-import { ACCESS_WORDS } from "./folder-list";
+import type { Line, SectionLine } from "../library/song-lines";
 import { InstrumentIcon, IntensityRing } from "./instrument-icon";
-import { SongCover, type SongPictures } from "./song-cover";
+import { SongBackdrop } from "./song-backdrop";
+import { SongCover, type SongPictures, useSongPicture } from "./song-cover";
 import { countWords, DIFFICULTY_NAMES, INSTRUMENT_NAMES, lengthWords } from "./song-words";
 
+/** Each instrument has its own place, whichever of them the song has. */
 const Instruments = ({ parts, intensities }: Song) => {
-  const present = INSTRUMENTS.filter((instrument) => parts.some((part) => part.instrument === instrument));
   return (
     <ul className="instruments" aria-label="Instruments">
-      {present.map((instrument) => {
+      {INSTRUMENTS.map((instrument) => {
+        const isAbsent = !parts.some((part) => part.instrument === instrument);
+        const intensity = isAbsent ? undefined : intensities?.[instrument];
         return (
-          <li key={instrument}>
+          <li key={instrument} className={isAbsent ? "absent" : ""} aria-hidden={isAbsent}>
             <InstrumentIcon instrument={instrument} />
-            {intensities?.[instrument] !== undefined && <IntensityRing level={intensities[instrument]} />}
+            {intensity !== undefined && <IntensityRing level={intensity} />}
           </li>
         );
       })}
@@ -46,61 +48,89 @@ const BestScore = ({ instrument, difficulty }: Part) => {
   );
 };
 
-export type SongDetailsProps = {
-  entry: Entry;
-  wanted: Pick<Part, "instrument" | "difficulty">;
-  availabilityOf: (song: Song) => Availability;
-  pictures: SongPictures;
+/** Short, because they lie on the cover. The library says more. */
+const NOTICES: Readonly<Record<Exclude<Availability, "open">, string>> = {
+  asks: "The browser asks before it opens this song",
+  closed: "Add its folder again to play it",
+  missing: "Its folder is not where it was",
+};
+
+const chartersOf = ({ charts }: Entry) => {
+  return [...new Set(charts.map(({ charter }) => charter).filter(Boolean))].join(", ");
+};
+
+type FactProps = { name: string; value: string | null | undefined };
+const Fact = ({ name, value }: FactProps) => {
+  return (
+    <div>
+      <dt>{name}</dt>
+      <dd dir="auto" title={value || undefined} className={value ? "" : "unknown"}>
+        {value || "Unknown"}
+      </dd>
+    </div>
+  );
+};
+
+type ShownSong = { entry: Entry; song: Song; availability: Availability; picture: ReturnType<typeof useSongPicture> };
+type SongFactsProps = ShownSong & Pick<SongDetailsProps, "wanted" | "openLibrary">;
+
+/** Everything about a song that its line does not say. Each fact has its place, so nothing moves from song to song. */
+const SongFacts = ({ entry, song, availability, picture, wanted, openLibrary }: SongFactsProps) => {
+  const { album, year, genre, charter, length } = song;
+  const part = choosePart(song.parts, wanted);
+  return (
+    <section className="song-details" aria-label="The chosen song">
+      <SongCover {...{ song, picture }}>
+        {availability !== "open" && (
+          <button type="button" className="notice" onClick={openLibrary}>
+            {NOTICES[availability]}
+          </button>
+        )}
+      </SongCover>
+      <dl>
+        <Fact name="Album" value={album} />
+        <Fact name="Genre" value={genre} />
+        <Fact name={entry.charts.length > 1 ? "Charts by" : "Chart by"} value={chartersOf(entry) || charter} />
+        <Fact name="Year" value={year} />
+        <Fact name="Length" value={lengthWords(length)} />
+      </dl>
+      <Instruments {...song} />
+      {part && <BestScore {...part} />}
+    </section>
+  );
 };
 
 /** Instead of a song, while the line of a section is chosen. */
-export const SectionDetails = ({ section, songs }: SectionLine) => {
+const SectionDetails = ({ section, songs }: SectionLine) => {
   return (
     <section className="song-details" aria-label="The chosen section">
-      <h2>{section.name}</h2>
+      <div className="cover-place section-name">
+        <h2>{section.name}</h2>
+      </div>
       <p>{countWords(songs)}</p>
     </section>
   );
 };
 
-/** Everything about the chosen song. What the song does not say is left out. */
-export function SongDetails({ entry, wanted, availabilityOf, pictures }: SongDetailsProps) {
-  const [shown = entry.front] = entry.charts;
-  const { title, artist, album, year, genre, charter, length } = shown;
-  const availability = availabilityOf(shown);
-  const part = choosePart(shown.parts, wanted);
-  const facts = [
-    { name: "Album", value: [album, year].filter(Boolean).join(", ") },
-    { name: "Genre", value: genre },
-    { name: entry.charts.length > 1 ? "Charts by" : "Chart by", value: chartersOf(entry) || charter },
-    { name: "Length", value: lengthWords(length) },
-  ];
+export type SongDetailsProps = {
+  line: Line;
+  wanted: Pick<Part, "instrument" | "difficulty">;
+  availabilityOf: (song: Song) => Availability;
+  pictures: SongPictures;
+  openLibrary: () => void;
+};
+
+/** Beside the list: what belongs to the chosen line. */
+export function SongDetails({ line, wanted, availabilityOf, pictures, openLibrary }: SongDetailsProps) {
+  const entry = line.kind === "song" ? line.entry : null;
+  const song = entry && (entry.charts[0] ?? entry.front);
+  const availability = song ? availabilityOf(song) : "open";
+  const picture = useSongPicture(song, availability === "open", pictures);
   return (
-    <section className="song-details" aria-label="The chosen song">
-      <SongCover song={shown} isOpen={availability === "open"} pictures={pictures} />
-      <h2 dir="auto">{title}</h2>
-      <p className="artist" dir="auto">
-        {artist}
-      </p>
-      <dl>
-        {facts
-          .filter(({ value }) => value)
-          .map(({ name, value }) => {
-            return (
-              <div key={name}>
-                <dt>{name}</dt>
-                <dd dir="auto">{value}</dd>
-              </div>
-            );
-          })}
-      </dl>
-      <Instruments {...shown} />
-      {part && <BestScore {...part} />}
-      {availability !== "open" && <p className="notice">{ACCESS_WORDS[availability]}</p>}
-    </section>
+    <>
+      <SongBackdrop address={picture.address} />
+      {entry && song && <SongFacts {...{ entry, song, availability, picture, wanted, openLibrary }} />}
+      {line.kind === "section" && <SectionDetails {...line} />}
+    </>
   );
 }
-
-const chartersOf = ({ charts }: Entry) => {
-  return [...new Set(charts.map(({ charter }) => charter).filter(Boolean))].join(", ");
-};

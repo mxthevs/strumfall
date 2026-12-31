@@ -1,6 +1,7 @@
 import { render } from "preact";
 import { useState } from "preact/hooks";
-import { afterEach, expect, test, vi } from "vitest";
+import "../../src/app/style.css";
+import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { createSongPictures } from "../../src/app/song-pictures";
 import type { LibraryState } from "../../src/library/library";
@@ -11,6 +12,7 @@ import { useClosedSections } from "../../src/ui/use-song-lines";
 import { aSong } from "../library/a-song";
 import "../../src/app/style.css";
 
+beforeAll(() => page.viewport(1280, 720)); // The smallest size with the list and the details side by side
 afterEach(() => render(null, document.body));
 
 const LEAD = { instrument: "lead", difficulty: "expert", notes: 9 } as const;
@@ -160,19 +162,36 @@ test("a long list has only the rows near the chosen one (N-1)", async () => {
   expect(rows().elements().length).toBeLessThan(30);
 });
 
-test("shows what a song says, and leaves out what it does not (AC-3)", async () => {
+test("shows what a song says, and that the rest is unknown (AC-3)", async () => {
   const full = { artist: "Band", album: "Record", year: "1999", genre: "Rock", charter: "Someone" };
   show({ songs: [aSong("1", { ...full, parts: [LEAD, BASS], intensities: { lead: 0, bass: 5 } })] });
-  await expect.poll(() => details().element().textContent).toMatch(/Band.*Record, 1999.*Rock.*Chart by.*Someone.*2:05/);
+  await expect.poll(() => details().element().textContent).toMatch(/Record.*Rock.*Chart by.*Someone.*1999.*2:05/);
   await expect.element(page.getByRole("img", { name: "Guitar", exact: true })).toBeVisible();
   await expect.element(page.getByRole("img", { name: "Bass", exact: true })).toBeVisible();
   await expect.element(page.getByRole("img", { name: "Intensity 0 of 6" })).toBeInTheDocument();
   await expect.element(page.getByRole("img", { name: "Intensity 5 of 6" })).toBeInTheDocument();
   await expect.element(details()).toMatchTextContent("Not played yet");
   show({ songs: [aSong("2", { length: null, parts: [LEAD] })] });
-  await expect.element(details()).toMatchTextContent("Song 2");
-  expect(details().element().textContent).not.toMatch(/Album|Genre|Chart|Length|null|undefined/);
+  await expect.poll(() => details().element().querySelectorAll("dd.unknown").length).toBe(5);
+  expect(details().element().textContent).not.toMatch(/null|undefined/);
+  await expect.element(page.getByRole("img", { name: "Bass", exact: true })).not.toBeInTheDocument();
   expect(page.getByRole("img", { name: /Intensity/ }).elements()).toEqual([]);
+});
+
+test("a new search right after another keeps the focus and every letter (AC-4)", async () => {
+  show();
+  await expect.element(list()).toHaveFocus();
+  await userEvent.keyboard("/gam");
+  await expect.element(chosen()).toMatchTextContent("Gamma");
+  const field = page.getByRole("searchbox").element() as HTMLInputElement;
+  const press = (key: string) => {
+    document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  };
+  press("Escape"); // Both before the page is drawn again
+  press("/");
+  await expect.element(place()).toMatchTextContent("of 3");
+  await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+  expect(document.activeElement).toBe(field);
 });
 
 test("searches while typing, and shows everything again (AC-4)", async () => {
@@ -219,10 +238,43 @@ test("the chosen song stays while others come and go, and else the nearest is ch
   await expect.element(chosen()).toMatchTextContent("Gamma");
 });
 
-test("songs whose folder is not open say why (AC-10)", async () => {
-  const { loadPicture } = show({ access: "closed" });
+const placesOfDetails = () => {
+  return [".cover-place", "dl", ".instruments", ".best-score"].map((part) => {
+    const { top, height } = details().element().querySelector(part)?.getBoundingClientRect() ?? new DOMRect();
+    return [top, height];
+  });
+};
+
+test("everything beside the list has its place, whatever the song says (AC-27)", async () => {
+  const words = "A very long name that does not fit into the line of a panel that is this narrow";
+  const full = {
+    album: words,
+    year: "1999",
+    genre: words,
+    charter: words,
+    parts: [LEAD, BASS],
+    intensities: { bass: 6 },
+  };
+  show({ songs: [aSong("1", full)] });
+  await expect.element(details()).toBeVisible();
+  const places = placesOfDetails();
+  expect(places.every(([, height]) => height)).toBe(true);
+  show({ songs: [aSong("2", { length: null, parts: [LEAD] })] });
+  await expect.poll(() => details().element().querySelectorAll("dd.unknown").length).toBe(5);
+  expect(placesOfDetails()).toEqual(places);
+  await userEvent.keyboard("/song");
+  await expect.element(page.getByText("1 of 1 song fit your search and filters.")).toBeVisible();
+  expect(placesOfDetails()).toEqual(places);
+  show({ songs: [aSong("1", full)], access: "closed" });
+  await expect.element(page.getByRole("button", { name: "Add its folder again to play it" })).toBeVisible();
+  expect(placesOfDetails()).toEqual(places);
+});
+
+test("songs whose folder is not open say why, and lead to the library (AC-10)", async () => {
+  const { loadPicture, openLibrary } = show({ access: "closed" });
   await expect.element(chosen()).toMatchTextContent("Not open");
-  await expect.element(details()).toMatchTextContent("Add it again to open its songs");
+  await details().getByRole("button", { name: "Add its folder again to play it" }).click();
+  expect(openLibrary).toHaveBeenCalledOnce();
   expect(loadPicture).not.toHaveBeenCalled();
 });
 
@@ -259,6 +311,22 @@ test("loads the picture only of the song on which the list rests, and keeps it (
   await userEvent.keyboard("{ArrowRight}");
   await vi.waitFor(() => expect(picture()?.src).toBe(address));
   expect(loadPicture).not.toHaveBeenCalled();
+});
+
+const backdrop = () => {
+  return [...document.querySelectorAll<HTMLImageElement>(".backdrop img:not(.leaving)")].map(({ src }) => src);
+};
+
+test("the picture is also behind the details, and the last one stays until the next is known (AC-28)", async () => {
+  const [first, ...rest] = pictured();
+  show({ songs: [first as Song, ...rest.map((song) => ({ ...song, files: [] }))], picture: await aPicture() });
+  await vi.waitFor(() => expect(backdrop()).toEqual([picture()?.src]));
+  const before = backdrop();
+  await userEvent.keyboard("{ArrowDown}"); // The line of a section
+  await expect.element(page.getByRole("region", { name: "The chosen section" })).toBeVisible();
+  expect(backdrop()).toEqual(before);
+  await userEvent.keyboard("{ArrowDown}"); // A song that surely has none
+  await vi.waitFor(() => expect(backdrop()).toEqual([]));
 });
 
 test("a song without a picture has its drawn cover at once, and nothing is opened (AC-19)", async () => {

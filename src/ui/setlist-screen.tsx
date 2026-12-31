@@ -6,7 +6,7 @@ import { isStop, jumpFrom, type Line, sectionOfLine } from "../library/song-line
 import { KeyHints } from "./key-hints";
 import { type MenuAction, useMenuActions } from "./menu-actions";
 import type { SongPictures } from "./song-cover";
-import { SectionDetails, SongDetails } from "./song-details";
+import { SongDetails } from "./song-details";
 import { hasFilter, SongOptions, Switch } from "./song-options";
 import { SongRows } from "./song-rows";
 import { countWords } from "./song-words";
@@ -147,6 +147,10 @@ export function SetlistScreen(props: SetlistScreenProps) {
     moveTo(index);
     if (!isSearching) sections.toggle(next.section.key);
   };
+  const goToSearch = () => {
+    wantsFocus.current = false; // Else the list would take it back with the next drawing
+    field.current?.focus();
+  };
   const goBack = () => {
     if (field.current && document.activeElement === field.current) leaveSearch();
     else back();
@@ -161,7 +165,7 @@ export function SetlistScreen(props: SetlistScreenProps) {
     first: () => moveToSong(0),
     last: () => moveTo(lines.length - 1),
     choose: () => chooseLine(chosen),
-    search: () => field.current?.focus(),
+    search: goToSearch,
     back: goBack,
   };
   useMenuActions((action) => {
@@ -218,11 +222,7 @@ export function SetlistScreen(props: SetlistScreenProps) {
             onChoose={chooseLine}
             listRef={list}
           />
-          {line.kind === "song" ? (
-            <SongDetails {...{ availabilityOf, pictures }} entry={line.entry} wanted={choice} />
-          ) : (
-            <SectionDetails {...line} />
-          )}
+          <SongDetails {...{ line, availabilityOf, pictures, openLibrary }} wanted={choice} />
         </>
       )}
       {!hasSongs && <NoSongs {...{ library, openLibrary }} />}

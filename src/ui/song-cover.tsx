@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type { Song } from "../library/song";
 import { DrawnCover } from "./drawn-cover";
@@ -14,16 +15,16 @@ export type SongPictures = {
 
 const REST_MS = 80; // Moving quickly through the list opens no file (SPEC-008, N-9)
 
-type SongCoverProps = { song: Song; isOpen: boolean; pictures: SongPictures };
+type CoverPicture = { address: string | null | undefined; giveUp: () => void };
 
-/** The album picture. Without one, a drawn cover, and a blur for as long as nobody knows. */
-export function SongCover({ song, isOpen, pictures }: SongCoverProps) {
+/** The picture of the chosen song, and undefined for as long as nobody knows it. Without a song, too. */
+export function useSongPicture(song: Song | null, isOpen: boolean, pictures: SongPictures): CoverPicture {
   const [, setChanges] = useState(0);
   const drawAgain = () => setChanges((before) => before + 1);
-  const address = isOpen ? pictures.known(song) : null;
+  const address = song && (isOpen ? pictures.known(song) : null);
   const isUnknown = address === undefined;
   useEffect(() => {
-    if (!isUnknown) return;
+    if (!song || !isUnknown) return;
     let isOver = false;
     const timer = setTimeout(async () => {
       await pictures.load(song);
@@ -35,14 +36,22 @@ export function SongCover({ song, isOpen, pictures }: SongCoverProps) {
     };
   }, [song, isUnknown, pictures]);
   const giveUp = () => {
-    pictures.refuse(song);
+    if (song) pictures.refuse(song);
     drawAgain();
   };
+  return { address: song ? address : undefined, giveUp };
+}
+
+type SongCoverProps = { song: Song; picture: CoverPicture; children?: ComponentChildren };
+
+/** The album picture. Without one, a drawn cover, and a blur for as long as nobody knows. */
+export function SongCover({ song, picture: { address, giveUp }, children }: SongCoverProps) {
   return (
     <div className="cover-place">
-      {isUnknown && <div className="cover loading" />}
+      {address === undefined && <div className="cover loading" />}
       {address === null && <DrawnCover hash={song.chartHash ?? ""} />}
       {address && <img key={address} className="cover" src={address} alt="" decoding="sync" onError={giveUp} />}
+      {children}
     </div>
   );
 }

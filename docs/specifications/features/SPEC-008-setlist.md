@@ -58,12 +58,13 @@ This specification turns the owner's [choice of menus](../../vision/visual-direc
 ### The song list
 
 - **F-7:** It lists every song that the library lists and that can be played. The chosen song is large and in the middle, and the list moves under it. It shows its position, such as "Song 12 of 300". The mouse wheel and a click choose a song as well.
-- **F-8:** Beside it are the details of the chosen song: title, artist, album, year, genre, charter, length, its instruments with their intensity, and the best score. Unknown values are left out. An estimated length says so.
+- **F-8:** Beside it are the details of the chosen song: its picture, album, genre, charter, year, length, its instruments with their intensity, and the best score. Title and artist are only in the list. An unknown value says "Unknown". **Each fact has its place,** whatever the song says, and nothing scrolls. A value that is too long is cut, and shown completely while the mouse is on it. An estimated length says so.
 - **F-9:** **Intensity:** for each instrument, how hard its chart is according to `song.ini` (`diff_guitar` and the others for our instruments), from 0 to 6. `-1`, a missing, or an unreadable value shows nothing. A value above 6 counts as 6. The library reads and saves it as one more fact. It is drawn as five parts of a ring around the icon of the instrument, which fill up from 1 to 5. At 6, all five are red.
-- **F-10:** A long title slides after half a second, and stands still with reduced motion. Then it is shown completely in the details.
+- **F-10:** A long title slides after half a second, and stands still with reduced motion. Then its row shows it smaller, in two lines.
 - **F-11: Album picture:** the file `album` as PNG, JPEG, or WebP beside the chart or inside the `.sng`. It is read only for the chosen song, after the list has rested on it for a moment, and never changes the list. Until it is known, there is a blur in its place, not the drawn cover. The last 60 pictures stay ready, so going back to a song shows its picture at once. Without a picture, or if it cannot be opened or shown, a cover is drawn
   from the identity of the chart, so a song always has the same one.
-- **F-12:** A song that cannot be opened now stays in the list, looks different, and says why and what to do. Songs with a problem, and questions about copies, stay on the library screen. The list says how many there are.
+- **F-34: Backdrop:** the album picture is also behind the details, blurred and at 35% of its brightness, and fades out towards the list. Even a white picture stays dark enough for the text. The last one stays until the next is known. Without a picture, only the background of the menus is there.
+- **F-12:** A song that cannot be opened now stays in the list, and looks fainter. A strip on its cover says why, moves nothing, and leads to the library. Songs with a problem, and questions about copies, stay on the library screen. The list says how many there are.
 - **F-13:** While the library changes, the chosen song stays chosen. If it is gone, the nearest one takes its place.
 
 ### Search, sorting, and filters
@@ -108,7 +109,7 @@ This specification turns the owner's [choice of menus](../../vision/visual-direc
 
 Asked for by the owner on 2026-12-30, so that the page is close to what players know from YARG and Clone Hero.
 
-- **F-25: Icons:** each playable instrument of a song has a round icon with a close view of a headstock: one like an arrow with six tuners for the lead guitar, a wide one with six for the other guitars, and one of a bass with four. Rhythm and co-op guitar carry a mark that sets them apart. Every icon has a name for screen readers, and the name
+- **F-25: Icons:** each playable instrument has a round icon with a close view of a headstock, always in the same place. Those that the song does not have are faint, and screen readers leave them out. The icons are one like a V with six tuners for the lead guitar, a wide one with six for the other guitars, and one of a bass with four. Rhythm and co-op guitar carry a mark that sets them apart. Every icon has a name for screen readers, and the name
   is also shown where the instrument is chosen. The icons are our own drawings. **Only instruments that the game can play have one.**
 - **F-26: Best score:** score and five stars have their place in the details and in the choice of the part. Until scoring exists, it says "Not played yet" beside empty stars. The game never shows an invented value.
 - **F-27: Preview:** when the list has rested on a song for 0.6 seconds, its audio plays, all files together except the crowd. It fades in and out within 1.25 seconds, and repeats. These values and the times are those of [YARG](../../research/findings/RES-015-player-aids-in-reference-games.md#preview-in-the-song-list), which the owner asked to consider. Moving on, leaving the screen, or hiding the page stops it.
@@ -168,13 +169,15 @@ Asked for by the owner on 2026-12-30, so that the page is close to what players 
 - **AC-15:** Given data saved by the version before, then all songs are still there, and intensities appear after the next scan.
 - **AC-16:** Given the sizes of N-4, then nothing is cut off or overlaps, and every control can be reached.
 - **AC-19:** Given songs with each kind of picture, in a folder and in an `.sng`, a damaged one, one of the wrong type, and none, then the picture or the drawn cover appears. Given a quick walk through 100 songs, then no picture and no audio was opened for those that were passed.
-- **AC-20:** Given songs with every combination of instruments, then exactly their icons appear, each with its name, and none for drums. Given no scores, then only F-26 is shown.
+- **AC-20:** Given songs with every combination of instruments, then exactly their icons are bright and have a name, and there is none for drums. Given no scores, then only F-26 is shown.
 - **AC-21:** Given songs with each row of F-27, then the preview begins and ends where the table says, and stops as described. Given it switched off, then nothing plays, also after a reload.
 - **AC-22:** Given the preview of a song with several files in Safari, Edge, and Firefox, then it sounds right to the owner.
 - **AC-23:** Given each address of F-5, an unknown one, and a reload, then the right screen appears, and back leads to the main menu.
 - **AC-24:** Given songs with titles of each kind in F-30, then the sections have the names, order, and numbers written by hand. Given a closed one, then its songs are gone until it is opened, except from a search.
 - **AC-25:** Given a drag of the bar, also beyond its ends, then the list follows, names the section, and no text is selected.
 - **AC-26:** Given the library screen with 5,000 songs, then a song is found with the search, only visible rows are drawn, and a scan again is offered as F-33 says.
+- **AC-27:** Given songs with every fact, with none, and with a folder that is not open, then each part of the details has the same place and height.
+- **AC-28:** Given songs with and without a picture and the line of a section, then the backdrop shows what F-34 says.
 - **AC-17:** The owner accepts how the screens look and feel, on the typical PC and the MacBook (NFR-509).
 - **AC-18:** Given the MacBook, then the song list holds 60 frames per second in Safari and Chrome, in full screen.
 
@@ -201,7 +204,7 @@ Asked for by the owner on 2026-12-30, so that the page is close to what players 
 | Criterion | Test level or manual check |
 | --- | --- |
 | AC-4 to AC-6, AC-8, AC-9, AC-24 | The rules in Node.js, with lists written by hand |
-| AC-1 to AC-3, AC-7, AC-10, AC-11, AC-13 to AC-16, AC-19 to AC-21, AC-23 to AC-26 | Chromium, and the main path also as a smoke test in Chromium and Firefox. The agent also looks at pictures of each size |
+| AC-1 to AC-3, AC-7, AC-10, AC-11, AC-13 to AC-16, AC-19 to AC-21, AC-23 to AC-28 | Chromium, and the main path also as a smoke test in Chromium and Firefox. The agent also looks at pictures of each size |
 | AC-12 | Agent, in the installed Edge and Firefox on the typical PC, with a generated library |
 | AC-17 | **Manual, by the owner.** It is a judgment. The first look comes early, before the details are finished |
 | AC-18, AC-22 | **Manual, by the owner,** in the round that is [saved for later](../../development/milestones.md#manual-checks-saved-for-later). Automation does not reach the MacBook, and cannot judge sound |
@@ -266,6 +269,7 @@ Order: rules for search, order, filters, and groups; intensity in the library; t
 
 | Date | Change | Approval |
 | --- | --- | --- |
+| 2026-12-31 | Fixed places in the details, without title and artist (F-8). The picture as a backdrop (F-34). The notice about a closed folder lies on the cover (F-12). Icons of the lead guitar and the bass drawn again (F-25). AC-27 and AC-28 cover them, and AC-20 now expects faint icons | Asked for by the owner |
 | 2026-12-30 | Written | |
 | 2026-12-30 | Album pictures, icons, best score, and preview added after the owner's first reading | |
 | 2026-12-30 | Approved | Owner |

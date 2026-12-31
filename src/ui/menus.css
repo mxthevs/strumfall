@@ -289,11 +289,11 @@ kbd {
 /* Song list */
 .setlist-screen {
   display: grid;
-  grid-template: auto auto minmax(0, 1fr) auto auto / minmax(0, 1fr) calc(430 * var(--u));
+  grid-template: auto auto minmax(0, 1fr) auto auto / minmax(0, 1fr) calc(390 * var(--u));
+  isolation: isolate; /* The backdrop is behind everything else of this screen */
 }
 
 .setlist-screen > header,
-.setlist-screen > .limited,
 .setlist-screen > .no-songs,
 .setlist-screen > .hints {
   grid-column: 1 / -1;
@@ -301,6 +301,10 @@ kbd {
 
 .setlist-screen > .hints {
   grid-row: 5;
+}
+
+.setlist-screen > .limited {
+  grid-area: 2 / 1;
 }
 
 .setlist-screen > .waiting {
@@ -442,6 +446,20 @@ kbd {
   font-size: calc(43 * var(--u));
 }
 
+/* It does not slide, so it needs two lines */
+.song-row[aria-selected="true"] .title.long {
+  font-size: calc(23 * var(--u));
+  line-height: 1.1;
+  white-space: normal;
+}
+
+.title.long > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
 .song-row .artist {
   overflow: hidden;
   font-size: calc(19 * var(--u));
@@ -459,6 +477,15 @@ kbd {
   border: 1px solid;
   font-size: calc(16 * var(--u));
   white-space: nowrap;
+}
+
+/* For screen readers. Others see that the row is faint, and the reason on the cover */
+.only-heard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .song-row.unavailable .title,
@@ -509,19 +536,61 @@ kbd {
   transform: translateY(-50%);
 }
 
-/* The chosen song */
+/* The chosen song. Everything has its place, and only the cover gives way if there is less room */
 .song-details {
-  grid-row: 3 / 5;
-  padding: calc(8 * var(--u)) calc(50 * var(--u)) calc(8 * var(--u)) calc(30 * var(--u));
-  overflow-y: auto;
-  scrollbar-width: none;
+  display: flex;
+  grid-area: 2 / 2 / 5; /* Beside the line about a search, which must not move it */
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  min-height: 0;
+  padding: calc(8 * var(--u)) calc(50 * var(--u)) calc(14 * var(--u)) calc(30 * var(--u));
   font-size: calc(18 * var(--u));
 }
 
-.cover-place {
+.song-details .cover-place {
   position: relative;
-  width: calc(196 * var(--u));
+  flex: 0 1 calc(280 * var(--u));
+  align-self: center;
   aspect-ratio: 1;
+  min-height: 0;
+}
+
+.section-name {
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff40;
+  background: #0006;
+}
+
+/* At 35%, even a white picture is dark enough for the soft text: 89 of 255, and 94 is the limit */
+.backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: calc(820 * var(--u));
+  overflow: hidden;
+  mask: linear-gradient(90deg, #0000, #000 60%);
+  pointer-events: none;
+}
+
+.backdrop img {
+  position: absolute;
+  inset: -10%;
+  width: 120%;
+  height: 120%;
+  object-fit: cover;
+  filter: blur(calc(26 * var(--u))) brightness(0.35);
+  animation: appear 0.4s;
+}
+
+.backdrop img.leaving {
+  animation: leave 0.4s forwards;
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
 }
 
 .cover {
@@ -565,48 +634,55 @@ img.cover {
 }
 
 .song-details h2 {
-  display: -webkit-box;
-  margin: calc(12 * var(--u)) 0 0;
-  overflow: hidden;
-  font: 400 calc(30 * var(--u)) / 1.1 var(--heavy);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-}
-
-.song-details h2 + p {
-  color: var(--soft);
-  font-size: calc(22 * var(--u));
+  margin: 0;
+  font: 400 calc(64 * var(--u)) / 1.1 var(--heavy);
+  text-align: center;
+  text-transform: uppercase;
 }
 
 .song-details dl {
-  margin: calc(8 * var(--u)) 0;
+  display: grid;
+  gap: calc(2 * var(--u));
+  margin: 0;
 }
 
 .song-details dl div {
   display: flex;
   gap: calc(10 * var(--u));
+  min-width: 0;
 }
 
 .song-details dt {
-  flex: 0 0 calc(86 * var(--u));
+  flex: 0 0 calc(80 * var(--u));
   color: var(--soft);
+  white-space: nowrap;
 }
 
 .song-details dd {
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.song-details dd.unknown {
+  color: var(--soft);
 }
 
 .instruments {
   display: flex;
-  gap: calc(16 * var(--u));
-  margin: calc(10 * var(--u)) 0;
+  justify-content: space-between;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .instruments li {
   position: relative;
+}
+
+.instruments .absent {
+  opacity: 0.25;
 }
 
 .instrument-icon {
@@ -699,9 +775,17 @@ img.cover {
   stroke-width: 1.4;
 }
 
-.song-details .notice {
-  padding: calc(6 * var(--u)) calc(10 * var(--u));
-  border: 1px solid #e0a030;
+/* On the cover, so that it moves nothing */
+.cover-place .notice {
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+  padding: calc(8 * var(--u)) calc(12 * var(--u));
+  border: 0;
+  border-top: 2px solid #e0a030;
+  background: #000d;
+  font-size: calc(17 * var(--u));
+  line-height: 1.25;
 }
 
 .progress-note p:not(:empty) {
@@ -725,6 +809,10 @@ img.cover {
 
   .song-view {
     height: calc(5 * var(--row));
+  }
+
+  .song-details .cover-place {
+    width: calc(280 * var(--u));
   }
 
   .main-menu h1 {
@@ -755,7 +843,11 @@ img.cover {
     transition: none;
   }
 
-  .song-details h2 {
-    display: block;
+  .backdrop img {
+    animation: none;
+  }
+
+  .backdrop img.leaving {
+    display: none;
   }
 }

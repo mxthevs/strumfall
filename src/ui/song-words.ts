@@ -23,11 +23,12 @@ export function partWords(parts: readonly Part[]): string {
     .join(", ");
 }
 
-export function lengthWords(length: Song["length"]): string {
+/** The mark goes before a length that is only an estimate. */
+export function lengthWords(length: Song["length"], mark = "about "): string {
   if (!length) return "";
   const seconds = Math.round(length.ms / 1000);
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-  return length.isEstimate ? `about ${time}` : time;
+  return length.isEstimate ? `${mark}${time}` : time;
 }
 
 export const songName = ({ title, artist }: Song) => (artist ? `${title}, ${artist}` : title);

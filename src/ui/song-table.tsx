@@ -89,7 +89,7 @@ export function SongTable({ lines, label, onPress, toggle }: SongTableProps) {
         <td dir="auto" title={song.artist}>
           {song.isMissing ? "Its files are not where they were." : song.artist}
         </td>
-        <td className="time">{lengthWords(song.length)}</td>
+        <td className="time">{lengthWords(song.length, "~")}</td>
         {instruments.map((instrument) => {
           return (
             <td key={instrument}>

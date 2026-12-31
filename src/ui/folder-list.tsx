@@ -16,7 +16,7 @@ export type FolderListProps = AddMusicProps & {
 };
 
 /** Why songs cannot be opened now, and what the player can do. */
-export const ACCESS_WORDS = {
+const ACCESS_WORDS = {
   open: "",
   asks: "The browser asks for your permission before the game can open it.",
   closed: "Add it again to open its songs. This browser does not let the game do that by itself.",
