@@ -260,5 +260,5 @@ This shows that the game adds no error of its own. It says nothing about how eve
 | Date | Change | Approval |
 | --- | --- | --- |
 | 2026-12-31 | First version | Approved by the owner |
-| 2026-12-31 | Built. F-16 says when presses count in the menu again after a song, which the code review showed to be needed | Part of the approval, for the owner to confirm |
+| 2026-12-31 | Built. F-16 says when presses count in the menu again after a song, which the code review showed to be needed | Confirmed by the owner on 2026-12-31 |
 | 2026-12-31 | F-5: an invitation to open an issue replaces the notes about what was tested | Asked for by the owner |

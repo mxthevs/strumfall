@@ -129,14 +129,18 @@ test("says what needs a key or a click (AC-8)", async ({ page, server }) => {
       document.documentElement.dataset.notes = notes.join("|");
     });
   });
+  // From the start: the browser needs a moment until it tells us, and would lose a choice that opens right away
+  let opened = 0;
+  page.on("filechooser", () => {
+    opened++;
+  });
   await page.goto(`${server.url}/library`, { waitUntil: "commit" });
   await page.waitForTimeout(4000);
   const [sound, folder] = ((await page.locator("html").getAttribute("data-notes")) ?? "").split("|");
   expect(sound).toContain("Press any key or click once.");
   expect(folder).toContain("Press Enter, or click it.");
-  const opened = page.waitForEvent("filechooser");
   await page.keyboard.press("Enter");
-  await opened;
+  await expect.poll(() => opened).toBe(1);
   await expect(page.locator(".key-note")).toHaveText("");
 });
 
