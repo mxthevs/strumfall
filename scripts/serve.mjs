@@ -22,6 +22,7 @@ const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
   ".css": "text/css",
+  ".ttf": "font/ttf",
   ".txt": "text/plain; charset=utf-8",
 };
 const attempts = '<script type="module" src="/check.mjs"></script>';

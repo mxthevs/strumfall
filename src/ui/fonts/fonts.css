@@ -1,0 +1,19 @@
+/* The typefaces of the game, unchanged from their source (docs/licensing/third-party-notices.md). The license of each
+   lies beside it, and scripts/write-licenses.mjs puts it into the build */
+@font-face {
+  font-family: "League Gothic";
+  font-stretch: 75% 100%;
+  src: url("./league-gothic.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Sofia Sans Condensed";
+  font-weight: 1 1000;
+  src: url("./sofia-sans-condensed.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 100 800;
+  src: url("./jetbrains-mono.ttf") format("truetype");
+}

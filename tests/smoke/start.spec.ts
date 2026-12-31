@@ -17,10 +17,23 @@ test("starts without an error, isolated, and keeps to itself (AC-21)", async ({ 
   expect([...server.arrived]).toEqual([]);
 });
 
-test("carries the licenses of its packages (AC-3)", async ({ page, server }) => {
+test("shows its own typefaces, whatever the computer has", async ({ page, server }) => {
+  await page.goto(server.url);
+  await expect(page.getByRole("status")).toContainText("The game is ready");
+  const loaded = await page.evaluate(async () => {
+    await Promise.all([...document.fonts].map((font) => font.load())); // Rejects if the security policy blocks one
+    return [...document.fonts].map(({ family, status }) => `${family.replaceAll('"', "")}: ${status}`);
+  });
+  expect(loaded).toEqual(["League Gothic: loaded", "Sofia Sans Condensed: loaded", "JetBrains Mono: loaded"]);
+});
+
+test("carries the licenses of its packages and typefaces (AC-3)", async ({ page, server }) => {
   const answer = await page.request.get(`${server.url}/licenses.txt`);
   const text = await answer.text();
   expect(text).toMatch(/^preact [\d.]+ \(MIT\)$/m);
   expect(text).toMatch(/^vite [\d.]+ \(MIT\)$/m);
+  for (const font of ["league-gothic", "sofia-sans-condensed", "jetbrains-mono"]) {
+    expect(text).toContain(`\n${font} (OFL-1.1)\n\nCopyright 20`);
+  }
   expect((await page.request.get(`${server.url}/licenses.json`)).status()).toBe(404);
 });

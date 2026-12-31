@@ -29,7 +29,6 @@ This specification turns the owner's [choice of menus](../../vision/visual-direc
 | Real scores and stars | Scoring (FR-029) | They belong to the chart, instrument, and difficulty. Their place is there already, and says that the song was not played yet (F-26) |
 | An icon for drums, keys, and vocals | The specification that makes them playable | One more icon in the same set (F-25) |
 | Settings, calibration, and pause | Their own specifications | Each is one more screen |
-| Typefaces of our own | A request of its own (G4, D-5) | The guide names one place where they are set |
 
 ## Functional requirements
 
@@ -66,6 +65,7 @@ This specification turns the owner's [choice of menus](../../vision/visual-direc
 - **F-35: Controls of our own:** a list of names to choose from, and a switch, look and work the same in every browser. The list opens with a click, Enter, Space, up, or down. In it, up, down, the first and last key, and typed letters move, Enter and a click choose, Tab chooses and goes on, and escape changes nothing.
   Everything in the line of the search has the same height. The mark that sets two guitars apart is always above the ring of the intensity.
 - **F-36: Filters:** they open below their button on both screens. A button inside and escape close them, and the focus goes back to their button. They and the list of names are dark glass: what is behind them stays visible, but dark enough for the text, with or without the blur.
+- **F-37: Typefaces:** the game brings its own, chosen by the owner, so that it looks the same on every computer: League Gothic for titles, Sofia Sans Condensed for all other text, and JetBrains Mono for keys. Letters that they do not have come from the computer.
 - **F-34: Backdrop:** the album picture is also behind the details, blurred and at 35% of its brightness, and fades out towards the list. Even a white picture stays dark enough for the text. The last one stays until the next is known. Without a picture, only the background of the menus is there.
 - **F-12:** A song that cannot be opened now stays in the list, and looks fainter. A strip on its cover says why, moves nothing, and leads to the library. Songs with a problem, and questions about copies, stay on the library screen. The list says how many there are.
 - **F-13:** While the library changes, the chosen song stays chosen. If it is gone, the nearest one takes its place.
@@ -226,7 +226,7 @@ On 2026-12-30, with the approval of this specification:
 | D-2 | What happens after the choice, while songs cannot be played yet? | **The game checks the song** and says whether chart and audio are ready | It is honest, and tests the way that gameplay will use. Alternative: wait with this screen until gameplay exists |
 | D-3 | Do guitar and controller work in the menus from the start? | **No, they come with the specification of input** | Reading and assigning devices is a large part of its own (ADR-0012), and the menus are ready for it (F-4). Alternative: specify input first, and build the setlist afterwards |
 | D-4 | Album pictures and a preview of the song? | **Both now,** the preview as the last part, so that it cannot delay the list | The owner asked for a page close to YARG and Clone Hero. The picture is a small addition: the library knows the file already. The preview is the larger one ([cost](#cost-of-pictures-and-previews)). In Firefox and Safari, both are missing until the folder is added again. Alternatives: only the pictures, or none |
-| D-5 | Which typeface? | **The fonts of the computer for now.** Then I bring two or three free ones, shown in these screens (G4) | The choice is easier in the real screens. Until then, the menus look a little different on each computer. Alternative: choose first |
+| D-5 | Which typeface? | **The fonts of the computer for now.** Then I bring two or three free ones, shown in these screens (G4) | The choice is easier in the real screens. Until then, the menus look a little different on each computer. Alternative: choose first **Chosen on 2026-12-31:** League Gothic, Sofia Sans Condensed, and JetBrains Mono for keys |
 | D-6 | Do several charts of one song appear as one entry? | **Yes,** and it can be switched off | It is FR-018. Your samples form five groups with 11 songs, all of equal length. Alternative: list each chart by itself |
 
 ### Cost of pictures and previews
@@ -274,6 +274,7 @@ Order: rules for search, order, filters, and groups; intensity in the library; t
 
 | Date | Change | Approval |
 | --- | --- | --- |
+| 2026-12-31 | Typefaces of our own (F-37). A smoke test covers them | Chosen by the owner (D-5) |
 | 2026-12-31 | Our own list of names and switch (F-35), and filters of dark glass that close from inside (F-36). AC-29 and AC-30 cover them | Asked for by the owner |
 | 2026-12-31 | Fixed places in the details, without title and artist (F-8). The picture as a backdrop (F-34). The notice about a closed folder lies on the cover (F-12). Icons of the lead guitar and the bass drawn again (F-25). AC-27 and AC-28 cover them, and AC-20 now expects faint icons | Asked for by the owner |
 | 2026-12-30 | Written | |

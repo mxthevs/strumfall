@@ -1,7 +1,8 @@
 /* The look of the menus. The rules behind it are in docs/vision/menu-guide.md */
 :root {
-  --heavy: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
-  --plain: Bahnschrift, "Avenir Next Condensed", "Roboto Condensed", "Segoe UI", sans-serif;
+  --heavy: "League Gothic", Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  --keys: "JetBrains Mono", monospace;
+  --plain: "Sofia Sans Condensed", Bahnschrift, "Avenir Next Condensed", "Roboto Condensed", "Segoe UI", sans-serif;
   --light: #ffffff;
   --soft: #d3d9db;
   --dark: #0b0c0c;
@@ -149,6 +150,8 @@ kbd {
   border: 1px solid #ffffff80;
   border-radius: calc(4 * var(--u));
   font: inherit;
+  font-family: var(--keys);
+  font-size: 0.86em;
 }
 
 /* Main menu */

@@ -9,8 +9,9 @@ How every menu of the game looks and behaves, so that a new screen fits the othe
 | **Background** | Gray light that flows slowly, darker on the left, where the text is. It never gets brighter than text can stand, which a test checks, so no screen needs a dark surface below its text. Without WebGL, the page is black |
 | **Colors** | Black, white, and grays. The five fret colors belong to frets: in menus, they appear only in the lines of the title. A red of its own marks the highest intensity. A state is never told by color alone |
 | **The chosen thing** | A white slanted bar with black text. There is one on each screen at most |
-| **Headings and song titles** | The heavy typeface (`--heavy`), upper case, slanted by 7 degrees (`--slant`) |
-| **Everything else** | The plain typeface (`--plain`), upright. Both are fonts of the computer until the owner chooses others |
+| **Headings and song titles** | League Gothic (`--heavy`), upper case, slanted by 7 degrees (`--slant`) |
+| **Everything else** | Sofia Sans Condensed (`--plain`), upright. Letters that it does not have come from the computer |
+| **Keys** | JetBrains Mono (`--keys`), in a thin frame |
 | **Buttons and fields** | A thin light border on black, with square corners |
 | **Sizes** | In `--u`, one pixel of a screen of 1280×720. It grows with the window and never gets too small, so enlarging the text works |
 

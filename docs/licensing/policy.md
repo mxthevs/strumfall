@@ -44,7 +44,8 @@ ones need approval (gate G3).
 | Packages | Accepted licenses |
 | --- | --- |
 | Shipped to players | MIT, Apache-2.0 |
-| Development tools | The same, ISC, BSD-3-Clause, and MPL-2.0 |
+| Typefaces shipped to players (2026-12-31) | OFL-1.1 |
+| Development tools | MIT, Apache-2.0, ISC, BSD-3-Clause, and MPL-2.0 |
 
 [The check](../../scripts/check-licenses.mjs) reads only what packages state about themselves. It does not replace reading the license of a new dependency, and does not show whether a build tool
 leaves some of its own code in the build.

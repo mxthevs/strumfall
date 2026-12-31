@@ -41,6 +41,8 @@ Use option A:
 - **Static files only,** over HTTPS.
 - **Isolation headers:** `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`.
 - **The content security policy recommended in RES-012,** without WebAssembly. Loosening it needs a documented reason and the owner's approval.
+  - **2026-12-31, approved by the owner:** `font-src 'self'`, because the game brings its own typefaces
+    ([SPEC-008](../specifications/features/SPEC-008-setlist.md), F-37). Fonts from other servers stay blocked.
 - **One copy of these headers in the repository** is used by the test server and the real host, so tests run under the real rules.
 - **A service worker** stores the game's own files for offline play. It never stores or sees the player's files. A new version starts with the next visit,
   never during a song.
