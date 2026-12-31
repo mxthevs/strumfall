@@ -1,7 +1,7 @@
 # SPEC-008: Setlist and song selection
 
 - **Status:** In review
-- **Requirements:** FR-005, FR-007, FR-018, FR-022, NFR-402, NFR-509. In part: FR-027, NFR-206, NFR-403, NFR-504 (see [out of scope](#out-of-scope))
+- **Requirements:** FR-005, FR-007, FR-018, FR-022, NFR-402, NFR-509. FR-038, if D-4 is approved. In part: FR-027, FR-029, NFR-206, NFR-403, NFR-504 (see [out of scope](#out-of-scope))
 - **Related ADRs:** Accepted: [0003](../../decisions/0003-preact-for-menus.md), [0005](../../decisions/0005-component-boundaries.md), [0012](../../decisions/0012-input.md), [0014](../../decisions/0014-local-storage.md), [0017](../../decisions/0017-rendering.md)
 - **Approved:** Not yet
 
@@ -15,7 +15,7 @@ This specification turns the owner's [choice of menus](../../vision/visual-direc
 ## Scope
 
 - The main menu, and moving between the screens
-- The song list: details of the chosen song, search, sorting, filters, and groups of charts for one song
+- The song list: details of the chosen song with its album picture, a preview, and the place of its best score, search, sorting, filters, and groups of charts for one song
 - Choosing chart, instrument, and difficulty
 - The library page of SPEC-007 as a screen of its own, in the same look
 - The moving background, and a short guide to colors, text, buttons, and focus for later menus
@@ -26,10 +26,10 @@ This specification turns the owner's [choice of menus](../../vision/visual-direc
 | --- | --- | --- |
 | Playing the song | Gameplay | It receives the song, instrument, and difficulty that were chosen (F-22) |
 | Guitar and controller in the menus (FR-027) | The specification of input (D-3) | Every screen reacts to the same few menu actions, whatever device they come from (F-4) |
-| Best scores in the list | Scoring | They belong to the hash of the chart. The place for them is known from the prototype |
+| Real scores and stars | Scoring (FR-029) | They belong to the chart, instrument, and difficulty. Their place is there already, and says that the song was not played yet (F-26) |
+| An icon for drums, keys, and vocals | The specification that makes them playable | One more icon in the same set (F-25) |
 | Settings, calibration, and pause | Their own specifications | Each is one more screen |
 | Typefaces of our own | A request of its own (G4, D-5) | The guide names one place where they are set |
-| Album pictures and previews | Proposed as FR-038 (D-4) | The drawn cover has the place of the picture |
 
 ## Functional requirements
 
@@ -57,10 +57,11 @@ This specification turns the owner's [choice of menus](../../vision/visual-direc
 ### The song list
 
 - **F-7:** It lists every song that the library lists and that can be played. The chosen song is large and in the middle, and the list moves under it. It shows its position, such as "Song 12 of 300". The mouse wheel and a click choose a song as well.
-- **F-8:** Beside it are the details of the chosen song: title, artist, album, year, genre, charter, length, and its instruments. Unknown values are left out. An estimated length says so.
+- **F-8:** Beside it are the details of the chosen song: title, artist, album, year, genre, charter, length, its instruments with their intensity, and the best score. Unknown values are left out. An estimated length says so.
 - **F-9:** **Intensity:** for each instrument, how hard its chart is according to `song.ini` (`diff_guitar` and the others for our instruments), from 0 to 6. `-1`, a missing, or an unreadable value shows nothing. A value above 6 counts as 6. The library reads and saves it as one more fact.
 - **F-10:** A long title slides after half a second, and stands still with reduced motion. Then it is shown completely in the details.
-- **F-11:** The cover is drawn from the identity of the chart, so a song always has the same one.
+- **F-11: Album picture:** the file `album` as PNG, JPEG, or WebP beside the chart or inside the `.sng`. It is read only for the chosen song, after the list has rested on it for a moment, and never changes the list. Without a picture, or if it cannot be opened or shown, a cover is drawn
+  from the identity of the chart, so a song always has the same one.
 - **F-12:** A song that cannot be opened now stays in the list, looks different, and says why and what to do. Songs with a problem, and questions about copies, stay on the library screen. The list says how many there are.
 - **F-13:** While the library changes, the chosen song stays chosen. If it is gone, the nearest one takes its place.
 
@@ -92,16 +93,36 @@ This specification turns the owner's [choice of menus](../../vision/visual-direc
 - **F-23:** The last instrument and difficulty are chosen already, also in the next session. If the song lacks that difficulty, the nearest easier one is chosen, then the nearest harder one.
 - **F-24:** **Until gameplay exists,** the last step checks the song: it opens chart and audio through the library and says whether both are ready, and that it cannot be played yet (D-2). Notices about the chart are shown there.
 
+### Instruments, best score, and preview
+
+Asked for by the owner on 2026-12-30, so that the page is close to what players know from YARG and Clone Hero.
+
+- **F-25: Icons:** each playable instrument of a song has a round icon with a close view of a headstock: one of a guitar with six tuners, and one of a bass with four. Rhythm and co-op guitar carry a mark that sets them apart. Every icon has a name for screen readers, and the name
+  is also shown where the instrument is chosen. The icons are our own drawings. **Only instruments that the game can play have one.**
+- **F-26: Best score:** score and five stars have their place in the details and in the choice of the part. Until scoring exists, it says "Not played yet" beside empty stars. The game never shows an invented value.
+- **F-27: Preview:** when the list has rested on a song for a moment, its audio plays, all files together. It fades in and out, and repeats. Moving on, leaving the screen, or hiding the page stops it.
+
+| | Rule |
+| --- | --- |
+| Begins at | `preview_start_time` of `song.ini`, or `PreviewStart` of a `.chart`. Without a value, or with `-1`, at a quarter of the song (an assumption) |
+| Ends at | `preview_end_time` or `PreviewEnd`. Otherwise after 30 seconds (an assumption) |
+| A file named `preview` | It is played instead, from its beginning |
+| Song that cannot be opened now, or audio that cannot be played | Silence. The details say why, as in F-12, and no message interrupts the player |
+
+- **F-28:** The preview can be switched off among the options, and the game remembers it. It is on at first. Its volume is lower than that of a song, and fixed until there is a setting (FR-032).
+- **F-29:** The times of the preview are facts that the library reads and saves, together with the intensities of F-9.
+
 ## Non-functional requirements
 
 - **N-1, size:** everything works with 5,000 songs (NFR-206). Only visible rows are drawn (ADR-0003).
 - **N-2, speed:** with 5,000 songs, a key press in the list, a letter in the search, and a new order show their result within 100 ms on the typical PC. While scrolling, the screen keeps the frame rate of the display, at least 60 per second. (100 ms is an assumption, as in SPEC-007.)
 - **N-3, readability:** text has a contrast of at least 4.5 to 1 against the brightest point of the background. Songs far from the chosen one may be fainter.
 - **N-4, sizes:** it works from 1280×720 to 2560×1440, and stays usable, though not pretty, in a smaller window or with text enlarged to 200%.
+- **N-9, files:** moving quickly through the list opens no file. Pictures and audio of earlier songs are released.
 - **N-5, borders:** search, order, filters, and groups are rules in `library`, without a page. The background belongs to `rendering`. `ui` gets both from `app`.
 - **N-6, screen readers:** the list tells the chosen song and its position. What a filter leaves is announced.
 - **N-7, privacy:** search text and titles never reach the log, the address, or the title of the window.
-- **N-8, updates:** saved libraries are kept. Songs from before F-9 have no intensity until they are read again, which happens by itself where the game can open them.
+- **N-8, updates:** saved libraries are kept. Songs from before F-9 have no intensity and no times for the preview until they are read again, which happens by itself where the game can open them.
 
 ## User scenarios
 
@@ -128,6 +149,10 @@ This specification turns the owner's [choice of menus](../../vision/visual-direc
 - **AC-14:** Given a marker text in every fact and in the search, then it is in no log, address, or window title, and nothing is sent. Given markup in a title, then it is shown as text.
 - **AC-15:** Given data saved by the version before, then all songs are still there, and intensities appear after the next scan.
 - **AC-16:** Given the sizes of N-4, then nothing is cut off or overlaps, and every control can be reached.
+- **AC-19:** Given songs with each kind of picture, in a folder and in an `.sng`, a damaged one, one of the wrong type, and none, then the picture or the drawn cover appears. Given a quick walk through 100 songs, then no picture and no audio was opened for those that were passed.
+- **AC-20:** Given songs with every combination of instruments, then exactly their icons appear, each with its name, and none for drums. Given no scores, then only F-26 is shown.
+- **AC-21:** Given songs with each row of F-27, then the preview begins and ends where the table says, and stops as described. Given it switched off, then nothing plays, also after a reload.
+- **AC-22:** Given the preview of a song with several files in Safari, Edge, and Firefox, then it sounds right to the owner.
 - **AC-17:** The owner accepts how the screens look and feel, on the typical PC and the MacBook (NFR-509).
 - **AC-18:** Given the MacBook, then the song list holds 60 frames per second in Safari and Chrome, in full screen.
 
@@ -141,22 +166,24 @@ This specification turns the owner's [choice of menus](../../vision/visual-direc
 | A title of only punctuation | It is found by its artist and never grouped |
 | Three charts where the first and the last are more than two seconds apart | Each is compared with the first of its group, so the result does not depend on chance |
 | No WebGL, or the graphics card resets | The background is a still gray, and the menus go on working |
+| An album picture of enormous size | It is shown small. If the browser cannot decode it, the drawn cover appears |
+| The browser refuses sound before the first click or key press | The preview begins with the next song |
 | The song is removed while its parts are chosen | Back to the list, with a message |
 
 ## Dependencies
 
 - SPEC-002 for saved settings and messages, SPEC-006 for charts, and SPEC-007 for the library. **No new package.**
-- FR-038 is only proposed. Nothing here needs it.
+- FR-038 is only proposed. Approving D-4 confirms it (G6).
 
 ## Testing strategy
 
 | Criterion | Test level or manual check |
 | --- | --- |
 | AC-4 to AC-6, AC-8, AC-9 | The rules in Node.js, with lists written by hand |
-| AC-1 to AC-3, AC-7, AC-10, AC-11, AC-13 to AC-16 | Chromium, and the main path also as a smoke test in Chromium and Firefox. The agent also looks at pictures of each size |
+| AC-1 to AC-3, AC-7, AC-10, AC-11, AC-13 to AC-16, AC-19 to AC-21 | Chromium, and the main path also as a smoke test in Chromium and Firefox. The agent also looks at pictures of each size |
 | AC-12 | Agent, in the installed Edge and Firefox on the typical PC, with a generated library |
 | AC-17 | **Manual, by the owner.** It is a judgment. The first look comes early, before the details are finished |
-| AC-18 | **Manual, by the owner,** in the round that is [saved for later](../../development/milestones.md#manual-checks-saved-for-later). Automation does not reach the MacBook |
+| AC-18, AC-22 | **Manual, by the owner,** in the round that is [saved for later](../../development/milestones.md#manual-checks-saved-for-later). Automation does not reach the MacBook, and cannot judge sound |
 
 ## Open questions
 
@@ -167,25 +194,36 @@ This specification turns the owner's [choice of menus](../../vision/visual-direc
 | D-1 | Build it now, before M5 is complete? | **Yes,** limited to this specification | Only manual checks keep M5 open. Alternative: do the manual round first |
 | D-2 | What happens after the choice, while songs cannot be played yet? | **The game checks the song** and says whether chart and audio are ready | It is honest, and tests the way that gameplay will use. Alternative: wait with this screen until gameplay exists |
 | D-3 | Do guitar and controller work in the menus from the start? | **No, they come with the specification of input** | Reading and assigning devices is a large part of its own (ADR-0012), and the menus are ready for it (F-4). Alternative: specify input first, and build the setlist afterwards |
-| D-4 | Album pictures and a preview of the song? | **Not now.** Record both as the proposed requirement FR-038 | They read more files, and in Firefox and Safari they are missing until the folder is added again. Alternative: include the pictures here |
+| D-4 | Album pictures and a preview of the song? | **Both now,** the preview as the last part, so that it cannot delay the list | The owner asked for a page close to YARG and Clone Hero. The picture is a small addition: the library knows the file already. The preview is the larger one ([cost](#cost-of-pictures-and-previews)). In Firefox and Safari, both are missing until the folder is added again. Alternatives: only the pictures, or none |
 | D-5 | Which typeface? | **The fonts of the computer for now.** Then I bring two or three free ones, shown in these screens (G4) | The choice is easier in the real screens. Until then, the menus look a little different on each computer. Alternative: choose first |
 | D-6 | Do several charts of one song appear as one entry? | **Yes,** and it can be switched off | It is FR-018. Your samples form five groups with 11 songs, all of equal length. Alternative: list each chart by itself |
+
+### Cost of pictures and previews
+
+| | Album picture | Preview |
+| --- | --- | --- |
+| In the owner's 133 samples with a `song.ini` | 125 have one, of 410 KB in the middle and 756 KB at most | 109 say where it begins, 78 have more than one audio file, and none has a file for it |
+| What exists | The library saves the file's name, size, and date. The [headers](../../decisions/0015-serving-and-privacy.md) allow local pictures and sound | The player of [SPEC-003](SPEC-003-audio-subsystem.md) keeps files together, but always decodes from the beginning of a file |
+| What is new | Opening one file, also from an `.sng`, and showing it | Two more saved facts, a way to begin in the middle, fades, and stopping in every case |
+| Risk | Low | Medium: starting late, and files that drift apart if the browser's own player is used |
 
 ### Technical questions
 
 | Question | Blocks | Who |
 | --- | --- | --- |
 | Do the grouping rules hold in larger libraries, with live versions and covers? | Nothing. The player can switch grouping off | Owner, when a larger library is at hand |
+| Does the preview use the browser's own player, or the one of SPEC-003? The first can begin anywhere but does not promise to keep several files together. The second does, but must decode everything before | The preview only | Agent, with a small experiment before building it |
 | How many songs have an intensity? | Nothing. In the owner's samples, 53 of 133 `song.ini` files have one for the lead guitar | Answered |
 
 ## Implementation plan
 
 To be written after approval, with the evaluation of the prototype's code that the [quality standard](../../development/code-quality.md#bringing-existing-code-to-src) asks for. The prototype is disposable code, so the expected outcome is to rewrite it from its look and behavior.
 
-Order: rules for search, order, filters, and groups; intensity in the library; the screens and menu actions; the song list; the background; **a first look by the owner;** choosing the part; measurement; review.
+Order: rules for search, order, filters, and groups; intensity in the library; the screens and menu actions; the song list; the background; pictures, icons, and the place of the score; **a first look by the owner;** choosing the part; the preview; measurement; review.
 
 ## Change log
 
 | Date | Change | Approval |
 | --- | --- | --- |
 | 2026-12-30 | Written | |
+| 2026-12-30 | Album pictures, icons, best score, and preview added after the owner's first reading | |
