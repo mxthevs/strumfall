@@ -2,6 +2,7 @@ import type { ComponentChildren, Ref } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { NO_FILTER, type Order, type SetlistView } from "../library/setlist-view";
 import type { Part } from "../library/song";
+import { Choice } from "./choice";
 import { DIFFICULTY_NAMES, INSTRUMENT_NAMES } from "./song-words";
 
 const ORDER_NAMES: Readonly<Record<Order, string>> = {
@@ -13,52 +14,10 @@ const ORDER_NAMES: Readonly<Record<Order, string>> = {
   added: "Date added",
 };
 
-type ChoiceProps<T extends string> = {
-  label: string;
-  value: T | null;
-  names: readonly (readonly [T, string])[];
-  onChange: (value: T | null) => void;
-  /** Stands for no choice. Without it, there always is one. */
-  none?: string;
-  /** After a choice with the mouse. With the keyboard, the player may still be looking through the names. */
-  onPicked?: (() => void) | undefined;
-};
-
-function Choice<T extends string>({ label, value, names, onChange, none, onPicked }: ChoiceProps<T>) {
-  const isByMouse = useRef(false);
-  return (
-    <label>
-      <span>{label}</span>{" "}
-      <select
-        value={value ?? ""}
-        onPointerDown={() => {
-          isByMouse.current = true;
-        }}
-        onKeyDown={() => {
-          isByMouse.current = false;
-        }}
-        onChange={({ currentTarget }) => {
-          onChange((currentTarget.value || null) as T | null);
-          if (isByMouse.current) onPicked?.();
-        }}
-      >
-        {none && <option value="">{none}</option>}
-        {names.map(([each, name]) => {
-          return (
-            <option key={each} value={each}>
-              {name}
-            </option>
-          );
-        })}
-      </select>
-    </label>
-  );
-}
-
 export type SwitchProps = { children: ComponentChildren; isOn: boolean; onChange: (isOn: boolean) => void };
 export const Switch = ({ children, isOn, onChange }: SwitchProps) => {
   return (
-    <label>
+    <label className="switch">
       <input type="checkbox" checked={isOn} onChange={({ currentTarget }) => onChange(currentTarget.checked)} />{" "}
       {children}
     </label>
@@ -91,7 +50,17 @@ const DIFFICULTY_CHOICES = choicesOf(DIFFICULTY_NAMES);
 export function SongOptions(props: SongOptionsProps) {
   const { view, changeView, genres, search, onSearch, searchRef, onOrdered, children } = props;
   const [isOpen, setIsOpen] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
   const isFiltered = hasFilter(view);
+  const close = () => {
+    setIsOpen(false);
+    opener.current?.focus(); // Else the focus would be lost with the button
+  };
+  const onKeyInFilters = (event: KeyboardEvent) => {
+    if (!isOpen || event.defaultPrevented || !["Escape", "Backspace"].includes(event.key)) return;
+    event.preventDefault(); // The screen would go back
+    close();
+  };
   return (
     <div className="song-options">
       <input
@@ -119,40 +88,56 @@ export function SongOptions(props: SongOptionsProps) {
       >
         {view.isDescending ? "↓" : "↑"}
       </button>
-      <button type="button" aria-expanded={isOpen} aria-controls="song-filters" onClick={() => setIsOpen(!isOpen)}>
-        {isFiltered ? "Filters (on)" : "Filters"}
-      </button>
-      <fieldset id="song-filters" hidden={!isOpen} aria-label="Show only songs with">
-        <p>Show only songs with</p>
-        <Choice<Part["instrument"]>
-          label="Instrument"
-          value={view.instrument}
-          names={INSTRUMENT_CHOICES}
-          none="Any"
-          onChange={(instrument) => changeView({ instrument })}
-        />
-        <Choice<Part["difficulty"]>
-          label="Difficulty"
-          value={view.difficulty}
-          names={DIFFICULTY_CHOICES}
-          none="Any"
-          onChange={(difficulty) => changeView({ difficulty })}
-        />
-        <Choice<string>
-          label="Genre"
-          value={view.genre}
-          names={genres.map((genre) => [genre, genre] as const)}
-          none="Any"
-          onChange={(genre) => changeView({ genre })}
-        />
-        <Switch isOn={view.isOpen} onChange={(isOn) => changeView({ isOpen: isOn })}>
-          Files that can be opened now
-        </Switch>
-        {children}
-        <button type="button" disabled={!isFiltered} onClick={() => changeView(NO_FILTER)}>
-          Remove all filters
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: It only listens to the keys of the controls inside */}
+      <div className="filters" onKeyDown={onKeyInFilters}>
+        <button
+          type="button"
+          ref={opener}
+          aria-expanded={isOpen}
+          aria-controls="song-filters"
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          {isFiltered ? "Filters (on)" : "Filters"}
         </button>
-      </fieldset>
+        <fieldset id="song-filters" className="frosted" hidden={!isOpen} aria-label="Show only songs with">
+          <div className="filters-head">
+            <p>Show only songs with</p>
+            <button type="button" className="close" aria-label="Close the filters" onClick={close}>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3 3L13 13M13 3L3 13" />
+              </svg>
+            </button>
+          </div>
+          <Choice<Part["instrument"]>
+            label="Instrument"
+            value={view.instrument}
+            names={INSTRUMENT_CHOICES}
+            none="Any"
+            onChange={(instrument) => changeView({ instrument })}
+          />
+          <Choice<Part["difficulty"]>
+            label="Difficulty"
+            value={view.difficulty}
+            names={DIFFICULTY_CHOICES}
+            none="Any"
+            onChange={(difficulty) => changeView({ difficulty })}
+          />
+          <Choice<string>
+            label="Genre"
+            value={view.genre}
+            names={genres.map((genre) => [genre, genre] as const)}
+            none="Any"
+            onChange={(genre) => changeView({ genre })}
+          />
+          <Switch isOn={view.isOpen} onChange={(isOn) => changeView({ isOpen: isOn })}>
+            Files that can be opened now
+          </Switch>
+          {children}
+          <button type="button" disabled={!isFiltered} onClick={() => changeView(NO_FILTER)}>
+            Remove all filters
+          </button>
+        </fieldset>
+      </div>
     </div>
   );
 }

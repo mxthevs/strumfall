@@ -19,6 +19,7 @@ How every menu of the game looks and behaves, so that a new screen fits the othe
 - **Every screen** has its title, "Back" (except the main menu), and a bar at the bottom with the keys that work there.
 - **Actions, not keys:** a screen reacts to actions such as "up" and "choose" (`src/ui/menu-actions.ts`). Guitars and controllers will give the same ones.
 - **Focus:** a new screen focuses its list or its title. The white bar shows the focus of lists. Everything else gets a visible outline.
+- **Controls** are our own where browsers draw them differently: `Choice` instead of `select`, and `Switch` for on and off. What opens above a screen is dark glass (`.frosted`).
 - **Lists of songs** have the same order, sections, search, and filters wherever they appear (`src/ui/use-song-lines.ts`, `src/ui/song-options.tsx`).
 - **After a choice with the mouse,** the keys go back to the list. With the keyboard, the focus stays where it is.
 - **Movement** is short and never needed to understand something. With reduced motion, everything stands still.

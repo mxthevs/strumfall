@@ -2,7 +2,7 @@ import type { Availability } from "../library/availability";
 import { choosePart, type Entry } from "../library/setlist";
 import { INSTRUMENTS, type Part, type Song } from "../library/song";
 import type { Line, SectionLine } from "../library/song-lines";
-import { InstrumentIcon, IntensityRing } from "./instrument-icon";
+import { InstrumentIcon } from "./instrument-icon";
 import { SongBackdrop } from "./song-backdrop";
 import { SongCover, type SongPictures, useSongPicture } from "./song-cover";
 import { countWords, DIFFICULTY_NAMES, INSTRUMENT_NAMES, lengthWords } from "./song-words";
@@ -16,8 +16,7 @@ const Instruments = ({ parts, intensities }: Song) => {
         const intensity = isAbsent ? undefined : intensities?.[instrument];
         return (
           <li key={instrument} className={isAbsent ? "absent" : ""} aria-hidden={isAbsent}>
-            <InstrumentIcon instrument={instrument} />
-            {intensity !== undefined && <IntensityRing level={intensity} />}
+            <InstrumentIcon {...{ instrument, intensity }} />
           </li>
         );
       })}

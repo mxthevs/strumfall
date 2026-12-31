@@ -72,26 +72,6 @@ const HEADS: Readonly<Record<Part["instrument"], HeadProps>> = {
 /** Sets the other guitars apart from each other. */
 const MARKS: Readonly<Partial<Record<Part["instrument"], string>>> = { rhythm: "R", coop: "C" };
 
-export function InstrumentIcon({ instrument }: Pick<Part, "instrument">) {
-  const mark = MARKS[instrument];
-  return (
-    <svg className="instrument-icon" viewBox="-32 -32 64 64" role="img" aria-label={INSTRUMENT_NAMES[instrument]}>
-      <circle className="plate" r="27" />
-      <g transform="rotate(28)">
-        <Head {...HEADS[instrument]} />
-      </g>
-      {mark && (
-        <g className="mark">
-          <circle cx="19" cy="19" r="10" />
-          <text x="19" y="24">
-            {mark}
-          </text>
-        </g>
-      )}
-    </svg>
-  );
-}
-
 const SEGMENTS = [1, 2, 3, 4, 5];
 const RADIUS = 29.5;
 const HALF_GAP = 5; // Degrees
@@ -108,7 +88,7 @@ const segmentPath = (segment: number) => {
 };
 
 /** Around the icon, one more part is bright for each level. At the highest level, all of them are red (SPEC-008, F-9). */
-export function IntensityRing({ level }: { level: number }) {
+function IntensityRing({ level }: { level: number }) {
   return (
     <svg
       className={`intensity${level === HIGHEST_INTENSITY ? " highest" : ""}`}
@@ -120,5 +100,31 @@ export function IntensityRing({ level }: { level: number }) {
         return <path key={segment} className={segment <= level ? "on" : ""} d={segmentPath(segment)} />;
       })}
     </svg>
+  );
+}
+
+type InstrumentIconProps = Pick<Part, "instrument"> & { intensity?: number | undefined };
+
+export function InstrumentIcon({ instrument, intensity }: InstrumentIconProps) {
+  const mark = MARKS[instrument];
+  return (
+    <span className="instrument-icon">
+      <svg viewBox="-32 -32 64 64" role="img" aria-label={INSTRUMENT_NAMES[instrument]}>
+        <circle className="plate" r="27" />
+        <g transform="rotate(28)">
+          <Head {...HEADS[instrument]} />
+        </g>
+      </svg>
+      {intensity !== undefined && <IntensityRing level={intensity} />}
+      {mark && (
+        // Last, so that the ring never covers it
+        <svg className="mark" viewBox="-32 -32 64 64" aria-hidden="true">
+          <circle cx="19.5" cy="19.5" r="10.5" />
+          <text x="19.5" y="24.9">
+            {mark}
+          </text>
+        </svg>
+      )}
+    </span>
   );
 }

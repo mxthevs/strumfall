@@ -25,8 +25,6 @@ const KEYS_WHILE_TYPING: readonly string[] = ["ArrowUp", "ArrowDown", "Enter", "
 /** Whether the focused control needs this key itself. */
 function belongsToControl(target: EventTarget | null, key: string) {
   if (!(target instanceof HTMLElement)) return false;
-  // Up and down are enough to choose from a select, so left and right go on jumping through the list
-  if (target instanceof HTMLSelectElement) return !["Escape", "ArrowLeft", "ArrowRight"].includes(key);
   if (target instanceof HTMLTextAreaElement) return true;
   if (target instanceof HTMLInputElement) {
     return target.type === "checkbox" ? key === "Enter" : !KEYS_WHILE_TYPING.includes(key);

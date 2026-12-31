@@ -36,7 +36,7 @@
   list-style: none;
 }
 
-.plain-screen .scrolls button {
+.plain-screen .scrolls button:where(:not(.song-options *)) {
   margin: 0 0.4em 0.4em 0;
   padding: 0.25em 0.8em;
 }
@@ -77,15 +77,6 @@
   flex: none;
   justify-content: flex-start;
   margin-bottom: 0.6em;
-}
-
-.library-songs .song-options button {
-  margin: 0;
-}
-
-.library-songs #song-filters:not([hidden]) {
-  right: auto;
-  left: 0;
 }
 
 .library-songs > :is(.song-table, .song-problems) {

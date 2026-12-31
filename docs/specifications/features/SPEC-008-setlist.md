@@ -63,6 +63,9 @@ This specification turns the owner's [choice of menus](../../vision/visual-direc
 - **F-10:** A long title slides after half a second, and stands still with reduced motion. Then its row shows it smaller, in two lines.
 - **F-11: Album picture:** the file `album` as PNG, JPEG, or WebP beside the chart or inside the `.sng`. It is read only for the chosen song, after the list has rested on it for a moment, and never changes the list. Until it is known, there is a blur in its place, not the drawn cover. The last 60 pictures stay ready, so going back to a song shows its picture at once. Without a picture, or if it cannot be opened or shown, a cover is drawn
   from the identity of the chart, so a song always has the same one.
+- **F-35: Controls of our own:** a list of names to choose from, and a switch, look and work the same in every browser. The list opens with a click, Enter, Space, up, or down. In it, up, down, the first and last key, and typed letters move, Enter and a click choose, Tab chooses and goes on, and escape changes nothing.
+  Everything in the line of the search has the same height. The mark that sets two guitars apart is always above the ring of the intensity.
+- **F-36: Filters:** they open below their button on both screens. A button inside and escape close them, and the focus goes back to their button. They and the list of names are dark glass: what is behind them stays visible, but dark enough for the text, with or without the blur.
 - **F-34: Backdrop:** the album picture is also behind the details, blurred and at 35% of its brightness, and fades out towards the list. Even a white picture stays dark enough for the text. The last one stays until the next is known. Without a picture, only the background of the menus is there.
 - **F-12:** A song that cannot be opened now stays in the list, and looks fainter. A strip on its cover says why, moves nothing, and leads to the library. Songs with a problem, and questions about copies, stay on the library screen. The list says how many there are.
 - **F-13:** While the library changes, the chosen song stays chosen. If it is gone, the nearest one takes its place.
@@ -178,6 +181,8 @@ Asked for by the owner on 2026-12-30, so that the page is close to what players 
 - **AC-26:** Given the library screen with 5,000 songs, then a song is found with the search, only visible rows are drawn, and a scan again is offered as F-33 says.
 - **AC-27:** Given songs with every fact, with none, and with a folder that is not open, then each part of the details has the same place and height.
 - **AC-28:** Given songs with and without a picture and the line of a section, then the backdrop shows what F-34 says.
+- **AC-29:** Given a list of names, then every key and click of F-35 does what it says, and nothing is chosen by only looking.
+- **AC-30:** Given both screens, then the filters close as F-36 says without leaving the screen, and everything in the line of the search has the same height.
 - **AC-17:** The owner accepts how the screens look and feel, on the typical PC and the MacBook (NFR-509).
 - **AC-18:** Given the MacBook, then the song list holds 60 frames per second in Safari and Chrome, in full screen.
 
@@ -204,7 +209,7 @@ Asked for by the owner on 2026-12-30, so that the page is close to what players 
 | Criterion | Test level or manual check |
 | --- | --- |
 | AC-4 to AC-6, AC-8, AC-9, AC-24 | The rules in Node.js, with lists written by hand |
-| AC-1 to AC-3, AC-7, AC-10, AC-11, AC-13 to AC-16, AC-19 to AC-21, AC-23 to AC-28 | Chromium, and the main path also as a smoke test in Chromium and Firefox. The agent also looks at pictures of each size |
+| AC-1 to AC-3, AC-7, AC-10, AC-11, AC-13 to AC-16, AC-19 to AC-21, AC-23 to AC-30 | Chromium, and the main path also as a smoke test in Chromium and Firefox. The agent also looks at pictures of each size |
 | AC-12 | Agent, in the installed Edge and Firefox on the typical PC, with a generated library |
 | AC-17 | **Manual, by the owner.** It is a judgment. The first look comes early, before the details are finished |
 | AC-18, AC-22 | **Manual, by the owner,** in the round that is [saved for later](../../development/milestones.md#manual-checks-saved-for-later). Automation does not reach the MacBook, and cannot judge sound |
@@ -269,6 +274,7 @@ Order: rules for search, order, filters, and groups; intensity in the library; t
 
 | Date | Change | Approval |
 | --- | --- | --- |
+| 2026-12-31 | Our own list of names and switch (F-35), and filters of dark glass that close from inside (F-36). AC-29 and AC-30 cover them | Asked for by the owner |
 | 2026-12-31 | Fixed places in the details, without title and artist (F-8). The picture as a backdrop (F-34). The notice about a closed folder lies on the cover (F-12). Icons of the lead guitar and the bass drawn again (F-25). AC-27 and AC-28 cover them, and AC-20 now expects faint icons | Asked for by the owner |
 | 2026-12-30 | Written | |
 | 2026-12-30 | Album pictures, icons, best score, and preview added after the owner's first reading | |

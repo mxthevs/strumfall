@@ -144,12 +144,14 @@ test("after a new order with the mouse, the keys move the list again (AC-5)", as
   show();
   const order = page.getByRole("combobox", { name: "Sort by" });
   order.element().dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
-  await userEvent.selectOptions(order, "Artist");
+  await order.click();
+  await page.getByRole("option", { name: "Artist", exact: true }).click();
   await expect.element(list()).toHaveFocus();
-  (order.element() as HTMLElement).focus();
   await userEvent.keyboard("{ArrowRight}");
-  await expect.element(order).toHaveValue("artist");
-  await userEvent.keyboard("t"); // Chooses by its first letter, and the player may go on looking
+  await expect.element(order).toHaveTextContent("Artist");
+  (order.element() as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}{ArrowDown}{Enter}"); // The player may go on looking
+  await expect.element(order).toHaveTextContent("Album");
   await expect.element(order).toHaveFocus();
 });
 
@@ -217,11 +219,42 @@ test("sorts and filters with the options (AC-5, AC-6)", async () => {
   await page.getByRole("button", { name: "Ascending" }).click();
   await expect.element(rows().nth(1)).toMatchTextContent("Gamma");
   await page.getByRole("button", { name: "Filters" }).click();
-  await userEvent.selectOptions(page.getByRole("combobox", { name: "Instrument" }), "Bass");
+  await page.getByRole("combobox", { name: "Instrument" }).click();
+  await page.getByRole("option", { name: "Bass", exact: true }).click();
   await expect.element(place()).toMatchTextContent("Song 1 of 1");
   await expect.element(page.getByRole("button", { name: "Filters (on)" })).toBeVisible();
   await page.getByRole("button", { name: "Show all songs" }).click();
   await expect.element(place()).toMatchTextContent("of 3");
+});
+
+test("the filters are closed from inside, and the screen stays (AC-30)", async () => {
+  const { back } = show();
+  const opener = page.getByRole("button", { name: "Filters", exact: true });
+  const filters = page.getByRole("group", { name: "Show only songs with" });
+  await opener.click();
+  await page.getByRole("button", { name: "Close the filters" }).click();
+  await expect.element(filters).not.toBeInTheDocument(); // Hidden from everybody
+  await expect.element(opener).toHaveFocus();
+  await opener.click();
+  await page.getByRole("combobox", { name: "Genre" }).click();
+  await userEvent.keyboard("{Escape}"); // Only the list of names
+  await expect.element(filters).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(filters).not.toBeInTheDocument();
+  expect(back).not.toHaveBeenCalled();
+});
+
+test("everything in the line of the search has the same height (AC-30)", async () => {
+  show();
+  await expect.element(list()).toBeVisible();
+  const parts = document.querySelectorAll(
+    "header > button, .song-options > :is(input, button), .choice-value, .filters > button",
+  );
+  const inLine = [...parts]
+    .filter((part) => !part.closest("#song-filters"))
+    .map((part) => part.getBoundingClientRect());
+  expect(inLine).toHaveLength(5);
+  expect(new Set(inLine.map(({ top, height }) => `${top} ${height}`)).size).toBe(1);
 });
 
 test("the chosen song stays while others come and go, and else the nearest is chosen (AC-11)", async () => {

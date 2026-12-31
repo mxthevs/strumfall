@@ -5,6 +5,7 @@
   --light: #ffffff;
   --soft: #d3d9db;
   --dark: #0b0c0c;
+  --control: calc(36 * var(--u)); /* The height of everything in one line with the search */
   --slant: skewX(-7deg);
   /* One pixel on a screen of 1280 x 720. It never gets too small, so enlarging the text always works */
   --u: max(0.05rem, min(100vw / 1280, 100vh / 720));
@@ -82,8 +83,10 @@ body {
 }
 
 .screen input[type="search"],
-.screen select {
-  padding: 0.35rem 0.6rem;
+.choice-value {
+  box-sizing: border-box;
+  height: var(--control);
+  padding: 0 calc(10 * var(--u));
   border: 1px solid #ffffff80;
   background: #000a;
   color: inherit;
@@ -94,7 +97,7 @@ body {
   width: calc(270 * var(--u));
 }
 
-.screen :is(input, select, .song-rows):focus-visible {
+.screen :is(input, .choice-value, .song-rows):focus-visible {
   outline: 2px solid var(--light);
   outline-offset: 2px;
 }
@@ -113,8 +116,10 @@ body {
 
 .song-options button,
 .screen header > button {
+  box-sizing: border-box;
+  height: var(--control);
   margin: 0;
-  padding: 0.35rem 0.9rem;
+  padding: 0 calc(14 * var(--u));
 }
 
 .hints {
@@ -260,6 +265,140 @@ kbd {
   justify-content: flex-end;
 }
 
+/* Dark glass over the page: what is behind stays visible, and even white behind it is dark enough for white text.
+   The glass is a layer of its own, because glass inside of glass would only show the glass around it */
+.frosted {
+  border: 1px solid #ffffff80;
+}
+
+.frosted::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #0b0c0cb0;
+  backdrop-filter: blur(calc(7 * var(--u)));
+  content: "";
+}
+
+/* One of several names */
+.choice {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+}
+
+.choice-place {
+  position: relative;
+}
+
+.choice-value {
+  position: relative;
+  min-width: calc(128 * var(--u));
+  padding-right: calc(34 * var(--u));
+  overflow: hidden;
+  line-height: calc(var(--control) - 2px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.choice-value::after {
+  position: absolute;
+  top: 50%;
+  right: calc(12 * var(--u));
+  width: calc(10 * var(--u));
+  height: calc(6 * var(--u));
+  background: currentcolor;
+  clip-path: polygon(0 0, 50% 60%, 100% 0, 100% 40%, 50% 100%, 0 40%);
+  transform: translateY(-50%);
+  content: "";
+}
+
+.choice-value[aria-expanded="true"]::after {
+  transform: translateY(-50%) scaleY(-1);
+}
+
+.choice-list {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 4 * var(--u));
+  left: 0;
+  box-sizing: border-box;
+  min-width: 100%;
+}
+
+.choice-list [role="listbox"] {
+  max-height: calc(250 * var(--u));
+  padding: calc(4 * var(--u)) 0;
+  overflow-y: auto;
+  scrollbar-color: #ffffff8c #0000;
+  scrollbar-width: thin;
+}
+
+.choice-list [role="option"] {
+  padding: calc(4 * var(--u)) calc(16 * var(--u)) calc(4 * var(--u)) calc(30 * var(--u));
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.choice-list .active {
+  background: var(--light);
+  color: var(--dark);
+}
+
+.choice-list [role="option"][aria-selected="true"]::before {
+  float: left;
+  width: calc(12 * var(--u));
+  height: calc(12 * var(--u));
+  margin: 0.4em 0 0 calc(-20 * var(--u));
+  background: currentcolor;
+  clip-path: polygon(0 52%, 14% 38%, 38% 62%, 86% 10%, 100% 24%, 38% 90%);
+  content: "";
+}
+
+/* Something that is on or off */
+.switch {
+  display: flex;
+  gap: calc(12 * var(--u));
+  align-items: center;
+  cursor: pointer;
+}
+
+.switch input {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+  margin: 0 0 0 calc(2 * var(--u));
+  border: 1px solid #ffffffb0;
+  background: #000a;
+  cursor: pointer;
+  transform: var(--slant);
+  appearance: none;
+}
+
+.switch:hover input {
+  border-color: var(--light);
+}
+
+.switch input:checked {
+  background: var(--light);
+}
+
+.switch input:checked::before {
+  width: 70%;
+  height: 70%;
+  background: var(--dark);
+  clip-path: polygon(0 52%, 14% 38%, 38% 62%, 86% 10%, 100% 24%, 38% 90%);
+  content: "";
+}
+
+.filters {
+  position: relative;
+}
+
 #song-filters:not([hidden]) {
   position: absolute;
   z-index: 3;
@@ -268,10 +407,9 @@ kbd {
   display: grid;
   grid-template-columns: max-content minmax(11em, 1fr);
   gap: 0.6em 1em;
+  width: max-content;
   margin: 0;
-  padding: 0.9em 1.2em;
-  border: 1px solid #ffffff80;
-  background: #0b0c0c;
+  padding: 0.7em 1.2em 1.1em;
 }
 
 #song-filters > * {
@@ -280,10 +418,40 @@ kbd {
 }
 
 /* The names are as wide as the longest one, whatever the typeface */
-#song-filters label:has(select) {
+#song-filters .choice {
   display: grid;
   grid-template-columns: subgrid;
+}
+
+.filters-head {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+}
+
+.song-options .filters-head p {
+  margin: 0;
+}
+
+.song-options .close {
+  width: var(--control);
+  margin-right: calc(-10 * var(--u));
+  padding: 0;
+  border-color: #0000;
+  background: none;
+}
+
+.close:hover {
+  background: #ffffff26;
+}
+
+.close svg {
+  display: block;
+  width: calc(16 * var(--u));
+  height: calc(16 * var(--u));
+  margin: auto;
+  stroke: currentcolor;
+  stroke-width: 1.8;
 }
 
 /* Song list */
@@ -686,9 +854,17 @@ img.cover {
 }
 
 .instrument-icon {
+  position: relative;
   display: block;
   width: calc(66 * var(--u));
   height: calc(66 * var(--u));
+}
+
+.instrument-icon svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .instrument-icon .plate {
@@ -727,18 +903,13 @@ img.cover {
 .instrument-icon .mark circle {
   fill: #ffffff;
   stroke: #0b0c0c;
-  stroke-width: 2;
+  stroke-width: 3;
 }
 
 .instrument-icon .mark text {
   fill: #0b0c0c;
   font: 700 15px var(--plain);
   text-anchor: middle;
-}
-
-.intensity {
-  position: absolute;
-  inset: 0;
 }
 
 .intensity path {
@@ -828,8 +999,15 @@ img.cover {
     justify-content: flex-start;
   }
 
+  .filters {
+    flex: 1 1 auto;
+  }
+
   #song-filters:not([hidden]) {
-    position: static;
+    position: relative;
+    top: auto;
+    width: auto;
+    margin-top: calc(10 * var(--u));
   }
 }
 

@@ -104,15 +104,20 @@ const measureList = `(async () => {
     }
     return times;
   };
-  const order = document.querySelector(".song-options select");
-  const sort = (value) => () => {
-    order.value = value;
-    order.dispatchEvent(new Event("change", { bubbles: true }));
+  // The time includes opening the list of names
+  const sort = (name) => async () => {
+    document.querySelector(".song-options .choice-value").click();
+    let names = [];
+    while (!names.length) {
+      await new Promise((done) => setTimeout(done));
+      names = [...document.querySelectorAll(".choice-list [role=option]")];
+    }
+    names.find((each) => each.textContent === name).click();
   };
   return {
     keys: await several(["ArrowDown", "PageDown", "ArrowRight", "Home", "End"].map((key) => () => press(key))),
     search: await several(["4", "49", "499", ""].map((text) => () => type(text))),
-    order: await several([sort("year"), sort("artist"), sort("title")]),
+    order: await several([sort("Year"), sort("Artist"), sort("Title")]),
   };
 })()`;
 
