@@ -1,9 +1,9 @@
 # SPEC-008: Setlist and song selection
 
-- **Status:** In review
-- **Requirements:** FR-005, FR-007, FR-018, FR-022, NFR-402, NFR-509. FR-038, if D-4 is approved. In part: FR-027, FR-029, NFR-206, NFR-403, NFR-504 (see [out of scope](#out-of-scope))
+- **Status:** In progress
+- **Requirements:** FR-005, FR-007, FR-018, FR-022, NFR-402, NFR-509. FR-038. In part: FR-027, FR-029, NFR-206, NFR-403, NFR-504 (see [out of scope](#out-of-scope))
 - **Related ADRs:** Accepted: [0003](../../decisions/0003-preact-for-menus.md), [0005](../../decisions/0005-component-boundaries.md), [0012](../../decisions/0012-input.md), [0014](../../decisions/0014-local-storage.md), [0017](../../decisions/0017-rendering.md)
-- **Approved:** Not yet
+- **Approved:** 2026-12-30, by the owner (G7), with the recommendations D-1 to D-6 as they are, including album pictures and the preview (D-4), which confirms FR-038 (G6). It continues the early start of Phase 6, limited to this specification. The branch `phase-5-foundation` may be pushed after each increment
 
 ## Objective
 
@@ -173,7 +173,6 @@ Asked for by the owner on 2026-12-30, so that the page is close to what players 
 ## Dependencies
 
 - SPEC-002 for saved settings and messages, SPEC-006 for charts, and SPEC-007 for the library. **No new package.**
-- FR-038 is only proposed. Approving D-4 confirms it (G6).
 
 ## Testing strategy
 
@@ -187,9 +186,11 @@ Asked for by the owner on 2026-12-30, so that the page is close to what players 
 
 ## Open questions
 
-### For the owner
+### Decided by the owner
 
-| | Question | Recommendation | Why, and the alternative |
+On 2026-12-30, with the approval of this specification:
+
+| | Question | Decision | Why, and the alternative |
 | --- | --- | --- | --- |
 | D-1 | Build it now, before M5 is complete? | **Yes,** limited to this specification | Only manual checks keep M5 open. Alternative: do the manual round first |
 | D-2 | What happens after the choice, while songs cannot be played yet? | **The game checks the song** and says whether chart and audio are ready | It is honest, and tests the way that gameplay will use. Alternative: wait with this screen until gameplay exists |
@@ -227,3 +228,4 @@ Order: rules for search, order, filters, and groups; intensity in the library; t
 | --- | --- | --- |
 | 2026-12-30 | Written | |
 | 2026-12-30 | Album pictures, icons, best score, and preview added after the owner's first reading | |
+| 2026-12-30 | Approved | Owner |
