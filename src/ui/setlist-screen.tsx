@@ -5,7 +5,7 @@ import type { SortedEntry } from "../library/setlist";
 import { NO_FILTER, type SetlistChoice, type SetlistView } from "../library/setlist-view";
 import type { Song } from "../library/song";
 import { isStop, jumpFrom, type Line, sectionOfLine } from "../library/song-lines";
-import { KeyHints } from "./key-hints";
+import { type KeyHint, KeyHints } from "./key-hints";
 import { type MenuAction, useMenuActions } from "./menu-actions";
 import { PartChoice } from "./part-choice";
 import type { Preparation } from "./play-step";
@@ -40,11 +40,12 @@ type SetlistScreenProps = SetlistProps & {
 };
 
 const PAGE = 8; // Rows
-const HINTS = [
+const HINTS: readonly KeyHint[] = [
   { keys: "↑ ↓", does: "Move" },
   { keys: "← →", does: "Jump" },
   { keys: "/", does: "Search" },
-  { keys: "Tab", does: "Options" },
+  { keys: "F", does: "Filters" },
+  { keys: "Tab", does: "Options", isForKeysOnly: true },
   { keys: "Esc", does: "Back" },
 ];
 
@@ -165,6 +166,7 @@ const waitingWords = ({ listed, questions }: LibraryState["listing"]) => {
 export function SetlistScreen(props: SetlistScreenProps) {
   const { library, sections, view, changeView, choice, changeChoice, pictures, isChoosing, back, openLibrary } = props;
   const [search, setSearch] = useState("");
+  const [areFiltersOpen, setAreFiltersOpen] = useState(false);
   const [section, setSection] = useState<string | null>(null);
   const { listing, folders } = library;
   const songs = useMemo(() => listing.listed.filter(({ problem }) => problem === null), [listing]);
@@ -219,6 +221,10 @@ export function SetlistScreen(props: SetlistScreenProps) {
     wantsFocus.current = false; // Else the list would take it back with the next drawing
     field.current?.focus();
   };
+  /** They opened with a key, so the keys go back to the list afterwards. */
+  const openFilters = () => {
+    if (hasSongs) setAreFiltersOpen(true);
+  };
   const goBack = () => {
     if (field.current && document.activeElement === field.current) leaveSearch();
     else back();
@@ -234,6 +240,7 @@ export function SetlistScreen(props: SetlistScreenProps) {
     last: () => moveTo(lines.length - 1),
     choose: () => chooseLine(chosen),
     search: goToSearch,
+    filters: openFilters,
     back: goBack,
   };
   useMenuActions((action) => {
@@ -263,6 +270,11 @@ export function SetlistScreen(props: SetlistScreenProps) {
               setSection(null); // The player looks for a song
             }}
             searchRef={field}
+            areOpened={areFiltersOpen}
+            onClosed={() => {
+              setAreFiltersOpen(false);
+              list.current?.focus();
+            }}
             onOrdered={() => list.current?.focus()}
           >
             <Switch isOn={view.isGrouped} onChange={(isGrouped) => changeView({ isGrouped })}>

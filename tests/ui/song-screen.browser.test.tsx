@@ -81,7 +81,7 @@ test("a pause works with keys and mouse, and names its cause (F-16, F-19)", asyn
   await userEvent.keyboard("{Enter}");
   expect(actions.beginAgain).toHaveBeenCalledOnce();
   await userEvent.keyboard("{ArrowUp}{ArrowUp}");
-  await expect.element(page.getByRole("checkbox")).toHaveFocus(); // Around the end
+  await expect.element(page.getByRole("checkbox", { name: /^Lefty Flip/ })).toHaveFocus(); // Around the end
   await button("Leave the song").click();
   expect(actions.leave).toHaveBeenCalledOnce();
 

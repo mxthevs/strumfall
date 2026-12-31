@@ -6,8 +6,8 @@ import type { Playable } from "../chart/playable";
 import { createAttempt } from "../gameplay/attempt";
 import { createResuming, placeInPicture, type Start } from "../gameplay/resuming";
 import type { Action } from "../input/action";
-import type { Device } from "../input/devices";
 import { toHighwaySong } from "../rendering/highway/highway-state";
+import type { DeviceKind } from "../settings/controls";
 import type { PlaySettings } from "../settings/play-settings";
 import type { HighwayPicture } from "./highway-picture";
 
@@ -47,13 +47,14 @@ type Options = {
 export function createSongSession(options: Options) {
   const { playable, sound, picture, settings, held, isCalm, onChange, onReading } = options;
   const newAttempt = () => createAttempt(playable.notes, playable.offsetMs);
-  const highwaySong = toHighwaySong({ ...playable, isCalm: isCalm() });
+  const toDraw = (isMirrored: boolean) => toHighwaySong({ ...playable, isCalm: isCalm(), isMirrored });
   let attempt = newAttempt();
   let resuming = createResuming(attempt.begin);
   let stage: Stage = { kind: "preparing" };
   let playback: Playback | null = null;
   let toHeard: number | null = null; // Milliseconds from the clock of the page to what is heard
-  let { timing, hasOptionalStrumming } = settings(); // Those of the last start
+  let used = settings(); // Those of the last start
+  let highwaySong = toDraw(used.isLefty);
   let missedPause: PauseCause | null = null; // It came before the song could be paused
   let run = 0; // Counts up with every start and stop, so that what was still loading for an earlier one is dropped
 
@@ -87,7 +88,7 @@ export function createSongSession(options: Options) {
     const result = {
       ...{ notes: playable.notes.length, hits, wrongStrums, longestCombo: attempt.longestCombo },
       averageMs: presses && presses.averageSeconds * 1000,
-      timing,
+      timing: used.timing,
     };
     change({ kind: "over", result });
   }
@@ -138,9 +139,11 @@ export function createSongSession(options: Options) {
       fail(playing);
       return;
     }
-    ({ timing, hasOptionalStrumming } = settings());
+    const { isLefty } = used;
+    used = settings();
+    if (used.isLefty !== isLefty) highwaySong = toDraw(used.isLefty);
     playback = playing;
-    attempt.start(start.place, { sound: timing, picture: 0 }, held());
+    attempt.start(start.place, { sound: used.timing, picture: used.picture }, held());
     change({ kind: "playing" });
     const cause = document.hidden ? "hidden" : missedPause;
     if (cause) pause(cause);
@@ -188,7 +191,7 @@ export function createSongSession(options: Options) {
     },
     pause,
     /** A press counts at the time when it happened, also if it arrives late (F-10). */
-    take(action: Action, device: Device) {
+    take(action: Action, device: DeviceKind) {
       if (action.kind === "pause") {
         if (stage.kind === "playing") pause("player");
         else if (stage.kind === "paused") void begin();
@@ -197,7 +200,7 @@ export function createSongSession(options: Options) {
       if (toHeard === null) return;
       const seconds = (action.time + toHeard) / 1000;
       if (action.kind === "strum") attempt.press(action, seconds);
-      else attempt.press({ ...action, needsNoStrum: device === "keyboard" && hasOptionalStrumming }, seconds);
+      else attempt.press({ ...action, needsNoStrum: device !== "guitar" && used.hasOptionalStrumming }, seconds);
     },
     /** The player has left. Nothing of the song stays behind. */
     close() {

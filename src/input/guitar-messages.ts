@@ -1,4 +1,3 @@
-import type { Action } from "./action";
 import type { Waiting } from "./waiting";
 
 /** The ways into the guitar that need a choice in the browser's list. */
@@ -10,5 +9,6 @@ export type FromWorker =
   | { kind: "reading" }
   /** With the name of the browser's error, never its text. */
   | { kind: "ended"; error: string }
-  | { kind: "action"; action: Action }
+  /** The buttons that are down now, as bits. Sent when they change. */
+  | { kind: "buttons"; buttons: number; time: number }
   | { kind: "waiting"; waiting: Waiting | null };

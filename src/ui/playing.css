@@ -51,7 +51,7 @@
   align-items: center;
 }
 
-.play-options > label.timing:not(.switch) {
+.play-options > label.milliseconds:not(.switch) {
   grid-template-columns: calc(74 * var(--u)) calc(76 * var(--u)) 1fr;
 }
 

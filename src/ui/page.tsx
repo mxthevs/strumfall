@@ -1,6 +1,8 @@
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
+import type { DeviceKind } from "../settings/controls";
 import { DeletePanel, type DeletePanelProps } from "./delete-panel";
+import { KeyNote, type NeedsKey } from "./key-note";
 import { LibraryPanel, type LibraryPanelProps } from "./library-panel";
 import { LogPanel, type LogPanelProps } from "./log-panel";
 import { MainMenu, type MenuMusic } from "./main-menu";
@@ -8,11 +10,13 @@ import { Messages, type MessagesProps } from "./messages";
 import { PlainScreen } from "./plain-screen";
 import { ProgressNote } from "./progress-note";
 import { type SetlistProps, SetlistScreen } from "./setlist-screen";
+import { type SettingsProps, SettingsScreen } from "./settings-screen";
 import { type PlayActions, type PlayedSong, SongScreen } from "./song-screen";
 import { countWords } from "./song-words";
 import { type AddDropped, useDrop } from "./use-drop";
 import { type Screen, useScreens } from "./use-screens";
 import { useClosedSections } from "./use-song-lines";
+import { UsedDevice } from "./used-device";
 
 export type PageProps = MessagesProps & {
   log: LogPanelProps;
@@ -24,19 +28,23 @@ export type PageProps = MessagesProps & {
     /** Null while no song is played. */
     state: PlayedSong | null;
     actions: PlayActions;
-    /** Begins to read keyboard and guitar for playing. Gives a way to stop. */
-    openDevices: () => () => void;
   };
+  controls: SettingsProps["controls"];
+  usedDevice: DeviceKind;
+  needsKey: NeedsKey;
   addDropped: AddDropped;
 };
 
 const LIBRARY_HINTS = [{ keys: "/", does: "Search" }];
 
-export function Page({ log, deletion, library, setlist, music, song, addDropped, ...messages }: PageProps) {
+export function Page(props: PageProps) {
+  const { log, deletion, library, setlist, music, song, addDropped, controls, usedDevice, needsKey, ...messages } =
+    props;
   const { screen, isChoosing, open, back } = useScreens();
   const sections = useClosedSections();
   useDrop(addDropped);
   const { state } = library;
+  const { settings, changeSettings } = setlist.preparation;
   const songs = state.listing.listed.length;
   const openLibrary = () => open("library");
   const [songToShow, setSongToShow] = useState<string | null>(null);
@@ -46,13 +54,14 @@ export function Page({ log, deletion, library, setlist, music, song, addDropped,
     open("songs");
   };
 
-  const { openDevices, actions, state: played } = song;
-  const needsDevices = isChoosing || played !== null;
-  useEffect(() => (needsDevices ? openDevices() : undefined), [needsDevices, openDevices]);
+  const { actions, state: played } = song;
   // Leaving a song leads to its place in the list, and so does the back button of the browser (F-8 and F-18)
   useEffect(() => {
     if (!isChoosing) actions.leave();
   }, [isChoosing]);
+  useEffect(() => {
+    document.documentElement.classList.toggle("by-pad", usedDevice !== "keyboard");
+  }, [usedDevice]);
   const isPlaying = played?.stage.kind === "playing";
 
   const screens: Record<Screen, () => preact.JSX.Element> = {
@@ -74,6 +83,7 @@ export function Page({ log, deletion, library, setlist, music, song, addDropped,
         </PlainScreen>
       );
     },
+    settings: () => <SettingsScreen {...{ settings, changeSettings, controls, back }} />,
     about: () => {
       return (
         <PlainScreen title="About" status="Strumfall" back={back}>
@@ -85,24 +95,20 @@ export function Page({ log, deletion, library, setlist, music, song, addDropped,
     },
   };
   return (
-    <>
+    <UsedDevice.Provider value={usedDevice}>
       {!isPlaying && (
         <div className="notes">
+          <KeyNote needsKey={needsKey} />
           <Messages {...messages} />
           {screen !== "library" && !played && <ProgressNote step={state.step} openLibrary={openLibrary} />}
         </div>
       )}
       {played ? (
-        <SongScreen
-          playing={played}
-          actions={{ ...actions, leave: back }}
-          settings={setlist.preparation.settings}
-          changeSettings={setlist.preparation.changeSettings}
-        />
+        <SongScreen playing={played} actions={{ ...actions, leave: back }} {...{ settings, changeSettings }} />
       ) : (
         screens[screen]()
       )}
-    </>
+    </UsedDevice.Provider>
   );
 }
 

@@ -92,7 +92,7 @@ export function FolderList({ folders, openRemembered, ...actions }: FolderListPr
       </h2>
       {mustAsk && (
         <p>
-          <button type="button" onClick={openRemembered}>
+          <button type="button" data-needs-key onClick={openRemembered}>
             Open my folders
           </button>
         </p>

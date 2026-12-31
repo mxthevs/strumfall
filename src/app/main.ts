@@ -2,10 +2,13 @@ import "./no-direct-connections"; // First, so that nothing can keep the feature
 import { createDecoderDelays } from "../audio/decoder-delays";
 import { createSongSounds } from "../audio/song-sound";
 import { keepInBrowser } from "../storage/in-browser";
+import type { NeedsKey } from "../ui/key-note";
 import type { Message } from "../ui/messages";
+import { actOnMenu, type PadMenuAction } from "../ui/pad-menu";
 import { showPage } from "../ui/page";
+import { createDevices } from "./devices";
 import { openGameLibrary } from "./game-library";
-import { createKeptPlaySettings } from "./kept-play-settings";
+import { createKeptControls, createKeptPlaySettings } from "./kept-play-settings";
 import { createKeptSettings } from "./kept-settings";
 import { createLog } from "./log";
 import { moveBackground } from "./move-background";
@@ -26,8 +29,9 @@ let messages: readonly Message[] = [];
 const draw = () => {
   const { state, actions, pictures, previews, music, checkSong } = library;
   const { changeView, changeChoice } = setlist;
-  const { state: song, openDevices, guitar, changeSettings } = playing;
-  const preparation = { checkSong, guitar, settings: playSettings.state, changeSettings };
+  const { state: song, changeSettings } = playing;
+  const controls = devices.view;
+  const preparation = { checkSong, controls, settings: playSettings.state, changeSettings };
   background?.show(song === null);
   const problemList = { messages, onClose: problems.close, onReload: () => location.reload() };
   showPage(place, {
@@ -37,7 +41,10 @@ const draw = () => {
     library: { state, actions },
     setlist: { ...setlist.state, changeView, changeChoice, pictures, previews, preparation },
     music,
-    song: { state: song, actions: playing.actions, openDevices },
+    song: { state: song, actions: playing.actions },
+    controls: { view: controls, actions: devices.actions },
+    usedDevice: devices.used,
+    needsKey,
     addDropped: library.addDropped,
   });
 };
@@ -51,6 +58,19 @@ function show() {
 }
 
 const showSoon = soon(show);
+
+let needsKey: NeedsKey = null;
+function tellNeedsKey(next: NeedsKey) {
+  if (needsKey === next) return;
+  needsKey = next;
+  showSoon();
+}
+/** A guitar or controller uses the menu. Browsers do not count that as the player's permission for sound (F-15). */
+function onMenuAction(action: PadMenuAction) {
+  const isDone = actOnMenu(action);
+  const isSilent = navigator.userActivation?.hasBeenActive === false;
+  tellNeedsKey(isDone ? (isSilent ? "sound" : null) : "this");
+}
 
 const place = findPlace();
 const backgroundCanvas = document.getElementById("background");
@@ -67,10 +87,23 @@ const saved = keepInBrowser({
 });
 const settings = createKeptSettings(saved, () => problems.report("settings", "not-understood"));
 const playSettings = createKeptPlaySettings(settings, showSoon);
+const keptControls = createKeptControls(settings, showSoon);
+const devices = createDevices({
+  controls: keptControls,
+  isLefty: () => playSettings.state.isLefty,
+  ...{ onMenuAction, onChange: showSoon },
+  onAction: (action, device) => playing.take(action, device),
+  onGuitarGone() {
+    log.add("input", "guitar-disconnected");
+    playing.onGuitarGone();
+  },
+  isPlaying: () => playing.isPlaying,
+});
 const resolutionMemory = createResolutionMemory(settings);
 const getDelays = createDecoderDelays();
 const playing = createPlaying({
   ...{ log, problems, settings: playSettings, memory: resolutionMemory, onChange: showSoon },
+  held: () => devices.held,
   sounds: createSongSounds(getDelays),
 });
 const library = openGameLibrary({
@@ -83,6 +116,7 @@ const deletion = {
     if (isDeleted) {
       setlist.forget();
       playSettings.forget();
+      keptControls.forget();
       resolutionMemory.forget();
       library.pictures.forget();
       library.music.forget();
@@ -93,7 +127,12 @@ const deletion = {
 watchPage(problems);
 draw(); // If this fails, the game has not started, and the page goes on saying so
 document.getElementById("not-started")?.remove();
+for (const type of ["keydown", "pointerdown"]) {
+  addEventListener(type, ({ isTrusted }) => isTrusted && tellNeedsKey(null), { capture: true });
+}
+devices.start();
 void playSettings.load();
+void keptControls.load();
 void resolutionMemory.load();
 void library.music.load();
 // The library comes second, or the song that was chosen before a reload would look as if it were gone

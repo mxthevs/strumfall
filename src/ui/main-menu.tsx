@@ -8,6 +8,7 @@ import type { Screen } from "./use-screens";
 const ENTRIES: readonly { screen: Screen; label: string }[] = [
   { screen: "songs", label: "Songs" },
   { screen: "library", label: "Library" },
+  { screen: "settings", label: "Settings" },
   { screen: "about", label: "About" },
 ];
 const HINTS = [

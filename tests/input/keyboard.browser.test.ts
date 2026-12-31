@@ -1,12 +1,23 @@
 import { afterEach, beforeEach, expect, test } from "vitest";
-import type { Action } from "../../src/input/action";
+import { type Action, type Press, toAction } from "../../src/input/action";
+import { captureKey } from "../../src/input/capture-key";
 import { readKeyboard } from "../../src/input/keyboard";
+import { assign, assignmentOf, STANDARD_CONTROLS } from "../../src/settings/controls";
 
+const STANDARD = assignmentOf(STANDARD_CONTROLS, "keyboard", false);
 let actions: Action[] = [];
+let assignment = STANDARD;
+let isPlaying = true;
 let stop = () => {};
 beforeEach(() => {
   actions = [];
-  stop = readKeyboard((action) => actions.push(action));
+  assignment = STANDARD;
+  isPlaying = true;
+  const emit = (press: Press) => {
+    const action = toAction(press);
+    if (action) actions.push(action);
+  };
+  stop = readKeyboard({ emit, assignment: () => assignment, isPlaying: () => isPlaying });
 });
 afterEach(() => {
   stop();
@@ -77,17 +88,33 @@ test("stops when asked", () => {
   expect(names()).toEqual(["fret down 1", "fret up 1"]);
 });
 
-test("while a menu is open, only the frets are followed, and its keys are left alone", () => {
-  stop();
-  let isPlaying = false;
-  stop = readKeyboard(
-    (action) => actions.push(action),
-    () => isPlaying,
-  );
+test("while a menu is open, its keys are left alone", () => {
+  isPlaying = false;
   const events = [key("keydown", "KeyA"), key("keydown", "ArrowDown"), key("keydown", "Escape")];
   expect(events.some(({ defaultPrevented }) => defaultPrevented)).toBe(false);
+});
+
+test("another assignment counts at once, and a key that is down lets go of what it pressed (SPEC-010, AC-2)", () => {
+  key("keydown", "KeyA");
+  assignment = assign(STANDARD, "green", "KeyQ");
+  key("keyup", "KeyA");
+  key("keydown", "KeyA");
+  key("keydown", "KeyQ");
+  expect(names()).toEqual(["fret down 1", "fret up 1", "fret down 1"]);
+});
+
+test("a key that is pressed for an assignment does nothing else, and Escape cancels (SPEC-010, AC-3, AC-4)", () => {
+  const seen: unknown[] = [];
+  const end = captureKey((pressed) => seen.push(pressed));
+  key("keydown", "ControlLeft", { key: "Control" });
+  key("keydown", "KeyQ", { key: "a" }); // As on a French keyboard
+  key("keydown", "KeyQ", { key: "a", repeat: true });
+  key("keydown", "Space", { key: " " });
+  expect(key("keyup", "Space").defaultPrevented).toBe(true); // Else it would press the button with the focus
+  key("keydown", "Escape", { key: "Escape" });
+  end();
+  expect(seen).toEqual([{ code: "KeyQ", name: "a" }, { code: "Space", name: " " }, null]);
+  expect(names()).toEqual([]);
+  key("keydown", "KeyA");
   expect(names()).toEqual(["fret down 1"]);
-  isPlaying = true;
-  key("keydown", "Escape");
-  expect(names()).toEqual(["fret down 1", "pause"]);
 });

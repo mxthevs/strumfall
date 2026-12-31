@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 
 /** Where each screen is found. The address never says anything about a song (SPEC-008, F-5). */
-const ADDRESSES = { menu: "/", songs: "/songs", library: "/library", about: "/about" } as const;
+const ADDRESSES = { menu: "/", songs: "/songs", library: "/library", settings: "/settings", about: "/about" } as const;
 export type Screen = keyof typeof ADDRESSES;
 const SCREENS = Object.keys(ADDRESSES) as Screen[];
 

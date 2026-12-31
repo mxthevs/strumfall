@@ -1,13 +1,11 @@
 // Reads the guitar away from the page, because a busy page makes WebHID and WebUSB up to 12 ms late (SPK-021).
-import { createComparison, fromHid, fromUsb, isGuitar } from "./guitar-layout";
 import type { FromWorker, ToWorker } from "./guitar-messages";
+import { fromHid, fromUsb, isGuitar } from "./pad-signals";
 import { createWaiting } from "./waiting";
 
 const send = (message: FromWorker) => postMessage(message);
 const waiting = createWaiting();
-const compare = createComparison((action) => {
-  send({ kind: "action", action: { ...action, time: performance.timeOrigin + action.time } });
-});
+let before: number | null = null;
 
 async function find<Device extends DeviceFilter>(devices: DeviceList<Device> | undefined) {
   const all = (await devices?.getDevices()) ?? [];
@@ -16,10 +14,12 @@ async function find<Device extends DeviceFilter>(devices: DeviceList<Device> | u
   return found;
 }
 
-function handle(pressed: number | null, time: number) {
-  if (pressed === null) return;
+function handle(buttons: number | null, time: number) {
+  if (buttons === null) return;
   waiting.read(time);
-  compare(pressed, time);
+  if (buttons === before) return;
+  before = buttons;
+  send({ kind: "buttons", buttons, time: performance.timeOrigin + time });
 }
 
 async function readHid() {

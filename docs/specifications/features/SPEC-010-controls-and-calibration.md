@@ -1,9 +1,9 @@
 # SPEC-010: Controls and calibration
 
-- **Status:** In review
+- **Status:** In progress
 - **Requirements:** FR-019, FR-020, FR-023, FR-025, FR-027, FR-033, NFR-402, and parts of FR-010, NFR-204, NFR-306, NFR-401, NFR-605
 - **Related ADRs:** [ADR-0011](../../decisions/0011-song-clock.md), [ADR-0012](../../decisions/0012-input.md), [ADR-0014](../../decisions/0014-local-storage.md)
-- **Approved:** pending
+- **Approved:** 2026-12-31 by the owner, with D-1 to D-5 as recommended
 
 ## Objective
 
@@ -174,9 +174,11 @@ No change to the [security headers](../../decisions/0015-serving-and-privacy.md)
 
 ## Open questions
 
-### For the owner
+### Decided by the owner
 
-| | Question | Recommendation | Why, and the alternative |
+On 2026-12-31, with the approval of this specification:
+
+| | Question | Decision | Why, and the alternative |
 | --- | --- | --- | --- |
 | D-1 | Build it now, before M5 is complete? | **Yes,** limited to this specification | Only manual checks keep M5 open. The manual round then covers the game with calibrated timing. Alternative: do the round first |
 | D-2 | How long is the calibration? | **Three songs for each test, and two more if they differ by more than 30 ms.** About one minute for each test, instead of 1:40 | See [below](#how-long-the-calibration-is). Alternative: always five, which is more exact and longer. A single song would need a change of ADR-0011 |
@@ -206,10 +208,24 @@ The two extra songs help more than the table shows when a single song goes wrong
 
 ## Implementation plan
 
-Written after approval.
+What exists was evaluated on 2026-12-31:
+
+| Part | Outcome | Why |
+| --- | --- | --- |
+| `src/input/guitar-layout.ts` | Rewrite | It turned signals into actions with a fixed layout. Now each reader gives the same numbers of buttons, and an assignment gives them their meaning |
+| `src/input/keyboard.ts`, `guitar.ts`, `devices.ts` | Refactor | Reading stays. They give presses of controls, which songs, menus, and the list of controls all use |
+| `feasibility/`: `settings/calibration.ts` | Move to `src/gameplay` | Pure and tested |
+| `feasibility/`: `calibration-song.ts` | Refactor, then move to `src/app` | Pictures come from the highway (D-3) |
+| `feasibility/`: `calibrator.ts`, `calibration-panel.tsx` | Rewrite | Other steps (F-20, F-22, F-23), and it mixed values, storage, and words. The application there keeps two fields for its values |
+| `feasibility/`: `plain-view.ts` | Leave out | Nothing uses it any more (D-3) |
+| `feasibility/`: `input/check.ts` | Stays there | The list of F-8 shows what works |
+
+Increments, each with its tests: settings and assignments; readers; settings screen and Lefty Flip; menus; calibration; display lock; the whole way with a simulated controller.
+
+**Risk:** the menus were written for a keyboard. Guitar and controller therefore press the same keys for them, so that no screen needs a second way.
 
 ## Change log
 
 | Date | Change | Approval |
 | --- | --- | --- |
-| 2026-12-31 | First version | Pending |
+| 2026-12-31 | First version | Approved by the owner |

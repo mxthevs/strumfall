@@ -1,10 +1,23 @@
-// What a player can do in the menus, whatever device it comes from (SPEC-008, F-4). Guitars and controllers will give the
-// same actions later (FR-027).
+// What a player can do in the menus, whatever device it comes from (SPEC-008, F-4). Guitars and controllers press the same
+// keys (pad-menu.ts).
 import { useEffect, useRef } from "preact/hooks";
 
 type MusicAction = "pause" | "next-song" | "show-song";
 export type MenuAction =
-  | ("up" | "down" | "left" | "right" | "page-up" | "page-down" | "first" | "last" | "choose" | "back" | "search")
+  | (
+      | "up"
+      | "down"
+      | "left"
+      | "right"
+      | "page-up"
+      | "page-down"
+      | "first"
+      | "last"
+      | "choose"
+      | "back"
+      | "search"
+      | "filters"
+    )
   | MusicAction;
 
 const KEYS: Readonly<Record<string, MenuAction>> = {
@@ -20,13 +33,14 @@ const KEYS: Readonly<Record<string, MenuAction>> = {
   Escape: "back",
   Backspace: "back", // In full screen, the browser keeps Escape for itself
   "/": "search",
+  f: "filters",
   p: "pause",
   n: "next-song",
   s: "show-song",
 };
 
 /** Holding these must not do them again. */
-const ONCE: readonly MenuAction[] = ["choose", "back", "pause", "next-song", "show-song"];
+const ONCE: readonly MenuAction[] = ["choose", "back", "filters", "pause", "next-song", "show-song"];
 
 const KEYS_WHILE_TYPING: readonly string[] = ["ArrowUp", "ArrowDown", "Enter", "Escape"];
 

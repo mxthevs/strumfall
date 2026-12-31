@@ -4,6 +4,7 @@
 @import "../ui/part-choice.css";
 @import "../ui/playing.css";
 @import "../ui/library.css";
+@import "../ui/settings.css";
 
 :root {
   color-scheme: dark;

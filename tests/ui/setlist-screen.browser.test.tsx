@@ -13,6 +13,7 @@ import type { CheckSong } from "../../src/ui/song-check";
 import { useClosedSections } from "../../src/ui/use-song-lines";
 import { aSong } from "../library/a-song";
 import "../../src/app/style.css";
+import { aControlsView } from "./a-controls-view";
 
 beforeAll(() => page.viewport(1280, 720)); // The smallest size with the list and the details side by side
 afterEach(() => render(null, document.body));
@@ -39,8 +40,12 @@ function show({ songs = three(), access = "open", picture = null, isLoaded = tru
   const checkSong = vi.fn<CheckSong>(async () => {
     return { files: 2, unknownFiles: 0, notices: ["It also has drums."], play };
   });
-  const guitar = { text: "No guitar is connected.", canChoose: false, choose: vi.fn() };
-  const preparation = { checkSong, guitar, settings: STANDARD_PLAY_SETTINGS, changeSettings: vi.fn() };
+  const preparation = {
+    checkSong,
+    controls: aControlsView(),
+    settings: STANDARD_PLAY_SETTINGS,
+    changeSettings: vi.fn(),
+  };
   const folders = songs.length
     ? [
         {
@@ -327,6 +332,7 @@ test("everything beside the list has its place, whatever the song says (AC-27)",
   show({ songs: [aSong("2", { length: null, parts: [LEAD] })] });
   await expect.poll(() => details().element().querySelectorAll("dd.unknown").length).toBe(5);
   expect(placesOfDetails()).toEqual(places);
+  await expect.element(list()).toHaveFocus(); // Only now does the new screen listen to keys
   await userEvent.keyboard("/song");
   await expect.element(page.getByText("1 of 1 song fit your search and filters.")).toBeVisible();
   expect(placesOfDetails()).toEqual(places);

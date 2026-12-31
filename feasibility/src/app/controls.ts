@@ -1,9 +1,10 @@
 // Connects the devices with the page, the songs, and the report.
-import type { Action, Emit } from "../../../src/input/action";
+import { type Action, type Emit, type Press, toAction } from "../../../src/input/action";
 import { createGuitar, type GuitarState } from "../../../src/input/guitar";
 import { guitarSupport } from "../../../src/input/guitar-support";
 import { readKeyboard } from "../../../src/input/keyboard";
 import type { Waiting } from "../../../src/input/waiting";
+import { assignmentOf, STANDARD_CONTROLS } from "../../../src/settings/controls";
 import { runCheck, type StepResult } from "../input/check";
 import type { ControlsView } from "../ui/controls-panel";
 
@@ -102,7 +103,10 @@ export function createControls(
     onAction(action, isKeyboard);
   };
   const guitar = createGuitar({
-    emit(action) {
+    assignment: () => assignmentOf(STANDARD_CONTROLS, "guitar", false),
+    emit(press) {
+      const action = toAction(press);
+      if (!action) return;
       handle(action, false);
       for (const listener of listeners) listener(action);
     },
@@ -159,7 +163,11 @@ export function createControls(
     },
     /** Shows the controls and reads the devices from now on. */
     start() {
-      readKeyboard((action) => handle(action, true));
+      const emit = (press: Press) => {
+        const action = toAction(press);
+        if (action) handle(action, true);
+      };
+      readKeyboard({ emit, assignment: () => assignmentOf(STANDARD_CONTROLS, "keyboard", false) });
       view();
       guitar.start();
     },

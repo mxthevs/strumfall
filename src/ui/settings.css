@@ -1,0 +1,71 @@
+/* The settings, and what appears for guitar and controller, on top of menus.css */
+.controls-panel table {
+  margin: calc(12 * var(--u)) 0;
+  border-spacing: calc(18 * var(--u)) calc(4 * var(--u));
+  text-align: left;
+}
+
+.controls-panel table th {
+  font-weight: 400;
+}
+
+.controls-panel thead th {
+  color: var(--soft);
+}
+
+.plain-screen .controls-panel td > :is(button, kbd) {
+  box-sizing: border-box;
+  display: inline-block;
+  min-width: calc(150 * var(--u));
+  margin: 0;
+  padding: 0.25em 0.8em;
+}
+
+/* It is pressed now */
+.plain-screen .controls-panel td > .down {
+  background: var(--light);
+  color: var(--dark);
+}
+
+/* A fret always has its name beside its color */
+:is(.control-name, kbd):is(.green, .red, .yellow, .blue, .orange) {
+  padding-left: calc(8 * var(--u));
+  border-left: calc(6 * var(--u)) solid var(--fret);
+}
+
+:is(.control-name, kbd).green {
+  --fret: #1fc04f;
+}
+
+:is(.control-name, kbd).red {
+  --fret: #e5302d;
+}
+
+:is(.control-name, kbd).yellow {
+  --fret: #f4cd1a;
+}
+
+:is(.control-name, kbd).blue {
+  --fret: #2d7bf0;
+}
+
+:is(.control-name, kbd).orange {
+  --fret: #ff8518;
+}
+
+.key-note p {
+  margin: 0;
+  padding: calc(10 * var(--u)) calc(50 * var(--u));
+  color: var(--light);
+  font: calc(20 * var(--u)) / 1.35 var(--plain);
+}
+
+/* Browsers show the focus that a script sets only after a key. The main menu and the lists have a bar of their own */
+.by-pad :is(button, input, a, .choice-value):focus {
+  outline: 2px solid var(--light);
+  outline-offset: 2px;
+}
+
+.by-pad .main-menu nav button:focus {
+  outline: none;
+}

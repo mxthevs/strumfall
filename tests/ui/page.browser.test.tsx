@@ -5,6 +5,7 @@ import { type SetlistChoice, STANDARD_CHOICE, STANDARD_VIEW } from "../../src/li
 import { STANDARD_PLAY_SETTINGS } from "../../src/settings/play-settings";
 import { Page, type PageProps } from "../../src/ui/page";
 import { aSong } from "../library/a-song";
+import { aControlsView } from "./a-controls-view";
 
 const TEST_PAGE = location.href;
 beforeEach(() => history.replaceState(null, "", "/"));
@@ -33,12 +34,13 @@ function show(
     },
     ...{ prefer: nothing, removeSong: nothing, restoreSong: nothing, explain: () => ({ what: "", action: "" }) },
   };
-  const stopDevices = vi.fn();
-  const openDevices = vi.fn(() => stopDevices);
   const songActions = { goOn: vi.fn(), beginAgain: vi.fn(), pause: vi.fn(), leave: vi.fn() };
+  const controlsActions = { setPadKind: nothing, assign: nothing, reset: nothing, watch: () => nothing };
   const props: PageProps = {
     music,
-    song: { state: null, actions: songActions, openDevices },
+    song: { state: null, actions: songActions },
+    controls: { view: aControlsView(), actions: controlsActions },
+    ...{ usedDevice: "keyboard", needsKey: null },
     ...{ messages: [], onClose: nothing, onReload: nothing, addDropped },
     log: { makeText: () => "", copy: async () => true, save: nothing } as unknown as PageProps["log"],
     deletion: { deleteEverything: async () => true },
@@ -56,14 +58,14 @@ function show(
       previews: { play: nothing, stop: nothing },
       preparation: {
         checkSong: async () => ({ files: 1, unknownFiles: 0, notices: [], play: nothing }),
-        guitar: { text: "", canChoose: false, choose: nothing },
+        controls: aControlsView(),
         settings: STANDARD_PLAY_SETTINGS,
         changeSettings: nothing,
       },
     },
   };
   render(<Page {...props} />, document.body);
-  return { addDropped, music, changeChoice, openDevices, stopDevices, songActions };
+  return { addDropped, music, changeChoice, songActions };
 }
 const title = (name: string) => page.getByRole("heading", { level: 1, name });
 const entry = (name: string) => page.getByRole("navigation").getByRole("button", { name });

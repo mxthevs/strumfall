@@ -19,7 +19,7 @@ export function FileButton({ label, name = label, isFolder, onFiles }: FileButto
   };
   return (
     <>
-      <button type="button" aria-label={name} onClick={() => input.current?.click()}>
+      <button type="button" data-needs-key aria-label={name} onClick={() => input.current?.click()}>
         {label}
       </button>
       <input

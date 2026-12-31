@@ -1,42 +1,47 @@
-import { type Action, type Emit, type FretNumber, trackFrets } from "./action";
-
-// Places on the keyboard, not letters, so they are the same in every language (SPEC-009, F-22)
-const FRETS: Partial<Record<string, FretNumber>> = { KeyA: 1, KeyS: 2, KeyJ: 3, KeyK: 4, KeyL: 5 };
-const STRUMS = ["ArrowUp", "ArrowDown"];
-const PAUSE = "Escape";
+import { type Assignment, CONTROLS, type Control } from "../settings/controls";
+import type { EmitPress } from "./action";
 
 const isTyping = (target: EventTarget | null) => {
   return target instanceof HTMLTextAreaElement || (target instanceof HTMLInputElement && target.type === "number");
 };
 const isShortcut = ({ ctrlKey, altKey, metaKey }: KeyboardEvent) => ctrlKey || altKey || metaKey;
 
-function toAction({ code, timeStamp: time }: KeyboardEvent): Action | null {
-  const fret = FRETS[code];
-  if (fret) return { kind: "fret down", fret, time };
-  if (STRUMS.includes(code)) return { kind: "strum", time };
-  return code === PAUSE ? { kind: "pause", time } : null;
-}
+type KeyboardOptions = {
+  emit: EmitPress;
+  /** Places on the keyboard, not letters, so they are the same in every language (SPEC-010, F-11). */
+  assignment: () => Assignment;
+  /** The keys belong to a song, and not to a menu. */
+  isPlaying?: () => boolean;
+};
 
 /**
- * Reads the keyboard until the returned function is called. The events carry the time of the press. While `isPlaying`
- * says no, the keys belong to a menu, and only the frets are followed: a player may hold them before the song goes on.
+ * Reads the keyboard until the returned function is called. The events carry the time of the press. It is read in menus
+ * too, because a player may hold frets before the song goes on, and the list of controls shows what is pressed.
  */
-export function readKeyboard(emit: Emit, isPlaying: () => boolean = () => true): () => void {
-  const frets = trackFrets(emit);
+export function readKeyboard({ emit, assignment, isPlaying = () => true }: KeyboardOptions): () => void {
+  const held = new Map<string, Control>(); // By key, because the assignment can change while one is down
+  const controlOf = (code: string) => {
+    const assigned = assignment();
+    return CONTROLS.find((control) => assigned[control] === code);
+  };
   const onDown = (event: KeyboardEvent) => {
-    const action = toAction(event);
-    if (!action || isShortcut(event) || isTyping(event.target)) return;
-    const isMenuKey = !("fret" in action);
-    if (!isPlaying() && isMenuKey) return;
+    const control = controlOf(event.code);
+    if (!control || isShortcut(event) || isTyping(event.target)) return;
     if (isPlaying()) event.preventDefault(); // The arrows would scroll the page
-    if (!event.repeat) frets.emit(action);
+    if (event.repeat || held.has(event.code)) return; // Some systems do not mark a repeated key
+    held.set(event.code, control);
+    emit({ control, isDown: true, time: event.timeStamp });
   };
   // Without the conditions above, because a fret must never stay down
-  const onUp = ({ code, timeStamp: time }: KeyboardEvent) => {
-    const fret = FRETS[code];
-    if (fret) frets.emit({ kind: "fret up", fret, time });
+  const letGo = (code: string, time: number) => {
+    const control = held.get(code);
+    held.delete(code);
+    if (control) emit({ control, isDown: false, time });
   };
-  const onBlur = () => frets.letGo(performance.now());
+  const onUp = ({ code, timeStamp }: KeyboardEvent) => letGo(code, timeStamp);
+  const onBlur = () => {
+    for (const code of [...held.keys()]) letGo(code, performance.now());
+  };
   addEventListener("keydown", onDown);
   addEventListener("keyup", onUp);
   addEventListener("blur", onBlur);

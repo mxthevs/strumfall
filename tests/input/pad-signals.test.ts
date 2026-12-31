@@ -1,25 +1,33 @@
 import { describe, expect, test } from "vitest";
-import type { Action } from "../../src/input/action";
-import { createComparison, fromGamepad, fromHid, fromUsb } from "../../src/input/guitar-layout";
-import { type Controls, gamepad, hidReport, usbPacket } from "./guitar-signals";
+import { type Press, toAction } from "../../src/input/action";
+import { createPadPresses } from "../../src/input/pad-presses";
+import { fromGamepad, fromHid, fromUsb } from "../../src/input/pad-signals";
+import { assign, assignmentOf, STANDARD_CONTROLS } from "../../src/settings/controls";
+import type { PadState } from "../../src/settings/pad-inputs";
+import { gamepad, hidReport, type Signals, usbPacket } from "./guitar-signals";
+
+const STANDARD = assignmentOf(STANDARD_CONTROLS, "guitar", false);
 
 /** The actions of a series of readings, as "kind fret@time". The first reading comes at 0, the next at 1. */
-function actions(read: (controls: Controls) => number | null, readings: Controls[]) {
+function actions(read: (signals: Signals) => PadState | null, readings: Signals[], assignment = STANDARD) {
   const all: string[] = [];
-  const compare = createComparison((action: Action) => {
-    all.push(`${action.kind}${"fret" in action ? ` ${action.fret}` : ""}@${action.time}`);
-  });
-  readings.forEach((controls, time) => {
-    const pressed = read(controls);
-    if (pressed !== null) compare(pressed, time);
+  const emit = (press: Press) => {
+    const action = toAction(press);
+    if (action) all.push(`${action.kind}${"fret" in action ? ` ${action.fret}` : ""}@${action.time}`);
+  };
+  const presses = createPadPresses(() => assignment, emit);
+  readings.forEach((signals, time) => {
+    const state = read(signals);
+    if (state) presses.read(state, time);
   });
   return all;
 }
+const onlyButtons = (buttons: number | null) => (buttons === null ? null : { buttons, axes: [] });
 
 describe.each([
-  { reader: "WebHID", read: (controls: Controls) => fromHid(hidReport(controls)) },
-  { reader: "WebUSB", read: (controls: Controls) => fromUsb(usbPacket(controls)) },
-  { reader: "Gamepad API", read: (controls: Controls) => fromGamepad(gamepad(controls)) },
+  { reader: "WebHID", read: (signals: Signals) => onlyButtons(fromHid(hidReport(signals))) },
+  { reader: "WebUSB", read: (signals: Signals) => onlyButtons(fromUsb(usbPacket(signals))) },
+  { reader: "Gamepad API", read: (signals: Signals) => fromGamepad(gamepad(signals)) },
 ])("the guitar through $reader", ({ read }) => {
   test.each([1, 2, 3, 4, 5])("fret %i alone, once however often it is reported", (fret) => {
     const down = { frets: [fret] };
@@ -47,6 +55,14 @@ describe.each([
 
   test("at the start, frets that are down count, and a strum does not", () => {
     expect(actions(read, [{ frets: [3], up: true, start: true }, {}])).toEqual(["fret down 3@0", "fret up 3@1"]);
+  });
+
+  test("one assignment means the same for every reader (SPEC-010, AC-5)", () => {
+    const changed = assign(assign(STANDARD, "green", "button 4"), "strum-up", "button 9");
+    const readings = [{}, { frets: [5] }, {}, { frets: [1] }, {}, { start: true }, {}, { up: true }];
+    expect(actions(read, readings, changed)).toEqual([
+      ...["fret down 1@1", "fret up 1@2", "fret down 5@3", "fret up 5@4", "strum@5", "pause@7"],
+    ]);
   });
 
   test("the whammy bar gives no action", () => {

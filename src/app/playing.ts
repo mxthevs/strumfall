@@ -1,16 +1,17 @@
 // The song that is played now, for the page (SPEC-009).
 import type { SongSounds } from "../audio/song-sound";
 import type { Playable } from "../chart/playable";
+import type { Action } from "../input/action";
 import type { Part, Song } from "../library/song";
 import type { LoweredStep } from "../rendering/picture";
 import type { PictureCode } from "../rendering/picture-codes";
+import type { DeviceKind } from "../settings/controls";
 import { type PlaySettings, toGain } from "../settings/play-settings";
 import type { Explanation, PlayActions, PlayedSong, SongStage } from "../ui/song-screen";
 import { createHighwayPicture } from "./highway-picture";
 import type { KeptPlaySettings } from "./kept-play-settings";
 import type { Log } from "./log";
 import { MESSAGES } from "./messages";
-import { createPlayDevices } from "./play-devices";
 import type { Problems } from "./problems";
 import type { ResolutionMemory } from "./resolution-memory";
 import { createSongSession, type PauseCause, type SongSession, type Stage } from "./song-session";
@@ -24,6 +25,8 @@ type Options = {
   memory: ResolutionMemory;
   log: Log;
   problems: Problems;
+  /** The frets that are down, from green to orange. */
+  held: () => readonly boolean[];
   onChange: () => void;
 };
 
@@ -56,17 +59,8 @@ type Current = Pick<SongToPlay, "song" | "part"> & {
   silentFiles: number;
 };
 
-export function createPlaying({ sounds, settings, memory, log, problems, onChange }: Options) {
+export function createPlaying({ sounds, settings, memory, log, problems, held, onChange }: Options) {
   let current: Current | null = null;
-  const devices = createPlayDevices({
-    onAction: (action, device) => current?.session.take(action, device),
-    onGuitarGone() {
-      log.add("input", "guitar-disconnected");
-      current?.session.pause("guitar-disconnected");
-    },
-    isPlaying: () => current?.session.stage.kind === "playing",
-    onChange,
-  });
 
   function onPictureProblem(session: SongSession, code: PictureCode, lowered?: LoweredStep) {
     if (code === "picture-lost" || code === "could-not-draw") {
@@ -96,7 +90,7 @@ export function createPlaying({ sounds, settings, memory, log, problems, onChang
     const session: SongSession = createSongSession({
       ...{ playable, sound, picture, onChange, isCalm: wantsCalm },
       settings: () => settings.state,
-      held: () => devices.held,
+      held,
     });
     const next = { song, part, session, getCanvas: () => picture.canvas, setVolume: sound.setVolume, silentFiles: 0 };
     current = next;
@@ -118,9 +112,10 @@ export function createPlaying({ sounds, settings, memory, log, problems, onChang
   return {
     play,
     actions,
-    openDevices: devices.open,
-    get guitar() {
-      return devices.guitar;
+    take: (action: Action, device: DeviceKind) => current?.session.take(action, device),
+    onGuitarGone: () => current?.session.pause("guitar-disconnected"),
+    get isPlaying() {
+      return current?.session.stage.kind === "playing";
     },
     /** Null while no song is played. */
     get state(): PlayedSong | null {
