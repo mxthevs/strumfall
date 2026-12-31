@@ -11,19 +11,20 @@ export const MESSAGES: { readonly [P in Part]: Readonly<Record<Code<P>, MessageT
     "unexpected-error": {
       what: "Something in the game went wrong.",
       works: "Your songs and files are safe. The rest of the game may still work.",
-      action: "If something no longer works, reload the page. If it happens again, open the log and pass it on.",
+      action:
+        "If something no longer works, reload the page. If it happens again, open the log under About and pass it on.",
       offersReload: true,
     },
     "forgotten-failure": {
       what: "Something that the game was doing did not finish.",
       works: "Your songs and files are safe. The rest of the game may still work.",
-      action: "Try it again, or reload the page. If it happens again, open the log and pass it on.",
+      action: "Try it again, or reload the page. If it happens again, open the log under About and pass it on.",
       offersReload: true,
     },
     "blocked-by-policy": {
       what: "The browser stopped something that this page is not allowed to do.",
       works: "Nothing left your computer that way, and the game goes on.",
-      action: "A browser extension can cause this. If you use none, open the log and pass it on.",
+      action: "A browser extension can cause this. If you use none, open the log under About and pass it on.",
     },
   },
   log: {
@@ -53,12 +54,13 @@ export const MESSAGES: { readonly [P in Part]: Readonly<Record<Code<P>, MessageT
     "could-not-delete": {
       what: "The game could not delete its data, so some of it may still be there.",
       works: "The game works as before.",
-      action: 'Try "Delete everything" again, or delete the data of this page in the settings of your browser.',
+      action:
+        'Try "Delete everything" under About again, or delete the data of this page in the settings of your browser.',
     },
     "could-not-convert": {
       what: "Your saved data could not be brought to this version of the game.",
       works: `The old data is unchanged. ${UNTIL_CLOSED}`,
-      action: "Reload the page to try again. If that does not help, open the log and pass it on.",
+      action: "Reload the page to try again. If that does not help, open the log under About and pass it on.",
       offersReload: true,
     },
     "newer-data": {
@@ -66,7 +68,7 @@ export const MESSAGES: { readonly [P in Part]: Readonly<Record<Code<P>, MessageT
       works: `It is unchanged. ${UNTIL_CLOSED}`,
       action:
         "Reload the page to get the newer version. If this message comes back, the newer version is not available here " +
-        'right now: try again later, or choose "Delete everything" to begin again with this one.',
+        'right now: try again later, or choose "Delete everything" under About to begin again with this one.',
       offersReload: true,
     },
     "busy-in-another-page": {
@@ -268,7 +270,7 @@ export const MESSAGES: { readonly [P in Part]: Readonly<Record<Code<P>, MessageT
     "song-failed": {
       what: "The game failed to read this song.",
       works: OTHER_SONGS,
-      action: "This is a mistake in the game. Open the log and pass it on.",
+      action: "This is a mistake in the game. Open the log under About and pass it on.",
     },
     "folder-moved": {
       what: "A folder with songs is not where it was.",
@@ -290,7 +292,7 @@ export const MESSAGES: { readonly [P in Part]: Readonly<Record<Code<P>, MessageT
     "import-failed": {
       what: "The game could not finish what it was doing with your songs.",
       works: "Your library and your files are as before.",
-      action: "Try it again, or reload the page. If it happens again, open the log and pass it on.",
+      action: "Try it again, or reload the page. If it happens again, open the log under About and pass it on.",
       offersReload: true,
     },
   },

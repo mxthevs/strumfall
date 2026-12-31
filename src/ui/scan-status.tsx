@@ -4,7 +4,7 @@ import { countWords } from "./song-words";
 
 export type ScanStatusProps = Pick<LibraryState, "isLoaded" | "step" | "outcome"> & { stop: () => void };
 
-const STAGES = {
+export const STAGES = {
   waiting: "Waiting for another folder or another page of the game...",
   searching: "Looking for songs...",
   reading: "Reading songs...",

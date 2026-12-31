@@ -2,19 +2,57 @@ import { render } from "preact";
 import { DeletePanel, type DeletePanelProps } from "./delete-panel";
 import { LibraryPanel, type LibraryPanelProps } from "./library-panel";
 import { LogPanel, type LogPanelProps } from "./log-panel";
+import { MainMenu } from "./main-menu";
 import { Messages, type MessagesProps } from "./messages";
+import { PlainScreen } from "./plain-screen";
+import { ProgressNote } from "./progress-note";
+import { type SetlistProps, SetlistScreen } from "./setlist-screen";
+import { countWords } from "./song-words";
+import { type AddDropped, useDrop } from "./use-drop";
+import { type Screen, useScreens } from "./use-screens";
 
-export type PageProps = MessagesProps & { log: LogPanelProps; deletion: DeletePanelProps; library: LibraryPanelProps };
+export type PageProps = MessagesProps & {
+  log: LogPanelProps;
+  deletion: DeletePanelProps;
+  library: LibraryPanelProps;
+  setlist: SetlistProps;
+  addDropped: AddDropped;
+};
 
-function Page({ log, deletion, library, ...messages }: PageProps) {
+export function Page({ log, deletion, library, setlist, addDropped, ...messages }: PageProps) {
+  const { screen, open, back } = useScreens();
+  useDrop(addDropped);
+  const { state } = library;
+  const songs = state.listing.listed.length;
+  const openLibrary = () => open("library");
+
+  const screens: Record<Screen, () => preact.JSX.Element> = {
+    menu: () => <MainMenu open={open} songs={songs} isLoaded={state.isLoaded} />,
+    songs: () => <SetlistScreen {...setlist} library={state} back={back} openLibrary={openLibrary} />,
+    library: () => {
+      return (
+        <PlainScreen title="Library" status={countWords(songs)} back={back}>
+          <LibraryPanel {...library} />
+        </PlainScreen>
+      );
+    },
+    about: () => {
+      return (
+        <PlainScreen title="About" status="Strumfall" back={back}>
+          <p>Strumfall plays the songs that you already have. Nothing about them ever leaves your computer.</p>
+          <LogPanel {...log} />
+          <DeletePanel {...deletion} />
+        </PlainScreen>
+      );
+    },
+  };
   return (
     <>
-      <h1>Strumfall</h1>
-      <Messages {...messages} />
-      <p role="status">The game is ready. You can collect your songs, but not play them yet.</p>
-      <LibraryPanel {...library} />
-      <LogPanel {...log} />
-      <DeletePanel {...deletion} />
+      <div className="notes">
+        <Messages {...messages} />
+        {screen !== "library" && <ProgressNote step={state.step} openLibrary={openLibrary} />}
+      </div>
+      {screens[screen]()}
     </>
   );
 }

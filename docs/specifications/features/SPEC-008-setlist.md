@@ -218,7 +218,15 @@ On 2026-12-30, with the approval of this specification:
 
 ## Implementation plan
 
-To be written after approval, with the evaluation of the prototype's code that the [quality standard](../../development/code-quality.md#bringing-existing-code-to-src) asks for. The prototype is disposable code, so the expected outcome is to rewrite it from its look and behavior.
+The look and behavior come from [SPK-017](../../../prototypes/SPK-017-moving-interface/). Its code is at the tag `spikes-final`, evaluated as the [quality standard](../../development/code-quality.md#bringing-existing-code-to-src) asks:
+
+| Part of the prototype | Outcome | Why |
+| --- | --- | --- |
+| Shader of the background (`liquid.mjs`) | Rewritten as `src/rendering/menu-background.ts`, with the same way of folding noise | It is limited in brightness now, comes back after a reset of the graphics card, and is drawn small |
+| Menus and list (`menu.mjs`) | Rewritten in `src/ui/` | It kept every song on the page, knew only its own made-up songs, and nothing for screen readers |
+| Colors, slant, and sizes (`theme.mjs`, `index.html`) | Kept as values in `src/ui/menus.css` | The owner chose this look. The rules are in the [guide to the menus](../../vision/menu-guide.md) |
+
+**State on 2026-12-30:** everything up to the first look is built. Choosing the part, the last step, the preview, and the measurement are not, so "choose" does nothing in the song list yet. `feasibility/scripts/windows-library-check.mjs` still expects the page of SPEC-007, and is adapted with the measurement.
 
 Order: rules for search, order, filters, and groups; intensity in the library; the screens and menu actions; the song list; the background; pictures, icons, and the place of the score; **a first look by the owner;** choosing the part; the preview; measurement; review.
 

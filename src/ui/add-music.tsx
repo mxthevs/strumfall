@@ -1,31 +1,6 @@
-import { useEffect, useRef } from "preact/hooks";
+import { useRef } from "preact/hooks";
 
-export type AddMusicProps = {
-  addFiles: (files: readonly File[]) => void;
-  /** Must read the data in the event itself. */
-  addDropped: (data: DataTransfer) => void;
-};
-
-/** Files can be dropped anywhere on the page. Without this, the browser would open them instead of the game. */
-function useDrop(addDropped: AddMusicProps["addDropped"]) {
-  useEffect(() => {
-    const holdsFiles = ({ dataTransfer }: DragEvent) => dataTransfer?.types.includes("Files") ?? false;
-    const allow = (event: DragEvent) => {
-      if (holdsFiles(event)) event.preventDefault();
-    };
-    const drop = (event: DragEvent) => {
-      if (!event.dataTransfer || !holdsFiles(event)) return;
-      event.preventDefault();
-      addDropped(event.dataTransfer);
-    };
-    addEventListener("dragover", allow);
-    addEventListener("drop", drop);
-    return () => {
-      removeEventListener("dragover", allow);
-      removeEventListener("drop", drop);
-    };
-  }, [addDropped]);
-}
+export type AddMusicProps = { addFiles: (files: readonly File[]) => void };
 
 type FileButtonProps = { label: string; isFolder: boolean; onFiles: AddMusicProps["addFiles"] };
 
@@ -54,8 +29,7 @@ function FileButton({ label, isFolder, onFiles }: FileButtonProps) {
   );
 }
 
-export function AddMusic({ addFiles, addDropped }: AddMusicProps) {
-  useDrop(addDropped);
+export function AddMusic({ addFiles }: AddMusicProps) {
   return (
     <>
       <p>

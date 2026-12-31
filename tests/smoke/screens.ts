@@ -1,0 +1,10 @@
+import type { Page } from "@playwright/test";
+
+/** Goes there from the main menu, which every new page begins with. */
+export const openScreen = (page: Page, name: "Songs" | "Library" | "About") => {
+  return page.getByRole("navigation").getByRole("button", { name }).click();
+};
+/** Leaves the screen that the main menu has opened. */
+export const goBack = (page: Page) => page.getByRole("button", { name: "Back" }).click();
+/** What the game tells the player above every screen. */
+export const messages = (page: Page) => page.locator(".notes").getByRole("listitem");

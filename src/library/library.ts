@@ -7,6 +7,7 @@ import { type Listing, linkCopies, listSongs, markRemoved, preferSong } from "./
 import { compareAudio, type FileOpener, openerOfFiles, openerOfHandles } from "./folder-access";
 import type { LibraryCode } from "./library-codes";
 import { createLibraryStore } from "./library-store";
+import { openPicture } from "./open-picture";
 import { type OpenedSong, openSong } from "./open-song";
 import type { Reader } from "./reader";
 import { type FolderToScan, type ScanResult, type ScanStep, type Stored, scanFolder } from "./scan-folder";
@@ -302,6 +303,12 @@ export function createLibrary(options: LibraryOptions) {
       if (!("problem" in first) || first.problem.code !== "song-changed" || !folder?.handles.length) return first;
       await scan(folder.id);
       return attempt();
+    },
+    /** The album picture, or null if there is none to show now. */
+    async openPicture(songId: string): Promise<Blob | null> {
+      const song = findSong(songId);
+      const opener = song && access.get(song.folderId);
+      return opener ? openPicture(song, opener) : null;
     },
     /** Resolves to whether nothing is left, as `deleteSaved` tells. */
     async deleteEverything(deleteSaved: () => Promise<boolean>): Promise<boolean> {

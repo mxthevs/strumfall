@@ -14,6 +14,7 @@ import { dirname, join } from "node:path";
 import { expect, type Page } from "@playwright/test";
 import { bytesOf, type Files, sng } from "../formats/build-files";
 import { chartWith, iniOf } from "../library/files";
+import { goBack, openScreen } from "./screens";
 import { test as base } from "./server";
 
 /** In every name, path, and value of these songs. It must not leave the page (AC-14). */
@@ -85,11 +86,13 @@ test("adds a folder with the form, keeps it, and changes no file (AC-1, AC-9, AC
 }) => {
   const before = stateOf(folder);
   await page.goto(server.url);
+  await openScreen(page, "Library");
   await addFolder(page, folder);
   await expectAll(page);
   await page.getByRole("button", { name: `Remove: ${SECRET} Two` }).click();
   await expect(songs(page)).toHaveCount(2);
   await page.reload();
+  await openScreen(page, "Library");
   await expect(songs(page)).toHaveCount(2);
   await expect(rows(page, /^Removed songs/)).toContainText([`${SECRET} Two`]);
   await expect(page.getByRole("region", { name: "Folders" })).toContainText("Add it again to open its songs");
@@ -109,6 +112,7 @@ test("a real drop is read, and the next page remembers the folder (AC-1, AC-6)",
 }) => {
   test.skip(browserName !== "chromium", "Only Chromium can be told to drop a folder from the disk");
   await page.goto(server.url);
+  await openScreen(page, "Library");
   await expect(page.getByText("You have not added any songs yet.")).toBeVisible();
   const browser = await page.context().newCDPSession(page);
   const data = { items: [], files: [folder], dragOperationsMask: 1 };
@@ -118,6 +122,7 @@ test("a real drop is read, and the next page remembers the folder (AC-1, AC-6)",
   await expectAll(page);
   write(folder, { "New/notes.chart": chartWith(9), "New/song.ogg": "x" });
   await page.reload();
+  await openScreen(page, "Library");
   await expect(done(page)).toHaveText("Done. 6 songs: 1 new, 2 that cannot be played.");
   await expect(songs(page)).toHaveCount(4);
 });
@@ -129,6 +134,7 @@ test("a page that closes during an import leaves the library as it was (AC-4)", 
   folder,
 }) => {
   await page.goto(server.url);
+  await openScreen(page, "Library");
   await addFolder(page, folder);
   await expectAll(page);
   const many = join(dirname(folder), "Many");
@@ -138,6 +144,7 @@ test("a page that closes during an import leaves the library as it was (AC-4)", 
   await page.close();
   const next = await context.newPage();
   await next.goto(server.url);
+  await openScreen(next, "Library");
   await expect(songs(next)).toHaveCount(3);
   await expect(next.getByRole("region", { name: "Folders" }).getByRole("listitem")).toHaveCount(1);
 });
@@ -148,8 +155,11 @@ test("nothing of a song is in the log or leaves the page (AC-14)", async ({ page
   page.on("request", (request) => sent.push(`${request.url()} ${request.postData() ?? ""}`));
   page.on("console", (message) => said.push(message.text()));
   await page.goto(server.url);
+  await openScreen(page, "Library");
   await addFolder(page, folder);
   await expectAll(page);
+  await goBack(page);
+  await openScreen(page, "About");
   await page.getByRole("button", { name: "Open the log" }).click();
   const log = await page.getByRole("textbox", { name: "Log" }).inputValue();
   expect(log).toContain("library: no-audio songs=1");
@@ -160,11 +170,17 @@ test("nothing of a song is in the log or leaves the page (AC-14)", async ({ page
 
 test("deleting everything also deletes the library (AC-11)", async ({ page, server, folder }) => {
   await page.goto(server.url);
+  await openScreen(page, "Library");
   await addFolder(page, folder);
   await expectAll(page);
+  await goBack(page);
+  await openScreen(page, "About");
   await page.getByRole("button", { name: "Delete everything" }).click();
   await page.getByRole("button", { name: "Yes, delete everything" }).click();
+  await goBack(page);
+  await openScreen(page, "Library");
   await expect(page.getByText("You have not added any songs yet.")).toBeVisible();
   await page.reload();
+  await openScreen(page, "Library");
   await expect(page.getByText("You have not added any songs yet.")).toBeVisible();
 });

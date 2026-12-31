@@ -1,0 +1,705 @@
+/* The look of the menus. The rules behind it are in docs/vision/menu-guide.md */
+:root {
+  --heavy: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  --plain: Bahnschrift, "Avenir Next Condensed", "Roboto Condensed", "Segoe UI", sans-serif;
+  --light: #ffffff;
+  --soft: #d3d9db;
+  --dark: #0b0c0c;
+  --slant: skewX(-7deg);
+  /* One pixel on a screen of 1280 x 720. It never gets too small, so enlarging the text always works */
+  --u: max(0.05rem, min(100vw / 1280, 100vh / 720));
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+}
+
+#background {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(90deg, #0009, #0002 60%, #0000);
+}
+
+/* Messages and progress, above every screen */
+.notes {
+  max-height: 40%;
+  overflow-y: auto;
+  background: #000c;
+}
+
+.notes .messages {
+  margin: 0;
+}
+
+.notes .messages:not(:empty) {
+  padding: 1rem;
+}
+
+.progress-note {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 0 calc(50 * var(--u));
+}
+
+.progress-note p,
+.song-details p {
+  margin: 0;
+}
+
+.screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--light);
+  font: calc(20 * var(--u)) / 1.35 var(--plain);
+  animation: appear 0.22s;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.screen h1 {
+  margin: 0;
+  outline: none;
+  font: 400 calc(46 * var(--u)) / 1 var(--heavy);
+  text-transform: uppercase;
+  transform: var(--slant);
+}
+
+.screen input[type="search"],
+.screen select {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #ffffff80;
+  background: #000a;
+  color: inherit;
+  font: inherit;
+}
+
+.screen input[type="search"] {
+  width: calc(270 * var(--u));
+}
+
+.screen :is(input, select, .song-rows):focus-visible {
+  outline: 2px solid var(--light);
+  outline-offset: 2px;
+}
+
+.screen button {
+  background: #000a;
+}
+
+.screen header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(12 * var(--u)) calc(24 * var(--u));
+  align-items: center;
+  padding: calc(18 * var(--u)) calc(50 * var(--u)) calc(10 * var(--u));
+}
+
+.setlist-options button,
+.screen header > button {
+  margin: 0;
+  padding: 0.35rem 0.9rem;
+}
+
+.hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(6 * var(--u)) calc(30 * var(--u));
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(12 * var(--u)) calc(50 * var(--u));
+  background: #000b;
+}
+
+.hints > * {
+  margin: 0;
+  padding: 0;
+}
+
+.hints ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(24 * var(--u));
+  list-style: none;
+}
+
+kbd {
+  padding: 0 calc(8 * var(--u));
+  border: 1px solid #ffffff80;
+  border-radius: calc(4 * var(--u));
+  font: inherit;
+}
+
+/* Main menu */
+.main-menu h1 {
+  position: relative;
+  width: max-content;
+  margin: calc(58 * var(--u)) calc(80 * var(--u)) calc(64 * var(--u));
+  font-size: calc(104 * var(--u));
+  transform-origin: 0 100%;
+}
+
+.fret-lines i {
+  position: absolute;
+  top: 97%;
+  width: calc(5 * var(--u));
+  height: 60%;
+  background: linear-gradient(var(--fret), #0000);
+  transform-origin: 0 0;
+  animation: ring 3.4s infinite ease-out;
+}
+
+.fret-lines .green {
+  --fret: #1fc04f;
+  left: 60%;
+  height: 42%;
+}
+
+.fret-lines .red {
+  --fret: #e5302d;
+  left: 69.5%;
+  height: 72%;
+}
+
+.fret-lines .yellow {
+  --fret: #f4cd1a;
+  left: 79%;
+  height: 55%;
+}
+
+.fret-lines .blue {
+  --fret: #2d7bf0;
+  left: 88.5%;
+  height: 90%;
+}
+
+.fret-lines .orange {
+  --fret: #ff8518;
+  left: 98%;
+  height: 34%;
+}
+
+/* Like a string that was plucked */
+@keyframes ring {
+  0%,
+  64%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  68% {
+    transform: scaleY(1.5);
+  }
+
+  76% {
+    transform: scaleY(0.8);
+  }
+
+  84% {
+    transform: scaleY(1.15);
+  }
+}
+
+.main-menu nav {
+  flex: 1;
+}
+
+.main-menu nav button {
+  display: block;
+  width: calc(640 * var(--u));
+  height: calc(82 * var(--u));
+  margin: 0 0 0 calc(-60 * var(--u));
+  padding: 0 0 0 calc(144 * var(--u));
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--light);
+  font: 400 calc(60 * var(--u)) / 1 var(--heavy);
+  text-align: left;
+  text-transform: uppercase;
+  transform: var(--slant);
+  transition: padding 0.16s;
+}
+
+.main-menu nav button.chosen {
+  padding-left: calc(172 * var(--u));
+  background: var(--light);
+  color: var(--dark);
+}
+
+/* Library and About */
+.plain-screen .scrolls {
+  flex: 1;
+  padding: 0 calc(50 * var(--u)) 2rem;
+  overflow-y: auto;
+  background: #000a;
+  font: 1.05rem / 1.5 var(--plain);
+}
+
+.plain-screen .scrolls > * {
+  max-width: 60rem;
+}
+
+/* Song list */
+.setlist-screen {
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) auto auto / minmax(0, 1fr) calc(430 * var(--u));
+}
+
+.setlist-screen > header,
+.setlist-screen > .limited,
+.setlist-screen > .no-songs,
+.setlist-screen > .hints {
+  grid-column: 1 / -1;
+}
+
+.setlist-screen > .hints {
+  grid-row: 5;
+}
+
+.setlist-screen > .waiting {
+  grid-area: 4 / 1;
+}
+
+.setlist-screen > .limited,
+.setlist-screen > .waiting {
+  margin: 0;
+  padding: calc(6 * var(--u)) calc(50 * var(--u));
+}
+
+.setlist-screen > .no-songs {
+  grid-row: 3;
+  padding: calc(60 * var(--u)) calc(80 * var(--u));
+  font-size: calc(28 * var(--u));
+}
+
+.setlist-options {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: calc(12 * var(--u));
+  align-items: center;
+  justify-content: flex-end;
+}
+
+#setlist-filters:not([hidden]) {
+  position: absolute;
+  top: calc(100% + 10 * var(--u));
+  right: 0;
+  display: grid;
+  gap: 0.8rem;
+  padding: 1rem 1.4rem;
+  border: 1px solid #ffffff80;
+  background: #0b0c0cf2;
+}
+
+#setlist-filters label:has(select) {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  align-items: center;
+}
+
+.song-view {
+  --row: calc(84 * var(--u));
+  position: relative;
+  grid-row: 3;
+  overflow: hidden;
+}
+
+.song-rows {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask: linear-gradient(#0000, #000 22%, #000 78%, #0000);
+}
+
+.song-rows:focus-visible {
+  outline: none; /* The white shelf shows that the list has the focus */
+}
+
+.shelf {
+  position: absolute;
+  top: calc(50% - var(--row) / 2);
+  right: calc(36 * var(--u));
+  left: calc(-60 * var(--u));
+  height: var(--row);
+  background: var(--light);
+  transform: var(--slant);
+}
+
+/* While another control has the focus */
+.song-view:not(:focus-within) .shelf {
+  opacity: 0.86;
+}
+
+.moving-rows {
+  position: absolute;
+  top: calc(50% - var(--row) / 2);
+  right: calc(70 * var(--u));
+  left: calc(66 * var(--u));
+  transform: translateY(calc(var(--position) * -1 * var(--row)));
+  will-change: transform;
+}
+
+.song-row {
+  position: absolute;
+  top: calc(var(--index) * var(--row));
+  right: 0;
+  left: 0;
+  display: flex;
+  gap: calc(16 * var(--u));
+  align-items: center;
+  height: var(--row);
+  cursor: pointer;
+}
+
+.song-row[aria-selected="true"] {
+  color: var(--dark);
+}
+
+.song-row .words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.song-row .title {
+  overflow: hidden;
+  font: 400 calc(34 * var(--u)) / 1.2 var(--heavy);
+  text-transform: uppercase;
+  white-space: nowrap;
+  margin-left: calc(-12 * var(--u));
+  padding-left: calc(12 * var(--u));
+  mask: linear-gradient(90deg, #000 calc(100% - 30 * var(--u)), #0000);
+  transform: var(--slant);
+}
+
+.song-row .title > span {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 100%;
+  padding-right: calc(30 * var(--u));
+}
+
+.song-row[aria-selected="true"] .title {
+  font-size: calc(43 * var(--u));
+}
+
+.song-row .artist {
+  overflow: hidden;
+  font-size: calc(19 * var(--u));
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.song-row .time {
+  font-size: calc(24 * var(--u));
+}
+
+.song-row .tag {
+  padding: 0 calc(8 * var(--u));
+  border: 1px solid;
+  font-size: calc(16 * var(--u));
+  white-space: nowrap;
+}
+
+.song-row.unavailable .title,
+.song-row.unavailable .artist {
+  opacity: 0.6;
+}
+
+.rail {
+  position: absolute;
+  top: calc(30 * var(--u));
+  right: calc(8 * var(--u));
+  bottom: calc(30 * var(--u));
+  width: calc(6 * var(--u));
+  background: #ffffff2b;
+}
+
+.rail i {
+  position: absolute;
+  right: calc(-2 * var(--u));
+  left: calc(-2 * var(--u));
+  height: 12%;
+  background: var(--light);
+}
+
+/* The chosen song */
+.song-details {
+  grid-row: 3 / 5;
+  padding: calc(8 * var(--u)) calc(50 * var(--u)) calc(8 * var(--u)) calc(30 * var(--u));
+  overflow-y: auto;
+  scrollbar-width: none;
+  font-size: calc(18 * var(--u));
+}
+
+.cover-place {
+  position: relative;
+  width: calc(196 * var(--u));
+  aspect-ratio: 1;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+img.cover {
+  background: #050505;
+}
+
+.cover.drawn circle {
+  fill: #ffffff;
+}
+
+.cover.drawn.dark rect {
+  fill: #0a0b0b;
+}
+
+.cover.drawn.bright rect {
+  fill: #4a4e50;
+}
+
+.cover.drawn .odd {
+  fill: #1d1f20;
+}
+
+.cover.drawn .even {
+  fill: #aebbc2;
+}
+
+.song-details h2 {
+  display: -webkit-box;
+  margin: calc(12 * var(--u)) 0 0;
+  overflow: hidden;
+  font: 400 calc(30 * var(--u)) / 1.1 var(--heavy);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.song-details h2 + p {
+  color: var(--soft);
+  font-size: calc(22 * var(--u));
+}
+
+.song-details dl {
+  margin: calc(8 * var(--u)) 0;
+}
+
+.song-details dl div {
+  display: flex;
+  gap: calc(10 * var(--u));
+}
+
+.song-details dt {
+  flex: 0 0 calc(86 * var(--u));
+  color: var(--soft);
+}
+
+.song-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.instruments {
+  display: flex;
+  gap: calc(16 * var(--u));
+  margin: calc(10 * var(--u)) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.instruments li {
+  display: grid;
+  gap: calc(5 * var(--u));
+  justify-items: center;
+}
+
+.instrument-icon {
+  display: block;
+  width: calc(58 * var(--u));
+  height: calc(58 * var(--u));
+}
+
+.instrument-icon .plate {
+  fill: #121415;
+}
+
+.instrument-icon .rim {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.5;
+}
+
+.instrument-icon .wood {
+  fill: #e4e8ea;
+  stroke: #6d7579;
+  stroke-width: 1;
+}
+
+.instrument-icon .metal {
+  fill: none;
+  stroke: #9aa4a9;
+  stroke-width: 2;
+}
+
+.instrument-icon .metal.thick {
+  stroke-width: 3;
+}
+
+.instrument-icon .peg {
+  fill: #aebbc2;
+}
+
+.instrument-icon .post {
+  fill: #23282a;
+}
+
+.instrument-icon .strings {
+  fill: none;
+  stroke: #4a4e50;
+  stroke-width: 0.8;
+}
+
+.instrument-icon .strings.thick {
+  stroke-width: 1.6;
+}
+
+.instrument-icon .nut {
+  stroke: #23282a;
+  stroke-width: 2.4;
+}
+
+.instrument-icon .mark circle {
+  fill: #ffffff;
+  stroke: #0b0c0c;
+  stroke-width: 2;
+}
+
+.instrument-icon .mark text {
+  fill: #0b0c0c;
+  font: 700 15px var(--plain);
+  text-anchor: middle;
+}
+
+.intensity {
+  display: flex;
+  gap: calc(3 * var(--u));
+}
+
+.intensity i {
+  width: calc(7 * var(--u));
+  height: calc(7 * var(--u));
+  border-radius: 50%;
+  background: #ffffff40;
+}
+
+.intensity i.on {
+  background: var(--light);
+}
+
+.best-score {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  padding: calc(6 * var(--u)) 0;
+  border-top: 1px solid #ffffff40;
+}
+
+.best-score p:first-child {
+  grid-column: 1 / -1;
+  color: var(--soft);
+}
+
+.stars svg {
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+  fill: #ffffff1c;
+  stroke: #ffffff8c;
+  stroke-width: 1.4;
+}
+
+.song-details .notice {
+  padding: calc(6 * var(--u)) calc(10 * var(--u));
+  border: 1px solid #e0a030;
+}
+
+.progress-note p:not(:empty) {
+  padding: 0.4rem 0;
+}
+
+/* Small windows and enlarged text: everything below each other, and the page scrolls (N-4) */
+@media (max-width: 56rem), (max-height: 34rem) {
+  body {
+    overflow: auto;
+  }
+
+  #app {
+    position: relative;
+    min-height: 100vh;
+  }
+
+  .setlist-screen {
+    display: block;
+  }
+
+  .song-view {
+    height: calc(5 * var(--row));
+  }
+
+  .main-menu h1 {
+    margin: calc(24 * var(--u));
+    font-size: min(calc(104 * var(--u)), 18vw);
+  }
+
+  .main-menu nav button {
+    width: 100%;
+  }
+
+  .setlist-options {
+    justify-content: flex-start;
+  }
+
+  #setlist-filters:not([hidden]) {
+    position: static;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen,
+  .fret-lines i {
+    animation: none;
+  }
+
+  .main-menu nav button {
+    transition: none;
+  }
+
+  .song-details h2 {
+    display: block;
+  }
+}

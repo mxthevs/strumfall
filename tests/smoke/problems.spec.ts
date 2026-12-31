@@ -1,10 +1,12 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
+import { messages, openScreen } from "./screens";
 import { test } from "./server";
 
 const MARKER = "Private-Marker";
 
 const openLog = async (page: Page) => {
+  await openScreen(page, "About");
   await page.getByRole("button", { name: "Open the log" }).click();
   return page.getByRole("textbox").inputValue();
 };
@@ -21,8 +23,8 @@ async function causeProblems(page: Page) {
       picture.src = `http://localhost:9/${marker}-${i}.png`; // Refused by the policy, so nothing is requested
     }
   }, MARKER);
-  await expect(page.getByRole("listitem")).toHaveCount(3);
-  for (const item of await page.getByRole("listitem").all()) await expect(item).toContainText("(3 times)");
+  await expect(messages(page)).toHaveCount(3);
+  for (const item of await messages(page).all()) await expect(item).toContainText("(3 times)");
 }
 
 test("counts what nobody expected, with one message for each kind (AC-5)", async ({ page, server }) => {
@@ -66,7 +68,7 @@ test("the log is empty after a reload (AC-8)", async ({ page, server }) => {
   await causeProblems(page);
   await page.reload();
   expect(await openLog(page)).not.toContain("page: ");
-  await expect(page.getByRole("listitem")).toHaveCount(0);
+  await expect(messages(page)).toHaveCount(0);
 });
 
 test("the page says that the game did not start (AC-6)", async ({ page, server }) => {

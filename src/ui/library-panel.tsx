@@ -9,15 +9,15 @@ export type LibraryActions = AddMusicProps &
   Omit<SongListsProps, "listing"> & { stop: () => void };
 export type LibraryPanelProps = { state: LibraryState; actions: LibraryActions };
 
-/** A plain view of the library. Its design comes with the setlist (SPEC-007, D-2). */
+/** Adding, checking, and removing songs. Browsing them happens on the screen of the song list. */
 export function LibraryPanel({ state, actions }: LibraryPanelProps) {
-  const { addFiles, addDropped, stop, openRemembered, readCompletely, removeFolder, ...songActions } = actions;
+  const { addFiles, stop, openRemembered, readCompletely, removeFolder, ...songActions } = actions;
   const isEmpty = state.isLoaded && !state.folders.length;
   return (
     <section aria-labelledby="library-title">
       <h2 id="library-title">Your songs</h2>
       {isEmpty && <p>You have not added any songs yet.</p>}
-      <AddMusic addFiles={addFiles} addDropped={addDropped} />
+      <AddMusic addFiles={addFiles} />
       <ScanStatus {...state} stop={stop} />
       <FolderList folders={state.folders} {...{ openRemembered, readCompletely, removeFolder }} />
       <SongLists listing={state.listing} {...songActions} />

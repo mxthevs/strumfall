@@ -5,7 +5,9 @@ import { showPage } from "../ui/page";
 import { openGameLibrary } from "./game-library";
 import { createKeptSettings } from "./kept-settings";
 import { createLog } from "./log";
+import { moveBackground } from "./move-background";
 import { createProblems } from "./problems";
+import { createSetlistSettings } from "./setlist-settings";
 import { watchPage } from "./watch-page";
 
 function findPlace() {
@@ -16,9 +18,17 @@ function findPlace() {
 
 let messages: readonly Message[] = [];
 const draw = () => {
-  const { state, actions } = library;
+  const { state, actions, loadPicture } = library;
+  const { changeView, changeChoice } = setlist;
   const problemList = { messages, onClose: problems.close, onReload: () => location.reload() };
-  showPage(place, { ...problemList, log: logPanel, deletion, library: { state, actions } });
+  showPage(place, {
+    ...problemList,
+    log: logPanel,
+    deletion,
+    library: { state, actions },
+    setlist: { ...setlist.state, changeView, changeChoice, loadPicture },
+    addDropped: library.addDropped,
+  });
 };
 
 function show() {
@@ -42,8 +52,18 @@ const saved = keepInBrowser({
 });
 const settings = createKeptSettings(saved, () => problems.report("settings", "not-understood"));
 const library = openGameLibrary(saved, log, problems, show);
-const deletion = { deleteEverything: () => library.deleteEverything(settings.deleteEverything) };
+const setlist = createSetlistSettings(settings, show);
+const deletion = {
+  async deleteEverything() {
+    const isDeleted = await library.deleteEverything(settings.deleteEverything);
+    if (isDeleted) setlist.forget();
+    return isDeleted;
+  },
+};
 watchPage(problems);
 draw(); // If this fails, the game has not started, and the page goes on saying so
 document.getElementById("not-started")?.remove();
+const background = document.getElementById("background");
+if (background instanceof HTMLCanvasElement) moveBackground(background);
+void setlist.load();
 void library.start();

@@ -42,7 +42,7 @@ const EMPTY: LibraryState = {
 
 function show(state: Partial<LibraryState> = {}) {
   const actions = {
-    ...{ addFiles: vi.fn(), addDropped: vi.fn(), stop: vi.fn(), openRemembered: vi.fn(), readCompletely: vi.fn() },
+    ...{ addFiles: vi.fn(), stop: vi.fn(), openRemembered: vi.fn(), readCompletely: vi.fn() },
     ...{ removeFolder: vi.fn(), prefer: vi.fn(), removeSong: vi.fn(), restoreSong: vi.fn() },
     explain: ({ code }: { code: string }) => ({ what: `What of ${code}`, action: `Action of ${code}` }),
   } satisfies LibraryActions;
@@ -72,24 +72,6 @@ test("takes files from the forms, and the same ones again", async () => {
   await userEvent.upload(input, file);
   expect(addFiles.mock.calls.map(([files]) => files[0].name)).toEqual(["a.sng", "a.sng"]);
   expect(document.querySelector("input")?.webkitdirectory).toBe(true);
-});
-
-test("takes a drop of files anywhere, and leaves other drops to the browser", async () => {
-  const { addDropped } = show();
-  const drop = (data: DataTransfer) => {
-    const event = new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true });
-    document.body.dispatchEvent(event);
-    return event.defaultPrevented;
-  };
-  const text = new DataTransfer();
-  text.setData("text/plain", "words");
-  expect(drop(text)).toBe(false);
-  expect(addDropped).not.toHaveBeenCalled();
-  const files = new DataTransfer();
-  files.items.add(new File(["x"], "a.sng"));
-  // Preact begins and ends listening shortly after it has drawn, so the page of an earlier test may still answer
-  await expect.poll(() => drop(files) && addDropped.mock.calls.length).toBe(1);
-  expect(addDropped.mock.calls[0]?.[0].files[0]?.name).toBe("a.sng");
 });
 
 test("shows the progress, announces only the step, and stops by keyboard (AC-18)", async () => {

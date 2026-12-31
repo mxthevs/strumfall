@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, type Page } from "@playwright/test";
+import { messages, openScreen } from "./screens";
 import { test } from "./server";
 
 // The game has no setting yet, so a page with the same code saves for it (tests/pages/saved-data.ts)
@@ -77,10 +78,10 @@ test("an old page lets go of the data for a newer game (AC-14)", async ({ contex
   await expect(old.getByRole("status")).toContainText("The game is ready");
   const newer = await context.newPage();
   await openCheck(newer, `${server.url}/checks/?newer`, "1");
-  await expect(old.getByRole("listitem")).toContainText("A newer version of the game");
+  await expect(messages(old)).toContainText("A newer version of the game");
   await expect(old.getByRole("button", { name: "Reload the page" })).toBeVisible();
   await old.reload(); // Still the old version, which now finds newer data (AC-13)
-  await expect(old.getByRole("listitem")).toContainText("belongs to a newer version");
+  await expect(messages(old)).toContainText("belongs to a newer version");
   await save(newer, "saved");
 });
 
@@ -94,13 +95,14 @@ test("newer data that a reload does not solve can be given up for this version (
   await save(newer, "saved");
   await newer.close();
 
-  const problem = page.getByRole("listitem");
+  const problem = messages(page);
   await page.goto(server.url);
   await expect(problem).toContainText("belongs to a newer version");
   await page.reload(); // The server still offers only this version
   await expect(problem).toContainText("If this message comes back");
   await expect(problem).toContainText('"Delete everything"');
 
+  await openScreen(page, "About");
   await press(page, "Delete everything");
   await press(page, "Yes, delete everything");
   await expect(page.getByText("Everything that the game had saved in this browser is deleted.")).toBeVisible();
@@ -128,6 +130,7 @@ test("deletes everything, also with a second page that tries to save (AC-17)", a
   await openCheck(other, `${server.url}/checks/`, "none");
   await save(other, "saved");
   await page.goto(server.url);
+  await openScreen(page, "About");
   await press(page, "Delete everything");
   await press(page, "Cancel");
   await expect(page.getByText("cannot be undone")).toHaveCount(0);
@@ -140,7 +143,7 @@ test("deletes everything, also with a second page that tries to save (AC-17)", a
   await expect(other.locator("#problems")).toHaveText("deleted-in-another-page");
   await save(other, "not saved");
   expect(await leftovers(page)).toEqual(NOTHING);
-  await expect(page.getByRole("listitem")).toHaveCount(0);
+  await expect(messages(page)).toHaveCount(0);
 });
 
 test("starts in a browser that refuses to open a database (AC-18)", async ({ page, server }) => {
@@ -151,5 +154,5 @@ test("starts in a browser that refuses to open a database (AC-18)", async ({ pag
   });
   await page.goto(server.url);
   await expect(page.getByRole("status")).toContainText("The game is ready");
-  await expect(page.getByRole("listitem")).toContainText("does not let the game save");
+  await expect(messages(page)).toContainText("does not let the game save");
 });

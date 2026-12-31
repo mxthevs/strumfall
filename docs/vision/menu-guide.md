@@ -1,0 +1,23 @@
+# Guide to the menus
+
+How every menu of the game looks and behaves, so that a new screen fits the others. The direction behind it is in [visual direction](visual-direction.md), and [SPEC-008](../specifications/features/SPEC-008-setlist.md) introduced it. The values are in `src/ui/menus.css`, which counts if this page disagrees.
+
+## Look
+
+| Part | Rule |
+| --- | --- |
+| **Background** | Gray light that flows slowly, darker on the left, where the text is. It never gets brighter than text can stand, which a test checks. Without WebGL, the page is black |
+| **Colors** | Black, white, and grays. The five fret colors belong to frets: in menus, they appear only in the lines of the title. A state is never told by color alone |
+| **The chosen thing** | A white slanted bar with black text. There is one on each screen at most |
+| **Headings and song titles** | The heavy typeface (`--heavy`), upper case, slanted by 7 degrees (`--slant`) |
+| **Everything else** | The plain typeface (`--plain`), upright. Both are fonts of the computer until the owner chooses others |
+| **Buttons and fields** | A thin light border on black, with square corners |
+| **Sizes** | In `--u`, one pixel of a screen of 1280×720. It grows with the window and never gets too small, so enlarging the text works |
+
+## Behavior
+
+- **Every screen** has its title, "Back" (except the main menu), and a bar at the bottom with the keys that work there.
+- **Actions, not keys:** a screen reacts to actions such as "up" and "choose" (`src/ui/menu-actions.ts`). Guitars and controllers will give the same ones.
+- **Focus:** a new screen focuses its list or its title. The white bar shows the focus of lists. Everything else gets a visible outline.
+- **Movement** is short and never needed to understand something. With reduced motion, everything stands still.
+- **Unknown facts** are left out. The game never shows an empty field, a zero, or a guess in their place.

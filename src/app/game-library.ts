@@ -37,7 +37,6 @@ export function openGameLibrary(saved: SavedData, log: Log, problems: Problems, 
   });
   const actions: LibraryActions = {
     addFiles: (files) => void library.add(chosenInForm(files)),
-    addDropped: (data) => void library.add(chosenByDrop(data)),
     openRemembered: () => void library.openRemembered(),
     readCompletely: (folderId) => void library.scan(folderId, true),
     stop: library.stop,
@@ -51,6 +50,8 @@ export function openGameLibrary(saved: SavedData, log: Log, problems: Problems, 
   };
   return {
     actions,
+    addDropped: (data: DataTransfer) => void library.add(chosenByDrop(data)),
+    loadPicture: library.openPicture,
     get state(): LibraryState {
       return library.state;
     },

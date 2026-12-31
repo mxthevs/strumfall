@@ -12,7 +12,8 @@ export type FolderListProps = {
   removeFolder: (folderId: string) => void;
 };
 
-const ACCESS = {
+/** Why songs cannot be opened now, and what the player can do. */
+export const ACCESS_WORDS = {
   open: "",
   asks: "The browser asks for your permission before the game can open it.",
   closed: "Add it again to open its songs. This browser does not let the game do that by itself.",
@@ -29,7 +30,7 @@ function FolderRow({ state, readCompletely, removeFolder }: FolderRowProps) {
     <li>
       <p>
         <strong>{name}</strong>: {access === "open" && result ? resultWords(result) : `${countWords(songs)}.`}{" "}
-        {ACCESS[access]}
+        {ACCESS_WORDS[access]}
       </p>
       {isAsking && <p>Remove this folder and its songs from the library? The files stay on your computer.</p>}
       {isAsking ? (

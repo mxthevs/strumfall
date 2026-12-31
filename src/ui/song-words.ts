@@ -1,12 +1,12 @@
 import type { Part, Song } from "../library/song";
 
-const INSTRUMENTS: Readonly<Record<Part["instrument"], string>> = {
+export const INSTRUMENT_NAMES: Readonly<Record<Part["instrument"], string>> = {
   lead: "Guitar",
   coop: "Co-op guitar",
   rhythm: "Rhythm guitar",
   bass: "Bass",
 };
-const DIFFICULTIES: Readonly<Record<Part["difficulty"], string>> = {
+export const DIFFICULTY_NAMES: Readonly<Record<Part["difficulty"], string>> = {
   easy: "Easy",
   medium: "Medium",
   hard: "Hard",
@@ -18,7 +18,7 @@ export function partWords(parts: readonly Part[]): string {
   const byInstrument = Map.groupBy(parts, ({ instrument }) => instrument);
   return [...byInstrument]
     .map(([name, group]) => {
-      return `${INSTRUMENTS[name]} (${group.map(({ difficulty }) => DIFFICULTIES[difficulty]).join(", ")})`;
+      return `${INSTRUMENT_NAMES[name]} (${group.map(({ difficulty }) => DIFFICULTY_NAMES[difficulty]).join(", ")})`;
     })
     .join(", ");
 }
