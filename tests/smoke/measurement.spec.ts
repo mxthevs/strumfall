@@ -30,7 +30,15 @@ test("notices missed frames", async ({ page, server }) => {
   expect(await measure(page, server.url, "seconds=6&busy=60")).toMatch(/FAIL [\d.]+ s with [\d.]+ frames per second/);
 });
 
-test("plays songs in a row, each with a pause", async ({ page, server }) => {
+test("plays songs in a row, each with a pause, also if an output closes late", async ({ page, server }) => {
+  await page.addInitScript(() => {
+    // As Firefox does now and then. The made-up player must not play to it any more, or it misses notes
+    const { close } = AudioContext.prototype;
+    AudioContext.prototype.close = async function () {
+      await new Promise((done) => setTimeout(done, 100));
+      return close.call(this);
+    };
+  });
   const report = await measure(page, server.url, "seconds=8&songs=2");
   for (const n of [1, 2]) expect(report).toContain(`pass Song ${n}: 25 of 25 notes hit`);
 });

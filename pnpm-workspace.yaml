@@ -1,6 +1,3 @@
-packages:
-  # The application of SPEC-001
-  - feasibility
 # Refuse to install with a Node version outside "engines"
 engineStrict: true
 # Install scripts run only if approved here, under allowBuilds. None is

@@ -269,7 +269,7 @@ The look and behavior come from [SPK-017](../../../prototypes/SPK-017-moving-int
 
 **State on 2026-12-31:** everything is built. The criteria that only the owner can judge are open: AC-17, AC-18, and AC-22.
 
-**First measurement (2026-12-30):** 5,000 synthetic songs in the installed browsers on the typical PC, without a visible window, by `node feasibility/scripts/windows-library-check.mjs`. Each value is the time from the input to the next frame after the list changed, measured once:
+**First measurement (2026-12-30):** 5,000 synthetic songs in the installed browsers on the typical PC, without a visible window, by `node scripts/windows/check-library.mjs`, which had another name then. Each value is the time from the input to the next frame after the list changed, measured once:
 
 | | Edge | Firefox |
 | --- | --- | --- |

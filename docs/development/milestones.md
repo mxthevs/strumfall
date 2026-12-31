@@ -240,14 +240,32 @@ It is on the branch `phase-5-foundation`, and completes no milestone.
 | Part | State |
 | --- | --- |
 | Cleanup of the spikes | Done on 2026-12-29 |
+| [Cleanup of the feasibility application](#cleanup-of-the-feasibility-application) | Done on 2026-12-31 |
 | [SPEC-002](../specifications/features/SPEC-002-production-foundation.md) | Implemented. Validated by the owner on 2026-12-29 |
 | Audio subsystem | [SPEC-003](../specifications/features/SPEC-003-audio-subsystem.md) approved by the owner on 2026-12-29 (G7). Built and measured on the typical PC. The [manual checks](../specifications/features/SPEC-003-audio-subsystem.md#testing-strategy) are open |
 | Rendering subsystem | [SPEC-004](../specifications/features/SPEC-004-rendering-subsystem.md) approved by the owner on 2026-12-29 (G7). Built and measured on the typical PC in hidden windows. The [manual checks](#manual-checks-saved-for-later) are open |
 
+#### Cleanup of the feasibility application
+
+**Plan approved by the owner on 2026-12-31:** `feasibility/` is removed after its measurements, its tools for the installed browsers, and the tests that the game lacked have moved. The guided check of the guitar and the diagnostic report go without a replacement. A private hosted copy of the measurement page stays possible, for the minimum tested PC. The tag `feasibility-final` keeps the application of the end of Phase 4.
+
+| What it had | Now |
+| --- | --- |
+| Measurement page | Rewritten: [`/checks/playing/`](automation.md#commands-of-the-game). It runs the song, the devices, and the screen of the game without its menus, so it can read the clocks directly instead of from a report |
+| Tools for the installed browsers | Rewritten: [`scripts/windows/`](automation.md#checks-in-the-installed-browsers), as ADR-0008 asks. Only the check of the library moved almost unchanged |
+| Tests of WebHID and WebUSB in the worker, of a browser that refuses to look for guitars, and of Safari's text | Moved to `tests/smoke/guitar-readers.spec.ts` |
+| Tests of a lost picture and of a browser without WebGL 2, during a song | Moved to `tests/smoke/playing.spec.ts` |
+| Tests of the measurement page and its limits | Rewritten: `tests/smoke/measurement.spec.ts` and `tests/pages/playing/judge.test.ts` |
+| Tests of playing, pausing, the sound and its problems, and of the library, settings, calibration, protections, and error counts | The game had its own already: `tests/app/`, `tests/audio/`, `tests/library/`, `tests/rendering/`, and `tests/smoke/` |
+| Guided guitar check | Left out. The [list of controls](../specifications/features/SPEC-010-controls-and-calibration.md) shows what is pressed, but it does not notice by itself when a press counts twice |
+| Diagnostic report, and the recording of the audio clock | Left out. The game has its log, and the measurement page judges the song clock |
+
+Code in `src/input` that only the report used, which measured how long presses wait and which systems were tested, is removed too.
+
 #### Manual checks saved for later
 
 The owner does all of them in one round, on the typical PC and the MacBook, when work cannot go on without them (decided on 2026-12-29). Until then the criteria stay open. Each uses the current build with
-`pnpm install`, `pnpm run build`, and `pnpm run serve`. Check 6 needs the last two commands in `feasibility/` instead. Both servers use the same address, so only one runs at a time.
+`pnpm install`, `pnpm run build`, and `pnpm run serve`.
 
 | | Where | What to do | Proves |
 | --- | --- | --- | --- |
@@ -256,7 +274,7 @@ The owner does all of them in one round, on the typical PC and the MacBook, when
 | 3 | Safari on the MacBook, with headphones | The same page, button 6. Pull the headphones out within 30 seconds | SPEC-003, AC-7 |
 | 4 | Edge or Chrome on the typical PC, with headphones | The same as 3 | SPEC-003, AC-7 |
 | 5 | Safari and Chrome on the MacBook, full screen | `/checks/picture/`, buttons 1 to 4, one after the other | [SPEC-004](../specifications/features/SPEC-004-rendering-subsystem.md#acceptance-criteria), AC-9, AC-10, AC-13 |
-| 6 | Safari and Chrome on the MacBook, full screen | `/audio-check/whole-game.html` of the [feasibility application](../../feasibility/README.md), for two minutes | SPEC-004, AC-15, and SPEC-005, AC-15 |
+| 6 | Safari and Chrome on the MacBook, full screen | `/checks/playing/`: press "Full screen", then "A song of 120 s" | SPEC-004, AC-15, and SPEC-005, AC-15 |
 | 7 | Edge and Firefox on the typical PC, full screen | The same as 5 and 6 | SPEC-004, N-1 in a visible window |
 | 8 | Safari on the MacBook | `/checks/highway/`: press "Measure" once at each of the three levels | [SPEC-005](../specifications/features/SPEC-005-note-highway.md#acceptance-criteria), AC-15, and the [cost of the chosen notes](../vision/visual-direction.md#the-chosen-notes) |
 | 9 | Any of these browsers, full screen | The same page with "A moving song". Look at each level, at reduced motion, at mirrored lanes, and through the three filters: can every kind of note be told apart at full speed? | SPEC-005, AC-17 |

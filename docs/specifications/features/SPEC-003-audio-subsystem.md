@@ -215,7 +215,7 @@ Order: first the tests that are missing, on the old code; then files and decodin
 
 ## Results
 
-**Verified** on 2026-12-29 on the typical PC, in the installed Edge 159 and Firefox 162, with [`windows-audio-check.mjs`](../../../feasibility/scripts/windows-audio-check.mjs). "Before" is the audio code of the feasibility application at `734c436`, and
+**Verified** on 2026-12-29 on the typical PC, in the installed Edge 159 and Firefox 162, with `windows-audio-check.mjs`, which is [`check-page.mjs`](../../development/automation.md#checks-in-the-installed-browsers) today. "Before" is the audio code of the feasibility application at `734c436`, and
 "after" is `73044de`, with the same method.
 
 | Check | Edge before | Edge after | Firefox before | Firefox after |

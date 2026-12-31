@@ -239,7 +239,7 @@ From 2026-12-30:
 | AC-16 | **Open:** [manual check](../../development/milestones.md#manual-checks-saved-for-later) |
 | AC-17 | 138 songs, of which 135 can be played, with 341,489 notes, as with the readers of SPEC-006. The other three have no guitar or bass |
 
-**5,000 synthetic songs with 20,000 files,** in the installed browsers on the typical PC, without a visible window, by `node feasibility/scripts/windows-library-check.mjs`:
+**5,000 synthetic songs with 20,000 files,** in the installed browsers on the typical PC, without a visible window, by `node scripts/windows/check-library.mjs`, which had another name then:
 
 | | Edge, by drop | Firefox, by form | [SPK-024](../../../prototypes/SPK-024-library-life-cycle/README.md#results) |
 | --- | --- | --- | --- |

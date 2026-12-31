@@ -6,7 +6,6 @@ import { capturePad } from "./capture-pad";
 import type { ChosenReader, FromWorker, ToWorker } from "./guitar-messages";
 import { createPadPresses } from "./pad-presses";
 import { fromGamepad, GUITAR, isGuitar } from "./pad-signals";
-import { createWaiting, type Waiting } from "./waiting";
 
 export type GuitarProblem = "nothing chosen" | "could not open" | "disconnected";
 export type GuitarState = {
@@ -22,17 +21,11 @@ type GuitarOptions = {
   /** What the player pressed for each control. Another one counts from the next reading on. */
   assignment: () => Assignment;
   onChange: (state: GuitarState) => void;
-  /** With the name of the browser's error, never its text. */
-  onReadFailed?: (error: string) => void;
 };
 
 type OnState = (state: PadState, time: number) => void;
 /** One way of reading that goes on until it is stopped. */
-type Reading = {
-  stop: () => void;
-  measureAgain: () => void;
-  readonly waiting: Waiting | null;
-};
+type Reading = { stop: () => void };
 
 const POLL_EVERY = 4; // Milliseconds between two looks at the Gamepad API, which sends no events (ADR-0012)
 
@@ -44,52 +37,32 @@ function readerFor(userAgent: string): ChosenReader | null {
 }
 
 function pollGamepad(index: number, onState: OnState, onGone: () => void): Reading {
-  const measured = createWaiting();
   const timer = setInterval(() => {
     const pad = navigator.getGamepads()[index];
     if (!pad?.connected) {
       onGone();
       return;
     }
-    const now = performance.now();
-    measured.read(now);
-    onState(fromGamepad(pad), now);
+    onState(fromGamepad(pad), performance.now());
   }, POLL_EVERY);
-  return {
-    stop: () => clearInterval(timer),
-    measureAgain: measured.reset,
-    get waiting() {
-      return measured.result();
-    },
-  };
+  return { stop: () => clearInterval(timer) };
 }
 
-type WorkerCallbacks = { onState: OnState; onReading: () => void; onEnded: (error: string) => void };
+type WorkerCallbacks = { onState: OnState; onReading: () => void; onEnded: () => void };
 function readInWorker(reader: ChosenReader, { onState, onReading, onEnded }: WorkerCallbacks): Reading {
   const worker = new Worker(new URL("./guitar.worker.ts", import.meta.url), { type: "module" });
-  const send = (message: ToWorker) => worker.postMessage(message);
-  let waiting: Waiting | null = null;
   worker.onmessage = ({ data }: MessageEvent<FromWorker>) => {
     if (data.kind === "buttons") onState({ buttons: data.buttons, axes: [] }, data.time - performance.timeOrigin);
-    else if (data.kind === "waiting") waiting = data.waiting;
     else if (data.kind === "reading") onReading();
-    else onEnded(data.error);
+    else onEnded();
   };
-  worker.onerror = () => onEnded("the worker did not start");
-  send({ kind: "start", reader });
-  return {
-    stop: () => worker.terminate(),
-    measureAgain() {
-      waiting = null;
-      send({ kind: "measure again" });
-    },
-    get waiting() {
-      return waiting;
-    },
-  };
+  worker.onerror = onEnded;
+  const start: ToWorker = { reader };
+  worker.postMessage(start);
+  return { stop: () => worker.terminate() };
 }
 
-export function createGuitar({ emit, assignment, onChange, onReadFailed = () => {} }: GuitarOptions) {
+export function createGuitar({ emit, assignment, onChange }: GuitarOptions) {
   const chosenReader = readerFor(navigator.userAgent);
   const devices = { WebHID: navigator.hid, WebUSB: navigator.usb, none: undefined }[chosenReader ?? "none"];
   const tracked = trackPresses(emit);
@@ -140,10 +113,7 @@ export function createGuitar({ emit, assignment, onChange, onReadFailed = () => 
     reading = readInWorker(reader, {
       onState,
       onReading: () => change({ reader, problem: null }),
-      onEnded(error) {
-        onReadFailed(error);
-        end(state.reader ? "disconnected" : "could not open");
-      },
+      onEnded: () => end(state.reader ? "disconnected" : "could not open"),
     });
     change({ canChoose: false, problem: null });
   }
@@ -153,9 +123,8 @@ export function createGuitar({ emit, assignment, onChange, onReadFailed = () => 
     try {
       const known = (await devices?.getDevices()) ?? [];
       if (looking && chosenReader && known.some(isGuitar)) useWorker(chosenReader);
-    } catch (error) {
+    } catch {
       // A page inside another one may not be allowed to look. The player can still try to choose the guitar
-      onReadFailed(error instanceof Error ? error.name : "an unknown error");
     }
   }
   /** Shows the browser's list. Rejects if nothing was chosen. */
@@ -233,12 +202,6 @@ export function createGuitar({ emit, assignment, onChange, onReadFailed = () => 
       if (!pad || !wanted) return true;
       return "button" in wanted ? wanted.button < pad.buttons.length : wanted.axis < pad.axes.length;
     },
-    /** How long presses wait until they are read. Null without a guitar. */
-    get waiting() {
-      return reading?.waiting ?? null;
-    },
-    /** Forgets the readings so far. */
-    measureAgain: () => reading?.measureAgain(),
   };
 }
 export type Guitar = ReturnType<typeof createGuitar>;

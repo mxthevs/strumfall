@@ -2,7 +2,7 @@
 import { type Action, type Press, toAction } from "../input/action";
 import { captureKey } from "../input/capture-key";
 import { createGuitar, type GuitarProblem, type GuitarState } from "../input/guitar";
-import { type GuitarSupport, guitarSupport } from "../input/guitar-support";
+import { mayReadGuitars } from "../input/guitar-support";
 import { joinDevices, type Source } from "../input/join-devices";
 import { readKeyboard } from "../input/keyboard";
 import { assign, assignmentOf, type Control, type DeviceKind, type PadKind } from "../settings/controls";
@@ -23,12 +23,12 @@ const PROBLEMS: Readonly<Record<GuitarProblem, string>> = {
   disconnected: "The guitar was disconnected.",
 };
 
-function guitarText({ reader, canChoose, hidesList, problem }: GuitarState, support: GuitarSupport, kind: PadKind) {
+function guitarText({ reader, canChoose, hidesList, problem }: GuitarState, kind: PadKind) {
   if (reader && hidesList && kind === "guitar") {
     return "A controller is connected. If it is not the guitar, disconnect it.";
   }
   if (reader) return `The ${kind} is connected.`;
-  if (support === "impossible") return "Guitars may not work in this browser. The keyboard does.";
+  if (!mayReadGuitars(navigator)) return "Guitars may not work in this browser. The keyboard does.";
   const next = canChoose ? "Connect it, and choose it once." : "Connect it, and press a fret.";
   return `${problem ? PROBLEMS[problem] : "No guitar is connected."} ${next}`;
 }
@@ -46,7 +46,6 @@ type Options = {
 
 export function createDevices(options: Options) {
   const { controls, isLefty, onAction, onMenuAction, onGuitarGone, isPlaying, onChange } = options;
-  const support = guitarSupport(navigator);
   let hadGuitar = false;
   let last: Source = "keyboard";
   let lastSongPress = Number.NEGATIVE_INFINITY;
@@ -141,7 +140,7 @@ export function createDevices(options: Options) {
   const guitarView = (): GuitarView => {
     const { state } = guitar;
     return {
-      text: guitarText(state, support, controls.state.padKind),
+      text: guitarText(state, controls.state.padKind),
       canChoose: state.canChoose,
       choose: () => void guitar.choose(),
     };

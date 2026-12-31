@@ -20,7 +20,7 @@ The standard, with examples, is in `docs/development/code-quality.md`. Read it b
   it one home instead of a copy. Helpers that know nothing about the game go to `src/shared`, if
   they meet every rule of `docs/decisions/0018-shared-folder.md`.
 - Do not merge code that only looks alike, and do not create `utils`, `helpers`, or `common`.
-- **Never copy code from `feasibility/` or a spike as it is.** Evaluate each part, record
+- **Never copy code from a spike, or from the feasibility application at its tag, as it is.** Evaluate each part, record
   whether to move, refactor, rewrite, or leave it out, protect its behavior with tests, and delete the
   original in the change that moves it.
 - Keep cognitive complexity at 15 or below. An exception needs a `biome-ignore` comment with

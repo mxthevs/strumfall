@@ -7,7 +7,7 @@ import { watchViolations } from "./violations";
 // in its own audio code when several outputs open. Chromium runs without one
 test.skip(
   ({ browserName }) => browserName === "firefox",
-  "Judged in the installed Firefox, by windows-audio-check.mjs",
+  "Judged in the installed Firefox, by scripts/windows/check-page.mjs",
 );
 
 const SECRET = "secret-marker"; // As in tests/pages/audio/problems.ts

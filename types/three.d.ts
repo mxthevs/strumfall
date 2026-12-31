@@ -1,4 +1,4 @@
-// Three.js brings no types. Only what the game and the feasibility application use is described here (ADR-0017)
+// Three.js brings no types. Only what the game uses is described here (ADR-0017)
 declare module "three" {
   type Color3 = string | number | Color;
   export class Color {

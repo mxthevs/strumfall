@@ -1,4 +1,0 @@
-{
-  "extends": "../tsconfig.pure.json",
-  "include": ["src/chart", "src/formats", "src/gameplay", "src/settings", "../types/pure.d.ts"]
-}

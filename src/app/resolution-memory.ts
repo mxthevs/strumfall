@@ -6,7 +6,7 @@ import type { createKeptSettings } from "./kept-settings";
 
 const NAME = "resolution";
 
-export function understandMeasured(saved: unknown): Measured | undefined {
+function understandMeasured(saved: unknown): Measured | undefined {
   if (typeof saved !== "object" || saved === null) return undefined;
   const { level, width, height } = saved as Partial<Record<string, unknown>>;
   if (!isGraphicsLevel(level) || typeof width !== "number" || !isResolutionStep(height)) return undefined;

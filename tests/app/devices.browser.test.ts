@@ -1,4 +1,4 @@
-// The guitar as the Gamepad API shows it. The other two ways need the real build (feasibility/tests/controls.spec.ts).
+// The guitar as the Gamepad API shows it. The other two ways need the real build (tests/smoke/guitar-readers.spec.ts).
 import { afterEach, expect, test, vi } from "vitest";
 import { createDevices } from "../../src/app/devices";
 import { createKeptControls } from "../../src/app/kept-play-settings";

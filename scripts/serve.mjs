@@ -7,6 +7,7 @@
 //   /checks/audio/  a page that judges the audio of the game (tests/pages/audio/)
 //   /checks/calibration/  a made-up player that calibrates the game (tests/pages/calibration/)
 //   /checks/picture/  the same for its picture (tests/pages/picture/)
+//   /checks/playing/  a made-up player that plays dense songs, to measure the whole game (tests/pages/playing/)
 //   /checks/highway/  a page that shows every kind of note (tests/pages/highway/)
 // Usage: node scripts/serve.mjs   (port 4300)
 import { createSocket } from "node:dgram";
@@ -137,6 +138,6 @@ export async function serve({ port = 0, withHeaders = true, folder = join(root, 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { url } = await serve({ port: 4300 });
   console.log(
-    `The game: ${url}/\nThe privacy check: ${url}/check\nThe check of saved data: ${url}/checks/\nThe audio check: ${url}/checks/audio/\nThe picture check: ${url}/checks/picture/\nThe highway and its notes: ${url}/checks/highway/\nPress Ctrl+C to stop`,
+    `The game: ${url}/\nThe privacy check: ${url}/check\nThe check of saved data: ${url}/checks/\nThe audio check: ${url}/checks/audio/\nThe picture check: ${url}/checks/picture/\nThe measurement: ${url}/checks/playing/\nThe highway and its notes: ${url}/checks/highway/\nPress Ctrl+C to stop`,
   );
 }

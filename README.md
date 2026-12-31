@@ -2,8 +2,8 @@
 
 A browser-based rhythm game that plays the charts you already have. Working title.
 
-> **Status: Phase 5, production foundation.** There is no game to play yet. A small application
-> has shown that the chosen technology works together. See the [milestones](docs/development/milestones.md) for progress.
+> **Status: Phase 5, production foundation.** The game can already list and play songs from your
+> folders, but it has no score yet, and nothing has been released. See the [milestones](docs/development/milestones.md) for progress.
 
 ## What it aims to be
 

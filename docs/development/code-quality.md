@@ -1,7 +1,7 @@
 # Code quality
 
 The standard for production code (NFR-606), and how existing code gets to `src/`. "The normal quality bar" in other documents
-means this page. It applies to everything in `src/` and its tests. Spikes are exempt, and the feasibility application is measured against it when a
+means this page. It applies to everything in `src/` and its tests. Spikes are exempt, and the feasibility application was measured against it when a
 part of it is considered for production.
 
 Agreed with the owner on 2026-12-28.
@@ -89,7 +89,7 @@ the moment to decide. If a copy stays on purpose, a comment says why and where t
 
 ### Example: waiting
 
-On 2026-12-28, the feasibility application defines the same one-line `wait(ms)` in five committed files: in `src/app`, `src/input`, twice in `checks/`, and in `scripts/`.
+On 2026-12-28, the feasibility application defined the same one-line `wait(ms)` in five committed files: in `src/app`, `src/input`, twice in `checks/`, and in `scripts/`.
 
 - **Same knowledge?** Yes. All of them mean "continue after this many milliseconds".
 - **Needed?** To be asked for each use. Waiting for an event, where there is one, is better.
@@ -133,7 +133,7 @@ Biome reports every function in `src/` with a cognitive complexity above **15**,
 - An exception needs a `biome-ignore` comment with the reason, and review judges the reason. A flat table of cases can be a good one.
 - Staying under it proves nothing about responsibilities, names, or repetition. No tool used here finds repeated code either, so review searches for it.
 
-The limit is in [`src/biome.json`](../../src/biome.json), because the feasibility application would inherit it from the root and is not held to it. That file is written by
+The limit is in [`src/biome.json`](../../src/biome.json), because scripts and tests would inherit it from the root and are not held to it. That file is written by
 [`scripts/borders.mjs`](../../scripts/borders.mjs), together with the borders of ADR-0005: change the script, not the file.
 
 **Verified** on 2026-12-28 with Biome 2.6.12 and temporary files in `src/`: a function at 15 passed, one at 18 failed, passed with a reason in its comment, and failed without one. The rules of the

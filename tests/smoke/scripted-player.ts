@@ -3,22 +3,29 @@
 
 /** Presses at seconds of the audio. "+KeyA" goes down, "-KeyA" goes up, "KeyA" does both. */
 export type Script = readonly [seconds: number, ...keys: string[]][];
-/** `songs` counts what began to play. */
-export type PlayerWindow = { script: Script; again: boolean; songs: number };
+/** A new script begins with the next output. A pause in between does not begin it again. */
+export type PlayerWindow = { script: Script };
 
 export function installPlayer() {
-  Object.assign(globalThis, { script: [], again: false, songs: 0 });
+  Object.assign(globalThis, { script: [] });
   const own = globalThis as unknown as PlayerWindow;
   let zero = 0; // Of the audio, on the clock of the output
   let output: AudioContext | null = null;
+  let playing: Script = own.script;
   let done = 0;
-  let known: Script = own.script;
   const hear = (context: BaseAudioContext, begin: number) => {
     if (!(context instanceof AudioContext)) return;
-    if (own.again && output !== context) done = 0;
     output = context;
-    own.songs++;
     zero = begin;
+    if (playing === own.script) return;
+    playing = own.script;
+    done = 0;
+  };
+  // An output that was closed can go on for a moment, but nobody plays to it any more
+  const { close } = AudioContext.prototype;
+  AudioContext.prototype.close = function () {
+    if (output === this) output = null;
+    return close.call(this);
   };
   const { start } = AudioBufferSourceNode.prototype;
   AudioBufferSourceNode.prototype.start = function (when = 0, offset = 0, ...rest) {
@@ -39,13 +46,9 @@ export function installPlayer() {
     dispatchEvent(event);
   };
   setInterval(() => {
-    if (known !== own.script) {
-      known = own.script;
-      done = 0;
-    }
     if (output?.state !== "running") return;
     const ahead = output.currentTime - performance.now() / 1000;
-    for (let next = own.script[done]; next; next = own.script[done]) {
+    for (let next = playing[done]; next; next = playing[done]) {
       const [seconds, ...keys] = next;
       const at = zero + seconds + (output.outputLatency || 0);
       if (output.currentTime < at) return;

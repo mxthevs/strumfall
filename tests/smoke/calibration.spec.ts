@@ -1,5 +1,5 @@
 // The whole calibration with a made-up player, on the real clocks (tests/pages/calibration/; SPEC-010, AC-12). The
-// installed browsers need windows-audio-check.mjs.
+// installed browsers need scripts/windows/check-page.mjs.
 import { expect } from "@playwright/test";
 import { test } from "./server";
 

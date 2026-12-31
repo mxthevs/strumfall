@@ -63,9 +63,3 @@ coverage/
 # Test output
 test-results/
 
-# The check pages of the feasibility application, built apart from the game
-/feasibility/dist-hosted/
-
-# Synthetic sounds of the feasibility application, made by its scripts/make-audio.mjs
-!/feasibility/src/audio/known-sound.*
-!/feasibility/tests/fixtures/audio/*

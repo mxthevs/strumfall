@@ -15,7 +15,6 @@ export type FretNumber = 1 | 2 | 3 | 4 | 5;
 export type FretAction = { kind: "fret down" | "fret up"; fret: FretNumber; time: number };
 /** What a song understands. */
 export type Action = FretAction | { kind: "strum"; time: number } | { kind: "pause"; time: number };
-export type Emit = (action: Action) => void;
 
 export const isFretControl = (control: Control): control is FretControl => {
   return FRET_CONTROLS.some((each) => each === control);

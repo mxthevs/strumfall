@@ -2,7 +2,6 @@
 paths:
   - "src/**"
   - "tests/**"
-  - "feasibility/**"
   - "prototypes/**"
   - "docs/testing/**"
 ---

@@ -32,7 +32,7 @@ export type DenseSong = Awaited<ReturnType<typeof prepareSong>>;
 
 /** Must run directly in the click, or Safari stays silent. */
 function begin(game: Game, { toPlay, script }: DenseSong) {
-  (globalThis as unknown as PlayerWindow).script = [...script]; // The player begins again with every new script
+  (globalThis as unknown as PlayerWindow).script = [...script]; // Another list, so that the player begins again
   game.play(toPlay);
 }
 

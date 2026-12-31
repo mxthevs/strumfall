@@ -21,7 +21,7 @@ description: Implement an approved specification incrementally, with tests and d
 2. Read the spec, the related ADRs, and the existing code you will touch.
 3. Identify affected components and check them against the architecture boundaries.
 4. Fill in the spec's **Implementation plan**: ordered increments, components, tests,
-   risks. If existing code from `feasibility/` or a spike could serve, evaluate each part and
+   risks. If existing code from a spike or the feasibility application (tag `feasibility-final`) could serve, evaluate each part and
    record its outcome first: move, refactor, rewrite, or leave out. Ask for approval only if
    the plan reaches a gate in AGENTS.md.
 5. Set the spec to **In progress**. For each increment, write or update tests, implement,

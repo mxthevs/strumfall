@@ -8,7 +8,7 @@ import {
   type SavedDataReports,
 } from "./saved-data";
 
-export const DATABASE = "strumfall-game"; // The feasibility application has another one (SPEC-002, D-2)
+export const DATABASE = "strumfall-game";
 const SETTINGS = "settings";
 
 /** Never change a step that was published: add one. */

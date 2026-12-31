@@ -1,10 +1,8 @@
 // Reads the guitar away from the page, because a busy page makes WebHID and WebUSB up to 12 ms late (SPK-021).
 import type { FromWorker, ToWorker } from "./guitar-messages";
 import { fromHid, fromUsb, isGuitar } from "./pad-signals";
-import { createWaiting } from "./waiting";
 
 const send = (message: FromWorker) => postMessage(message);
-const waiting = createWaiting();
 let before: number | null = null;
 
 async function find<Device extends DeviceFilter>(devices: DeviceList<Device> | undefined) {
@@ -15,9 +13,7 @@ async function find<Device extends DeviceFilter>(devices: DeviceList<Device> | u
 }
 
 function handle(buttons: number | null, time: number) {
-  if (buttons === null) return;
-  waiting.read(time);
-  if (buttons === before) return;
+  if (buttons === null || buttons === before) return;
   before = buttons;
   send({ kind: "buttons", buttons, time: performance.timeOrigin + time });
 }
@@ -50,14 +46,9 @@ async function readUsb() {
 }
 
 addEventListener("message", async ({ data: message }: MessageEvent<ToWorker>) => {
-  if (message.kind === "measure again") {
-    waiting.reset();
-    return;
-  }
-  setInterval(() => send({ kind: "waiting", waiting: waiting.result() }), 1000);
   try {
     await (message.reader === "WebHID" ? readHid() : readUsb());
-  } catch (error) {
-    send({ kind: "ended", error: error instanceof DOMException ? error.name : "other" });
+  } catch {
+    send({ kind: "ended" });
   }
 });

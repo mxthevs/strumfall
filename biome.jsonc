@@ -1,4 +1,4 @@
-// The rules for all code of the project (docs/decisions/0009-biome.md). Packages inherit them with "extends": "//".
+// The rules for all code of the project (docs/decisions/0009-biome.md). src/biome.json adds more for the game.
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
@@ -10,8 +10,6 @@
       "*.ts",
       "*.html",
       "*.json",
-      // Must be listed although it has its own file: otherwise, import cycles and forgotten promises there go unnoticed
-      "feasibility/**",
       // check-docs.mjs checks these
       "!**/*.md"
     ]

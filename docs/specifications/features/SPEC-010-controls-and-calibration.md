@@ -205,7 +205,7 @@ The two extra songs help more than the table shows when a single song goes wrong
 | Question | Blocks | Who |
 | --- | --- | --- |
 | Is a calibration repeatable enough with three songs? | Nothing. AC-18 records it, and the number of songs is one constant | Agent, with the owner's runs |
-| What is left of the feasibility application that the game does not have? Its report and its check pages remain | Nothing. A proposal follows after this specification | Agent proposes, owner decides |
+| What is left of the feasibility application that the game does not have? Its report and its check pages remain | **Settled on 2026-12-31:** its measurements and tests moved to the game, and the guided guitar check and the diagnostic report were left out ([record](../../development/milestones.md#cleanup-of-the-feasibility-application)) | |
 
 ## Implementation plan
 

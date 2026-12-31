@@ -1,13 +1,13 @@
-// Every check without a browser, for the game or the feasibility application.
-// Usage: node scripts/checks.mjs [feasibility]
+// Every check without a browser.
+// Usage: node scripts/checks.mjs
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { biomeConfigs, borders } from "./borders.mjs";
+import { biomeConfig, borders } from "./borders.mjs";
 import { runTool } from "./run.mjs";
 
-async function check(cwd, tool, ...args) {
-  return { name: [tool, ...args].join(" "), ...(await runTool(cwd, tool, ...args)) };
+async function check(folder, tool, ...args) {
+  return { name: [tool, ...args].join(" "), ...(await runTool(folder, tool, ...args)) };
 }
 
 // Beside the folders, src/ of the game holds only these (SPEC-002, F-1)
@@ -22,21 +22,19 @@ function outsideTheTable(src) {
     .map((parts) => `src/${parts.join("/")}: not in a folder of ADR-0005 or ADR-0018\n`);
 }
 
-/** The root is the folder that holds the game. The application is "." for the game itself. */
-export async function runChecks(root, application = ".", { maxDiagnostics = 50 } = {}) {
-  const cwd = join(root, application);
-  const typeChecks = readdirSync(cwd).filter((name) => /^tsconfig(\.\w+)?\.json$/.test(name));
+/** The root is the folder that holds the game, which can be a copy. */
+export async function runChecks(root, { maxDiagnostics = 50 } = {}) {
+  const typeChecks = readdirSync(root).filter((name) => /^tsconfig(\.\w+)?\.json$/.test(name));
   const results = await Promise.all([
-    check(cwd, "biome", "check", "--colors=off", `--max-diagnostics=${maxDiagnostics}`, "--error-on-warnings"),
-    ...typeChecks.map((name) => check(cwd, "tsc", "-p", name, "--pretty", "false")),
+    check(root, "biome", "check", "--colors=off", `--max-diagnostics=${maxDiagnostics}`, "--error-on-warnings"),
+    ...typeChecks.map((name) => check(root, "tsc", "-p", name, "--pretty", "false")),
   ]);
-  const configFile = application === "." ? "src/biome.json" : `${application}/biome.json`;
   results.push({
-    name: `${configFile} follows borders.mjs`,
-    failed: readFileSync(join(root, configFile), "utf8") !== biomeConfigs[configFile],
+    name: "src/biome.json follows borders.mjs",
+    failed: readFileSync(join(root, "src/biome.json"), "utf8") !== biomeConfig,
     text: "Run: node scripts/borders.mjs\n",
   });
-  const strays = outsideTheTable(join(cwd, "src"));
+  const strays = outsideTheTable(join(root, "src"));
   results.push({
     name: "every file is in a folder of ADR-0005 or ADR-0018",
     failed: strays.length > 0,
@@ -46,7 +44,7 @@ export async function runChecks(root, application = ".", { maxDiagnostics = 50 }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const results = await runChecks(resolve(import.meta.dirname, ".."), process.argv[2]);
+  const results = await runChecks(resolve(import.meta.dirname, ".."));
   for (const { name, failed, text } of results) console.log(failed ? `FAIL ${name}\n${text}` : `ok   ${name}`);
   process.exitCode = results.some(({ failed }) => failed) ? 1 : 0;
 }

@@ -131,6 +131,9 @@ installed browsers use them: `windows-browser.mjs` and `relay.ps1`. They stay di
 - **Everything else is removed** once the approved parts have moved, and stays available in the history. Mark the last commit that holds the whole application with the tag
   `feasibility-final` before the first refactoring or move.
 
+**Done on 2026-12-31.** `feasibility/` is gone from `main`. The tag `feasibility-final` holds the whole application as it was at the end of Phase 4, and the history what changed after it.
+Its measurement page, the checks of the installed browsers, and the tests that the game lacked moved to `tests/` and `scripts/windows/` ([record](milestones.md#cleanup-of-the-feasibility-application)).
+
 ## Phase 6: Incremental feature development
 
 - **Objectives:** a complete, playable game, one specified feature at a time.

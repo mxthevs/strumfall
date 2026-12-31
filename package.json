@@ -7,7 +7,6 @@
     "verify": "pnpm run --sequential --no-bail \"/^verify:/\"",
     "verify:audit": "pnpm audit",
     "verify:docs": "pnpm run check:docs",
-    "verify:feasibility": "pnpm --filter strumfall-feasibility run verify",
     "verify:game": "pnpm run --sequential --no-bail \"/^game:/\"",
     "verify:licenses": "pnpm run check:licenses",
     "verify:style": "pnpm run check:style",

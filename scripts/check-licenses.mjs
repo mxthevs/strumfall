@@ -19,7 +19,5 @@ function check(what, accepted, ...args) {
   console.log(`${what}: ${packages.length} packages, ${refused.length} refused`);
 }
 
-check("All installed packages", forTools, "--recursive", "licenses", "list");
-for (const name of ["strumfall", "strumfall-feasibility"]) {
-  check(`Shipped to players by ${name}`, forPlayers, "--filter", name, "licenses", "list", "--prod");
-}
+check("All installed packages", forTools, "licenses", "list");
+check("Shipped to players", forPlayers, "licenses", "list", "--prod");

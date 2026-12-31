@@ -104,7 +104,7 @@ await withCopy(async (copy) => {
   if (!clean) console.log(before.map(({ text }) => text).join("\n"));
 
   for (const [file, content] of mistakes) write(file, content);
-  const lines = (await runChecks(copy, ".", { maxDiagnostics: "none" })).flatMap(({ text }) => text.split("\n"));
+  const lines = (await runChecks(copy, { maxDiagnostics: "none" })).flatMap(({ text }) => text.split("\n"));
   const missed = mistakes.filter(
     ([file, , reason]) => !lines.some((line) => line.startsWith(`src/${file}`) && line.includes(reason)),
   );

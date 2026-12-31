@@ -109,4 +109,3 @@ export function createAttempt(notes: readonly Note[], offsetMs: number) {
     errors: judge.errors,
   };
 }
-export type Attempt = ReturnType<typeof createAttempt>;

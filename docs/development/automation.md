@@ -1,7 +1,6 @@
 # Automation plan
 
-Prefer one reproducible command over a manual procedure. Nothing below is installed unless its status says so. The game and the
-[feasibility application](../../feasibility/README.md) use the same tools and scripts.
+Prefer one reproducible command over a manual procedure. Nothing below is installed unless its status says so.
 
 | Check | Purpose | Choose | Introduce | Status |
 | --- | --- | --- | --- | --- |
@@ -32,7 +31,6 @@ script with such a name. Run it after `pnpm install`. A network connection and t
 | --- | --- |
 | `verify:audit` | Known vulnerabilities, with `pnpm audit`. **Any severity in any package fails.** An exception needs the owner's approval, and is written with its reason under `audit.ignore` in `pnpm-workspace.yaml` |
 | `verify:docs` | [The documentation](#documentation-check) |
-| `verify:feasibility` | `pnpm run verify` of the [feasibility application](../../feasibility/README.md): style, borders, types, tests, the build, and the smoke tests with the privacy checks |
 | `verify:game` | [The game](#commands-of-the-game): borders, types, tests, the build, and the smoke tests with the privacy checks. One after the other, and the tests of the sound alone at the end, because they play in real time |
 | `verify:licenses` | The licenses that packages state about themselves, against [the accepted ones](../licensing/policy.md#dependencies). `pnpm licenses` lists only packages installed for the current operating system |
 | `verify:style` | Format and lint of all code. In `src/` also the [complexity limit](code-quality.md#the-complexity-limit) |
@@ -50,8 +48,24 @@ Run them in the root, after `pnpm install`.
 | `pnpm run test` | Tests in Node.js and in Chromium, with Vitest |
 | `pnpm run build` | Builds into `dist/`, with the licenses of its packages. Refuses a license that is [not accepted](../licensing/policy.md#dependencies), and code that mentions WebRTC |
 | `pnpm run smoke` | Tests the build in Playwright's Chromium and Firefox. Needs a build |
-| `pnpm run serve` | Serves the build at `http://localhost:4300/` with all headers. `/check` also tries every way to send data out, `/checks/` saves synthetic values, `/checks/highway/` shows every kind of note, `/checks/calibration/` lets a made-up player calibrate, `/checks/audio/` plays synthetic songs and judges what is heard ([addresses for other cases](../../tests/pages/audio/main.ts)), and `/checks/picture/` judges how a synthetic scene is drawn |
+| `pnpm run serve` | Serves the build at `http://localhost:4300/` with all headers. `/check` also tries every way to send data out, `/checks/` saves synthetic values, `/checks/highway/` shows every kind of note, `/checks/calibration/` lets a made-up player calibrate, `/checks/audio/` plays synthetic songs and judges what is heard ([addresses for other cases](../../tests/pages/audio/main.ts)), `/checks/playing/` [measures the whole game](#checks-in-the-installed-browsers), and `/checks/picture/` judges how a synthetic scene is drawn |
+| `pnpm run build:hosted` | Builds only the measurement page into `dist-hosted/`, with relative addresses, for a private hosted copy. Such a page reaches computers that cannot open our server. It has no protection against direct connections, plays only a synthetic song, and opens no content of a user |
 | `pnpm run prove` | Makes deliberate mistakes in a copy, to prove that the checks, the protections, and the test of the log notice them. For changes to the checks |
+
+## Checks in the installed browsers
+
+Playwright has browsers of its own. The installed Edge and Firefox on Windows are controlled from WSL2 by our own tool ([ADR-0008](../decisions/0008-test-tools.md)) in `scripts/windows/`. It starts them with a new profile, so the person's own is not touched. All of it needs a build.
+
+| Command | Does |
+| --- | --- |
+| `node scripts/windows/check-page.mjs edge playing --options seconds=20` | Lets a made-up player play a dense song in the game, and judges notes, sound, song clock, and frames by the [approved limits](../testing/performance-budgets.md). Without options, two songs of two and five minutes |
+| `node scripts/windows/check-page.mjs edge playing --options "seconds=75&songs=20" --memory --minutes 40` | Plays 20 songs in one session, each with a pause, and reads the memory of the browser |
+| `node scripts/windows/check-page.mjs edge audio --options seconds=30` | Judges the sound. Without options, the long song takes five minutes |
+| `node scripts/windows/check-page.mjs edge calibration` | Lets a made-up player calibrate |
+| `node scripts/windows/check-page.mjs edge picture --options seconds=10` | Judges how a synthetic scene is drawn |
+| `node scripts/windows/check-library.mjs edge` | Measures library and song list with 5,000 synthetic songs |
+
+`firefox` instead of `edge` uses the other browser. Run one at a time when times are measured. The windows are hidden: `--visible` opens one and brings it to the front, which a measurement of frames needs. The first lines of `check-page.mjs` list every option.
 
 ## Documentation check
 

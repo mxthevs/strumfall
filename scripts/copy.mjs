@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
-const notNeeded = /^(\.|docs\/|prototypes\/|feasibility\/)/;
+const notNeeded = /^(\.|docs\/|prototypes\/)/;
 
 /** Every file that Git knows or would add, so that no list has to be kept by hand. */
 function filesOfTheGame() {

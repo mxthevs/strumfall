@@ -31,7 +31,7 @@ pnpm install
 ```
 
 ```bash
-pnpm --filter strumfall-feasibility exec playwright install chromium firefox
+pnpm exec playwright install chromium firefox
 ```
 
 Then run every check with one command:

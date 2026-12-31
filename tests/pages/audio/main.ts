@@ -1,5 +1,5 @@
 // Judges the audio of the game in a real browser and shows the result as text (SPEC-003). Smoke tests and
-// scripts/windows-audio-check.mjs press the same buttons as a person. Options in the address:
+// scripts/windows/check-page.mjs press the same buttons as a person. Options in the address:
 //   seconds=30     a shorter long song
 //   rate=96000     another rate of the sound device, only for the long song
 //   imitate        decodes as Safari does

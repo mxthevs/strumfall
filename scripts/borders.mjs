@@ -1,7 +1,7 @@
 // The import tables of ADR-0005 and ADR-0018, and the Biome settings that follow from them.
-// Usage: node scripts/borders.mjs   (writes src/biome.json and feasibility/biome.json)
+// Usage: node scripts/borders.mjs   (writes src/biome.json)
 import { writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // null: may import everything. Every folder may also import shared
@@ -27,7 +27,7 @@ export const isAllowed = (folder, other) => {
   return folder === other || borders[folder] === null || other === "shared" || borders[folder].includes(other);
 };
 
-function rule(folder, below) {
+function rule(folder) {
   const patterns = [];
   const forbidden = folders.filter((other) => !isAllowed(folder, other));
   if (forbidden.length) {
@@ -44,26 +44,10 @@ function rule(folder, below) {
     patterns.push({ group: ["three", "three/**"], message: "Only rendering may import Three.js (ADR-0017)" });
   }
   return {
-    includes: [`${below}${folder}/**`],
+    includes: [`${folder}/**`],
     linter: { rules: { style: { noRestrictedImports: { level: "error", options: { patterns } } } } },
   };
 }
-
-// Patterns are relative to the folder of the file. All other rules come from biome.jsonc in the root
-const config = ({ modules, includes, below = "", ...rest }) => {
-  const settings = {
-    $schema: `${modules}/@biomejs/biome/configuration_schema.json`,
-    root: false,
-    extends: "//",
-    files: { includes },
-    ...rest,
-    overrides: [
-      { includes: ["biome.json"], formatter: { enabled: false } }, // Written by this script
-      ...folders.map((folder) => rule(folder, below)),
-    ],
-  };
-  return `${JSON.stringify(settings, null, 2)}\n`;
-};
 
 // Only production code is held to these (docs/development/code-quality.md)
 const quality = {
@@ -85,16 +69,21 @@ const quality = {
   },
 };
 
-export const biomeConfigs = {
-  "src/biome.json": config({ modules: "../node_modules", includes: ["**", "!**/*.md"], linter: { rules: quality } }),
-  "feasibility/biome.json": config({
-    modules: "./node_modules",
-    includes: ["src/**", "tests/**", "checks/**", "scripts/**", "types/**", "*.ts", "*.html"],
-    below: "src/",
-  }),
+// Patterns are relative to src/. All other rules come from biome.jsonc in the root
+const settings = {
+  $schema: "../node_modules/@biomejs/biome/configuration_schema.json",
+  root: false,
+  extends: "//",
+  files: { includes: ["**", "!**/*.md"] },
+  linter: { rules: quality },
+  overrides: [
+    { includes: ["biome.json"], formatter: { enabled: false } }, // Written by this script
+    ...folders.map(rule),
+  ],
 };
+/** The text of src/biome.json. */
+export const biomeConfig = `${JSON.stringify(settings, null, 2)}\n`;
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const root = resolve(import.meta.dirname, "..");
-  for (const [file, text] of Object.entries(biomeConfigs)) writeFileSync(join(root, file), text);
+  writeFileSync(resolve(import.meta.dirname, "../src/biome.json"), biomeConfig);
 }
