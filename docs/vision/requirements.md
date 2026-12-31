@@ -48,6 +48,7 @@ Delivery order is in the [roadmap](../development/roadmap.md).
 | FR-035 | During a solo, show how much of it the player hits, and afterwards a message that depends on the result. [Evidence](../research/findings/RES-015-player-aids-in-reference-games.md#solos) | Proposed 2026-12-28 |
 | FR-036 | Show the lyrics of a song and highlight the words as they are sung. [Evidence](../research/findings/RES-015-player-aids-in-reference-games.md#lyrics) | Proposed 2026-12-28 |
 | FR-037 | Let the player choose how fast the notes move toward the strikeline | Proposed 2026-12-30 |
+| FR-038 | Show the album picture of a song and play a short preview in the song list, where the game can open its files | Proposed 2026-12-30 |
 
 ## Compatibility requirements
 
